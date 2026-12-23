@@ -21,12 +21,15 @@ import java.util.zip.GZIPInputStream;
 final class Hypixel {
     interface Read<T> { T from(Reader in) throws IOException, Answer; }
 
+    /** Os endereços da Mojang. Os serviços novos às vezes recusam servidores na nuvem; os outros dois respondem o mesmo. */
+    record Mojang(String services, String api, String session) { }
+
     /** Sobra para quem já está com uma busca no meio. */
     private static final int SPARE = 3;
     private static final Duration PATIENCE = Duration.ofSeconds(20);
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
     private final String hypixel;
-    private final String mojang;
+    private final Mojang mojang;
     private final String key;
     private final LongSupplier clock;
     /** Quem fez o pedido que está sendo atendido. */
@@ -49,7 +52,7 @@ final class Hypixel {
     /** Antes da primeira resposta o limite é só um palpite. */
     private boolean first = true;
 
-    Hypixel(String hypixel, String mojang, String key, LongSupplier clock) {
+    Hypixel(String hypixel, Mojang mojang, String key, LongSupplier clock) {
         this.hypixel = hypixel;
         this.mojang = mojang;
         this.key = key;
@@ -93,10 +96,23 @@ final class Hypixel {
         flying++;
     }
 
+    <T> T byName(String name, Read<T> read) throws Answer {
+        return mojang(read, mojang.services + "/minecraft/profile/lookup/name/" + name, mojang.api + "/users/profiles/minecraft/" + name);
+    }
+
+    <T> T byId(String id, Read<T> read) throws Answer {
+        return mojang(read, mojang.services + "/minecraft/profile/lookup/" + id, mojang.session + "/session/minecraft/profile/" + id);
+    }
+
     /** Os nomes do co-op vêm sem dono: são poucos e só depois de uma pergunta que já foi contada. */
-    <T> T name(String path, Read<T> read) throws Answer {
+    private <T> T mojang(Read<T> read, String first, String second) throws Answer {
         if (WHO.isBound()) names.count(WHO.get());
-        return send(HttpRequest.newBuilder(URI.create(mojang + path)), read, false);
+        try {
+            return send(HttpRequest.newBuilder(URI.create(first)), read, false);
+        } catch (Answer refused) {
+            if (refused.status == Answer.MISSING) throw refused;
+            return send(HttpRequest.newBuilder(URI.create(second)), read, false);
+        }
     }
 
     private <T> T send(HttpRequest.Builder ask, Read<T> read, boolean counted) throws Answer {
@@ -105,15 +121,16 @@ final class Hypixel {
             HttpResponse<InputStream> answer = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
             try (InputStream body = Web.limited(answer.body(), (int) PATIENCE.toSeconds())) {
                 if (counted) remember(answer);
-                switch (answer.statusCode()) {
-                    case 200 -> { }
-                    case 204, 404 -> throw new Answer(Answer.MISSING, "não encontrado");
-                    case 429 -> throw new Answer(Answer.BUSY, "o limite do Hypixel acabou; espere um pouco");
-                    case 401, 403 -> throw new Answer(Answer.CLOSED, "a chave do servidor foi recusada");
-                    default -> throw new Answer(Answer.BROKEN, "resposta " + answer.statusCode());
-                }
+                int status = answer.statusCode();
+                if (status == 204 || status == 404) throw new Answer(Answer.MISSING, "não encontrado");
+                if (status != 200 && !counted) throw new Answer(Answer.BROKEN, "a Mojang respondeu " + status);
+                if (status == 429) throw new Answer(Answer.BUSY, "o limite do Hypixel acabou; espere um pouco");
                 boolean packed = answer.headers().firstValue("Content-Encoding").orElse("").equals("gzip");
-                return read.from(new InputStreamReader(packed ? new GZIPInputStream(body) : body, StandardCharsets.UTF_8));
+                InputStream plain = packed ? new GZIPInputStream(body) : body;
+                // Só esta frase é sobre a chave; outra recusa é com o endereço do servidor
+                if (status == 403 && new String(plain.readNBytes(400), StandardCharsets.UTF_8).contains("Invalid API key")) throw new Answer(Answer.CLOSED, "a chave do servidor foi recusada");
+                if (status != 200) throw new Answer(Answer.BROKEN, "o Hypixel respondeu " + status);
+                return read.from(new InputStreamReader(plain, StandardCharsets.UTF_8));
             }
         } catch (IOException | RuntimeException e) {
             throw new Answer(Answer.BROKEN, "a resposta não veio inteira: " + e.getClass().getSimpleName());

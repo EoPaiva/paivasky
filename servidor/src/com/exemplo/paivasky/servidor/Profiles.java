@@ -44,10 +44,9 @@ final class Profiles {
         names = new Cache<>(60 * MINUTE, 20_000, n -> 1, clock);
     }
 
-    /** Quem é e quais perfis tem. */
-    byte[] account(String name) throws Answer {
-        Named who = names.get(name.toLowerCase(java.util.Locale.ROOT), () -> named("/minecraft/profile/lookup/name/" + name));
-        return player(who).account;
+    /** Quem é e quais perfis tem. @param who o nome ou o código do jogador */
+    byte[] account(String who) throws Answer {
+        return player(who.length() == 32 ? who(who) : names.get(who.toLowerCase(java.util.Locale.ROOT), () -> hypixel.byName(who, Profiles::named))).account;
     }
 
     byte[] profile(String player, String save) throws Answer { return known(player, save, player(who(player)).pages); }
@@ -93,10 +92,21 @@ final class Profiles {
         return found;
     }
 
-    private Named who(String id) throws Answer { return names.get(id, () -> named("/minecraft/profile/lookup/" + id)); }
+    /** O nome só enfeita: se a Mojang recusar o servidor, ele fica vazio e o Hypixel diz se o jogador existe. */
+    private Named who(String id) throws Answer {
+        return names.get(id, () -> {
+            try {
+                return hypixel.byId(id, Profiles::named);
+            } catch (Answer refused) {
+                if (refused.status != Answer.BROKEN) throw refused;
+                System.out.println("Sem o nome: " + refused.getMessage());
+                return new Named(id, "");
+            }
+        });
+    }
 
-    private Named named(String path) throws Answer {
-        Tree t = hypixel.name(path, Profiles::tree);
+    private static Named named(java.io.Reader in) throws Answer {
+        Tree t = tree(in);
         if (!t.text("id").matches("[0-9a-f]{32}")) throw new Answer(Answer.MISSING, "não encontrado");
         return new Named(t.text("id"), t.text("name"));
     }

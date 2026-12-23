@@ -39,7 +39,7 @@ public final class Main {
         int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "8080"));
         Path tables = Path.of(args.length > 0 ? args[0] : "servidor/dados/tabelas.json");
         LongSupplier clock = System::currentTimeMillis;
-        var hypixel = new Hypixel("https://api.hypixel.net", "https://api.minecraftservices.com", key, clock);
+        var hypixel = new Hypixel("https://api.hypixel.net", new Hypixel.Mojang("https://api.minecraftservices.com", "https://api.mojang.com", "https://sessionserver.mojang.com"), key, clock);
         boolean vercel = System.getenv("VERCEL") != null;
         // No PC de quem desenvolve, só o próprio PC entra
         HttpServer server = new Main(new Profiles(hypixel, new Tables(tables), clock), clock, vercel)
@@ -85,7 +85,7 @@ public final class Main {
     }
 
     private byte[] find(List<String> path) throws Answer {
-        if (path.size() == 3 && path.get(0).equals("v1") && path.get(1).equals("account") && path.get(2).matches("\\w{1,16}")) return profiles.account(path.get(2));
+        if (path.size() == 3 && path.get(0).equals("v1") && path.get(1).equals("account") && path.get(2).matches("\\w{1,16}|[0-9a-f]{32}")) return profiles.account(path.get(2));
         if (path.size() < 3 || !path.get(0).equals("v1") || !path.get(2).matches("[0-9a-f]{32}")) throw new Answer(Answer.MISSING, "endereço desconhecido");
         String player = path.get(2);
         if (path.size() == 3 && path.get(1).equals("rank")) return profiles.rank(player);
