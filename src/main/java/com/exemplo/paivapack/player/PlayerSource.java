@@ -99,7 +99,7 @@ public final class PlayerSource {
     private static final Logger LOG = LoggerFactory.getLogger("PaivaPack");
     /** Vazio até o servidor ser publicado: sem endereço, nenhum pedido sai e a tela mostra só o exemplo. */
     private static final String ADDRESS = "";
-    /** O servidor gratuito dorme sem uso e leva perto de um minuto para acordar. */
+    /** O servidor desliga sem uso, e a primeira resposta depois disso demora mais. */
     private static final int PATIENCE = 90;
     private static final String AGENT = "PaivaSkyPack/" + FabricLoader.getInstance().getModContainer("paivapack").map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("0");
     private static final long FRESH = 5 * 60_000;
