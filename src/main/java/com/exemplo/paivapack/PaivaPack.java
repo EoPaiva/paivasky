@@ -29,6 +29,7 @@ import com.exemplo.paivapack.ui.ItemScreen;
 import com.exemplo.paivapack.ui.MenuScreen;
 import com.exemplo.paivapack.ui.StorageScreen;
 import com.exemplo.paivapack.ui.WheelScreen;
+import com.exemplo.paivapack.player.PartyArrivals;
 import com.exemplo.paivapack.ui.PlayerScreen;
 import com.exemplo.paivapack.world.Activity;
 import com.exemplo.paivapack.world.Combat;
@@ -121,6 +122,7 @@ public class PaivaPack implements ClientModInitializer {
         Fishing.register();
         Hud.register();
         ChatHelp.register();
+        PartyArrivals.register();
         ClientSendMessageEvents.MODIFY_COMMAND.register(command ->
                 config.aliasesOn && KeyCommands.onHypixel() ? Aliases.expand(config.aliases, command) : command);
 

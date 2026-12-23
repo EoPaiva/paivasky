@@ -93,6 +93,9 @@ class MenusAndMoreTest {
         assertEquals(List.of("SCAVENGER_TALISMAN", "WOLF_RING"), some.stream().map(Accessories.Missing::id).toList());
         assertEquals(2, some.getLast().power());
         assertTrue(Accessories.missing(Set.of("WOLF_RING", "SCAVENGER_TALISMAN"), all, id -> price.getOrDefault(id, 0.0)).isEmpty());
+        assertTrue(Accessories.family("HASTE_TALISMAN", "HASTE_ARTIFACT") && Accessories.family("WOLF_TALISMAN", "WOLF_ARTIFACT") && Accessories.family("PERSONAL_FARMING_COMPACTOR_4000", "PERSONAL_FARMING_COMPACTOR_7000"));
+        assertFalse(Accessories.family("HASTE_TALISMAN", "WOLF_ARTIFACT") || Accessories.family("HASTE_RING", "HASTE_RING") || Accessories.family("BAT_PERSON_RING", "BAT_ARTIFACT"));
+        assertTrue(Accessories.missing(Set.of("WOLF_ARTIFACT"), all, id -> id.startsWith("WOLF") ? 5.0 : 0).isEmpty(), "quem tem o melhor não precisa do menor");
         assertEquals(500_000, Accessories.goal("Revenant Horror", "BEHEADED_HORROR"));
         assertEquals(200_000, Accessories.goal("Revenant Horror", "ENCHANTMENT_SMITE_6"));
     }

@@ -2,6 +2,7 @@ package com.exemplo.paivapack.core;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 /** Quem é o jogador procurado e quais perfis ele tem. */
 public record PlayerAccount(String id, String name, String rank, int rankColor, String plus, int plusColor, String guild, List<Save> saves) {
@@ -28,7 +29,17 @@ public record PlayerAccount(String id, String name, String rank, int rankColor, 
         if (t.text("id").isEmpty()) return null;
         List<Save> saves = t.list("profiles").stream().filter(p -> !p.yes("deleted")).map(p -> new Save(p.text("profileId"), p.text("profileName"),
                 p.text("gameMode"), p.yes("selected"), p.list("members").stream().filter(m -> m.yes("active")).map(m -> m.text("username")).toList())).toList();
-        Tree data = t.at("playerData");
+        return new PlayerAccount(t.text("id"), t.text("name"), "", 0xFFFFFF, "", 0xFFFFFF, "", saves).with(t.at("playerData"));
+    }
+
+    /** Nulo quando a resposta não trouxe um código de verdade. */
+    public UUID uuid() {
+        String plain = id.replace("-", "");
+        return plain.matches("[0-9a-fA-F]{32}") ? new UUID(Long.parseUnsignedLong(plain.substring(0, 16), 16), Long.parseUnsignedLong(plain.substring(16), 16)) : null;
+    }
+
+    /** O mesmo jogador, agora com o rank e a guilda. */
+    public PlayerAccount with(Tree data) {
         String kind = first(data.text("rank").equals("NORMAL") ? "" : data.text("rank"),
                 data.text("monthlyPackageRank").equals("NONE") ? "" : data.text("monthlyPackageRank"),
                 data.text("newPackageRank").equals("NONE") ? "" : data.text("newPackageRank"), data.text("packageRank"));
@@ -45,7 +56,7 @@ public record PlayerAccount(String id, String name, String rank, int rankColor, 
             case "NONE", "" -> { }
             default -> { rank = kind.replace('_', ' '); color = RED; }
         }
-        return new PlayerAccount(t.text("id"), t.text("name"), rank, color, plus, rank.equals("VIP") ? GOLD : plusColor(data.text("rankPlusColor")),
+        return new PlayerAccount(id, name, rank, color, plus, rank.equals("VIP") ? GOLD : plusColor(data.text("rankPlusColor")),
                 data.text("guildMember.guild.name"), saves);
     }
 

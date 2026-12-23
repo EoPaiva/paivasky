@@ -1,11 +1,11 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.core.ItemTag;
 import com.exemplo.paivapack.core.ItemValue;
 import com.exemplo.paivapack.core.Prices;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -31,36 +31,46 @@ public final class SkyBlockItem {
     }
 
     static String priceKey(ItemStack item) {
-        CompoundTag tag = tag(item);
-        CompoundTag enchants = tag.getCompoundOrEmpty("enchantments");
-        Map<String, Integer> levels = new HashMap<>();
-        for (String name : enchants.keySet()) levels.put(name, enchants.getIntOr(name, 1));
-        return Prices.key(tag.getStringOr("id", ""), tag.getStringOr("petInfo", ""), levels);
+        Stored from = new Stored(tag(item));
+        return Prices.key(from.text("id"), from.text("petInfo"), from.levels("enchantments"));
     }
 
     /** O item limpo e tudo o que foi posto nele, com o preço de cada coisa. */
-    static List<ItemValue.Part> parts(ItemStack item, Prices prices) {
-        CompoundTag tag = tag(item);
-        CompoundTag enchants = tag.getCompoundOrEmpty("enchantments");
-        boolean book = tag.getStringOr("id", "").equals("ENCHANTED_BOOK");
-        Map<String, Integer> levels = new HashMap<>();
-        if (!book) for (String name : enchants.keySet()) levels.put(name, enchants.getIntOr(name, 1));
-        List<String> extras = new ArrayList<>();
-        tag.getListOrEmpty("ability_scroll").forEach(s -> s.asString().ifPresent(extras::add));
-        for (String part : new String[] {"drill_part_engine", "drill_part_fuel_tank", "drill_part_upgrade_module", "power_ability_scroll", "dye_item"}) {
-            String id = tag.getStringOr(part, "");
-            if (!id.isEmpty()) extras.add(id.toUpperCase(Locale.ROOT));
+    static List<ItemValue.Part> parts(ItemStack item, Prices prices) { return ItemTag.of(new Stored(tag(item))).parts(prices); }
+
+    private record Stored(CompoundTag tag) implements ItemTag.Source {
+        @Override
+        public String text(String name) { return tag.getStringOr(name, ""); }
+
+        @Override
+        public int count(String name) { return tag.getIntOr(name, 0); }
+
+        @Override
+        public Map<String, Integer> levels(String name) {
+            CompoundTag from = tag.getCompoundOrEmpty(name);
+            Map<String, Integer> levels = new HashMap<>();
+            for (String key : from.keySet()) levels.put(key, from.getIntOr(key, 1));
+            return levels;
         }
-        if (tag.contains("talisman_enrichment")) extras.add("TALISMAN_ENRICHMENT_" + tag.getStringOr("talisman_enrichment", "").toUpperCase(Locale.ROOT));
-        CompoundTag gems = tag.getCompoundOrEmpty("gems");
-        Map<String, String> slots = new HashMap<>();
-        for (String name : gems.keySet()) {
-            // Encaixes novos guardam a qualidade dentro de outro grupo
-            String quality = gems.getStringOr(name, gems.getCompoundOrEmpty(name).getStringOr("quality", ""));
-            if (!quality.isEmpty()) slots.put(name, quality);
+
+        @Override
+        public List<String> list(String name) {
+            List<String> all = new ArrayList<>();
+            tag.getListOrEmpty(name).forEach(s -> s.asString().ifPresent(all::add));
+            return all;
         }
-        extras.addAll(ItemValue.gems(slots));
-        return ItemValue.parts(priceKey(item), name -> tag.getIntOr(name, 0), levels, extras, prices);
+
+        @Override
+        public Map<String, String> gems() {
+            CompoundTag gems = tag.getCompoundOrEmpty("gems");
+            Map<String, String> slots = new HashMap<>();
+            for (String name : gems.keySet()) {
+                // Encaixes novos guardam a qualidade dentro de outro grupo
+                String quality = gems.getStringOr(name, gems.getCompoundOrEmpty(name).getStringOr("quality", ""));
+                if (!quality.isEmpty()) slots.put(name, quality);
+            }
+            return slots;
+        }
     }
 
     public static List<String> lore(ItemStack item) {

@@ -23,6 +23,7 @@ public final class Accessories {
     }
 
     private static final Map<String, Set<String>> UPGRADES = new HashMap<>();
+    private static final List<String> LADDER = List.of("TALISMAN", "RING", "ARTIFACT", "RELIC", "HEIRLOOM");
     private static final Set<String> IGNORED = new HashSet<>();
     private static final Map<String, Map<String, Long>> METERS = new HashMap<>();
 
@@ -64,12 +65,12 @@ public final class Accessories {
         List<Missing> missing = new ArrayList<>();
         for (Catalog.Entry e : all) {
             if (!e.category().equals("ACCESSORY") || IGNORED.contains(e.id()) || owned.contains(e.id())) continue;
-            if (UPGRADES.getOrDefault(e.id(), Set.of()).stream().anyMatch(owned::contains)) continue;
+            if (owned.stream().anyMatch(o -> above(e.id(), o))) continue;
             double cost = price.applyAsDouble(e.id());
             if (cost <= 0) continue; // sem preço, não dá para comparar
             // O que já se tem da mesma família deixa de contar
             int before = 0;
-            for (String o : owned) if (UPGRADES.getOrDefault(o, Set.of()).contains(e.id())) before = Math.max(before, tier(o, all));
+            for (String o : owned) if (above(o, e.id())) before = Math.max(before, tier(o, all));
             int gain = power(e.tier()) - before;
             if (gain > 0) missing.add(new Missing(e.id(), e.name(), cost, gain));
         }
@@ -85,7 +86,18 @@ public final class Accessories {
         return 0;
     }
 
-    static boolean family(String a, String b) { return UPGRADES.getOrDefault(a, Set.of()).contains(b) || UPGRADES.getOrDefault(b, Set.of()).contains(a); }
+    /** @return se o segundo é uma versão melhor do primeiro; as famílias que a lista ainda não conhece saem do nome */
+    private static boolean above(String id, String better) {
+        if (UPGRADES.getOrDefault(id, Set.of()).contains(better)) return true;
+        int cut = id.lastIndexOf('_') + 1;
+        if (cut == 0 || !better.startsWith(id.substring(0, cut))) return false;
+        String from = id.substring(cut);
+        String to = better.substring(cut);
+        if (from.matches("\\d{4}") && to.matches("\\d{4}")) return to.compareTo(from) > 0;
+        return LADDER.contains(from) && LADDER.indexOf(to) > LADDER.indexOf(from);
+    }
+
+    static boolean family(String a, String b) { return above(a, b) || above(b, a); }
 
     /** Quanto XP o medidor pede para garantir o item, ou 0. @param key o código de preço */
     public static long goal(String slayer, String key) {

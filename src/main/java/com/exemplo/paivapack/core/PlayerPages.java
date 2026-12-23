@@ -18,8 +18,8 @@ import java.util.TreeMap;
 /** O texto de cada página do visualizador de perfil, separado do desenho. As páginas são as do visualizador do NEU antigo. */
 public final class PlayerPages {
     public enum Page {
-        BASIC("Geral", "Overview"), DUNGEON("Dungeon", "Dungeons"), INVENTORY("Inventários", "Inventories"), PETS("Pets", "Pets"),
-        COLLECTIONS("Coleções", "Collections"), MINING("Mineração", "Mining"), FORAGING("Floresta", "Foraging"), GARDEN("Fazenda", "Garden"),
+        BASIC("Geral", "Overview"), WEALTH("Patrimônio", "Net worth"), IMPROVE("O que melhorar", "What to improve"), COMPARE("Comparar", "Compare"), DUNGEON("Dungeon", "Dungeons"), INVENTORY("Inventários", "Inventories"), PETS("Pets", "Pets"),
+        COLLECTIONS("Coleções", "Collections"), MINING("Mineração", "Mining"), FORAGING("Floresta", "Foraging"), GARDEN("Fazenda", "Garden"), MUSEUM("Museu", "Museum"),
         TROPHY("Pesca", "Fishing"), BESTIARY("Bestiário", "Bestiary"), CRIMSON("Crimson Isle", "Crimson Isle"), RIFT("Rift", "Rift"),
         SACKS("Sacos", "Sacks"), CHOCOLATE("Chocolate", "Chocolate"), EXTRA("Extra", "Extra");
 
@@ -48,9 +48,9 @@ public final class PlayerPages {
     public static final int GREEN = 0x9BE8BF;
     public static final int RED = 0xFF8A8A;
     private static final int GREY = 0x9A9A9A;
-    private static final List<String> SKILLS = List.of("farming", "mining", "combat", "foraging", "fishing", "enchanting", "alchemy", "taming",
+    static final List<String> SKILLS = List.of("farming", "mining", "combat", "foraging", "fishing", "enchanting", "alchemy", "taming",
             "carpentry", "hunting", "runecrafting", "social");
-    private static final Map<String, String> SLAYERS = ordered("zombie", "Revenant", "spider", "Tarantula", "wolf", "Sven", "enderman", "Voidgloom",
+    static final Map<String, String> SLAYERS = ordered("zombie", "Revenant", "spider", "Tarantula", "wolf", "Sven", "enderman", "Voidgloom",
             "blaze", "Inferno", "vampire", "Riftstalker");
     private static final Map<String, String> DOJO = ordered("mob_kb", "Force", "wall_jump", "Stamina", "archer", "Mastery", "sword_swap", "Discipline",
             "snake", "Swiftness", "lock_head", "Control", "fireball", "Tenacity");
@@ -81,10 +81,13 @@ public final class PlayerPages {
 
     private PlayerPages() { }
 
-    /** @param cookie o preço do Booster Cookie, ou zero quando não se sabe */
-    public static List<Block> of(Page page, Tree m, double cookie) {
+    /** @param prices nulo enquanto não chegam; @param catalog a lista de itens do jogo, ou nulo */
+    public static List<Block> of(Page page, Tree m, Prices prices, Catalog catalog) {
         List<Block> all = switch (page) {
-            case BASIC -> basic(m, cookie);
+            case BASIC -> basic(m, prices);
+            case WEALTH -> wealth(m, prices);
+            case IMPROVE -> Improve.of(m, prices, catalog);
+            case MUSEUM -> museum(m, prices, catalog);
             case DUNGEON -> dungeon(m);
             case COLLECTIONS -> collections(m);
             case MINING -> mining(m);
@@ -98,7 +101,7 @@ public final class PlayerPages {
             case CHOCOLATE -> chocolate(m);
             case EXTRA -> extra(m);
             case PETS -> pets(m);
-            case INVENTORY -> List.of(); // tem tela própria
+            case INVENTORY, COMPARE -> List.of(); // têm tela própria
         };
         return all.stream().filter(b -> !b.lines.isEmpty()).toList();
     }
@@ -116,23 +119,16 @@ public final class PlayerPages {
         return sum;
     }
 
-    private static List<Block> basic(Tree m, double cookie) {
+    private static List<Block> basic(Tree m, Prices prices) {
         List<Line> about = new ArrayList<>();
         double level = m.number("skyblockXp") / 100;
         about.add(new Line(t("Nível do SkyBlock", "SkyBlock level"), String.valueOf((int) level), (float) (level % 1), WHITE, List.of(count(m.number("skyblockXp")) + " XP")));
-        double worth = m.number("networth.normal");
-        if (worth > 0) {
-            List<String> tip = new ArrayList<>(List.of(t("Fora do cofre e da bolsa: ", "Not counting coins: ") + count(worth - m.number("networth.liquid")),
-                    t("Só o que dá para vender: ", "Only what can be sold: ") + count(m.number("networth.functional"))));
-            if (cookie > 0) tip.add(t("São ", "That is ") + count(worth / cookie) + " Booster Cookies");
-            if (m.yes("networth.noInventory")) tip.add(t("Os inventários estão fechados: o valor real é maior", "Inventories are hidden: the real value is higher"));
-            about.add(new Line(t("Patrimônio", "Net worth"), count(worth), -1, GOLD, tip));
-        }
+        Wealth worth = Wealth.of(m, prices);
+        if (worth != null) about.add(new Line(t("Patrimônio", "Net worth"), count(worth.all()), -1, GOLD, about(m, worth, prices)));
         about.add(new Line(t("Bolsa", "Purse"), count(m.number("purse"))));
         about.add(new Line(t("Banco", "Bank"), count(m.number("bankBalance"))));
         add(about, t("Banco pessoal", "Personal bank"), m.number("personalBank"));
         about.add(new Line(t("Peso Senither", "Senither weight"), count(weight(m))));
-        add(about, t("Peso de fazenda", "Farming weight"), m.number("farmingWeight.totalWeight"));
         add(about, "Magical Power", m.number("stats.accessories.highestMagicalPower"));
         String power = m.text("stats.accessories.selectedPower");
         if (!power.isEmpty()) about.add(new Line(t("Poder escolhido", "Selected power"), ItemNames.of(power)));
@@ -158,6 +154,59 @@ public final class PlayerPages {
                 new Block("Slayers" + (m.number("stats.slayer.totalXp") > 0 ? "  " + count(m.number("stats.slayer.totalXp")) + " XP" : ""), slayers));
     }
 
+    private static List<String> about(Tree m, Wealth w, Prices prices) {
+        List<String> tip = new ArrayList<>(List.of(t("O que custaria comprar tudo de novo", "What buying it all again would cost"), t("Fora do cofre e da bolsa: ", "Not counting coins: ") + count(w.items()),
+                t("Só o que dá para vender: ", "Only what can be sold: ") + count(w.all() - w.bound())));
+        double cookie = prices.buy("BOOSTER_COOKIE");
+        if (cookie > 0) tip.add(t("São ", "That is ") + count(w.all() / cookie) + " Booster Cookies");
+        if (!m.yes("api.inventories")) tip.add(t("Os inventários estão fechados: o valor real é maior", "Inventories are hidden: the real value is higher"));
+        return tip;
+    }
+
+    private static List<Block> wealth(Tree m, Prices prices) {
+        Wealth w = Wealth.of(m, prices);
+        if (w == null) return List.of();
+        List<Line> places = new ArrayList<>();
+        places.add(new Line("Total", count(w.all()), -1, GOLD, about(m, w, prices)));
+        add(places, t("Bolsa e banco", "Purse and bank"), w.coins());
+        if (w.looks() > 0) places.add(new Line(t("Skins e cosméticos", "Skins and cosmetics"), count(w.looks()), -1, WHITE,
+                List.of(t("O que pedem por eles no leilão. Fora do total.", "What auctions ask for them. Not in the total."))));
+        w.places().forEach((place, n) -> places.add(new Line(PlayerBag.title(place), count(n), (float) (n / Math.max(1, w.items())), WHITE, List.of())));
+        List<Line> best = new ArrayList<>();
+        for (Wealth.Thing t : w.things().subList(0, Math.min(60, w.things().size()))) {
+            List<String> tip = new ArrayList<>(List.of(PlayerBag.title(t.place())));
+            if (t.bound()) tip.add(t("Preso ao jogador", "Bound to the player"));
+            if (t.parts().size() > 1) t.parts().stream().sorted((a, b) -> Double.compare(b.coins(), a.coins())).limit(8)
+                    .forEach(p -> tip.add(ItemNames.of(p.key().replaceFirst("^PET-", "")) + ": " + count(p.coins())));
+            best.add(new Line(t.name(), count(t.coins()), -1, t.tier().isEmpty() ? WHITE : Rarity.soft(t.tier()), tip));
+        }
+        int half = (best.size() + 1) / 2;
+        return List.of(new Block(t("Onde está", "Where it is"), places), new Block(t("O que mais vale", "Most valuable"), best.subList(0, half)), new Block(" ", best.subList(half, best.size())));
+    }
+
+    private static List<Block> museum(Tree m, Prices prices, Catalog catalog) {
+        Tree d = m.at("museum");
+        if (!d.at("max").exists()) return List.of();
+        List<Line> general = new ArrayList<>();
+        general.add(new Line(t("Doados", "Donated"), d.text("done") + "/" + d.text("max"), (float) (d.number("done") / Math.max(1, d.number("max"))), WHITE, List.of()));
+        add(general, t("Valor", "Value"), d.number("value"));
+        for (Tree w : d.list("wings")) {
+            boolean full = w.number("done") >= w.number("max");
+            general.add(new Line(ItemNames.of(w.text("name")), Math.min(w.whole("done"), w.whole("max")) + "/" + w.text("max"), (float) (w.number("done") / Math.max(1, w.number("max"))),
+                    full ? GOLD : WHITE, List.of()));
+        }
+        List<Line> cheap = prices == null ? List.of() : Improve.donations(m, prices, catalog, 50);
+        int half = (cheap.size() + 1) / 2;
+        return List.of(new Block(t("Museu", "Museum"), general), new Block(t("O que falta, do mais barato", "Missing, cheapest first"), cheap.subList(0, half)),
+                new Block(" ", cheap.subList(half, cheap.size())));
+    }
+
+    /** Os do perfil ou, quando o Hypixel não separa, os da conta inteira. */
+    static double secrets(Tree m) {
+        double own = m.number("stats.dungeons.secretsFound");
+        return own > 0 ? own : m.number("accountSecrets");
+    }
+
     private static List<Block> dungeon(Tree m) {
         Tree d = m.at("stats.dungeons");
         List<Line> general = new ArrayList<>();
@@ -167,9 +216,10 @@ public final class PlayerPages {
             general.add(new Line(t("Média das classes", "Class average"), tenth(d.number("classAverage"))));
             double runs = 0;
             for (String kind : new String[] {"floors", "masterFloors"}) for (Tree f : d.children(kind).values()) runs += f.number("completions");
-            general.add(new Line("Secrets", count(d.number("secretsFound"))));
+            double secrets = secrets(m);
+            general.add(new Line("Secrets", count(secrets)));
             if (runs > 0) {
-                general.add(new Line(t("Secrets por run", "Secrets per run"), tenth(d.number("secretsFound") / runs)));
+                general.add(new Line(t("Secrets por run", "Secrets per run"), tenth(secrets / runs)));
                 general.add(new Line(t("Runs completas", "Completed runs"), count(runs)));
             }
         }
@@ -284,7 +334,8 @@ public final class PlayerPages {
         if (d.exists()) {
             hotf.add(new Line("Heart of the Forest", d.text("hotfLevel"), (float) share(d.number("hotfProgress")), WHITE, List.of(count(d.number("hotfExperience")) + " XP")));
             add(hotf, "Center of the Forest", d.number("centerOfTheForestLevel"));
-            hotf.add(new Line("Forest Whispers", count(d.number("forestsWhispers")), -1, WHITE, List.of(t("Gasto: ", "Spent: ") + count(d.number("forestsWhispersSpent")))));
+            d.children("whispers").forEach((kind, n) -> hotf.add(new Line(ItemNames.of(kind) + " Whispers", count(n.number("available")), -1, WHITE,
+                    List.of("Total: " + count(n.number("total"))))));
         }
         List<Line> gifts = new ArrayList<>();
         d.children("treeGifts").forEach((tree, g) -> gifts.add(new Line(ItemNames.of(tree), count(g.number("totalGifts")), -1, WHITE,
@@ -318,12 +369,9 @@ public final class PlayerPages {
         for (String kind : new String[] {"diamond", "platinum", "gold", "silver", "bronze"}) add(medals, ItemNames.of(kind), m.number("jacob.earnedMedals." + kind));
         add(medals, t("Participações", "Contests"), m.number("jacob.participations"));
         List<Line> pests = new ArrayList<>();
-        m.children("farmingWeight.pests").forEach((name, n) -> add(pests, ItemNames.of(spaced(name)), n.number()));
-        List<Line> weight = new ArrayList<>();
-        m.children("farmingWeight.cropWeight").entrySet().stream().sorted((a, b) -> Double.compare(b.getValue().number(), a.getValue().number()))
-                .forEach(e -> add(weight, ItemNames.of(e.getKey()), e.getValue().number()));
+        m.children("pests").forEach((name, n) -> add(pests, ItemNames.of(spaced(name)), n.number()));
         return List.of(new Block("Garden", general), new Block(t("Marcos das plantações", "Crop milestones"), crops), new Block(t("Composteira", "Composter"), composter),
-                new Block(t("Medalhas do Jacob", "Jacob medals"), medals), new Block("Pests", pests), new Block(t("Peso por plantação", "Weight by crop"), weight));
+                new Block(t("Medalhas do Jacob", "Jacob medals"), medals), new Block("Pests", pests));
     }
 
     private static List<Block> fishing(Tree m) {
