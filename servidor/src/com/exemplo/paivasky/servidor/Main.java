@@ -44,7 +44,16 @@ public final class Main {
         // No PC de quem desenvolve, só o próprio PC entra
         HttpServer server = new Main(new Profiles(hypixel, new Tables(tables), clock), clock, vercel)
                 .start(vercel ? new InetSocketAddress(port) : new InetSocketAddress("127.0.0.1", port));
-        System.out.println("Servidor de perfis na porta " + server.getAddress().getPort() + (key.isEmpty() ? ", SEM CHAVE" : ", com chave"));
+        System.out.println("Servidor de perfis na porta " + server.getAddress().getPort() + (key.isEmpty() ? ", SEM CHAVE" : ", com a chave de marca " + mark(key)));
+    }
+
+    /** Oito letras que mudam se a chave mudar e não deixam descobri-la: servem para saber qual chave está no ar. */
+    private static String mark(String key) {
+        try {
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(key.getBytes(StandardCharsets.UTF_8))).substring(0, 8);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Da variável HYPIXEL_KEY ou, no PC de quem desenvolve, de um arquivo fora do projeto. */
