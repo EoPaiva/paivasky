@@ -1,0 +1,130 @@
+package com.exemplo.paivapack.world;
+
+import static com.exemplo.paivapack.core.Words.t;
+
+import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.ChatText;
+import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.DungeonText;
+import com.exemplo.paivapack.core.SkillLog;
+import com.exemplo.paivapack.core.SkyTime;
+import com.exemplo.paivapack.core.SlayerLog;
+import com.exemplo.paivapack.core.Stack;
+import com.exemplo.paivapack.core.TabInfo;
+import com.exemplo.paivapack.hud.Alerts;
+import com.exemplo.paivapack.hud.Hud;
+import com.exemplo.paivapack.hud.Panel;
+import com.exemplo.paivapack.hud.Row;
+import com.exemplo.paivapack.paint.Colors;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+
+/** Painéis de dungeon, slayer, skill, pet e eventos, e o aviso de drop raro. */
+public final class Activity {
+    private static final SkillLog skills = new SkillLog();
+    static final SlayerLog slayer = new SlayerLog();
+    private static String roomSecrets = "";
+
+    private Activity() { }
+
+    public static void register() {
+        Config c = PaivaPack.config();
+        Hud.add(new Panel("dungeon", "Dungeon", "Dungeon", Stack.Side.LEFT, () -> c.dungeonPanel, Activity::dungeonRows, () -> List.of(
+                Row.big(t("secrets na sala", "secrets in room"), "1/6", Colors.WHITE), Row.of(t("Sala", "Room"), "Altar-6"),
+                Row.of(t("Rota", "Route"), "2/6"), Row.of(t("Tempo", "Time"), "05m 12s"), Row.of(t("Criptas", "Crypts"), "3"),
+                Row.of(t("Mortes", "Deaths"), "0"))));
+        Hud.add(new Panel("slayer", "Slayer", "Slayer", Stack.Side.LEFT, () -> c.slayerPanel, Activity::slayerRows, () -> List.of(
+                Row.big("bosses", "12", Colors.WHITE), Row.of(t("Por hora", "Per hour"), "34"), Row.of(t("Último", "Last"), "0:21"),
+                Row.of(t("Média", "Average"), "0:24"))));
+        Hud.add(new Panel("pet", "Pet", "Pet", Stack.Side.CORNER, () -> c.petPanel, () -> SkyBlock.tab().section("Pet").stream().limit(2)
+                .map(Row::text).toList(), () -> List.of(Row.text("[Lvl 87] Mole"))));
+        Hud.add(new Panel("skill", "Skill", "Skill", Stack.Side.CORNER, () -> c.skillPanel, Activity::skillRows, () -> List.of(
+                Row.big("Farming", "1.2M/h", Colors.WHITE), Row.of(t("Próximo nível", "Next level"), "1h 12m"))));
+        Hud.add(new Panel("eventos", "Eventos", "Events", Stack.Side.RIGHT, () -> c.eventPanel, Activity::eventRows, () -> List.of(
+                Row.of("Dark Auction", "12:40"))));
+
+        SkyBlock.onLeave(() -> roomSecrets = "");
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+            if (!SkyBlock.active()) return;
+            String text = message.getString();
+            long now = System.currentTimeMillis();
+            if (overlay) {
+                skills.bar(text, now);
+                String secrets = DungeonText.secrets(text);
+                roomSecrets = secrets == null ? "" : secrets;
+                return;
+            }
+            slayer.message(text, now);
+            String drop = c.dropAlert ? ChatText.drop(text) : null;
+            if (drop != null) Alerts.show(drop + "!", Colors.MYTHIC);
+        });
+    }
+
+    private static List<Row> dungeonRows() {
+        if (!SkyBlock.inDungeon()) return List.of();
+        List<Row> rows = new ArrayList<>();
+        if (!roomSecrets.isEmpty()) rows.add(Row.big(t("secrets na sala", "secrets in room"), roomSecrets,
+                full(roomSecrets) ? Colors.READY : Colors.WHITE));
+        if (DungeonRoute.room() != null) rows.add(Row.of(t("Sala", "Room"), DungeonRoute.room()));
+        if (DungeonRoute.finished()) rows.add(Row.of(t("Rota", "Route"), t("terminada", "done"), Colors.READY));
+        else if (DungeonRoute.progress() != null) rows.add(Row.of(t("Rota", "Route"), DungeonRoute.progress()));
+        TabInfo tab = SkyBlock.tab();
+        add(rows, t("Tempo", "Time"), tab.value("Time Elapsed") != null ? tab.value("Time Elapsed") : tab.value("Time"));
+        add(rows, "Secrets", tab.value("Secrets Found"));
+        add(rows, t("Salas", "Rooms"), tab.value("Completed Rooms"));
+        add(rows, t("Criptas", "Crypts"), tab.value("Crypts"));
+        add(rows, t("Mortes", "Deaths"), tab.value("Team Deaths"));
+        for (String line : SkyBlock.board()) {
+            int at = line.indexOf("Cleared: ");
+            if (at >= 0) rows.add(Row.of(t("Limpo", "Cleared"), line.substring(at + 9).strip()));
+        }
+        return rows;
+    }
+
+    /** "6/6", mas não "0/0". */
+    private static boolean full(String count) {
+        int at = count.indexOf('/');
+        return at > 0 && !count.startsWith("0") && count.substring(0, at).equals(count.substring(at + 1));
+    }
+
+    private static void add(List<Row> rows, String name, String value) { if (value != null) rows.add(Row.of(name, value)); }
+
+    private static List<Row> slayerRows() {
+        long now = System.currentTimeMillis();
+        List<Row> rows = new ArrayList<>();
+        if (slayer.fighting()) rows.add(Row.big(t("boss vivo", "boss alive"), SkyTime.clock(slayer.fightTime(now)), Colors.WHITE));
+        if (slayer.count() == 0 || slayer.rate().idle(now)) return rows;
+        rows.add(Row.of("Bosses", "" + slayer.count()));
+        if (slayer.count() > 1) rows.add(Row.of(t("Por hora", "Per hour"), SkyTime.number(slayer.rate().perHour(now))));
+        if (slayer.last() > 0) {
+            rows.add(Row.of(t("Último", "Last"), SkyTime.clock(slayer.last())));
+            rows.add(Row.of(t("Média", "Average"), SkyTime.clock(slayer.average())));
+            rows.add(Row.of(t("Melhor", "Best"), SkyTime.clock(slayer.best()), Colors.READY));
+        }
+        return rows;
+    }
+
+    private static List<Row> skillRows() {
+        long now = System.currentTimeMillis();
+        if (skills.skill() == null || skills.idle(now)) return List.of();
+        List<Row> rows = new ArrayList<>();
+        rows.add(Row.big(skills.skill(), SkyTime.number(skills.perHour(now)) + "/h", Colors.WHITE));
+        rows.add(Row.of(t("Ganho", "Gained"), "+" + SkyTime.number(skills.total())));
+        if (skills.left(now) >= 0) rows.add(Row.of(t("Próximo nível", "Next level"), SkyTime.clock(skills.left(now))));
+        return rows;
+    }
+
+    private static List<Row> eventRows() {
+        long now = System.currentTimeMillis();
+        long cult = SkyTime.cultIn(now);
+        List<Row> rows = new ArrayList<>(List.of(Row.of("Dark Auction", SkyTime.clock(SkyTime.darkAuctionIn(now))),
+                Row.of(t("Concurso do Jacob", "Jacob's contest"), SkyTime.clock(SkyTime.contestIn(now))),
+                cult == 0 ? Row.of(t("Culto da Estrela", "Star Cult"), t("agora", "now"), Colors.READY)
+                        : Row.of(t("Culto da Estrela", "Star Cult"), SkyTime.clock(cult))));
+        if (PaivaPack.config().winter && Season.bottleLeft() > 0) rows.add(Row.of(t("Garrafa de Jyrre", "Jyrre bottle"), SkyTime.clock(Season.bottleLeft())));
+        long egg = PaivaPack.config().eggHunt ? -1 : SkyTime.eggIn(now); // a caça aos ovos tem painel próprio
+        if (egg >= 0) rows.add(Row.of(t("Ovo da Hoppity", "Hoppity egg"), SkyTime.clock(egg)));
+        return rows;
+    }
+}

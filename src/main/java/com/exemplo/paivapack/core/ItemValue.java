@@ -1,0 +1,71 @@
+package com.exemplo.paivapack.core;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.ToIntFunction;
+
+/** Quanto custaria montar um item igual: ele limpo mais tudo o que foi posto nele. */
+public final class ItemValue {
+    /** @param key o nome na lista de preços */
+    public record Part(String key, double coins) { }
+
+    private static final String[] STARS = {"FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH"};
+    /** Quantas vezes o número guardado no item vale o produto. */
+    private static final Map<String, String> COUNTED = Map.of("rarity_upgrades", "RECOMBOBULATOR_3000", "art_of_war_count", "THE_ART_OF_WAR",
+            "artOfPeaceApplied", "THE_ART_OF_PEACE", "farming_for_dummies_count", "FARMING_FOR_DUMMIES", "ethermerge", "ETHERWARP_CONDUIT",
+            "tuned_transmission", "TRANSMISSION_TUNER", "wood_singularity", "WOOD_SINGULARITY", "stats_book", "BOOK_OF_STATS",
+            "polarvoid", "POLARVOID_BOOK", "jalapeno_count", "JALAPENO_BOOK");
+
+    private ItemValue() { }
+
+    /**
+     * @param base   o item limpo, na lista de preços
+     * @param counts um número guardado no item; zero se não há
+     * @param extras pergaminhos, gemas e outras peças, já com o nome da lista de preços
+     */
+    public static List<Part> parts(String base, ToIntFunction<String> counts, Map<String, Integer> enchants, List<String> extras, Prices prices) {
+        List<Part> parts = new ArrayList<>();
+        parts.add(new Part(base, prices.buy(base)));
+        COUNTED.forEach((name, key) -> {
+            // Só conta que foi aplicado; "stats_book" guarda as mortes, não quantos livros
+            int times = name.equals("stats_book") ? Math.min(1, counts.applyAsInt(name)) : counts.applyAsInt(name);
+            add(parts, key, times, prices);
+        });
+        int potato = counts.applyAsInt("hot_potato_count");
+        add(parts, "HOT_POTATO_BOOK", Math.min(potato, 10), prices);
+        add(parts, "FUMING_POTATO_BOOK", potato - 10, prices);
+        for (int i = 0; i < Math.min(STARS.length, counts.applyAsInt("upgrade_level") - 5); i++) add(parts, STARS[i] + "_MASTER_STAR", 1, prices);
+        enchants.forEach((name, level) -> parts.add(new Part(name, enchant(name, level, prices))));
+        for (String key : extras) add(parts, key, 1, prices);
+        parts.removeIf(p -> p.coins <= 0 && !p.key.equals(base));
+        return parts;
+    }
+
+    private static void add(List<Part> parts, String key, int times, Prices prices) {
+        if (times > 0) parts.add(new Part(key, prices.buy(key) * times));
+    }
+
+    /** Dois livros iguais viram um do nível seguinte, então o que falta à venda se monta com os de baixo. */
+    private static double enchant(String name, int level, Prices prices) {
+        String key = "ENCHANTMENT_" + name.toUpperCase(java.util.Locale.ROOT) + "_";
+        for (int from = level; from >= 1; from--) {
+            double price = prices.buy(key + from);
+            if (price > 0) return price * (1L << Math.min(level - from, 20));
+        }
+        return 0;
+    }
+
+    public static double sum(List<Part> parts) { return parts.stream().mapToDouble(Part::coins).sum(); }
+
+    /** @param slots como o item guarda: o encaixe e a qualidade; encaixes livres dizem a pedra em outro campo, com "_gem" */
+    public static List<String> gems(Map<String, String> slots) {
+        List<String> keys = new ArrayList<>();
+        slots.forEach((slot, quality) -> {
+            if (slot.endsWith("_gem") || !quality.matches("[A-Z]+")) return;
+            String gem = slots.getOrDefault(slot + "_gem", slot.replaceFirst("_\\d+$", ""));
+            keys.add(quality + "_" + gem + "_GEM");
+        });
+        return keys;
+    }
+}

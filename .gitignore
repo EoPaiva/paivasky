@@ -1,0 +1,7 @@
+.gradle/
+.kotlin/
+build/
+run/
+*.log
+.superpowers/
+logs/

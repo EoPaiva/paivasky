@@ -1,0 +1,77 @@
+package com.exemplo.paivapack.hud;
+
+import com.exemplo.paivapack.core.Ease;
+import com.exemplo.paivapack.paint.Colors;
+import com.exemplo.paivapack.paint.Ink;
+import com.exemplo.paivapack.paint.Style;
+import com.exemplo.paivapack.paint.Type;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+
+/** Avisos curtos no alto da tela, com som. Só aparecem para o jogador. */
+public final class Alerts {
+    private record Alert(String text, int color, long at) { }
+
+    private static final long LIFE = 3500;
+    private static final long ENTER = 450;
+    private static final long LEAVE = 220;
+    private static final int MAX = 3;
+
+    private static final List<Alert> alerts = new ArrayList<>();
+    private static final Ink ink = new Ink();
+    private static String last = "";
+
+    private Alerts() { }
+
+    public static String last() { return last; }
+
+    public static void show(String text, int color) {
+        last = text;
+        alerts.removeIf(a -> a.text.equals(text));
+        if (alerts.size() >= MAX) alerts.removeFirst();
+        alerts.add(new Alert(text, color, System.currentTimeMillis()));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.3F));
+    }
+
+    /** Sem som, para responder a algo que o próprio jogador fez. */
+    public static void quiet(String text) {
+        last = text;
+        alerts.removeIf(a -> a.text.equals(text));
+        alerts.add(new Alert(text, Colors.WHITE, System.currentTimeMillis()));
+    }
+
+    static void register() {
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("paivapack", "alerts"),
+                (g, delta) -> { if (!alerts.isEmpty()) draw(g); });
+    }
+
+    private static void draw(GuiGraphicsExtractor g) {
+        long now = System.currentTimeMillis();
+        alerts.removeIf(a -> now - a.at > LIFE);
+        if (!Hud.visible()) return;
+        var window = Minecraft.getInstance().getWindow();
+        float s = Ink.scale();
+        ink.start();
+        float y = Math.max(window.getHeight() * 0.235F, Math.max(Hud.busy() + 52 * s, ScreenExtras.titleEnd(s) + 50 * s));
+        for (int i = alerts.size() - 1; i >= 0; i--) { // o mais novo em cima e maior
+            Alert a = alerts.get(i);
+            long age = now - a.at;
+            float in = Ease.expoOut(age / (float) ENTER);
+            Type type = (i == alerts.size() - 1 ? Style.ALERT : Style.HERO).at(s);
+            float room = window.getWidth() * 0.86F;
+            if (type.width(a.text) > room) type = Style.MARK.at(s);
+            String text = type.fit(a.text, room);
+            ink.fade(Math.min(in, (LIFE - age) / (float) LEAVE));
+            ink.shaded(type, text, (window.getWidth() - type.width(text)) / 2, y + (1 - in) * 16 * s, Colors.argb(1, a.color));
+            y += (i == alerts.size() - 1 ? 50 : 42) * s;
+        }
+        ink.show(g);
+    }
+}

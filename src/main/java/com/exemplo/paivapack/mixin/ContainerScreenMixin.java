@@ -1,0 +1,31 @@
+package com.exemplo.paivapack.mixin;
+
+import com.exemplo.paivapack.inventory.ChestValue;
+import com.exemplo.paivapack.inventory.ItemSearch;
+import com.exemplo.paivapack.inventory.SlotMarks;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Depois dos itens e antes do item na mão e da descrição, para não cobrir nenhum dos dois. */
+@Mixin(AbstractContainerScreen.class)
+abstract class ContainerScreenMixin {
+
+    @Inject(method = "extractSlots", at = @At("TAIL"))
+    private void paivapack$highlight(GuiGraphicsExtractor g, int mouseX, int mouseY, CallbackInfo ci) {
+        ChestValue.draw(g, (AbstractContainerScreen<?>) (Object) this);
+        SlotMarks.draw(g, (AbstractContainerScreen<?>) (Object) this);
+        ItemSearch.highlight(g, (AbstractContainerScreen<?>) (Object) this);
+    }
+
+    /** Só para saber onde o jogador clicou. O clique segue igual. */
+    @Inject(method = "slotClicked", at = @At("HEAD"))
+    private void paivapack$clicked(Slot slot, int id, int button, ContainerInput input, CallbackInfo ci) {
+        SlotMarks.clicked((AbstractContainerScreen<?>) (Object) this, slot);
+    }
+}

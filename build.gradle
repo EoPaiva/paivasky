@@ -1,0 +1,85 @@
+import java.time.Duration
+
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+repositories {
+	exclusiveContent {
+		forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+		filter { includeGroup 'maven.modrinth' }
+	}
+}
+
+configurations { testMods { transitive = false } }
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Vão dentro do .jar: quem instala só precisa do Fabric Loader. Se a pasta mods já tiver um deles, vale o mais novo.
+	include "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	include "maven.modrinth:sodium:mc26.2-0.9.4-fabric"
+	include "maven.modrinth:lithium:mc26.2-0.25.3-fabric"
+	include "maven.modrinth:ferrite-core:9.0.0-fabric"
+	include "maven.modrinth:immediatelyfast:1.16.6+26.2-fabric"
+	include "maven.modrinth:badoptimizations:3.0.2"
+
+	testMods fabricApi.module('fabric-client-gametest-api-v1', project.fabric_api_version)
+
+	testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+base { archivesName = 'paivapack' }
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") { expand "version": version }
+}
+
+// A licença e os créditos acompanham o .jar
+jar { from(['LICENSE', 'LEIA-ME.md']) { into 'META-INF/licencas' } }
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 25
+	options.encoding = 'UTF-8'
+}
+
+test {
+	useJUnitPlatform()
+	testLogging { events "failed"; exceptionFormat "short" }
+	afterSuite { d, r ->
+		if (d.parent == null) println "[TESTES] ${r.successfulTestCount} passaram, ${r.failedTestCount} falharam"
+	}
+}
+
+// Teste dentro do jogo: ./gradlew jogoA até jogoQ. A parte R usa salas reais e precisa de -Pmapa=world.zip. A parte W mede o tempo por quadro. Usa o .jar final sozinho, como na pasta mods de um jogador.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "paivapack-test"
+		enableGameTests = false
+		enableClientGameTests = true
+	}
+}
+
+def testJar = tasks.register('jogoJar', Jar) {
+	archiveClassifier = 'teste'
+	destinationDirectory = layout.buildDirectory.dir('teste')
+	from sourceSets.gametest.output
+}
+
+['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '1'].each { part ->
+	tasks.register("jogo$part", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+		mods.from(tasks.named('jar'), testJar, configurations.testMods)
+		if (project.hasProperty('outroMod')) mods.from(project.property('outroMod').split(';'))
+		timeout = Duration.ofSeconds((project.findProperty('espera') ?: '240') as long) // a ferramenta de teste às vezes trava ao abrir o jogo
+		runDir = layout.buildDirectory.dir("jogo$part")
+		jvmArgs.addAll('-Djava.awt.headless=true', '-Dfabric.client.gametest', "-Dpaivapack.parte=$part",
+			"-Dpaivapack.mapa=${project.findProperty('mapa') ?: ''}")
+		doFirst { delete layout.buildDirectory.dir("jogo$part") }
+	}
+}
