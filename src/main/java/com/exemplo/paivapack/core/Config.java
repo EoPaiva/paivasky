@@ -46,7 +46,7 @@ public final class Config {
     public boolean otherBosses = true;
 
     public boolean profileViewer = true;
-    /** O endereço do servidor de perfis. Vazio: usa o nosso. */
+    /** O endereço do servidor de perfis. Vazio: usa o nosso; "off": não busca ninguém. */
     public String profileServer = "";
     public List<String> recentPlayers = new ArrayList<>();
     public boolean coflPrices = true;

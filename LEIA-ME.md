@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-1.5.0.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-1.5.1.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -34,7 +34,7 @@ As quatro primeiras mudam em Opções, Controles.
 |---|---|
 | `/itens` ou `/preco nome` | A lista de itens do SkyBlock, com preço e receita. |
 | `/guardado` | Ender Chest e mochilas em uma tela só, com busca. |
-| `/pv nome` | O perfil de um jogador. Falta publicar o servidor: veja abaixo. |
+| `/pv nome` | O perfil de um jogador: skills, dungeon, itens, patrimônio e mais. |
 | `/lembrar 10m pegar minions` | Um aviso daqui a dez minutos. |
 | `/mochila 3 Nome` | Dá nome a uma mochila. |
 
@@ -54,8 +54,9 @@ algo, ligue essa parte em `/tab`.
 
 Quando alguém entra pelo Party Finder, uma linha no chat, só para você, mostra Catacombs, classe, secrets, Magical Power e os itens principais.
 
-Os perfis vêm de um servidor nosso, que está pronto na pasta `servidor`, mas **ainda não foi publicado**. Até lá, a tela mostra um jogador
-inventado e o mod não busca o perfil de ninguém. O passo a passo está em `servidor/LEIA-ME.md`.
+Os perfis vêm de um servidor nosso (o código está na pasta `servidor`), e ninguém precisa de chave. Ele descansa depois de 5 minutos sem uso, e
+a primeira busca demora um pouco mais. O que o jogador esconde nas opções do SkyBlock aparece como escondido. `/pv exemplo` mostra a tela com um
+jogador inventado.
 
 **PC muito fraco:** no menu, abra Desempenho e use "Ligar tudo".
 
@@ -403,8 +404,9 @@ Para preços e a lista de itens, o mod busca listas públicas em `api.hypixel.ne
 mouse em cima dele, ele pergunta o histórico ao SkyCofl (`sky.coflnet.com`). Vai o código do item e, nos itens únicos, o número de identificação
 daquele item, para achar a última venda. O seu nome e o seu inventário não vão. Dá para desligar no menu, em Inventário.
 
-Quando o servidor de perfis estiver no ar, vai para ele o nome de quem você procurou no `/pv` ou de quem entrou no grupo. Nada fica gravado em
-disco. Para não buscar quem entra no grupo, desligue "Quem entrou no grupo".
+O nome de quem você procura no `/pv` e o de quem entra no seu grupo vão para o nosso servidor de perfis (`paivasky.vercel.app`), que guarda a
+resposta na memória por alguns minutos e nada em disco. Para não buscar quem entra no grupo, desligue "Quem entrou no grupo". Para não buscar
+ninguém, feche o jogo e ponha `"profileServer": "off"` em `config/paivapack/opcoes.json`.
 
 Se outro mod já tiver calculadora na placa ou rolagem de descrição, desligue uma das duas para não aparecer em dobro.
 
@@ -432,7 +434,7 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 ## Licença e créditos
 
 O PaivaSky Pack usa a licença GPL-3.0 (arquivo `LICENSE`). Quem repassar o `.jar` precisa repassar também o código, que vai em
-`paivapack-1.5.0-sources.jar`.
+`paivapack-1.5.1-sources.jar`.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,
   wyannnnn, Itplays e FlameOfWar, com a lista de secrets de Quantizr. Convertidos para um arquivo menor.

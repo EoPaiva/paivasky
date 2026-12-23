@@ -16,8 +16,8 @@ PaivaSky is free, open source, and not monetized. **It is not affiliated with, a
 The mod itself never asks for, contains, or stores a Hypixel API key. From Hypixel, it only reads endpoints that need no key: the Bazaar and the public
 SkyBlock item list.
 
-The profile screen (`/pv <player>`) currently shows an invented sample player. Real profiles come from a small companion server. Its code is in
-[servidor](servidor), and it is **not online yet**. This is how it works:
+The profile screen (`/pv <player>`) gets profiles from a small companion server, `paivasky.vercel.app`. Its code is in [servidor](servidor). This
+is how it works:
 
 - **When it reads:** a player opens a profile with `/pv`, compares two players, or sees the summary of someone who has just joined their dungeon
   party. There is no polling, no stat history, and no session tracking.
