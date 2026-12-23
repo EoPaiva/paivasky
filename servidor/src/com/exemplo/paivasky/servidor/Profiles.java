@@ -35,6 +35,8 @@ final class Profiles {
     private final Cache<Player> players;
     private final Cache<byte[]> extras;
     private final Cache<Named> names;
+    /** Quem ficou sem nome porque a Mojang não respondeu: por pouco tempo, para o nome voltar logo. */
+    private final Cache<Named> nameless;
 
     Profiles(Hypixel hypixel, Tables tables, LongSupplier clock) {
         this.hypixel = hypixel;
@@ -42,6 +44,7 @@ final class Profiles {
         players = new Cache<>(FRESH, 64 << 20, Player::size, clock);
         extras = new Cache<>(FRESH, 8 << 20, b -> b.length, clock);
         names = new Cache<>(60 * MINUTE, 20_000, n -> 1, clock);
+        nameless = new Cache<>(MINUTE, 1_000, n -> 1, clock);
     }
 
     /** Quem é e quais perfis tem. @param who o nome ou o código do jogador */
@@ -59,7 +62,8 @@ final class Profiles {
 
     /** O rank e a guilda, que são duas perguntas a mais; só a tela do perfil pede. */
     byte[] rank(String player) throws Answer {
-        who(player); // um código inventado para aqui, sem gastar a chave
+        Named who = who(player); // um código inventado para aqui, sem gastar a chave
+        if (who.name.isEmpty() && player(who).pages.isEmpty()) throw new Answer(Answer.MISSING, "não encontrado"); // sem a Mojang, quem confirma é o perfil
         return extras.get("rank " + player, () -> {
             Tree p = hypixel.ask("/v2/player?uuid=" + player, Profiles::tree).at("player");
             Tree guild = hypixel.ask("/v2/guild?player=" + player, Profiles::tree).at("guild");
@@ -94,15 +98,15 @@ final class Profiles {
 
     /** O nome só enfeita: se a Mojang recusar o servidor, ele fica vazio e o Hypixel diz se o jogador existe. */
     private Named who(String id) throws Answer {
-        return names.get(id, () -> {
-            try {
-                return hypixel.byId(id, Profiles::named);
-            } catch (Answer refused) {
-                if (refused.status != Answer.BROKEN) throw refused;
-                System.out.println("Sem o nome: " + refused.getMessage());
-                return new Named(id, "");
-            }
-        });
+        Named without = nameless.peek(id);
+        if (without != null) return without;
+        try {
+            return names.get(id, () -> hypixel.byId(id, Profiles::named));
+        } catch (Answer refused) {
+            if (refused.status != Answer.BROKEN) throw refused;
+            System.out.println("Sem o nome: " + refused.getMessage());
+            return nameless.get(id, () -> new Named(id, ""));
+        }
     }
 
     private static Named named(java.io.Reader in) throws Answer {

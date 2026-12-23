@@ -251,6 +251,16 @@ class ServerTest {
         }
     }
 
+    @Test void mojangOutageDoesNotOpenTheKey() throws Exception {
+        refusing.addAll(List.of("/minecraft/", "/users/", "/session/"));
+        for (int i = 0; i < 5; i++) assertEquals(404, get("/v1/rank/" + "0".repeat(32)).status);
+        assertEquals(1, asked.stream().filter(p -> p.startsWith("/v2/")).count(), "só a pergunta que diz se o jogador existe");
+        assertEquals("", PlayerAccount.parse(get("/v1/account/" + Invented.PLAYER).json).name());
+        refusing.clear();
+        now.addAndGet(6 * 60_000);
+        assertEquals("Paiva", PlayerAccount.parse(get("/v1/account/" + Invented.PLAYER).json).name(), "o nome volta quando a Mojang volta");
+    }
+
     @Test void aBlockIsNotABadKey() throws Exception {
         status.set(403);
         assertEquals(503, get("/v1/account/Paiva").status);
