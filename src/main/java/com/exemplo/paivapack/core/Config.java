@@ -46,8 +46,8 @@ public final class Config {
     public boolean otherBosses = true;
 
     public boolean profileViewer = true;
-    /** O endereço do projeto que o Elite SkyBlock pede em cada busca de perfil. Vazio: a ligação fica desligada. */
-    public String profileProject = "";
+    /** O endereço do servidor de perfis. Vazio: usa o nosso. */
+    public String profileServer = "";
     public List<String> recentPlayers = new ArrayList<>();
     public boolean coflPrices = true;
     public boolean coflHistory = true;
@@ -65,6 +65,7 @@ public final class Config {
     public boolean dungeonMap = true;
     public boolean dungeonChests = true;
     public boolean partyFinder = true;
+    public boolean partyStats = true;
     public boolean experiments = true;
     public boolean sellHelp = true;
 
@@ -398,7 +399,7 @@ public final class Config {
     private void fill() {
         if (shortcuts == null) shortcuts = new ArrayList<>();
         shortcuts.removeIf(Objects::isNull);
-        if (profileProject == null) profileProject = "";
+        if (profileServer == null) profileServer = "";
         if (recentPlayers == null) recentPlayers = new ArrayList<>();
         recentPlayers.removeIf(Objects::isNull);
         for (Shortcut s : shortcuts) {

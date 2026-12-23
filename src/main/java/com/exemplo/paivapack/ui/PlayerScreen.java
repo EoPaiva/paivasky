@@ -3,30 +3,38 @@ package com.exemplo.paivapack.ui;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.Catalog;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.PlayerAccount;
 import com.exemplo.paivapack.core.PlayerBag;
+import com.exemplo.paivapack.core.PlayerCompare;
 import com.exemplo.paivapack.core.PlayerPages;
 import com.exemplo.paivapack.core.PlayerPages.Block;
 import com.exemplo.paivapack.core.PlayerPages.Line;
 import com.exemplo.paivapack.core.PlayerPages.Page;
+import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.Tree;
 import com.exemplo.paivapack.core.Words;
 import com.exemplo.paivapack.inventory.Figure;
 import com.exemplo.paivapack.inventory.ItemDrawer;
+import com.exemplo.paivapack.inventory.Market;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
 import com.exemplo.paivapack.player.PlayerSource;
+import com.exemplo.paivapack.player.PlayerSource.Extra;
 import com.exemplo.paivapack.player.PlayerSource.Lookup;
 import com.exemplo.paivapack.player.PlayerSource.State;
 import com.mojang.authlib.GameProfile;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.ToIntFunction;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -39,6 +47,9 @@ public final class PlayerScreen extends InkScreen {
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
     private static final int RECENT = 6;
     private static final float ROW = 31;
+    /** Segundos de espera antes de explicar a demora. */
+    private static final int SLOW = 6;
+    private static final int LOSER = 0x8A8A8A;
     private static Page page = Page.BASIC;
     private final Config config = PaivaPack.config();
     private final Map<Page, List<Block>> texts = new EnumMap<>(Page.class);
@@ -50,6 +61,11 @@ public final class PlayerScreen extends InkScreen {
     private PlayerBag worn;
     private PlayerBag stacked;
     private String bag = "";
+    private Prices prices;
+    private Catalog catalog;
+    private Lookup rival;
+    private List<PlayerCompare.Group> compared = List.of();
+    private Tree comparedTo;
 
     public PlayerScreen(String name) {
         super("PaivaSky", null);
@@ -69,6 +85,15 @@ public final class PlayerScreen extends InkScreen {
         stacked = null;
         bag = "";
         shown = null;
+        comparedTo = null;
+        enter();
+    }
+
+    private void against(String name) {
+        name = name.strip();
+        if (name.isEmpty()) return;
+        rival = PlayerSource.find(name);
+        comparedTo = null;
         enter();
     }
 
@@ -93,9 +118,17 @@ public final class PlayerScreen extends InkScreen {
         ink.fade(1);
         ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
         boolean ready = lookup.state() == State.READY;
-        if (ready && (shown != lookup.member() || english != Words.english())) {
+        if (ready) {
+            lookup.want(Extra.RANK);
+            if (page == Page.GARDEN) lookup.want(Extra.GARDEN);
+            if (page == Page.MUSEUM || page == Page.IMPROVE) lookup.want(Extra.MUSEUM);
+        }
+        if (ready && (shown != lookup.member() || english != Words.english() || prices != Market.prices() || catalog != ItemDrawer.catalog())) {
             shown = lookup.member();
             english = Words.english();
+            prices = Market.prices();
+            catalog = ItemDrawer.catalog();
+            comparedTo = null;
             texts.clear();
             remember();
         }
@@ -115,7 +148,8 @@ public final class PlayerScreen extends InkScreen {
         title(big, page.label(), content, base, Colors.WHITE);
         float listTop = base + (tall ? 44 : 22) * s;
         float right = w - margin;
-        if (page == Page.INVENTORY) bags(content, listTop, right - content, bottom);
+        if (page == Page.COMPARE) compare(content, listTop, right - content, bottom);
+        else if (page == Page.INVENTORY) bags(content, listTop, right - content, bottom);
         else blocks(content, listTop, right - content, bottom);
     }
 
@@ -147,7 +181,8 @@ public final class PlayerScreen extends InkScreen {
             }
         }
         float field = below - 30 * s;
-        field("find", "", t("Nome do jogador", "Player name"), x, field, width, 16, this::look);
+        // Só existe um campo por tela; ao escolher com quem comparar, ele fica junto da página
+        if (!ready || page != Page.COMPARE || rival != null) field("find", "", t("Nome do jogador", "Player name"), x, field, width, 16, this::look);
         below = field - 16 * s;
         if (ready) below = saves(x, below, width);
         float room = below - (base + 40 * s);
@@ -186,9 +221,9 @@ public final class PlayerScreen extends InkScreen {
         if (figure == null) {
             GameProfile profile = minecraft.player.getGameProfile();
             figure = new Figure(minecraft.level, profile, -7100);
-            if (!lookup.sample) {
+            UUID id = lookup.sample ? null : lookup.account().uuid();
+            if (id != null) {
                 Figure mine = figure;
-                UUID id = UUID.fromString(lookup.account().id().replaceFirst("^(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})$", "$1-$2-$3-$4-$5"));
                 minecraft.playerSkinRenderCache().lookup(ResolvableProfile.createUnresolved(id)).thenAccept(found -> found.ifPresent(f -> mine.skin = f.playerSkin()));
             }
         }
@@ -216,29 +251,42 @@ public final class PlayerScreen extends InkScreen {
         enter();
     }
 
+    private interface Painter<T> { void paint(T one, float x, float y, float width, float in); }
+
     private void blocks(float x, float top, float width, float bottom) {
-        List<Block> all = texts.computeIfAbsent(page, p -> PlayerPages.of(p, lookup.member(), cookie()));
+        List<Block> all = texts.computeIfAbsent(page, p -> PlayerPages.of(p, lookup.member(), prices, catalog));
         if (all.isEmpty()) {
             furthest = 0;
-            empty(x, top, lookup.member().yes("api.skills") || lookup.member().yes("api.collections")
-                    ? t("Este perfil não tem nada aqui.", "This profile has nothing here.")
-                    : t("O jogador deixou estes dados fechados nas opções do SkyBlock.", "The player keeps this data hidden in the SkyBlock settings."));
+            empty(x, top, nothing());
             return;
         }
+        columns(all, b -> b.lines().size(), (b, bx, y, column, in) -> block(b, bx, y, column, in, top, bottom), x, top, width, bottom);
+    }
+
+    private String nothing() {
+        Tree m = lookup.member();
+        if (page == Page.WEALTH && prices == null) return t("Buscando os preços", "Fetching the prices");
+        if (page == Page.GARDEN && !m.at("garden").exists() || page == Page.MUSEUM && !m.at("museum").exists()) return t("Buscando", "Fetching");
+        return m.yes("api.skills") || m.yes("api.collections") ? t("Este perfil não tem nada aqui.", "This profile has nothing here.")
+                : t("O jogador deixou estes dados fechados nas opções do SkyBlock.", "The player keeps this data hidden in the SkyBlock settings.");
+    }
+
+    /** Põe cada grupo na coluna mais curta. @param lines quantas linhas o grupo tem, sem o título */
+    private <T> void columns(List<T> all, ToIntFunction<T> lines, Painter<T> painter, float x, float top, float width, float bottom) {
         float gap = 56 * s;
         int columns = Math.clamp((int) ((width + gap) / (290 * s + gap)), 1, 3);
         float column = (width - gap * (columns - 1)) / columns;
         float[] at = new float[columns];
         window(top, bottom);
         int order = 0;
-        for (Block b : all) {
+        for (T b : all) {
             int c = 0;
             for (int i = 1; i < columns; i++) if (at[i] < at[c] - 1) c = i;
-            float bx = x + c * (column + gap);
+            int size = lines.applyAsInt(b);
             float in = arrive(order);
             float y = top + at[c] - scroll + (1 - in) * 14 * s;
-            if (y < bottom && y + (b.lines().size() + 2) * ROW * s > top) block(b, bx, y, column, in, top, bottom);
-            at[c] += (b.lines().size() * ROW + 64) * s;
+            if (y < bottom && y + (size + 2) * ROW * s > top) painter.paint(b, x + c * (column + gap), y, column, in);
+            at[c] += (size * ROW + 64) * s;
             order++;
         }
         noWindow();
@@ -247,6 +295,77 @@ public final class PlayerScreen extends InkScreen {
         for (float end : at) content = Math.max(content, end);
         furthest = Math.max(0, content - (bottom - top));
         rail(x + width + 26 * s, top, bottom, content);
+    }
+
+    private void compare(float x, float top, float width, float bottom) {
+        if (rival == null || rival.state() != State.READY) {
+            furthest = 0;
+            choose(x, top, width);
+            return;
+        }
+        if (comparedTo != rival.member()) {
+            comparedTo = rival.member();
+            compared = PlayerCompare.of(lookup.member(), rival.member(), prices);
+        }
+        String other = t("Trocar", "Change");
+        pill("rival:change", other, x, top, pillWidth(other), 32 * s, false, () -> {
+            rival = null;
+            enter();
+        });
+        float list = top + 58 * s;
+        columns(compared, g -> g.rows().size(), (g, bx, y, column, in) -> {
+            ink.fade(in);
+            Type small = Style.DETAIL.at(s);
+            float cell = Math.min(92 * s, column * 0.27F);
+            Type head = Style.ROW.at(s);
+            ink.text(head, head.fit(g.title(), column - cell * 2 - 8 * s), bx, y + 18 * s, 0xFFFFFFFF);
+            right(small, small.fit(lookup.account().name(), cell - 10 * s), bx + column - cell, y + 18 * s, 0xBDBDBD);
+            right(small, small.fit(rival.account().name(), cell - 10 * s), bx + column, y + 18 * s, 0xBDBDBD);
+            float at = y + 34 * s;
+            Type label = Style.BODY.at(s);
+            Type value = Style.VALUE.at(s);
+            for (PlayerCompare.Row r : g.rows()) {
+                boolean over = over(bx, at, column, ROW * s);
+                ink.text(label, label.fit(r.label(), column - cell * 2 - 8 * s), bx, at + 19 * s, Colors.argb(1, over ? Colors.WHITE : 0xA8A8A8));
+                right(value, r.left(), bx + column - cell, at + 19 * s, r.winner() < 0 ? PlayerPages.GOLD : r.winner() == 0 ? Colors.WHITE : LOSER);
+                right(value, r.right(), bx + column, at + 19 * s, r.winner() > 0 ? PlayerPages.GOLD : r.winner() == 0 ? Colors.WHITE : LOSER);
+                at += ROW * s;
+            }
+        }, x, list, width, bottom);
+    }
+
+    private void right(Type type, String text, float end, float base, int color) { ink.text(type, text, end - type.width(text), base, Colors.argb(1, color)); }
+
+    /** Com quem comparar: você, alguém do co-op, quem foi visto há pouco ou um nome escrito. */
+    private void choose(float x, float top, float width) {
+        if (rival != null) {
+            boolean waiting = rival.state() == State.LOADING;
+            empty(x, top, waiting ? t("Buscando ", "Fetching ") + rival.name : first(rival) + ": " + rival.name);
+            if (!waiting) {
+                String again = t("Escolher outro", "Choose another");
+                pill("rival:change", again, x, top + 46 * s, pillWidth(again), 32 * s, false, () -> rival = null);
+            }
+            return;
+        }
+        Set<String> names = new LinkedHashSet<>();
+        names.add(minecraft.getUser().getName());
+        names.addAll(lookup.save().members());
+        names.addAll(config.recentPlayers);
+        names.removeIf(n -> n.isEmpty() || n.equals(lookup.account().name()));
+        empty(x, top, t("Com quem?", "With whom?"));
+        float px = x;
+        float py = top + 46 * s;
+        for (String n : names) {
+            String text = n.equals(minecraft.getUser().getName()) ? t("Você", "You") : n;
+            float pw = pillWidth(text);
+            if (px + pw > x + width) {
+                px = x;
+                py += 42 * s;
+            }
+            pill("rival:" + n, text, px, py, pw, 32 * s, false, () -> against(n));
+            px += pw + 10 * s;
+        }
+        field("rival", "", t("Ou escreva um nome", "Or type a name"), x, py + 56 * s, Math.min(width, 300 * s), 16, this::against);
     }
 
     private void block(Block b, float x, float y, float width, float in, float top, float bottom) {
@@ -284,7 +403,7 @@ public final class PlayerScreen extends InkScreen {
         float py = top;
         for (Tree i : all) {
             String id = i.text("id");
-            String name = PlayerBag.title(id, i.text("name"));
+            String name = PlayerBag.title(id);
             float pw = pillWidth(name);
             if (px + pw > x + width) {
                 px = x;
@@ -337,34 +456,31 @@ public final class PlayerScreen extends InkScreen {
 
     private void empty(float x, float y, String text) { ink.text(Style.ROW.at(s), text, x, y + 22 * s, Colors.argb(1, Colors.DIM)); }
 
-    private double cookie() { return ItemDrawer.price("BOOSTER_COOKIE"); }
+    private static String first(Lookup l) {
+        return switch (l.state()) {
+            case LOADING -> t("Buscando o perfil", "Fetching the profile");
+            case OFF -> t("Falta ligar o servidor", "The server is off");
+            case NOT_FOUND -> t("Jogador não encontrado", "Player not found");
+            case NO_SAVE -> t("Sem SkyBlock", "No SkyBlock");
+            case BUSY -> t("Muitas buscas", "Too many lookups");
+            case CLOSED -> t("Chave vencida", "Key expired");
+            default -> t("O perfil não veio", "The profile did not arrive");
+        };
+    }
 
     private void message(float x, boolean tall) {
-        String first;
-        String second = "";
-        switch (lookup.state()) {
-            case LOADING -> first = t("Buscando o perfil", "Fetching the profile");
-            case OFF -> {
-                first = t("Falta ligar a fonte", "The source is off");
-                second = t("Os perfis vêm do Elite SkyBlock, que pede autorização antes do uso em um mod.", "Profiles come from Elite SkyBlock, which asks for permission before a mod uses it.");
-            }
-            case NOT_FOUND -> {
-                first = t("Jogador não encontrado", "Player not found");
-                second = t("Confira o nome e tente de novo no campo à esquerda.", "Check the name and try again in the field on the left.");
-            }
-            case NO_SAVE -> {
-                first = t("Sem SkyBlock", "No SkyBlock");
-                second = t("Este jogador ainda não tem um perfil no SkyBlock.", "This player has no SkyBlock profile yet.");
-            }
-            case BUSY -> {
-                first = t("Muitas buscas", "Too many lookups");
-                second = t("A fonte pediu uma pausa. Tente de novo em um minuto.", "The source asked for a pause. Try again in a minute.");
-            }
-            default -> {
-                first = t("O perfil não veio", "The profile did not arrive");
-                second = t("A fonte não respondeu. Tente de novo daqui a pouco.", "The source did not answer. Try again in a moment.");
-            }
-        }
+        String first = first(lookup);
+        String second = switch (lookup.state()) {
+            case LOADING -> lookup.waiting() < SLOW ? "" : t("O servidor dorme quando ninguém usa. A primeira busca pode levar um minuto.",
+                    "The server sleeps when nobody uses it. The first lookup can take a minute.");
+            case OFF -> t("Nosso servidor de perfis ainda não foi publicado. Veja como a tela fica com um jogador inventado.",
+                    "Our profile server is not published yet. See how the screen looks with an invented player.");
+            case NOT_FOUND -> t("Confira o nome e tente de novo no campo à esquerda.", "Check the name and try again in the field on the left.");
+            case NO_SAVE -> t("Este jogador ainda não tem um perfil no SkyBlock.", "This player has no SkyBlock profile yet.");
+            case BUSY -> t("O servidor pediu uma pausa. Tente de novo em um minuto.", "The server asked for a pause. Try again in a minute.");
+            case CLOSED -> t("O Hypixel recusou a chave do servidor. Quem cuida dele precisa colocar uma nova.", "Hypixel refused the server's key. Whoever runs it needs to set a new one.");
+            default -> t("O servidor não respondeu. Tente de novo daqui a pouco.", "The server did not answer. Try again in a moment.");
+        };
         float y = h * 0.46F;
         title(tall ? Style.TITLE : Style.TITLE_SMALL, first, x, y, Colors.WHITE);
         Type body = Style.ROW.at(s);
@@ -379,9 +495,9 @@ public final class PlayerScreen extends InkScreen {
 
     private void credit(float x, float y) {
         Type small = Style.LABEL.at(s);
-        String text = lookup.sample ? t("Jogador inventado, só para mostrar a tela", "Invented player, only to show the screen") : t("Dados: ", "Data: ") + "eliteskyblock.com";
-        boolean over = !lookup.sample && spot("credit", x - 4 * s, y - 18 * s, small.width(text) + 8 * s, 26 * s, () -> link(PlayerSource.CREDIT));
-        ink.text(small, text, x, y, Colors.argb(1, over ? Colors.WHITE : 0x7C7C7C));
+        String text = lookup.sample ? t("Jogador inventado, só para mostrar a tela", "Invented player, only to show the screen")
+                : t("Dados da API do Hypixel. Sem ligação com o Hypixel.", "Data from the Hypixel API. Not affiliated with Hypixel.");
+        ink.text(small, text, x, y, Colors.argb(1, 0x7C7C7C));
     }
 
     @Override

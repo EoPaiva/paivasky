@@ -16,6 +16,13 @@ import org.junit.jupiter.api.Test;
 class PlayerPagesTest {
     private static Tree all;
     private static Tree member;
+    private static final Prices PRICES = Prices.parse("""
+            {"products":{"ENCHANTED_DIAMOND":{"quick_status":{"sellPrice":1000,"buyPrice":1500}},"RECOMBOBULATOR_3000":{"quick_status":{"sellPrice":5000000,"buyPrice":6000000}},
+             "HOT_POTATO_BOOK":{"quick_status":{"sellPrice":50000,"buyPrice":60000}},"FUMING_POTATO_BOOK":{"quick_status":{"sellPrice":1000000,"buyPrice":1200000}},
+             "ESSENCE_WITHER":{"quick_status":{"sellPrice":2000,"buyPrice":3000}},"BOOSTER_COOKIE":{"quick_status":{"sellPrice":9000000,"buyPrice":10000000}}}}""", """
+            {"HYPERION":500000000,"DIAMOND_NECRON_HEAD":70000000,"PET-GOLDEN_DRAGON-LEGENDARY":100000000,"PET-GOLDEN_DRAGON-LEGENDARY-100":300000000,"PET-GOLDEN_DRAGON-LEGENDARY-200":900000000,
+             "PET-SCATHA-LEGENDARY":10000000,"PET-SCATHA-LEGENDARY-100":110000000,"MELON_HELMET":1000,"MELON_CHESTPLATE":2000,"MELON_LEGGINGS":3000,"MELON_BOOTS":4000,"GIANTS_SWORD":200000000,
+             "TARANTULA_RING":7,"RAT_TALISMAN":80000,"BAT_ARTIFACT":900000}""");
 
     @BeforeAll static void read() throws IOException {
         Words.use("en", "");
@@ -28,7 +35,7 @@ class PlayerPagesTest {
     @AfterAll static void portugueseAgain() { Words.use("pt", ""); }
 
     private static Line line(Page page, String label) {
-        for (Block b : PlayerPages.of(page, member, 0)) for (Line l : b.lines()) if (l.label().equals(label)) return l;
+        for (Block b : PlayerPages.of(page, member, PRICES, null)) for (Line l : b.lines()) if (l.label().equals(label)) return l;
         return fail("falta a linha " + label + " em " + page);
     }
 
@@ -43,7 +50,6 @@ class PlayerPagesTest {
 
     @Test void overview() {
         assertEquals("317", line(Page.BASIC, "SkyBlock level").value());
-        assertEquals("8.7B", line(Page.BASIC, "Net worth").value());
         assertEquals("[200] Golden Dragon", line(Page.BASIC, "Active pet").value());
         assertEquals(1, line(Page.BASIC, "Mining").part());
         assertEquals(PlayerPages.GOLD, line(Page.BASIC, "Mining").color());
@@ -70,13 +76,13 @@ class PlayerPagesTest {
         assertEquals("240/266", line(Page.EXTRA, "Fairy Souls").value());
         assertEquals("7.1k", line(Page.SACKS, "Enchanted Ender Pearl").value());
         assertEquals("812", line(Page.FORAGING, "Fig").value());
-        assertEquals("200", PlayerPages.of(Page.PETS, member, 0).getFirst().lines().getFirst().value()); // o pet em uso vem primeiro
+        assertEquals("200", PlayerPages.of(Page.PETS, member, null, null).getFirst().lines().getFirst().value()); // o pet em uso vem primeiro
         assertTrue(line(Page.PETS, "Black Cat").tip().contains("Holds: Lucky Clover"));
         assertEquals("88.1k", line(Page.BESTIARY, "Ghost").value());
     }
 
     @Test void emptyProfileDoesNotBreak() {
-        for (Page p : Page.values()) assertNotNull(PlayerPages.of(p, Tree.parse("{}"), 0), p.name());
+        for (Page p : Page.values()) assertNotNull(PlayerPages.of(p, Tree.parse("{}"), PRICES, null), p.name());
         assertEquals(0, PlayerPages.weight(Tree.NOTHING));
     }
 
@@ -86,8 +92,10 @@ class PlayerPagesTest {
         assertEquals(36, bag.size());
         assertEquals("HYPERION", bag.things().get(0).id());
         assertEquals(64, bag.things().get(9).count());
-        assertEquals("Ender Chest", PlayerBag.title("enderChest", ""));
+        assertEquals("Ender Chest", PlayerBag.title("ender_chest"));
+        assertEquals("Backpack 3", PlayerBag.title("backpack_3"));
         assertEquals(List.of(), List.copyOf(PlayerBag.parse(Tree.parse("{}")).things().keySet()));
+        assertEquals(1008, PlayerBag.parse(Tree.parse("{\"slotCount\":9000000000,\"items\":{\"999\":{\"id\":1}}}")).size());
     }
 
     @Test void names() {
@@ -95,5 +103,103 @@ class PlayerPagesTest {
         assertEquals("Nether Wart", ItemNames.of("NETHER_STALK"));
         assertEquals("0:09", PlayerPages.clock(9_000));
         assertEquals("-2k", PlayerPages.count(-2000));
+    }
+
+    @Test void wealth() {
+        assertNull(Wealth.of(member, null));
+        assertNull(Wealth.of(Tree.parse("{}"), PRICES));
+        Wealth w = Wealth.of(member, PRICES);
+        assertEquals(18_452_310 + 642_000_000 + 50_000_000, w.coins());
+        assertEquals(70_000_000, w.bound(), "o que está preso ao jogador fica separado");
+        Wealth.Thing sword = w.things().stream().filter(t -> t.name().startsWith("Heroic Hyperion")).findFirst().orElseThrow();
+        assertEquals(500_000_000 + 6_000_000 + 600_000 + 6_000_000, sword.coins());
+        assertEquals(900_000_000, w.things().getFirst().coins(), "o dragão no nível 200");
+        assertEquals("pets", w.places().keySet().iterator().next());
+        // O que é empilhado vale o preço de venda, no inventário e nos sacos
+        assertEquals(64_000, w.things().stream().filter(t -> t.name().equals("Enchanted Diamond x64")).findFirst().orElseThrow().coins());
+        assertEquals(4_210_000, w.places().get("sacks"), 1e-6);
+        assertEquals(PlayerPages.count(w.all()), line(Page.BASIC, "Net worth").value());
+        assertTrue(line(Page.BASIC, "Net worth").tip().stream().anyMatch(l -> l.contains("Booster Cookies")));
+        assertEquals(PlayerPages.count(w.all()), line(Page.WEALTH, "Total").value());
+    }
+
+    @Test void onlyTheFirstBookOfAGrowingEnchantCostsMoney() {
+        Prices books = Prices.parse("{\"products\":{\"ENCHANTMENT_CHAMPION_1\":{\"quick_status\":{\"sellPrice\":4000000,\"buyPrice\":5000000}},\"ENCHANTMENT_SHARPNESS_5\":{\"quick_status\":{\"sellPrice\":9,\"buyPrice\":10}}}}", "{}");
+        assertEquals(5_000_000 + 40, ItemValue.sum(ItemValue.parts("ESPADA", n -> 0, java.util.Map.of("champion", 10, "sharpness", 7), List.of(), books)));
+        assertEquals(0, ItemValue.sum(ItemValue.parts("ESPADA", n -> 0, java.util.Map.of("sharpness", 100), List.of(), books)), "um item de administrador não vale trilhões");
+    }
+
+    @Test void cosmeticsStayOutOfTheTotal() {
+        Prices prices = Prices.parse("{\"products\":{}}", "{\"PET-ROCK-LEGENDARY\":20,\"PET_SKIN_ROCK_LAUGH\":9000,\"PET_SKIN_SHEEP\":500,\"HEGEMONY_ARTIFACT\":7}");
+        Wealth w = Wealth.of(Tree.parse("{\"pets\":[{\"type\":\"ROCK\",\"price\":\"PET-ROCK-LEGENDARY\",\"level\":1,\"skin\":\"ROCK_LAUGH\"}],\"goods\":[{\"p\":\"inventory\",\"k\":\"PET_SKIN_SHEEP\",\"n\":2,\"z\":true},"
+                + "{\"p\":\"accessories\",\"k\":\"HEGEMONY_ARTIFACT\",\"t\":\"§f§k\u269a §6Hegemony Artifact\"}]}"), prices);
+        assertEquals(27, w.all());
+        assertEquals(10_000, w.looks());
+        assertEquals("Hegemony Artifact", w.things().getLast().name());
+    }
+
+    @Test void petPricesFollowTheLevel() {
+        String key = "PET-GOLDEN_DRAGON-LEGENDARY";
+        assertEquals(100_000_000, Wealth.pet(key, 0, 25e6, 1, PRICES));
+        assertEquals(200_000_000, Wealth.pet(key, 12.5e6, 25e6, 80, PRICES));
+        assertEquals(300_000_000, Wealth.pet(key, 25e6, 25e6, 100, PRICES));
+        assertEquals(110_000_000, Wealth.pet("PET-SCATHA-LEGENDARY", 90e6, 25e6, 100, PRICES));
+        assertEquals(0, Wealth.pet("PET-NADA-COMMON", 90e6, 25e6, 100, PRICES));
+    }
+
+    @Test void whatToImprove() throws IOException {
+        Catalog catalog = Catalog.parse(new java.io.StringReader("""
+            {"items":[{"id":"TARANTULA_RING","name":"Tarantula Ring","tier":"LEGENDARY","category":"ACCESSORY"},{"id":"SPEED_ARTIFACT","name":"Speed Artifact","tier":"RARE","category":"ACCESSORY"},
+             {"id":"RAT_TALISMAN","name":"Rat Talisman","tier":"RARE","category":"ACCESSORY"},{"id":"BAT_ARTIFACT","name":"Bat Artifact","tier":"EPIC","category":"ACCESSORY"}]}"""));
+        List<Block> all = Improve.of(member, PRICES, catalog);
+        assertEquals(List.of("Rat Talisman", "Bat Artifact"), all.getFirst().lines().stream().map(Line::label).toList());
+        assertEquals("80k", all.getFirst().lines().getFirst().value());
+        List<Line> worn = all.get(1).lines();
+        // O peitoral tem 6 dos 10 livros e a cabeça, nenhum
+        assertEquals(new Line("14x Hot Potato Book", "840k", -1, PlayerPages.WHITE, List.of("Ancient Storm's Chestplate: 240k", "Diamond Necron Head: 600k")), worn.getFirst());
+        assertEquals(java.util.Set.of("14x Hot Potato Book", "15x Fuming Potato Book", "3x Recombobulator 3000"), worn.stream().map(Line::label).collect(java.util.stream.Collectors.toSet()));
+        assertTrue(worn.stream().anyMatch(l -> l.tip().contains("Molten Necklace: 6M")), "no equipamento só cabe o Recombobulator");
+        // Só o artefato ainda não foi recombobulado: de RARE para EPIC são 4 pontos
+        assertEquals("1 accessory, +4 MP", all.get(2).lines().getFirst().label());
+        List<Line> gifts = Improve.donations(member, PRICES, catalog, 9);
+        assertEquals("Melon, 4 pieces", gifts.getFirst().label());
+        assertEquals("10k", gifts.getFirst().value(), "o conjunto soma as quatro peças");
+        assertEquals(2, gifts.size(), "sem preço, fica de fora");
+        assertEquals("400/647", line(Page.MUSEUM, "Donated").value());
+        assertTrue(Improve.of(member, null, catalog).stream().allMatch(b -> b.title().startsWith("Close")));
+    }
+
+    @Test void sideBySide() {
+        Tree other = Tree.parse("{\"skyblockXp\":40000,\"stats\":{\"skills\":{\"levels\":{\"mining\":{\"level\":60}}},\"dungeons\":{\"catacombsLevel\":10}}}");
+        List<PlayerCompare.Group> all = PlayerCompare.of(member, other, PRICES);
+        PlayerCompare.Row level = all.getFirst().rows().getFirst();
+        assertEquals(new PlayerCompare.Row("SkyBlock level", "317", "400", 1), level);
+        List<PlayerCompare.Row> rows = all.stream().flatMap(g -> g.rows().stream()).toList();
+        assertEquals(0, rows.stream().filter(r -> r.label().equals("Mining")).findFirst().orElseThrow().winner());
+        assertEquals(-1, rows.stream().filter(r -> r.label().equals("Catacombs")).findFirst().orElseThrow().winner());
+        assertTrue(PlayerCompare.of(Tree.NOTHING, Tree.NOTHING, null).isEmpty());
+    }
+
+    @Test void whoJoinedTheParty() {
+        PartyMember who = PartyMember.joined("Party Finder > Fulano joined the dungeon group! (Mage Level 42)");
+        assertEquals(new PartyMember("Fulano", "Mage"), who);
+        assertEquals("Cata 44, Mage 45, 21.4k secrets, 1412 MP, Hyperion, Terminator", who.line(member));
+        PartyMember kuudra = PartyMember.joined("Party Finder > Fulano joined the group! (Combat Level 50)");
+        assertEquals("", kuudra.role());
+        assertTrue(kuudra.line(member).startsWith("Combat 57, Kuudra 335"));
+        assertEquals("no dungeons, inventory hidden", who.line(Tree.parse("{}")));
+        assertNull(PartyMember.joined("Party > Fulano: Party Finder > X joined the dungeon group! (Mage Level 42)"));
+    }
+
+    @Test void theRankComesLater() {
+        PlayerAccount plain = PlayerAccount.parse(Tree.parse("{\"id\":\"a\",\"name\":\"Fulano\",\"profiles\":[]}"));
+        assertEquals("", plain.rank());
+        assertNull(plain.uuid(), "um código estranho não pode derrubar a tela");
+        assertEquals("069a79f4-44e9-4726-a5be-fca90e38aaf5", PlayerAccount.parse(Tree.parse("{\"id\":\"069a79f444e94726a5befca90e38aaf5\"}")).uuid().toString());
+        PlayerAccount full = plain.with(Tree.parse("{\"newPackageRank\":\"VIP_PLUS\",\"guildMember\":{\"guild\":{\"name\":\"G\"}}}"));
+        assertEquals("Fulano VIP+ G", full.name() + " " + full.rank() + full.plus() + " " + full.guild());
+        Tree m = Tree.parse("{\"a\":1}");
+        assertEquals(2, m.with("b", Tree.parse("2")).whole("b"));
+        assertFalse(m.at("b").exists(), "o original não muda");
     }
 }

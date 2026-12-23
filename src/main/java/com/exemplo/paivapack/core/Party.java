@@ -28,6 +28,8 @@ public record Party(int members, boolean open, List<String> missing) {
         return new Party(members, open, missing);
     }
 
+    static boolean isClass(String name) { return CLASSES.contains(name); }
+
     /** A classe de cada jogador da corrida, pela lista do Tab. */
     public static Map<String, String> classes(List<String> tab) {
         Map<String, String> all = new HashMap<>();

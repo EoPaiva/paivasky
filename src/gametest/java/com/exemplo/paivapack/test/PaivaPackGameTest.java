@@ -174,6 +174,10 @@ public class PaivaPackGameTest implements FabricClientGameTest {
                 brand("Hypixel BungeeCord (teste)");
                 viewer();
             }
+            if (part.contains("2")) {
+                brand("Hypixel BungeeCord (teste)");
+                realPlayers();
+            }
             if (part.contains("T")) {
                 brand("Hypixel BungeeCord (teste)");
                 itemPages();
@@ -2851,6 +2855,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         command("/pv Fulano");
         check(is(mc -> mc.gui.screen() instanceof PlayerScreen p && p.lookup().state() == PlayerSource.State.OFF), "a fonte devia vir desligada");
         look("perfil-desligado");
+        ctx.runOnClient(mc -> Market.set(Prices.parse(resource("precos_bazar.json"), resource("precos_leilao.json"))));
         tap("sample");
         check(is(mc -> ((PlayerScreen) mc.gui.screen()).lookup().state() == PlayerSource.State.READY), "o exemplo não abriu");
         for (PlayerPages.Page p : PlayerPages.Page.values()) {
@@ -2858,11 +2863,110 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             look("perfil-" + p.name().toLowerCase(java.util.Locale.ROOT));
         }
         tap("page:INVENTORY");
-        tap("bag:enderChest");
+        tap("bag:ender_chest");
         settle(400);
         esc();
         check(is(mc -> mc.gui.screen() == null), "esc não fechou o perfil");
+        served();
         ok("visualizador de perfil");
+    }
+
+    /** O caminho inteiro por HTTP, com um servidor de mentira que conhece dois jogadores. */
+    private void served() {
+        String member = ctx.computeOnClient(mc -> {
+            try (var in = PlayerSource.class.getResourceAsStream("/assets/paivapack/dados/perfil_exemplo.json")) {
+                return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        });
+        com.google.gson.JsonObject sample = com.google.gson.JsonParser.parseString(member).getAsJsonObject().getAsJsonObject("member");
+        List<String> paths = new CopyOnWriteArrayList<>();
+        try {
+            var server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+            server.createContext("/", e -> {
+                String path = e.getRequestURI().getPath();
+                paths.add(path + (e.getRequestHeaders().getFirst("User-Agent").startsWith("PaivaSkyPack/") ? "" : " sem nome"));
+                String name = path.substring(path.lastIndexOf('/') + 1);
+                int status = name.equals("Ninguem") ? 404 : name.equals("Vencida") ? 503 : 200;
+                byte[] out = (status != 200 ? "{\"message\":\"nada\"}" : path.startsWith("/v1/account/")
+                        ? "{\"id\":\"id" + name + "\",\"name\":\"" + name + "\",\"profiles\":[{\"profileId\":\"p1\",\"profileName\":\"Mango\",\"selected\":true,\"members\":[{\"active\":true,\"username\":\"Colega\"}]}]}"
+                        : path.startsWith("/v1/rank/") ? "{\"newPackageRank\":\"MVP_PLUS\",\"secrets\":12345,\"guildMember\":{\"guild\":{\"name\":\"Guilda\"}}}"
+                        : path.endsWith("/garden") || path.endsWith("/museum") ? sample.get(name).toString() : sample.toString()).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                e.sendResponseHeaders(status, out.length);
+                e.getResponseBody().write(out);
+                e.close();
+            });
+            server.start();
+            ctx.runOnClient(mc -> PaivaPack.config().profileServer = "http://127.0.0.1:" + server.getAddress().getPort());
+            command("/pv Amigo");
+            ready("Amigo");
+            tap("page:COMPARE");
+            look("perfil-com-quem");
+            tap("rival:Colega");
+            settle(500);
+            look("perfil-comparar-dois");
+            esc();
+            command("/pv Ninguem");
+            settle(500);
+            look("perfil-nao-achou");
+            esc();
+            command("/pv Vencida");
+            settle(500);
+            look("perfil-chave");
+            check(is(mc -> ((PlayerScreen) mc.gui.screen()).lookup().state() == PlayerSource.State.CLOSED), "a chave vencida devia ter aviso próprio");
+            esc();
+            board("Hub");
+            ctx.waitTicks(20);
+            tell("Party Finder > Novato joined the dungeon group! (Mage Level 42)");
+            settle(800);
+            ctx.takeScreenshot("entrou-no-grupo");
+            check(paths.contains("/v1/account/Novato"), "não buscou quem entrou: " + paths);
+            check(paths.contains("/v1/rank/idAmigo") && paths.stream().noneMatch(x -> x.contains("sem nome")), "pedidos: " + paths);
+            check(paths.stream().noneMatch(x -> x.startsWith("/v1/rank/idNovato") || x.contains("/museum")), "pediu o que ninguém ia ver: " + paths);
+            check(paths.stream().distinct().count() == paths.size(), "perguntou duas vezes: " + paths);
+            server.stop(0);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private void ready(String name) {
+        for (int i = 0; i < 60 && !is(mc -> ((PlayerScreen) mc.gui.screen()).lookup().state() == PlayerSource.State.READY); i++) settle(250);
+        check(is(mc -> ((PlayerScreen) mc.gui.screen()).lookup().state() == PlayerSource.State.READY), "o perfil não chegou: " + name + " "
+                + ctx.computeOnClient(mc -> ((PlayerScreen) mc.gui.screen()).lookup().state().name()));
+        settle(1200);
+    }
+
+    /** Parte 2, só à mão: -Pservidor=http://127.0.0.1:8099 -Pjogadores=um,outro, com preços e jogadores de verdade. */
+    private void realPlayers() {
+        ctx.runOnClient(mc -> PaivaPack.config().profileServer = System.getProperty("paivapack.servidor"));
+        String[] names = System.getProperty("paivapack.jogadores").split(",");
+        ctx.runOnClient(mc -> {
+            ItemDrawer.set(null); // a lista inteira, não a do teste
+            ItemDrawer.catalog();
+            Market.prices();
+        });
+        settle(6000);
+        for (String name : names) {
+            command("/pv " + name);
+            ready(name);
+            for (PlayerPages.Page p : PlayerPages.Page.values()) {
+                String only = System.getProperty("paivapack.paginas", "");
+                if (p == PlayerPages.Page.COMPARE || !only.isEmpty() && !List.of(only.split(",")).contains(p.name())) continue;
+                tap("page:" + p.name());
+                settle(p == PlayerPages.Page.IMPROVE || p == PlayerPages.Page.GARDEN || p == PlayerPages.Page.INVENTORY ? 2500 : 200);
+                look("real-" + name + "-" + p.name().toLowerCase(java.util.Locale.ROOT));
+            }
+            tap("page:COMPARE");
+            if (!name.equals(names[0])) {
+                tap("rival:" + names[0]);
+                settle(1500);
+                look("real-comparar");
+            }
+            esc();
+        }
+        ok("jogadores de verdade");
     }
 
     /** Respostas de verdade do SkyCofl, gravadas; o que não foi gravado é recusado. */

@@ -13,6 +13,19 @@ repositories {
 
 configurations { testMods { transitive = false } }
 
+// O servidor de perfis (pasta servidor/) usa as contas do mod, mas não entra no .jar
+sourceSets {
+	servidor {
+		java.srcDirs = ['servidor/src']
+		compileClasspath += sourceSets.main.output
+		runtimeClasspath += sourceSets.main.output
+	}
+	test {
+		compileClasspath += sourceSets.servidor.output
+		runtimeClasspath += sourceSets.servidor.output
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
@@ -27,6 +40,8 @@ dependencies {
 	include "maven.modrinth:badoptimizations:3.0.2"
 
 	testMods fabricApi.module('fabric-client-gametest-api-v1', project.fabric_api_version)
+
+	servidorImplementation 'com.google.code.gson:gson:2.14.0'
 
 	testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -56,7 +71,7 @@ test {
 	}
 }
 
-// Teste dentro do jogo: ./gradlew jogoA até jogoQ. A parte R usa salas reais e precisa de -Pmapa=world.zip. A parte W mede o tempo por quadro. Usa o .jar final sozinho, como na pasta mods de um jogador.
+// Teste dentro do jogo: ./gradlew jogoA até jogoQ. A parte R usa salas reais e precisa de -Pmapa=world.zip. A parte W mede o tempo por quadro. A parte 2 abre perfis de verdade e precisa de -Pservidor=endereço e -Pjogadores=nomes; -Ppaginas=WEALTH,MUSEUM escolhe quais. Usa o .jar final sozinho, como na pasta mods de um jogador.
 fabricApi {
 	configureTests {
 		createSourceSet = true
@@ -72,14 +87,21 @@ def testJar = tasks.register('jogoJar', Jar) {
 	from sourceSets.gametest.output
 }
 
-['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '1'].each { part ->
+['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '1', '2'].each { part ->
 	tasks.register("jogo$part", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 		mods.from(tasks.named('jar'), testJar, configurations.testMods)
 		if (project.hasProperty('outroMod')) mods.from(project.property('outroMod').split(';'))
 		timeout = Duration.ofSeconds((project.findProperty('espera') ?: '240') as long) // a ferramenta de teste às vezes trava ao abrir o jogo
 		runDir = layout.buildDirectory.dir("jogo$part")
 		jvmArgs.addAll('-Djava.awt.headless=true', '-Dfabric.client.gametest', "-Dpaivapack.parte=$part",
-			"-Dpaivapack.mapa=${project.findProperty('mapa') ?: ''}")
+			"-Dpaivapack.mapa=${project.findProperty('mapa') ?: ''}",
+			"-Dpaivapack.servidor=${project.findProperty('servidor') ?: ''}", "-Dpaivapack.jogadores=${project.findProperty('jogadores') ?: ''}", "-Dpaivapack.paginas=${project.findProperty('paginas') ?: ''}")
 		doFirst { delete layout.buildDirectory.dir("jogo$part") }
 	}
+}
+
+// O servidor de perfis no próprio PC; a chave vem de ~/.paivasky/chave.txt
+tasks.register('servidor', JavaExec) {
+	classpath = sourceSets.servidor.runtimeClasspath
+	mainClass = 'com.exemplo.paivasky.servidor.Main'
 }

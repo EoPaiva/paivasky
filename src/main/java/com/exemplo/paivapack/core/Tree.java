@@ -27,6 +27,14 @@ public record Tree(JsonElement json) {
         return new Tree(now);
     }
 
+    /** Uma cópia rasa deste grupo com mais um pedaço. */
+    public Tree with(String name, Tree more) {
+        JsonObject all = new JsonObject();
+        if (json instanceof JsonObject o) o.entrySet().forEach(e -> all.add(e.getKey(), e.getValue()));
+        all.add(name, more.json);
+        return new Tree(all);
+    }
+
     public boolean exists() { return !json.isJsonNull(); }
 
     public double number(String path) {

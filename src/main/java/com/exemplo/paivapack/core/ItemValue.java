@@ -3,7 +3,9 @@ package com.exemplo.paivapack.core;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.ToIntFunction;
+import java.util.stream.Stream;
 
 /** Quanto custaria montar um item igual: ele limpo mais tudo o que foi posto nele. */
 public final class ItemValue {
@@ -17,7 +19,16 @@ public final class ItemValue {
             "tuned_transmission", "TRANSMISSION_TUNER", "wood_singularity", "WOOD_SINGULARITY", "stats_book", "BOOK_OF_STATS",
             "polarvoid", "POLARVOID_BOOK", "jalapeno_count", "JALAPENO_BOOK");
 
+    /** Encantamentos que sobem de nível com o uso: só o primeiro livro custa dinheiro. */
+    private static final Set<String> GROWN = Set.of("champion", "expertise", "compact", "cultivating", "hecatomb", "toxophilite", "absorb");
+    /** Nenhum encantamento que se consegue jogando passa daqui. */
+    private static final int HIGHEST = 10;
+    private static final List<String> NAMES = Stream.concat(COUNTED.keySet().stream(), Stream.of("hot_potato_count", "upgrade_level")).toList();
+
     private ItemValue() { }
+
+    /** Os números guardados no item que mudam o preço dele. */
+    public static List<String> counted() { return NAMES; }
 
     /**
      * @param base   o item limpo, na lista de preços
@@ -48,10 +59,11 @@ public final class ItemValue {
 
     /** Dois livros iguais viram um do nível seguinte, então o que falta à venda se monta com os de baixo. */
     private static double enchant(String name, int level, Prices prices) {
+        if (level > HIGHEST) return 0; // só em itens de administrador
         String key = "ENCHANTMENT_" + name.toUpperCase(java.util.Locale.ROOT) + "_";
-        for (int from = level; from >= 1; from--) {
+        for (int from = GROWN.contains(name) ? 1 : level; from >= 1; from--) {
             double price = prices.buy(key + from);
-            if (price > 0) return price * (1L << Math.min(level - from, 20));
+            if (price > 0) return GROWN.contains(name) ? price : price * (1L << (level - from));
         }
         return 0;
     }

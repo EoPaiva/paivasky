@@ -136,6 +136,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "dungeonMap", "Mapa da dungeon", "Dungeon map", "O mapa que você já carrega, no canto da tela.", "The map you already carry, in the corner.");
         add(c, "dungeonChests", "Lucro dos baús", "Chest profit", "Quanto vale cada baú, já sem o preço dele.", "What each chest is worth, minus its cost.");
         add(c, "partyFinder", "Procurar grupo", "Party finder", "Marca os grupos em que você pode entrar.", "Marks the parties you can join.");
+        add(c, "partyStats", "Quem entrou no grupo", "Who joined the party", "Catacombs, classe e itens de quem chegou pelo Party Finder.", "Catacombs, class and items of who came from Party Finder.");
         add(c, "dungeonMore", "Marcos e bênçãos", "Milestones and blessings", "O marco da run, as bênçãos e quantos terminais faltam.", "Your milestone, the blessings and terminals left.");
         add(c, "shadowAssassin", "Shadow Assassin", "Shadow Assassin", "Avisa quando a borda vermelha mostra que ele vai pular.", "Warns when the red border shows it is about to jump.");
         add(c, "springBoots", "Spring Boots", "Spring Boots", "Avisa quando estão carregadas para subir no chefe.", "Tells you when they are charged for the boss.");

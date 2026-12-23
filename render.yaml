@@ -1,0 +1,14 @@
+# O servidor de perfis no Render, no plano grátis. O passo a passo está em servidor/LEIA-ME.md.
+services:
+  - type: web
+    name: paivasky-perfis
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./servidor/Dockerfile
+    dockerContext: .
+    healthCheckPath: /saude
+    autoDeployTrigger: 'off' # só publica quando alguém manda
+    envVars:
+      - key: HYPIXEL_KEY
+        sync: false # o Render pede o valor na tela; ele nunca fica no projeto

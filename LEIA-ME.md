@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-1.4.0.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-1.5.0.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -34,7 +34,7 @@ As quatro primeiras mudam em Opções, Controles.
 |---|---|
 | `/itens` ou `/preco nome` | A lista de itens do SkyBlock, com preço e receita. |
 | `/guardado` | Ender Chest e mochilas em uma tela só, com busca. |
-| `/pv` | A tela do perfil. Ainda sem dados reais: veja abaixo. |
+| `/pv nome` | O perfil de um jogador. Falta publicar o servidor: veja abaixo. |
 | `/lembrar 10m pegar minions` | Um aviso daqui a dez minutos. |
 | `/mochila 3 Nome` | Dá nome a uma mochila. |
 
@@ -44,14 +44,24 @@ algo, ligue essa parte em `/tab`.
 
 **Editor de painéis:** ele mostra um grupo por vez (dungeon, mineração, pesca...), com os painéis gerais apagados ao fundo.
 
-**Perfil dos jogadores:** a tela está pronta, com as páginas do NEU antigo, mas mostra só um exemplo. Os perfis de verdade virão
-de um servidor nosso, ainda em construção. Enquanto ele não existir, o mod não busca o perfil de ninguém.
+**Perfil dos jogadores:** além das páginas do NEU antigo, a tela tem quatro novas:
+
+- **Patrimônio:** o que custaria comprar tudo de novo, por lugar e item a item. Skins e cosméticos ficam fora do total.
+- **O que melhorar:** acessórios que faltam, livros e Recombobulators que cabem na armadura, doações baratas ao museu e o que está quase no
+  próximo nível.
+- **Comparar:** dois jogadores lado a lado.
+- **Museu:** o que falta doar, do mais barato ao mais caro.
+
+Quando alguém entra pelo Party Finder, uma linha no chat, só para você, mostra Catacombs, classe, secrets, Magical Power e os itens principais.
+
+Os perfis vêm de um servidor nosso, que está pronto na pasta `servidor`, mas **ainda não foi publicado**. Até lá, a tela mostra um jogador
+inventado e o mod não busca o perfil de ninguém. O passo a passo está em `servidor/LEIA-ME.md`.
 
 **PC muito fraco:** no menu, abra Desempenho e use "Ligar tudo".
 
 ## Funções
 
-São 247, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
+São 248, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 ### Atalhos
 
@@ -140,6 +150,7 @@ São 247, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Mapa da dungeon | O mapa que você já carrega, no canto da tela. |
 | Lucro dos baús | Quanto vale cada baú, já sem o preço dele. |
 | Procurar grupo | Marca os grupos em que você pode entrar. |
+| Quem entrou no grupo | Catacombs, classe e itens de quem chegou pelo Party Finder. |
 | Marcos e bênçãos | O marco da run, as bênçãos e quantos terminais faltam. |
 | Shadow Assassin | Avisa quando a borda vermelha mostra que ele vai pular. |
 | Spring Boots | Avisa quando estão carregadas para subir no chefe. |
@@ -392,6 +403,9 @@ Para preços e a lista de itens, o mod busca listas públicas em `api.hypixel.ne
 mouse em cima dele, ele pergunta o histórico ao SkyCofl (`sky.coflnet.com`). Vai o código do item e, nos itens únicos, o número de identificação
 daquele item, para achar a última venda. O seu nome e o seu inventário não vão. Dá para desligar no menu, em Inventário.
 
+Quando o servidor de perfis estiver no ar, vai para ele o nome de quem você procurou no `/pv` ou de quem entrou no grupo. Nada fica gravado em
+disco. Para não buscar quem entra no grupo, desligue "Quem entrou no grupo".
+
 Se outro mod já tiver calculadora na placa ou rolagem de descrição, desligue uma das duas para não aparecer em dobro.
 
 ## O que ficou de fora, e por quê
@@ -402,7 +416,6 @@ Se outro mod já tiver calculadora na placa ou rolagem de descrição, desligue 
 | Refazer o grupo, entrar, confirmar denúncia ou renovar passe sozinho; comandos automáticos no chat do grupo | O jogo agiria sem você. |
 | Alinhamento do Dojo e pérolas da Matriarch com compensação de ping | Precisa mandar pacotes extras. |
 | Legion e Dolphin | Mede a distância de outros jogadores. |
-| Patrimônio de outros jogadores e dados do grupo | Exige uma chave da API do Hypixel. |
 | Relíquias da Spider's Den, Enigma Souls, rotas de corrida e percursos do Gunther | Não achei uma lista com licença que permita incluir. |
 | Ajudas que dependem do desenho exato das cabeças, como as pérolas da Matriarch e parte da caça | Mesmo motivo. |
 | Partículas, capas e armaduras especiais do SBE | Dependiam do servidor do SBE. |
@@ -419,7 +432,7 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 ## Licença e créditos
 
 O PaivaSky Pack usa a licença GPL-3.0 (arquivo `LICENSE`). Quem repassar o `.jar` precisa repassar também o código, que vai em
-`paivapack-1.4.0-sources.jar`.
+`paivapack-1.5.0-sources.jar`.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,
   wyannnnn, Itplays e FlameOfWar, com a lista de secrets de Quantizr. Convertidos para um arquivo menor.
@@ -430,7 +443,7 @@ O PaivaSky Pack usa a licença GPL-3.0 (arquivo `LICENSE`). Quem repassar o `.ja
   Arachne e do peso do dragão, e textos de slayer, Crimson Isle, Garden, Rift, menus e eventos.
 - **[NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) (LGPL-3.0):** páginas do visualizador de perfil e a fórmula do peso
   de Senither. **NotEnoughUpdates-REPO (MIT):** encantamentos, atributos, acessórios, custos do Heart of the Mountain, medidor de slayer e
-  lugares das Fairy Souls.
+  lugares das Fairy Souls, e as tabelas do servidor de perfis.
 - **[Riccio Fishing Utils](https://github.com/Ricciow/RiccioFishingUtils-Modern) (GPL-3.0) e feesh (Apache-2.0):** funções e textos de pesca.
 - **CritterMod (MIT):** lista de criaturas do Safari. **Divine-Golem (MIT) e GanKura (LGPL-3.0):** textos do End.
 - **[SkyCofl](https://sky.coflnet.com):** histórico de preços. **Hypixel:** bazar e lista de itens.

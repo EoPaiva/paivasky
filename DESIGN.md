@@ -80,6 +80,11 @@ As funções vieram da comparação com o SkyHanni, o Skyblocker, o NEU antigo, 
 o código ou os dados entraram com crédito; de licença fechada, só a ideia. Textos do wiki do Hypixel ficaram fora: a licença proíbe uso junto da
 GPL-3.0. O que ficou de fora está no LEIA-ME, com o motivo.
 
-**Perfil dos jogadores:** o mod nunca pede chave da API do Hypixel. A fonte escolhida é a Elite, que exige autorização para projetos públicos, um
-endereço do projeto em cada pedido e o crédito com link. Enquanto `profileProject` estiver vazio nas opções, nenhum pedido é feito e a tela mostra
-um exemplo.
+### Perfil dos jogadores (1.5.0)
+- O mod nunca pede chave da API do Hypixel: ela fica em um servidor nosso (`servidor/`), que devolve só o que a tela mostra. Sem endereço, nenhum
+  pedido é feito e a tela mostra um exemplo.
+- **Um pedido por vez, e só o que alguém vai ver:** rank, Garden e museu são buscados quando a página abre.
+- **O servidor diz o que existe e o mod faz a conta:** o patrimônio usa os preços que o mod já tem, sem outra fonte. Encantamentos que sobem com o
+  uso contam um livro só, e cosméticos ficam fora do total, porque o preço pedido por eles quase nunca vira venda.
+- **Limites:** por casa (em IPv6, o começo do endereço), por pessoa no gasto da chave e pelo que o Hypixel informa em cada resposta.
+- Diferença conhecida: o marco do bestiário pode sair até 3% abaixo do jogo, porque a lista de criaturas é de outro projeto e atrasa um pouco.
