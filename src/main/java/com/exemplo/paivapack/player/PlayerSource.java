@@ -97,8 +97,8 @@ public final class PlayerSource {
 
     public static final String SAMPLE = "exemplo";
     private static final Logger LOG = LoggerFactory.getLogger("PaivaPack");
-    /** Vazio até o servidor ser publicado: sem endereço, nenhum pedido sai e a tela mostra só o exemplo. */
-    private static final String ADDRESS = "";
+    /** O nosso servidor (pasta "servidor"). */
+    private static final String ADDRESS = "https://paivasky.vercel.app";
     /** O servidor desliga sem uso, e a primeira resposta depois disso demora mais. */
     private static final int PATIENCE = 90;
     private static final String AGENT = "PaivaSkyPack/" + FabricLoader.getInstance().getModContainer("paivapack").map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("0");
@@ -116,10 +116,11 @@ public final class PlayerSource {
 
     private PlayerSource() { }
 
-    /** O endereço posto nas opções vale mais; sem "https", só para testar no próprio PC. */
+    /** O endereço posto nas opções vale mais; sem "https", só para testar no próprio PC. Qualquer outro texto, como "off", desliga as buscas. */
     private static String address() {
         String own = PaivaPack.config().profileServer.strip().replaceFirst("/+$", "");
-        return own.startsWith("https://") || own.matches("http://(127\\.0\\.0\\.1|localhost):\\d+") ? own : ADDRESS;
+        if (own.isEmpty()) return ADDRESS;
+        return own.startsWith("https://") || own.matches("http://(127\\.0\\.0\\.1|localhost):\\d+") ? own : "";
     }
 
     public static boolean linked() { return !address().isEmpty(); }
@@ -186,7 +187,7 @@ public final class PlayerSource {
 
     private static Tree ask(String path) throws IOException, InterruptedException { return Tree.parse(Web.text(address() + path, AGENT, PATIENCE)); }
 
-    /** O jogador inventado que mostra como tudo fica antes de a ligação existir. */
+    /** O jogador inventado que mostra como tudo fica sem buscar ninguém. */
     private static void sample(Lookup l) {
         try (InputStream in = PlayerSource.class.getResourceAsStream("/assets/paivapack/dados/perfil_exemplo.json")) {
             Tree all = Tree.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));

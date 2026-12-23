@@ -71,7 +71,7 @@ test {
 	}
 }
 
-// Teste dentro do jogo: ./gradlew jogoA até jogoQ. A parte R usa salas reais e precisa de -Pmapa=world.zip. A parte W mede o tempo por quadro. A parte 2 abre perfis de verdade e precisa de -Pservidor=endereço e -Pjogadores=nomes; -Ppaginas=WEALTH,MUSEUM escolhe quais. Usa o .jar final sozinho, como na pasta mods de um jogador.
+// Teste dentro do jogo: ./gradlew jogoA até jogoQ. A parte R usa salas reais e precisa de -Pmapa=world.zip. A parte W mede o tempo por quadro. A parte 2 abre perfis de verdade e precisa de -Pjogadores=nomes (com -Pservidor=endereço, usa outro servidor); -Ppaginas=WEALTH,MUSEUM escolhe quais. Usa o .jar final sozinho, como na pasta mods de um jogador.
 fabricApi {
 	configureTests {
 		createSourceSet = true
@@ -95,7 +95,7 @@ def testJar = tasks.register('jogoJar', Jar) {
 		runDir = layout.buildDirectory.dir("jogo$part")
 		jvmArgs.addAll('-Djava.awt.headless=true', '-Dfabric.client.gametest', "-Dpaivapack.parte=$part",
 			"-Dpaivapack.mapa=${project.findProperty('mapa') ?: ''}",
-			"-Dpaivapack.servidor=${project.findProperty('servidor') ?: ''}", "-Dpaivapack.jogadores=${project.findProperty('jogadores') ?: ''}", "-Dpaivapack.paginas=${project.findProperty('paginas') ?: ''}")
+			"-Dpaivapack.servidor=${providers.gradleProperty('servidor').getOrElse('')}", "-Dpaivapack.jogadores=${project.findProperty('jogadores') ?: ''}", "-Dpaivapack.paginas=${project.findProperty('paginas') ?: ''}")
 		doFirst { delete layout.buildDirectory.dir("jogo$part") }
 	}
 }

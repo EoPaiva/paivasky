@@ -459,7 +459,7 @@ public final class PlayerScreen extends InkScreen {
     private static String first(Lookup l) {
         return switch (l.state()) {
             case LOADING -> t("Buscando o perfil", "Fetching the profile");
-            case OFF -> t("Falta ligar o servidor", "The server is off");
+            case OFF -> t("Buscas desligadas", "Lookups are off");
             case NOT_FOUND -> t("Jogador não encontrado", "Player not found");
             case NO_SAVE -> t("Sem SkyBlock", "No SkyBlock");
             case BUSY -> t("Muitas buscas", "Too many lookups");
@@ -473,8 +473,8 @@ public final class PlayerScreen extends InkScreen {
         String second = switch (lookup.state()) {
             case LOADING -> lookup.waiting() < SLOW ? "" : t("O servidor desliga quando ninguém usa. A primeira busca demora um pouco mais.",
                     "The server turns off when nobody uses it. The first lookup takes a little longer.");
-            case OFF -> t("Nosso servidor de perfis ainda não foi publicado. Veja como a tela fica com um jogador inventado.",
-                    "Our profile server is not published yet. See how the screen looks with an invented player.");
+            case OFF -> t("A busca de perfis está desligada no arquivo de opções do mod. Veja a tela com um jogador inventado.",
+                    "Profile lookups are turned off in the mod's settings file. See the screen with an invented player.");
             case NOT_FOUND -> t("Confira o nome e tente de novo no campo à esquerda.", "Check the name and try again in the field on the left.");
             case NO_SAVE -> t("Este jogador ainda não tem um perfil no SkyBlock.", "This player has no SkyBlock profile yet.");
             case BUSY -> t("O servidor pediu uma pausa. Tente de novo em um minuto.", "The server asked for a pause. Try again in a minute.");

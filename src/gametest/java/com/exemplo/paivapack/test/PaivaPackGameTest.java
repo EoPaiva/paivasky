@@ -99,6 +99,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         ctx = context;
+        ctx.runOnClient(mc -> PaivaPack.config().profileServer = "off"); // nenhum teste chama o servidor de verdade sem querer
         if (System.getProperty("paivapack.parte", "").equals("R")) {
             realRooms();
             return;
@@ -2853,7 +2854,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         check(lost.equals("[]"), "materiais sem item: " + lost);
         ctx.runOnClient(mc -> catalog());
         command("/pv Fulano");
-        check(is(mc -> mc.gui.screen() instanceof PlayerScreen p && p.lookup().state() == PlayerSource.State.OFF), "a fonte devia vir desligada");
+        check(is(mc -> mc.gui.screen() instanceof PlayerScreen p && p.lookup().state() == PlayerSource.State.OFF), "com off, nenhuma busca devia sair");
         look("perfil-desligado");
         ctx.runOnClient(mc -> Market.set(Prices.parse(resource("precos_bazar.json"), resource("precos_leilao.json"))));
         tap("sample");
@@ -2938,9 +2939,9 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         settle(1200);
     }
 
-    /** Parte 2, só à mão: -Pservidor=http://127.0.0.1:8099 -Pjogadores=um,outro, com preços e jogadores de verdade. */
+    /** Parte 2, só à mão: -Pjogadores=um,outro (e -Pservidor=http://127.0.0.1:8099; sem ele, o servidor no ar), com preços e jogadores de verdade. */
     private void realPlayers() {
-        ctx.runOnClient(mc -> PaivaPack.config().profileServer = System.getProperty("paivapack.servidor"));
+        ctx.runOnClient(mc -> PaivaPack.config().profileServer = System.getProperty("paivapack.servidor", ""));
         String[] names = System.getProperty("paivapack.jogadores").split(",");
         ctx.runOnClient(mc -> {
             ItemDrawer.set(null); // a lista inteira, não a do teste

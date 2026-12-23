@@ -12,11 +12,14 @@ resposta fica na memória por cinco minutos. **Não tem ligação com o Hypixel.
 
 ## Publicar na Vercel
 
-1. **Conta pessoal:** entre na [Vercel](https://vercel.com/new) com o GitHub EoPaiva, no plano Hobby, que é grátis para projetos sem fins
-   lucrativos. Confira o nome da conta no topo da tela antes de continuar.
+O nosso está em `https://paivasky.vercel.app`, na conta pessoal. Para montar outro do zero:
+
+1. **Conta pessoal:** entre na [Vercel](https://vercel.com/new) com o GitHub EoPaiva e confira o nome da conta no topo da tela. No plano Hobby é
+   grátis para projetos sem fins lucrativos; no Pro, o uso acima do crédito do mês é cobrado.
 2. **Importar:** escolha o repositório `EoPaiva/paivasky`. A Vercel encontra o `Dockerfile.vercel` sozinha; não mude o resto.
 3. **Pôr a chave:** em Environment Variables, crie `HYPIXEL_KEY` e cole a chave. Não a coloque em nenhum outro lugar.
-4. **Publicar e conferir:** depois do Deploy, abra o endereço do projeto com `/saude` no fim. Deve aparecer uma linha de texto.
+4. **Publicar e conferir:** depois do Deploy, abra o endereço do projeto com `/saude` no fim. Deve aparecer uma linha de texto. Em
+   Logs, a linha de abertura mostra a "marca" da chave, que muda quando a chave muda e não a revela.
 5. **Ligar o mod:** ponha esse endereço em `ADDRESS`, no arquivo `PlayerSource.java`, e gere o `.jar` de novo.
 
 A chave de desenvolvimento vence em poucos dias. Para uma que não vence, crie um pedido do tipo Personal em
