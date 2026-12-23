@@ -33,6 +33,9 @@ class ServerTest {
     private final List<String> asked = new CopyOnWriteArrayList<>();
     private final AtomicLong now = new AtomicLong(1_000_000);
     private final AtomicInteger status = new AtomicInteger(200);
+    /** Endereços da Mojang que recusam o servidor. */
+    private final java.util.Set<String> refusing = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private volatile String refusal = "{\"success\":false,\"cause\":\"Invalid API key\"}";
     private final Map<String, String> limits = new java.util.concurrent.ConcurrentHashMap<>();
     private HttpServer fake;
     private HttpServer ours;
@@ -46,11 +49,12 @@ class ServerTest {
             try (e) {
                 String path = e.getRequestURI().toString();
                 asked.add(path);
-                boolean mojang = path.startsWith("/minecraft/");
+                boolean mojang = path.startsWith("/minecraft/") || path.startsWith("/users/") || path.startsWith("/session/");
                 String body = answer(path);
-                int code = mojang ? body.isEmpty() ? 404 : 200 : !KEY.equals(e.getRequestHeaders().getFirst("API-Key")) ? 403 : status.get();
+                int code = mojang ? refusing.stream().anyMatch(path::startsWith) ? 403 : body.isEmpty() ? 404 : 200 : !KEY.equals(e.getRequestHeaders().getFirst("API-Key")) ? 403 : status.get();
                 if (mojang) assertNull(e.getRequestHeaders().getFirst("API-Key"), "a chave foi para outro lugar");
                 else limits.forEach(e.getResponseHeaders()::set);
+                if (code == 403) body = refusal;
                 byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
                 e.sendResponseHeaders(code, bytes.length == 0 ? -1 : bytes.length);
                 if (bytes.length > 0) e.getResponseBody().write(bytes);
@@ -69,14 +73,14 @@ class ServerTest {
 
     private HttpServer serve(String key, boolean behind) throws IOException {
         String at = "http://127.0.0.1:" + fake.getAddress().getPort();
-        var profiles = new Profiles(new Hypixel(at, at, key, now::get), new Tables(Path.of("servidor/dados/tabelas.json")), now::get);
+        var profiles = new Profiles(new Hypixel(at, new Hypixel.Mojang(at, at, at), key, now::get), new Tables(Path.of("servidor/dados/tabelas.json")), now::get);
         return new Main(profiles, now::get, behind).start(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
     }
 
     private static String answer(String path) {
-        if (path.endsWith("/name/Paiva") || path.endsWith("/name/paiva") || path.endsWith("/lookup/" + Invented.PLAYER)) return "{\"id\":\"" + Invented.PLAYER + "\",\"name\":\"Paiva\"}";
+        if (path.endsWith("/minecraft/Paiva") || path.endsWith("/name/Paiva") || path.endsWith("/name/paiva") || path.endsWith("/lookup/" + Invented.PLAYER)) return "{\"id\":\"" + Invented.PLAYER + "\",\"name\":\"Paiva\"}";
         if (path.endsWith("/lookup/" + Invented.MATE)) return "{\"id\":\"" + Invented.MATE + "\",\"name\":\"Amigo\"}";
-        if (path.startsWith("/minecraft/")) return "";
+        if (path.startsWith("/minecraft/") || path.startsWith("/users/") || path.startsWith("/session/")) return "";
         if (path.startsWith("/v2/skyblock/profiles")) return Invented.profiles();
         if (path.startsWith("/v2/skyblock/garden")) return Invented.GARDEN;
         if (path.startsWith("/v2/skyblock/museum")) return "{\"members\":{\"" + Invented.PLAYER + "\":{\"value\":5000,\"items\":{\"HYPERION\":{}},\"special\":[{},{}]}}}";
@@ -197,14 +201,14 @@ class ServerTest {
         limits.put("RateLimit-Remaining", "290");
         limits.put("RateLimit-Reset", "60");
         String at = "http://127.0.0.1:" + fake.getAddress().getPort();
-        Hypixel h = new Hypixel(at, at, KEY, now::get);
+        Hypixel h = new Hypixel(at, new Hypixel.Mojang(at, at, at), KEY, now::get);
         assertEquals(20, answered(h, "um", 30), "uma pessoa só não esgota a chave");
         assertEquals(20, answered(h, "outra", 30));
     }
 
     @Test void anUnknownLimitIsTreatedAsSmall() throws Exception {
         String at = "http://127.0.0.1:" + fake.getAddress().getPort();
-        Hypixel h = new Hypixel(at, at, KEY, now::get);
+        Hypixel h = new Hypixel(at, new Hypixel.Mojang(at, at, at), KEY, now::get);
         int all = 0;
         for (int i = 0; i < 5; i++) all += answered(h, "pessoa" + i, 20);
         assertEquals(57, all, "sem cabeçalhos vale o palpite de 60, com 3 de sobra");
@@ -231,14 +235,37 @@ class ServerTest {
                 .header("X-Forwarded-For", address).build(), HttpResponse.BodyHandlers.discarding()).statusCode();
     }
 
+    @Test void worksWhenMojangRefusesTheServer() throws Exception {
+        refusing.add("/minecraft/");
+        assertEquals("Paiva", PlayerAccount.parse(get("/v1/account/Paiva").json).name(), "o segundo endereço responde");
+        refusing.addAll(List.of("/users/", "/session/"));
+        HttpServer fresh = serve(KEY);
+        try {
+            assertEquals(502, get(fresh, "/v1/account/Paiva", "PaivaSkyPack/1.5.0").status, "não é a chave");
+            PlayerAccount a = PlayerAccount.parse(get(fresh, "/v1/account/" + Invented.PLAYER, "PaivaSkyPack/1.5.0").json);
+            assertEquals("", a.name());
+            assertFalse(a.saves().isEmpty());
+            assertEquals(200, get(fresh, PROFILE, "PaivaSkyPack/1.5.0").status);
+        } finally {
+            fresh.stop(0);
+        }
+    }
+
+    @Test void aBlockIsNotABadKey() throws Exception {
+        status.set(403);
+        assertEquals(503, get("/v1/account/Paiva").status);
+        refusal = "<html>Forbidden</html>";
+        assertEquals(502, get("/v1/account/Paiva").status);
+    }
+
     @Test void inventedNamesDoNotTireMojang() throws Exception {
         String at = "http://127.0.0.1:" + fake.getAddress().getPort();
-        Hypixel h = new Hypixel(at, at, KEY, now::get);
+        Hypixel h = new Hypixel(at, new Hypixel.Mojang(at, at, at), KEY, now::get);
         Hypixel.Read<String> nothing = in -> "";
-        for (int i = 0; i < 30; i++) ScopedValue.where(Hypixel.WHO, "um").call(() -> h.name("/minecraft/profile/lookup/name/Paiva", nothing));
-        assertEquals(429, assertThrows(Answer.class, () -> ScopedValue.where(Hypixel.WHO, "um").call(() -> h.name("/minecraft/profile/lookup/name/Paiva", nothing))).status);
-        ScopedValue.where(Hypixel.WHO, "outra").call(() -> h.name("/minecraft/profile/lookup/name/Paiva", nothing));
-        h.name("/minecraft/profile/lookup/name/Paiva", nothing);
+        for (int i = 0; i < 30; i++) ScopedValue.where(Hypixel.WHO, "um").call(() -> h.byName("Paiva", nothing));
+        assertEquals(429, assertThrows(Answer.class, () -> ScopedValue.where(Hypixel.WHO, "um").call(() -> h.byName("Paiva", nothing))).status);
+        ScopedValue.where(Hypixel.WHO, "outra").call(() -> h.byName("Paiva", nothing));
+        h.byName("Paiva", nothing);
     }
 
     @Test void aDeadConnectionIsClosed() {
