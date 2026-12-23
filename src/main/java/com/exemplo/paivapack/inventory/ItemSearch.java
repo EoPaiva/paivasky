@@ -1,0 +1,126 @@
+package com.exemplo.paivapack.inventory;
+
+import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.Search;
+import com.exemplo.paivapack.mixin.ContainerScreenAccessor;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.AnvilScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import org.lwjgl.glfw.GLFW;
+
+/** Barra de pesquisa nos baús e no inventário: destaca os itens pelo nome e escurece o resto. */
+public final class ItemSearch {
+    private static final int WIDTH = 130;
+    private static final int MIN_WIDTH = 90;
+    private static final int HEIGHT = 16;
+    private static final int GAP = 4;
+    private static final int DARK = 0xB8000000;
+
+    /** Continua valendo ao trocar de baú, para procurar o mesmo item em vários. */
+    private static String query = "";
+    /** Comparar nomes a cada quadro pesaria à toa; o resultado vale por um tick. */
+    private static final Map<ItemStack, Boolean> matches = new IdentityHashMap<>();
+
+    private ItemSearch() { }
+
+    static String query() { return query; }
+
+    public static void register() {
+        ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
+            // Estas duas telas já têm um campo de texto próprio
+            if (!PaivaPack.config().search || !(screen instanceof AbstractContainerScreen<?> container)
+                    || screen instanceof CreativeModeInventoryScreen || screen instanceof AnvilScreen) return;
+            attach(mc, container);
+        });
+    }
+
+    private static void attach(Minecraft mc, AbstractContainerScreen<?> screen) {
+        SearchBox box = new SearchBox(WIDTH - 2 * SearchBox.PAD_X);
+        box.setValue(query);
+        box.setResponder(text -> {
+            query = text;
+            matches.clear();
+        });
+        place(screen, box);
+        Screens.getWidgets(screen).add(box);
+
+        ScreenEvents.afterTick(screen).register(s -> {
+            matches.clear();
+            place(screen, box); // o livro de receitas empurra o inventário
+        });
+        ScreenEvents.remove(screen).register(s -> matches.clear());
+        Clicks.handle(screen, event -> {
+            boolean over = box.visible && event.x() >= box.getX() - SearchBox.PAD_X && event.x() < box.getX() + box.getWidth() + SearchBox.PAD_X
+                    && event.y() >= box.getY() - SearchBox.PAD_Y && event.y() < box.getY() - SearchBox.PAD_Y + HEIGHT;
+            if (over) {
+                if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) box.setValue("");
+                else box.onClick(event, false);
+                screen.setFocused(box);
+            } else if (box.isFocused()) {
+                screen.setFocused(null);
+            }
+            return over; // clicar na barra com um item na mão não pode jogar o item fora
+        });
+        ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {
+            if (!box.isFocused() || event.key() == GLFW.GLFW_KEY_ESCAPE) return true;
+            if (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) screen.setFocused(null);
+            else box.keyPressed(event);
+            return false; // senão E fecharia o baú e Q jogaria o item fora
+        });
+    }
+
+    /** Embaixo do baú; se não couber, no canto direito da tela. Sem espaço nem ali, some até o livro fechar. */
+    private static void place(AbstractContainerScreen<?> screen, EditBox box) {
+        ContainerScreenAccessor at = (ContainerScreenAccessor) screen;
+        int bottom = at.paivapack$top() + at.paivapack$height() + InventoryExtras.heightBelow(screen);
+        int right = at.paivapack$left() + at.paivapack$width();
+        int x;
+        int y;
+        int width = WIDTH;
+        if (screen.height - bottom >= HEIGHT + GAP) {
+            x = at.paivapack$left() + (at.paivapack$width() - WIDTH) / 2;
+            y = bottom + Math.min(GAP, (screen.height - bottom - HEIGHT) / 2);
+        } else {
+            width = Math.min(screen.width - right - 2 * GAP, WIDTH);
+            x = screen.width - GAP - width;
+            y = screen.height - GAP - HEIGHT;
+        }
+        box.visible = width >= MIN_WIDTH;
+        if (!box.visible) {
+            if (box.isFocused()) screen.setFocused(null);
+            return;
+        }
+        box.setX(x + SearchBox.PAD_X);
+        box.setY(y + SearchBox.PAD_Y);
+        box.setWidth(width - 2 * SearchBox.PAD_X);
+    }
+
+    /** Chamado com a origem no canto do baú. */
+    public static void highlight(GuiGraphicsExtractor g, AbstractContainerScreen<?> screen) {
+        if (!PaivaPack.config().search || Search.isEmpty(query)
+                || screen instanceof CreativeModeInventoryScreen || screen instanceof AnvilScreen) return;
+        for (Slot slot : screen.getMenu().slots) {
+            if (!slot.isActive()) continue;
+            if (slot.hasItem() && found(slot.getItem())) {
+                g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x38FFFFFF);
+                g.outline(slot.x - 1, slot.y - 1, 18, 18, 0xFFFFFFFF);
+            } else {
+                g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, DARK);
+            }
+        }
+    }
+
+    public static boolean found(ItemStack item) {
+        return matches.computeIfAbsent(item, i -> Search.matches(i.getHoverName().getString(), query));
+    }
+}

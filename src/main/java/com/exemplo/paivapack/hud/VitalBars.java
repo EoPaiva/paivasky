@@ -1,0 +1,127 @@
+package com.exemplo.paivapack.hud;
+
+import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.Ease;
+import com.exemplo.paivapack.core.StatusText;
+import com.exemplo.paivapack.core.StatusText.Vitals;
+import com.exemplo.paivapack.paint.Colors;
+import com.exemplo.paivapack.paint.Ink;
+import com.exemplo.paivapack.paint.Style;
+import com.exemplo.paivapack.paint.Type;
+import com.exemplo.paivapack.world.SkyBlock;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
+
+/** Vida e mana em duas linhas finas no lugar dos corações e da comida. Sem elas na barra de ação, volta o visual do jogo. */
+public final class VitalBars {
+    private static final long FRESH = 4000;
+    private static final int HEALTH = 0xFF8A8A;
+    private static final int MANA = 0x8FC0FF;
+    /** Do meio da tela até a ponta da barra de itens, em pontos da interface. */
+    private static final int HALF = 91;
+
+    private static final Ink ink = new Ink();
+    private static Vitals now;
+    private static long at;
+    private static float health;
+    private static float mana;
+    private static long frame;
+    private static String healthText = "";
+    private static String manaText = "";
+    private static String defenseText = "";
+
+    private VitalBars() { }
+
+    public static Vitals now() { return now; }
+
+    static boolean showing() {
+        return PaivaPack.config().vitalBars && now != null && SkyBlock.active() && System.currentTimeMillis() - at < FRESH;
+    }
+
+    static void register() {
+        ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
+            if (!overlay || !SkyBlock.active()) return message;
+            String text = message.getString();
+            Vitals read = StatusText.vitals(text, now);
+            if (read == null) return message;
+            if (!read.equals(now)) write(read);
+            now = read;
+            at = System.currentTimeMillis();
+            return PaivaPack.config().vitalBars ? without(message, StatusText.shown(text)) : message;
+        });
+        SkyBlock.onLeave(() -> now = null);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Identifier.fromNamespaceAndPath("paivapack", "vitals"), (g, delta) -> {
+            if (showing() && Hud.visible() && !(Minecraft.getInstance().gui.screen() instanceof Curtain)
+                    && Minecraft.getInstance().gameMode.canHurtPlayer()) draw(g);
+        });
+    }
+
+    private static void write(Vitals v) {
+        healthText = format(v.health()) + " / " + format(v.maxHealth());
+        manaText = format(v.mana()) + " / " + format(v.maxMana()) + (v.extra() > 0 ? "  +" + format(v.extra()) : "");
+        defenseText = v.defense() > 0 ? format(v.defense()) : "";
+    }
+
+    private static String format(long n) { return String.format(Locale.ROOT, "%,d", n).replace(',', '.'); }
+
+    /** A mensagem sem os trechos que os medidores já mostram, com as cores do resto. */
+    private static Component without(Component message, List<int[]> cuts) {
+        MutableComponent left = Component.empty();
+        int[] place = {0};
+        message.visit((style, text) -> {
+            StringBuilder keep = new StringBuilder();
+            for (int i = 0; i < text.length(); i++) {
+                int p = place[0] + i;
+                if (cuts.stream().anyMatch(c -> p >= c[0] && p < c[1])) continue;
+                if (text.charAt(i) == ' ' && keep.isEmpty() && left.getSiblings().isEmpty()) continue; // o que sobra fica no meio
+                keep.append(text.charAt(i));
+            }
+            place[0] += text.length();
+            if (!keep.isEmpty()) left.append(Component.literal(keep.toString()).withStyle(style));
+            return Optional.empty();
+        }, net.minecraft.network.chat.Style.EMPTY);
+        return left.getString().isBlank() ? Component.empty() : left;
+    }
+
+    private static void draw(GuiGraphicsExtractor g) {
+        long time = System.nanoTime();
+        float seconds = Math.min(0.1F, (time - frame) / 1e9F);
+        frame = time;
+        health = Ease.follow(health, part(now.health(), now.maxHealth()), seconds, 14);
+        mana = Ease.follow(mana, part(now.mana(), now.maxMana()), seconds, 14);
+        int gui = Minecraft.getInstance().getWindow().getGuiScale();
+        float u = Ink.scale();
+        float middle = g.guiWidth() / 2F * gui;
+        float base = (g.guiHeight() - 32) * gui;
+        float width = (HALF - 6) * gui;
+        float thick = Math.max(2, Math.round(3 * u));
+        Type type = Style.VALUE.at(u);
+        ink.start();
+        bar(middle - HALF * gui, base, width, thick, health, HEALTH);
+        bar(middle + 6 * gui, base, width, thick, mana, MANA);
+        float text = base - 7 * u;
+        ink.shaded(type, healthText, middle - HALF * gui, text, Colors.argb(1, Colors.WHITE));
+        ink.shaded(type, manaText, middle + HALF * gui - type.width(manaText), text, Colors.argb(1, Colors.WHITE));
+        if (!defenseText.isEmpty()) {
+            float end = middle - 6 * gui;
+            ink.shaded(type, defenseText, end - type.width(defenseText), text, Colors.argb(0.72, Colors.READY));
+        }
+        ink.show(g);
+    }
+
+    private static float part(long value, long max) { return max <= 0 ? 0 : Math.clamp((float) value / max, 0, 1); }
+
+    private static void bar(float x, float y, float width, float thick, float part, int color) {
+        ink.round(x, y, width, thick, thick / 2, Colors.argb(0.42, Colors.BLACK));
+        if (part > 0.01F) ink.round(x, y, Math.max(thick, width * part), thick, thick / 2, Colors.argb(1, color));
+    }
+}

@@ -1,0 +1,214 @@
+package com.exemplo.paivapack.world;
+
+import static com.exemplo.paivapack.core.Words.t;
+
+import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.chat.Offer;
+import com.exemplo.paivapack.core.BossOwners;
+import com.exemplo.paivapack.core.CombatText;
+import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.SkyTime;
+import com.exemplo.paivapack.hud.Alerts;
+import com.exemplo.paivapack.hud.Labels;
+import com.exemplo.paivapack.paint.Colors;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.EnderMan;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+
+/** O que o boss do jogador está fazendo, dito com um aviso ou uma marca. Só lê placas e blocos que já estão à vista. */
+public final class SlayerHelp {
+    private static final String NUKEKUBI = "eb07594e2df273921a77c101d0bfdfa1115abed5b9b2029eb496ceba9bdbb4b3";
+    private static final long BEACON = 5000;
+    private static final long LASER = 8000;
+    private static final double SOON = 0.9;
+    private static final int MINI = 0x5FD0E6;
+
+    private static final List<ArmorStand> signs = new ArrayList<>();
+    private static final List<Entity> minis = new ArrayList<>();
+    private static final Set<Integer> told = new HashSet<>();
+    private static final List<Entity> skulls = new ArrayList<>();
+    private static final Map<BlockPos, Long> beacons = new HashMap<>();
+    private static LivingEntity boss;
+    private static String attunement;
+    private static boolean carried;
+    private static long thrownAt;
+    private static long laserAt;
+    private static boolean riding;
+    private static double most;
+    private static boolean pits;
+    private static boolean soon;
+    /** Para um aviso não repetir a cada leitura. */
+    private static final Map<String, Long> quiet = new HashMap<>();
+
+    private SlayerHelp() { }
+
+    static LivingEntity boss() { return boss != null && boss.isAlive() ? boss : null; }
+
+    public static void register() {
+        Config c = PaivaPack.config();
+        SkyBlock.onLeave(SlayerHelp::clear);
+        SkyBlock.onRead(() -> {
+            double progress = CombatText.progress(SkyBlock.board());
+            boolean close = progress >= SOON && progress < 1;
+            if (c.slayerAlerts && close && !soon) Alerts.show(t("Boss chegando", "Boss coming"), Colors.WHITE);
+            soon = close;
+        });
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active()) chat(message.getString().strip()); });
+        BlockChanges.listen(() -> c.slayerHelp && Activity.slayer.fighting() && SkyBlock.area().equals("The End"), (pos, state) -> {
+            if (state.is(Blocks.BEACON)) beacons.put(pos, System.currentTimeMillis());
+            else beacons.remove(pos);
+        });
+        Entities.watch(() -> c.slayerHelp && Activity.slayer.fighting(), () -> {
+            signs.clear();
+            skulls.clear();
+        }, e -> {
+            if (!(e instanceof ArmorStand stand)) return;
+            if (stand.hasCustomName()) signs.add(stand);
+            if (skull(stand) && Entities.sight(stand)) skulls.add(stand);
+        }, SlayerHelp::fight);
+        Entities.watch(() -> c.minibosses && CombatText.quest(SkyBlock.board()) != null, minis::clear, e -> {
+            if (!(e instanceof ArmorStand) || !e.hasCustomName()) return;
+            String name = CombatText.miniboss(e.getCustomName().getString());
+            Entity mob = name == null ? null : StarredMobs.under(e);
+            if (mob == null || !Entities.visible(mob)) return;
+            minis.add(mob);
+            if (told.add(mob.getId())) Alerts.show(name, MINI);
+        });
+        WorldDrawing.add(camera -> draw());
+    }
+
+    private static void clear() {
+        signs.clear();
+        minis.clear();
+        told.clear();
+        skulls.clear();
+        beacons.clear();
+        quiet.clear();
+        over();
+    }
+
+    private static void over() {
+        boss = null;
+        attunement = null;
+        carried = riding = pits = false;
+        most = 0;
+        laserAt = thrownAt = 0;
+        beacons.clear();
+    }
+
+    private static void chat(String text) {
+        Config c = PaivaPack.config();
+        switch (text) {
+            case "NICE! SLAYER BOSS SLAIN!" -> {
+                over();
+                if (c.slayerAlerts) best(c);
+                if (c.maddox) Offer.line(t("Próximo boss. ", "Next boss. "), t("[Ligar para o Maddox]", "[Call Maddox]"), "call slayer");
+            }
+            case "SLAYER QUEST FAILED!" -> {
+                over();
+                if (c.slayerAlerts) Alerts.show(t("Missão de slayer perdida", "Slayer quest failed"), Colors.DANGER);
+                if (c.maddox) Offer.line(t("Começar de novo. ", "Start again. "), t("[Ligar para o Maddox]", "[Call Maddox]"), "call slayer");
+            }
+            default -> { }
+        }
+    }
+
+    /** O painel já somou esta luta, porque ele ouve o chat antes. */
+    private static void best(Config c) {
+        String quest = CombatText.quest(SkyBlock.board());
+        long time = Activity.slayer.last();
+        if (quest == null || time <= 0) return;
+        Long before = c.slayerBests.get(quest);
+        if (before != null && before <= time) return;
+        c.slayerBests.put(quest, time);
+        c.save();
+        if (before != null) Offer.say(t("Novo recorde: ", "New best: ") + quest + ", " + SkyTime.clock(time) + t(" (era ", " (was ") + SkyTime.clock(before) + ")", Colors.READY);
+    }
+
+    private static void fight() {
+        Minecraft mc = Minecraft.getInstance();
+        String me = mc.player.getGameProfile().name();
+        boss = null;
+        for (ArmorStand s : signs) {
+            if (!me.equals(BossOwners.owner(s.getCustomName().getString()))) continue;
+            if (StarredMobs.under(s) instanceof LivingEntity mob) boss = mob;
+            break;
+        }
+        attunement = null;
+        long now = System.currentTimeMillis();
+        for (ArmorStand s : signs) {
+            String text = s.getCustomName().getString();
+            int pillar = CombatText.pillar(text);
+            if (pillar >= 0 && pillar <= 5 && mc.player.distanceToSqr(s) < 22 * 22) tell("pilar" + pillar, t("Pilar em ", "Pillar in ") + pillar, Colors.DANGER, 1500);
+            if (boss == null || s.distanceToSqr(boss) > 16) continue;
+            if (attunement == null) attunement = CombatText.attunement(text);
+            if (text.contains("TWINCLAWS")) tell("gelo", t("Gelo sagrado agora", "Holy Ice now"), 0x5FD0E6, 3000);
+            if (text.contains("MANIA")) tell("mania", t("Mania: pise no verde", "Mania: stand on green"), Colors.DANGER, 4000);
+            if (text.contains("҉")) tell("estaca", t("Estaca agora", "Stake now"), Colors.READY, 3000);
+            var health = CombatText.health(text);
+            if (health != null && health.name().equals("Inferno Demonlord")) {
+                most = Math.max(most, health.now());
+                String quest = CombatText.quest(SkyBlock.board());
+                boolean strong = quest != null && (quest.endsWith("III") || quest.endsWith("IV"));
+                if (!pits && strong && health.now() < most * 0.33) {
+                    pits = true;
+                    Alerts.show(t("Poços de fogo", "Fire pits"), Colors.DANGER);
+                }
+            }
+        }
+        beacons.values().removeIf(at -> now - at > BEACON);
+        if (!(boss instanceof EnderMan ender)) return;
+        boolean holds = ender.getCarriedBlock() != null && ender.getCarriedBlock().is(Blocks.BEACON);
+        if (carried && !holds) {
+            thrownAt = now;
+            Alerts.show(t("Beacon lançado", "Beacon thrown"), Colors.DANGER);
+        }
+        carried = holds;
+        boolean sits = ender.getVehicle() != null;
+        if (sits && !riding && now - laserAt > 10_000) laserAt = now;
+        riding = sits;
+    }
+
+    private static void tell(String key, String text, int color, long rest) {
+        long now = System.currentTimeMillis();
+        if (now < quiet.getOrDefault(key, 0L)) return;
+        quiet.put(key, now + rest);
+        Alerts.show(text, color);
+    }
+
+    private static boolean skull(ArmorStand stand) {
+        ItemStack head = stand.getItemBySlot(EquipmentSlot.HEAD);
+        return head.is(Items.PLAYER_HEAD) && NUKEKUBI.equals(Skins.of(head));
+    }
+
+    private static void draw() {
+        Config c = PaivaPack.config();
+        if (c.minibosses) for (Entity e : minis) if (e.isAlive()) Draw.visible(Entities.box(e).inflate(0.05), MINI);
+        if (!c.slayerHelp || !Activity.slayer.fighting()) return;
+        long now = System.currentTimeMillis();
+        beacons.forEach((pos, at) -> Draw.place(pos, Colors.DANGER, "Beacon " + seconds(BEACON - (now - at))));
+        for (Entity e : skulls) if (e.isAlive()) Draw.visible(Entities.box(e).inflate(0.2), 0xFFD58A);
+        LivingEntity mob = boss();
+        if (mob == null || !Entities.visible(mob)) return;
+        if (attunement != null) Draw.visible(Entities.box(mob).inflate(0.05), CombatText.color(attunement));
+        if (riding && now - laserAt < LASER) {
+            Labels.add(mob.position().add(0, mob.getBbHeight() + 0.8, 0), "Laser " + seconds(LASER - (now - laserAt)), 0x5FD0E6, false);
+        }
+    }
+
+    static String seconds(long millis) { return Math.max(0, millis) / 1000 + "." + Math.max(0, millis) % 1000 / 100; }
+}

@@ -1,0 +1,134 @@
+package com.exemplo.paivapack.hud;
+
+import static com.exemplo.paivapack.core.Words.t;
+
+import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.Ease;
+import com.exemplo.paivapack.core.MiningText;
+import com.exemplo.paivapack.core.SmallText;
+import com.exemplo.paivapack.core.Stack;
+import com.exemplo.paivapack.core.Tps;
+import com.exemplo.paivapack.paint.Colors;
+import com.exemplo.paivapack.paint.Ink;
+import com.exemplo.paivapack.paint.Style;
+import com.exemplo.paivapack.paint.Type;
+import com.exemplo.paivapack.world.SkyBlock;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
+
+/** O nome do lugar ao chegar, as bordas vermelhas com pouca vida e como está o servidor. */
+public final class ScreenExtras {
+    private static final long TITLE_LIFE = 3200;
+    private static final long TITLE_ENTER = 700;
+    private static final long TITLE_LEAVE = 500;
+    /** O mesmo lugar não se repete antes disso. */
+    private static final long AGAIN = 60_000;
+    private static final float LOW = 0.3F;
+    private static final int STEPS = 14;
+    private static final long LAG = 1000;
+    private static final Tps tps = new Tps();
+    private static final Ink ink = new Ink();
+    private static String place = "";
+    private static String shown = "";
+    private static long shownAt = -TITLE_LIFE;
+    private static float red;
+    private static final int COLD_FROM = 30;
+    private static float blue;
+    private static int cold;
+
+    private ScreenExtras() { }
+
+    /** O aviso de hora que o servidor já manda sozinho. */
+    public static void time(long gameTime) { tps.time(gameTime, System.currentTimeMillis()); }
+
+    static void register() {
+        Config c = PaivaPack.config();
+        Hud.add(new Panel("servidor", "Servidor", "Server", Stack.Side.CORNER, () -> c.serverPanel, ScreenExtras::rows, () -> List.of(
+                Row.of("TPS", "19.8"), Row.of("Ping", "142 ms"), Row.of("FPS", "120"))));
+        SkyBlock.onLeave(() -> {
+            tps.clear();
+            place = "";
+        });
+        SkyBlock.onRead(() -> {
+            cold = c.coldScreen ? MiningText.cold(SkyBlock.board()) : 0;
+            String now = SmallText.place(SkyBlock.board());
+            if (now.isEmpty() || now.equals(place)) return;
+            place = now;
+            if (!c.placeTitle || SkyBlock.inDungeon() || now.equals(shown) && System.currentTimeMillis() - shownAt < AGAIN) return;
+            shown = now;
+            shownAt = System.currentTimeMillis();
+        });
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("paivapack", "extras"), (g, delta) -> {
+            boolean title = System.currentTimeMillis() - shownAt < TITLE_LIFE;
+            var life = VitalBars.now();
+            float want = c.lowHealth && life != null && life.maxHealth() > 0 && SkyBlock.active() ? Math.clamp(1 - (float) life.health() / life.maxHealth() / LOW, 0, 1) : 0;
+            red += (want - red) * 0.12F;
+            blue += ((c.coldScreen && SkyBlock.active() ? Math.clamp((cold - COLD_FROM) / (100F - COLD_FROM), 0, 1) : 0) - blue) * 0.06F;
+            if (Hud.visible() && (title || red > 0.02F || blue > 0.02F)) draw(g, title);
+        });
+    }
+
+    public static String title() { return shown; }
+
+    private static float titleTop(float s) { return Math.max(Minecraft.getInstance().getWindow().getHeight() * 0.16F, Hud.busy() + 38 * s); }
+
+    /** Onde o nome do lugar acaba enquanto está na tela; zero sem ele. Os avisos ficam abaixo. */
+    static float titleEnd(float s) { return System.currentTimeMillis() - shownAt < TITLE_LIFE ? titleTop(s) + 18 * s : 0; }
+
+    private static void draw(GuiGraphicsExtractor g, boolean title) {
+        var window = Minecraft.getInstance().getWindow();
+        float w = window.getWidth();
+        float h = window.getHeight();
+        float s = Ink.scale();
+        ink.start();
+        if (blue > 0.02F) edges(w, h, blue, 0x9FD4FF);
+        if (red > 0.02F) edges(w, h, red, 0xE04848);
+        if (title) {
+            long age = System.currentTimeMillis() - shownAt;
+            float in = Ease.expoOut(Math.min(1, age / (float) TITLE_ENTER));
+            ink.fade(Math.min(in, Math.min(1, (TITLE_LIFE - age) / (float) TITLE_LEAVE)));
+            Type type = Style.TITLE_SMALL.at(s);
+            String text = type.fit(shown, w * 0.8F);
+            float width = type.width(text);
+            float y = titleTop(s) + (1 - in) * 14 * s;
+            ink.shaded(type, text, (w - width) / 2, y, Colors.argb(1, Colors.WHITE));
+            float line = width * 0.36F * in;
+            ink.rect((w - line) / 2, y + 18 * s, line, Math.max(1, 1.5F * s), Colors.argb(0.6F, Colors.WHITE));
+        }
+        ink.show(g);
+    }
+
+    /** Só as bordas ganham cor; o meio da tela fica livre. */
+    private static void edges(float w, float h, float power, int rgb) {
+        float step = Math.min(w, h) * 0.13F / STEPS;
+        for (int i = 0; i < STEPS; i++) {
+            float part = 1 - i / (float) STEPS;
+            int color = Colors.argb(0.3F * power * part * part, rgb);
+            float at = i * step;
+            ink.rect(at, at, w - 2 * at, step, color);
+            ink.rect(at, h - at - step, w - 2 * at, step, color);
+            ink.rect(at, at + step, step, h - 2 * (at + step), color);
+            ink.rect(w - at - step, at + step, step, h - 2 * (at + step), color);
+        }
+    }
+
+    private static List<Row> rows() {
+        Minecraft mc = Minecraft.getInstance();
+        List<Row> rows = new ArrayList<>();
+        double speed = tps.value();
+        if (speed >= 0) rows.add(Row.of("TPS", String.format(Locale.ROOT, "%.1f", speed), speed < 15 ? Colors.DANGER : Colors.WHITE));
+        long silent = tps.silent(System.currentTimeMillis());
+        if (silent > LAG) rows.add(Row.of(t("Servidor travado", "Server stopped"), String.format(Locale.ROOT, "%.1fs", silent / 1000.0), Colors.DANGER));
+        var me = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(mc.player.getUUID());
+        if (me != null && me.getLatency() > 1) rows.add(Row.of("Ping", me.getLatency() + " ms"));
+        rows.add(Row.of("FPS", "" + mc.getFps()));
+        return rows;
+    }
+}

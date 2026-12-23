@@ -1,0 +1,50 @@
+package com.exemplo.paivapack.core;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** As criaturas fisgadas desde que o jogo abriu. */
+public final class FishingLog {
+    private final Map<String, Integer> counts = new HashMap<>();
+    private final Rate rate = new Rate(300_000);
+    private boolean doubled;
+    private int sinceRare;
+    private String lastRare;
+
+    /** @return a criatura desta mensagem, ou nulo */
+    public SeaCreatures.Creature message(String text, long now, SeaCreatures all) {
+        if (text.strip().startsWith("Double Hook!")) {
+            doubled = true;
+            return null;
+        }
+        SeaCreatures.Creature c = all.fromChat(text);
+        if (c == null) return null;
+        int amount = doubled ? 2 : 1;
+        doubled = false;
+        counts.merge(c.name(), amount, Integer::sum);
+        rate.add(amount, now);
+        if (c.rare()) {
+            sinceRare = 0;
+            lastRare = c.name();
+        } else {
+            sinceRare += amount;
+        }
+        return c;
+    }
+
+    public int total() { return (int) rate.total(); }
+
+    public Rate rate() { return rate; }
+
+    public int sinceRare() { return sinceRare; }
+
+    public String lastRare() { return lastRare; }
+
+    public Map<String, Integer> counts() { return counts; }
+
+    public List<Map.Entry<String, Integer>> top(int max) {
+        return counts.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed()
+                .thenComparing(Map.Entry.comparingByKey())).limit(max).toList();
+    }
+}
