@@ -25,7 +25,7 @@ public final class Main {
 
     private final Profiles profiles;
     private final Limits limits;
-    /** No Render, quem chega primeiro é a Cloudflare, e ela diz o endereço de verdade. Fora dele, o cabeçalho poderia ser inventado. */
+    /** Na Vercel, é ela quem escreve o endereço de verdade de cada pedido. Fora dela, o cabeçalho poderia ser inventado. */
     private final boolean behind;
 
     Main(Profiles profiles, LongSupplier clock, boolean behind) {
@@ -40,10 +40,10 @@ public final class Main {
         Path tables = Path.of(args.length > 0 ? args[0] : "servidor/dados/tabelas.json");
         LongSupplier clock = System::currentTimeMillis;
         var hypixel = new Hypixel("https://api.hypixel.net", "https://api.minecraftservices.com", key, clock);
-        boolean render = System.getenv("RENDER") != null;
+        boolean vercel = System.getenv("VERCEL") != null;
         // No PC de quem desenvolve, só o próprio PC entra
-        HttpServer server = new Main(new Profiles(hypixel, new Tables(tables), clock), clock, render)
-                .start(render ? new InetSocketAddress(port) : new InetSocketAddress("127.0.0.1", port));
+        HttpServer server = new Main(new Profiles(hypixel, new Tables(tables), clock), clock, vercel)
+                .start(vercel ? new InetSocketAddress(port) : new InetSocketAddress("127.0.0.1", port));
         System.out.println("Servidor de perfis na porta " + server.getAddress().getPort() + (key.isEmpty() ? ", SEM CHAVE" : ", com chave"));
     }
 
@@ -101,7 +101,7 @@ public final class Main {
     }
 
     private String who(HttpExchange e) {
-        String given = behind ? e.getRequestHeaders().getFirst("CF-Connecting-IP") : null;
+        String given = behind ? e.getRequestHeaders().getFirst("X-Forwarded-For") : null;
         return given != null ? given : e.getRemoteAddress().getAddress().getHostAddress();
     }
 

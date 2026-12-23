@@ -10,20 +10,27 @@ resposta fica na memória por cinco minutos. **Não tem ligação com o Hypixel.
 3. Em `config/paivapack/opcoes.json`, na pasta do jogo fechado, ponha `"profileServer": "http://127.0.0.1:8080"`.
 4. Abra o jogo e use `/pv nome`.
 
-## Publicar no Render
+## Publicar na Vercel
 
-1. **Chave que não vence:** em [developer.hypixel.net](https://developer.hypixel.net), crie um pedido do tipo Personal, com o endereço
-   `https://github.com/EoPaiva/paivasky`. A chave de desenvolvimento vence em poucos dias.
-2. **Criar o servidor:** no [Render](https://dashboard.render.com), escolha New, Blueprint, e aponte para o repositório. Ele lê o `render.yaml`.
-3. **Pôr a chave:** o Render pede o valor de `HYPIXEL_KEY`. Cole lá, e em nenhum outro lugar.
-4. **Conferir:** quando terminar, abra o endereço que ele mostrar, com `/saude` no fim. Deve aparecer uma linha de texto.
+1. **Conta pessoal:** entre na [Vercel](https://vercel.com/new) com o GitHub EoPaiva, no plano Hobby, que é grátis para projetos sem fins
+   lucrativos. Confira o nome da conta no topo da tela antes de continuar.
+2. **Importar:** escolha o repositório `EoPaiva/paivasky`. A Vercel encontra o `Dockerfile.vercel` sozinha; não mude o resto.
+3. **Pôr a chave:** em Environment Variables, crie `HYPIXEL_KEY` e cole a chave. Não a coloque em nenhum outro lugar.
+4. **Publicar e conferir:** depois do Deploy, abra o endereço do projeto com `/saude` no fim. Deve aparecer uma linha de texto.
 5. **Ligar o mod:** ponha esse endereço em `ADDRESS`, no arquivo `PlayerSource.java`, e gere o `.jar` de novo.
 
-Para trocar a chave depois: no serviço, abra Environment, mude `HYPIXEL_KEY` e salve.
+A chave de desenvolvimento vence em poucos dias. Para uma que não vence, crie um pedido do tipo Personal em
+[developer.hypixel.net](https://developer.hypixel.net), com o endereço `https://github.com/EoPaiva/paivasky`. Para trocar a chave, mude
+`HYPIXEL_KEY` em Settings, Environment Variables, e publique de novo.
+
+Depois de importado, cada envio ao GitHub publica o servidor outra vez.
 
 ## O que esperar
 
-- **Sono:** no plano grátis, o servidor dorme após 15 minutos sem uso. A primeira busca depois disso demora perto de um minuto, e o mod avisa.
+- **Descanso:** a Vercel desliga o servidor após 5 minutos sem uso. A primeira busca depois disso demora mais, e o mod avisa.
+- **Em teste:** a Vercel ainda chama de beta o recurso que roda este servidor.
+- **Cópias:** com muito uso, a Vercel pode abrir mais de uma cópia. Cada uma conta os limites por pessoa separadamente, mas todas obedecem ao que o
+  Hypixel informa em cada resposta.
 - **Limites:** cada pessoa faz até 120 pedidos por minuto, e só 20 deles podem gastar a chave. O servidor para antes de estourar o limite do
   Hypixel.
 - **Chave vencida:** a tela mostra "Chave vencida". O resto do mod continua funcionando.

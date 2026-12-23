@@ -471,8 +471,8 @@ public final class PlayerScreen extends InkScreen {
     private void message(float x, boolean tall) {
         String first = first(lookup);
         String second = switch (lookup.state()) {
-            case LOADING -> lookup.waiting() < SLOW ? "" : t("O servidor dorme quando ninguém usa. A primeira busca pode levar um minuto.",
-                    "The server sleeps when nobody uses it. The first lookup can take a minute.");
+            case LOADING -> lookup.waiting() < SLOW ? "" : t("O servidor desliga quando ninguém usa. A primeira busca demora um pouco mais.",
+                    "The server turns off when nobody uses it. The first lookup takes a little longer.");
             case OFF -> t("Nosso servidor de perfis ainda não foi publicado. Veja como a tela fica com um jogador inventado.",
                     "Our profile server is not published yet. See how the screen looks with an invented player.");
             case NOT_FOUND -> t("Confira o nome e tente de novo no campo à esquerda.", "Check the name and try again in the field on the left.");

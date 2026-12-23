@@ -65,10 +65,12 @@ class ServerTest {
         ours.stop(0);
     }
 
-    private HttpServer serve(String key) throws IOException {
+    private HttpServer serve(String key) throws IOException { return serve(key, false); }
+
+    private HttpServer serve(String key, boolean behind) throws IOException {
         String at = "http://127.0.0.1:" + fake.getAddress().getPort();
         var profiles = new Profiles(new Hypixel(at, at, key, now::get), new Tables(Path.of("servidor/dados/tabelas.json")), now::get);
-        return new Main(profiles, now::get, false).start(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
+        return new Main(profiles, now::get, behind).start(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
     }
 
     private static String answer(String path) {
@@ -208,6 +210,25 @@ class ServerTest {
         assertEquals(57, all, "sem cabeçalhos vale o palpite de 60, com 3 de sobra");
         now.addAndGet(5 * 60_000);
         assertEquals(20, answered(h, "pessoa", 20), "na janela seguinte volta a contar");
+    }
+
+    @Test void onVercelEachPersonHasTheirOwnLimit() throws Exception {
+        for (boolean behind : new boolean[] {true, false}) {
+            HttpServer server = serve(KEY, behind);
+            try {
+                for (int i = 0; i < 120; i++) assertEquals(404, from(server, "203.0.113.7"));
+                assertEquals(429, from(server, "203.0.113.7"));
+                // Fora da Vercel qualquer um poderia inventar o endereço, então ele não vale
+                assertEquals(behind ? 404 : 429, from(server, "198.51.100.9"));
+            } finally {
+                server.stop(0);
+            }
+        }
+    }
+
+    private static int from(HttpServer server, String address) throws Exception {
+        return HTTP.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/v1/nada")).header("User-Agent", "PaivaSkyPack/1.5.0")
+                .header("X-Forwarded-For", address).build(), HttpResponse.BodyHandlers.discarding()).statusCode();
     }
 
     @Test void inventedNamesDoNotTireMojang() throws Exception {
