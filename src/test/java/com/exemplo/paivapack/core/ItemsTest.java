@@ -107,13 +107,15 @@ class ItemsTest {
     @Test void catalog() throws java.io.IOException {
         String skin = java.util.Base64.getEncoder().encodeToString("{\"url\":\"http://textures.minecraft.net/texture/3ac16b07\"}".getBytes());
         Catalog c = Catalog.parse(new java.io.StringReader("""
-                {"success":true,"items":[{"id":"ENCHANTED_DIAMOND","name":"§aEnchanted Diamond","material":"DIAMOND","glowing":true,"tier":"UNCOMMON","npc_sell_price":1280,"extra":{"a":[1]}},
+                {"success":true,"items":[{"id":"ENCHANTED_DIAMOND","item_model":"hypixel_skyblock:item/x","name":"§aEnchanted Diamond","material":"DIAMOND","glowing":true,"tier":"UNCOMMON","npc_sell_price":1280,"extra":{"a":[1]}},
                 {"id":"RING","material":"SKULL_ITEM","durability":3,"skin":{"value":"%s","signature":"x"},"category":"ACCESSORY"},
                 {"id":"BOOT","name":"Boot","material":"LEATHER_BOOTS","color":"139,0,255"}]}""".formatted(skin)));
         assertEquals(1280, c.get("ENCHANTED_DIAMOND").npc());
         assertEquals("Enchanted Diamond", c.get("ENCHANTED_DIAMOND").name());
         assertEquals("3ac16b07", c.get("RING").skin());
         assertEquals("Ring", c.get("RING").name());
+        assertEquals("hypixel_skyblock:item/x", c.get("ENCHANTED_DIAMOND").model());
+        assertTrue(Catalog.fromText("A\tA\tPAPER\t0\t\t-1\t\tRARE\t\t1\t0\n").entries().isEmpty(), "a lista guardada antes dos desenhos é buscada de novo");
         assertEquals(0x8B00FF, c.get("BOOT").color());
         Catalog again = Catalog.fromText(c.toText() + "quebrado\n");
         assertEquals(List.copyOf(c.entries()), List.copyOf(again.entries()));

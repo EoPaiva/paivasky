@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.ui;
 
+import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.KeyCommands;
@@ -96,7 +97,7 @@ public final class StorageScreen extends InkScreen {
         rail(w - margin + 22 * s, from, bottom, content);
     }
 
-    private static boolean matches(ItemStack item) { return !item.isEmpty() && Search.matches(item.getHoverName().getString(), query); }
+    private static boolean matches(ItemStack item) { return !item.isEmpty() && Search.matches(Texts.plain(item.getHoverName()), query); }
 
     private void open(String page) {
         onClose();

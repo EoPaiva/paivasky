@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.RiftText;
 import com.exemplo.paivapack.inventory.SlotMarks.Mark;
@@ -29,7 +30,7 @@ final class RiftMenus {
         @Override
         public List<Mark> look(List<Slot> slots) {
             List<String> names = new ArrayList<>();
-            for (Slot s : slots) if (!(s.container instanceof Inventory)) names.add(s.hasItem() ? s.getItem().getHoverName().getString().strip() : "");
+            for (Slot s : slots) if (!(s.container instanceof Inventory)) names.add(s.hasItem() ? Texts.plain(s.getItem().getHoverName()).strip() : "");
             if (names.size() < 9) return List.of();
             if (answers.isEmpty() && names.subList(2, 7).stream().noneMatch(String::isEmpty)) answers = List.copyOf(names.subList(2, 7));
             return RiftText.hack(names, answers).stream().map(m -> Mark.of(m[0], m[1] == 1 ? Colors.READY : m[1] == 0 ? Colors.DANGER : 0xFFD58A, m[1] == 0 ? 0.4 : 0.8)).toList();

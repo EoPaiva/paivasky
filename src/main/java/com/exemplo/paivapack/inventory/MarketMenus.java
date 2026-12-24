@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Accessories;
 import com.exemplo.paivapack.core.Config;
@@ -43,7 +44,7 @@ final class MarketMenus {
 
     private static boolean mine(Slot s) { return s.container instanceof Inventory; }
 
-    private static String name(Slot s) { return s.getItem().getHoverName().getString().strip(); }
+    private static String name(Slot s) { return Texts.plain(s.getItem().getHoverName()).strip(); }
 
     /** Verde tem o que pegar, dourado foi passado por outra ordem, vermelho venceu. */
     private static List<Mark> orders(List<Slot> slots) {

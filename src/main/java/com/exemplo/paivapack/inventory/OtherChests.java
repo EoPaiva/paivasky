@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.KeyCommands;
@@ -51,7 +52,7 @@ public final class OtherChests {
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
             if (!PaivaPack.config().storageSearch || !(screen instanceof AbstractContainerScreen<?> chest)
                     || screen instanceof CreativeModeInventoryScreen || !KeyCommands.onHypixel()) return;
-            String page = Storage.page(chest.getTitle().getString());
+            String page = Storage.page(Texts.plain(chest.getTitle()));
             if (page != null) {
                 int[] ticks = {0};
                 ScreenEvents.afterTick(screen).register(s -> {
@@ -74,7 +75,7 @@ public final class OtherChests {
         Map<String, Integer> items = new HashMap<>();
         for (Slot slot : chest.getMenu().slots) {
             if (slot.container instanceof Inventory || !slot.hasItem() || !SkyBlockItem.isReal(slot.getItem())) continue;
-            items.merge(slot.getItem().getHoverName().getString(), slot.getItem().getCount(), Integer::sum);
+            items.merge(Texts.plain(slot.getItem().getHoverName()), slot.getItem().getCount(), Integer::sum);
         }
         changed |= storage.put(page, items);
     }
@@ -134,6 +135,10 @@ public final class OtherChests {
             x = (at.paivapack$left() + at.paivapack$width()) * gui + 14 * s;
             y = at.paivapack$top() * gui;
             width = Math.min(MAX_WIDTH * s, chest.width * gui - x - 10 * s);
+            if (ItemList.showing()) { // a direita é da lista de itens
+                x = 14 * s;
+                width = Math.min(MAX_WIDTH * s, (at.paivapack$left() - InventoryExtras.widthLeft(chest)) * gui - 28 * s);
+            }
             if (hidden()) return;
             int lines = Math.min(MAX_LINES, hits.size());
             int more = hits.size() - lines;
@@ -165,7 +170,7 @@ public final class OtherChests {
             return line >= 0;
         }
 
-        private boolean hidden() { return hits.isEmpty() || width < MIN_WIDTH * Ink.scale() || !PaivaPack.config().search; }
+        private boolean hidden() { return hits.isEmpty() || ProfitPanel.showing() || width < MIN_WIDTH * Ink.scale() || !PaivaPack.config().search; }
 
         /** @param guiX em pontos da interface do jogo */
         private int lineAt(double guiX, double guiY) {

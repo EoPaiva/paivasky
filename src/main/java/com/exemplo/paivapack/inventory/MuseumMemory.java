@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.Profile;
 import com.exemplo.paivapack.core.Museum;
@@ -55,7 +56,7 @@ public final class MuseumMemory {
             if (s.container instanceof Inventory || s.index < 9 || s.index >= 45 || column == 0 || column == 8 || !s.hasItem()) continue;
             boolean missing = s.getItem().is(Items.DYE.gray());
             if (!missing && !SkyBlockItem.isReal(s.getItem())) continue;
-            seen.put(s.getItem().getHoverName().getString().strip(), !missing);
+            seen.put(Texts.plain(s.getItem().getHoverName()).strip(), !missing);
             if (missing) marks.add(Mark.of(s.index, Colors.DANGER, 0.5));
         }
         if (museum.page(seen)) {

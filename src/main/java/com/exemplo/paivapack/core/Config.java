@@ -39,6 +39,13 @@ public final class Config {
     public boolean storageSearch = true;
     public boolean chestValue = true;
     public boolean valueList;
+    public boolean itemList = true;
+    /** Clicar em um item da lista abre o Bazar ou a casa de leilões; desligado, abre a página do item. */
+    public boolean itemListMarket = true;
+    public boolean forgeProfit = true;
+    public boolean bitsProfit = true;
+    public boolean minionProfit = true;
+    public boolean minionPanel = true;
     public boolean cooldowns = true;
     public boolean coords = true;
     /** Mostra um botão no chat; quem manda a mensagem é o clique do jogador. */
@@ -54,6 +61,7 @@ public final class Config {
 
     // Dungeon
     public boolean secretRoute = true;
+    public boolean allSecrets = true;
     public boolean starredMobs = true;
     public boolean dungeonPanel = true;
     public boolean dungeonScore = true;
@@ -62,10 +70,44 @@ public final class Config {
     public boolean terminals = true;
     public boolean devices = true;
     public boolean bossHelp = true;
+    public boolean bloodCamp = true;
+    public boolean fireFreeze = true;
+    public boolean breakerRoute = true;
     public boolean dungeonMap = true;
+    public boolean roomAlerts = true;
+    public boolean maskTimers = true;
+    public boolean bossTimers = true;
+    public boolean bossTitles = true;
+    public boolean terminalPanel = true;
+    public boolean leapCounter = true;
+    public boolean leapMenu = true;
+    public boolean relics = true;
+    public boolean ragnarock = true;
+    public boolean tactical = true;
+    public boolean clickedSecrets = true;
+    public boolean mageBeam = true;
+    public boolean warpCooldown = true;
+    public boolean rejoinTimer = true;
+    public boolean endButtons = true;
+    public boolean draftButton = true;
+    public boolean classKeys = true;
+    public boolean arrowPoison = true;
+    public boolean kuudraSpots = true;
+    public boolean kuudraMissing = true;
+    public boolean kuudraBuild = true;
+    public boolean kuudraPerks = true;
+    public boolean petKeys = true;
+    public boolean slotBinds = true;
+    /** Um espaço do inventário e o da barra que troca com ele, com os números do menu do jogo. */
+    public Map<Integer, Integer> slotPairs = new LinkedHashMap<>();
+    public boolean gyro = true;
+    public boolean terracottaTimer = true;
     public boolean dungeonChests = true;
     public boolean partyFinder = true;
     public boolean partyStats = true;
+    public boolean partyFinderStats = true;
+    public boolean partyButtons = true;
+    public boolean loadoutKeys = true;
     public boolean experiments = true;
     public boolean sellHelp = true;
 
@@ -108,6 +150,8 @@ public final class Config {
     public boolean itemCompare = true;
     public boolean missingEnchants = true;
     public boolean tooltipScroll = true;
+    /** Passos a mais ou a menos no tamanho das descrições (Ctrl e a roda). */
+    public int tooltipSize;
     public boolean keepCursor = true;
     public boolean priceWarning = true;
     public boolean protectorSummary = true;
@@ -177,6 +221,10 @@ public final class Config {
     public boolean flowstate = true;
     public boolean shaftPity = true;
     public boolean nucleusLoot = true;
+    public boolean mineProfit = true;
+    public boolean mallGoblin = true;
+    /** O lucro usa o preço de quem espera a ordem de venda, e não o de vender na hora. */
+    public boolean mineOrders;
     public boolean miningMobs = true;
     public boolean precision = true;
     public boolean kings = true;
@@ -186,7 +234,7 @@ public final class Config {
     public boolean pestLoot = true;
 
     // Tela, menus e lutas
-    public boolean cleanBoard = true;
+    public boolean boardSoulflow = true;
     public boolean cleanTab = true;
     public boolean pickupLog = true;
     public boolean statsPanel;
@@ -292,9 +340,29 @@ public final class Config {
 
     // Visual e chat
     public boolean rarity = true;
+    public boolean protectItems = true;
+    /** O número único do item, ou o código dele quando empilha. */
+    public List<String> protectedItems = new ArrayList<>();
     public boolean noFire = true;
     public boolean vitalBars = true;
     public boolean compactDamage = true;
+    public boolean partyCommands = true;
+    public boolean fullBright = true;
+    public boolean noNausea = true;
+    public boolean noBlindness = true;
+    public boolean dungeonKeys = true;
+    public boolean skyClock;
+    public boolean darkMode;
+    /** De 1 a 80, em porcentagem. */
+    public int darkness = 25;
+    public boolean blockOverlay = true;
+    public int skyTime = 6000;
+    public boolean noHypixelTextures;
+    public boolean noMobFire = true;
+    public boolean noFrontCamera = true;
+    /** Desligado de fábrica: a câmera passa a ver o outro lado de uma parede, e a regra do Hypixel fala disso. */
+    public boolean freeCamera;
+    public boolean hideDamage = true;
     public boolean hideNormalHits;
     public boolean noHurt;
     public boolean hideArmor;
@@ -309,6 +377,7 @@ public final class Config {
     public boolean chatCopy = true;
     public boolean timestamps;
     public boolean dropShare = true;
+    public boolean dropShareAuto;
     public boolean spookHelp = true;
     /** O texto procurado e o que mostrar no aviso; vazio mostra a mensagem. */
     public boolean chatAlert = true;
@@ -331,10 +400,25 @@ public final class Config {
     public boolean fewerParticles;
     public boolean hidePlayers;
     public boolean hideEntities;
+    public boolean hideDying = true;
+    public boolean hideClutter = true;
     public boolean hideBlocks;
     public boolean noWeather;
     public boolean noGlint;
     public boolean saveInBackground;
+    /** Sem mudança no visual: já vêm ligados. */
+    public boolean skipBehindWalls = true;
+    public boolean stillStands = true;
+    public boolean lowWorld;
+    public boolean tinyWorld;
+    public boolean minVideo;
+    public boolean noParticles;
+    public boolean hideJerryRune = true;
+    public boolean noAmbient;
+    public boolean stillTextures;
+    public boolean noSky;
+    public boolean hideNames;
+    public boolean plainPlayers;
     /** Opções de vídeo de antes do modo leve, para devolver ao desligar. */
     public Map<String, JsonElement> videoBackup = new LinkedHashMap<>();
 
@@ -416,6 +500,8 @@ public final class Config {
         panels.values().removeIf(p -> p == null || !(p.scale >= 0.5 && p.scale <= 2)); // arquivo editado à mão
         if (pageNames == null) pageNames = new LinkedHashMap<>();
         pageNames.values().removeIf(n -> n == null || n.isBlank());
+        if (slotPairs == null) slotPairs = new LinkedHashMap<>();
+        slotPairs.entrySet().removeIf(e -> e.getKey() < 5 || e.getKey() > 35 || e.getValue() == null || e.getValue() < 36 || e.getValue() > 44);
         if (dungeonBests == null) dungeonBests = new LinkedHashMap<>();
         dungeonBests.values().removeIf(b -> b == null || b <= 0);
         if (videoBackup == null) videoBackup = new LinkedHashMap<>();

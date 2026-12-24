@@ -38,7 +38,7 @@ public final class HollowsMap extends MapPanel {
         SkyBlock.onLeave(found::clear);
         SkyBlock.onRead(() -> { if (Mining.inHollows()) remember(Hollows.place(SkyBlock.board())); });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay && Mining.inHollows()) remember(Hollows.placeFromChat(message.getString()));
+            if (!overlay && Mining.inHollows()) remember(Hollows.placeFromChat(Texts.plain(message)));
         });
     }
 

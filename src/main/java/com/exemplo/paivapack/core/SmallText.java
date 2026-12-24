@@ -15,6 +15,8 @@ public final class SmallText {
     private static final Pattern WAIT = Pattern.compile("SPLIT! You need to wait (?:(\\d+)h ?)?(?:(\\d+)m ?)?(?:(\\d+)s)? ?before you can play again\\.");
     private static final Pattern HINT = Pattern.compile("The target is around (\\d{1,3}) blocks (above|below),? at an? (?:\\w+ )?(\\d{1,2}(?:\\.\\d+)?) degrees? angle.*");
     private static final Pattern PRICE = Pattern.compile("(?:Item price|Price|Buy it now|Cost): ([\\d,]+) coins.*", Pattern.CASE_INSENSITIVE);
+    /** O segundo símbolo é o do Rift. */
+    private static final Pattern PLACE = Pattern.compile("[⏣ф](.*)");
     private static final Pattern PURSE = Pattern.compile("(?:Purse|Piggy): ([\\d,.]+).*");
     /** Quantos Endermen a armadura Final Destination precisa para cada bônus de defesa. */
     private static final int[] KILLS = {100, 200, 300, 500, 800, 1200, 1750, 2500, 3500, 5000, 10000, 25000, 50000, 75000, 100000, 125000, 150000, 200000};
@@ -76,8 +78,8 @@ public final class SmallText {
     /** O nome do lugar que o placar mostra depois do símbolo. */
     public static String place(List<String> board) {
         for (String line : board) {
-            int at = Math.max(line.indexOf('⏣'), line.indexOf('ф'));
-            if (at >= 0) return line.substring(at + 1).strip();
+            Matcher m = PLACE.matcher(line);
+            if (m.find()) return m.group(1).strip();
         }
         return "";
     }

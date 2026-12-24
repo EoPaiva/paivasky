@@ -6,5 +6,8 @@
   "key.category.paivapack.main": "PaivaSky Pack",
   "key.paivapack.roda": "Roda de atalhos",
   "key.paivapack.comparar": "Comparar item",
-  "key.paivapack.botao": "Apertar o último botão do chat"
+  "key.paivapack.botao": "Apertar o último botão do chat",
+  "key.paivapack.prender": "Ligar espaço do inventário",
+  "key.paivapack.ultimate": "Ultimate da classe",
+  "key.paivapack.habilidade": "Habilidade da classe"
 }

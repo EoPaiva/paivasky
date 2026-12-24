@@ -84,7 +84,7 @@ public final class Devices {
             return InteractionResult.PASS; // só olha; o clique segue igual
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay && on()) message(message.getString().strip());
+            if (!overlay && on()) message(Texts.plain(message).strip());
         });
         WorldDrawing.add(camera -> { if (on()) draw(); });
     }

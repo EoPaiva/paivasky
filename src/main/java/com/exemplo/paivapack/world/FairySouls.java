@@ -33,7 +33,7 @@ final class FairySouls {
         SkyBlock.onRead(FairySouls::read);
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay || !SkyBlock.active()) return;
-            String text = message.getString().strip();
+            String text = Texts.plain(message).strip();
             // Vale mesmo com a função desligada: quem ligar depois já começa com as que pegou
             if (text.startsWith("SOUL! You found a Fairy Soul!") || text.equals("You have already found that Fairy Soul!")) found();
         });

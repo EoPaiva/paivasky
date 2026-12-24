@@ -44,6 +44,17 @@ public final class MiningText {
 
     private MiningText() { }
 
+    /** O que esta mensagem conta para o lucro da mineração, ou nulo. */
+    public static String counted(String message) {
+        String text = message.strip();
+        if (text.contains("Commission Complete!") && !text.contains(": ")) return "commission";
+        if (text.equals("CHEST LOCKPICKED")) return "chest";
+        if (text.matches("(LAPIS|UMBER|TUNGSTEN|VANGUARD) CORPSE LOOT!")) return "corpse";
+        if (text.startsWith("CRYSTAL NUCLEUS LOOT BUNDLE")) return "nucleus";
+        if (text.startsWith("WOW! You found a Glacite Mineshaft portal!")) return "portal";
+        return text.matches("A (Golden|Diamond) Goblin has spawned!") ? "goblin" : null;
+    }
+
     /** Um item de baú de tesouro, ou nulo. */
     public static Map.Entry<String, Integer> loot(String message) {
         Matcher m = LOOT.matcher(message.stripTrailing());
@@ -63,6 +74,12 @@ public final class MiningText {
     public static String mall(String message) {
         Matcher m = MALL.matcher(message.strip());
         return m.matches() ? m.group(1) : null;
+    }
+
+    /** O Sky Mall de hoje traz dez vezes mais goblins dourados e de diamante. */
+    public static boolean goblins(String message) {
+        String today = mall(message);
+        return today != null && today.contains("Goblins");
     }
 
     /** Tipo e quantidade de pó de um baú, ou nulo. */

@@ -191,6 +191,29 @@ public class PaivaPackGameTest implements FabricClientGameTest {
                 brand("Hypixel BungeeCord (teste)");
                 small();
             }
+            if (part.contains("4")) {
+                brand("Hypixel BungeeCord (teste)");
+                cuts();
+            }
+            if (part.contains("5")) {
+                brand("Hypixel BungeeCord (teste)");
+                each(this::protect, this::gyro, this::lives, this::blood, this::map);
+            }
+            if (part.contains("6")) {
+                brand("Hypixel BungeeCord (teste)");
+                board("Hub");
+                party();
+            }
+            if (part.contains("7")) {
+                brand("Hypixel BungeeCord (teste)");
+                each(this::seventh, this::leaping, this::elle, this::bound);
+            }
+            if (part.contains("3")) {
+                brand("Hypixel BungeeCord (teste)");
+                itemList();
+                mineProfit();
+                profits();
+            }
             if (part.contains("Z")) {
                 brand("Hypixel BungeeCord (teste)");
                 each(this::season, this::carnival, this::greenhouse, this::deeper);
@@ -477,7 +500,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         look("menu-desempenho");
         check(is(mc -> cfg().lightVideo && cfg().fewerParticles && cfg().hidePlayers && cfg().hideEntities
                 && cfg().hideBlocks && cfg().noWeather && cfg().noGlint && cfg().saveInBackground), "faltou ligar algo");
-        check(is(mc -> mc.options.renderDistance().get() == 6 && !mc.options.entityShadows().get()), "o vídeo não ficou leve");
+        check(is(mc -> mc.options.renderDistance().get() == 4 && !mc.options.entityShadows().get()), "o vídeo não ficou leve");
         esc();
         server("weather thunder");
         server("setblock 0 -58 6 minecraft:chest");
@@ -486,7 +509,13 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         server("particle minecraft:crit 0 -58 3 1 1 1 0 50");
         ctx.waitTicks(30);
         ctx.takeScreenshot("desempenho-ligado");
+        check(is(mc -> Performance.hides(ParticleTypes.DUST)), "com tudo ligado, nenhuma partícula devia sobrar");
+        ctx.runOnClient(mc -> cfg().noParticles = false);
         check(is(mc -> Performance.hides(ParticleTypes.CRIT) && !Performance.hides(ParticleTypes.DUST)), "partículas erradas");
+        ctx.runOnClient(mc -> cfg().fewerParticles = false);
+        check(is(mc -> Performance.drops(new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, Items.VILLAGER_SPAWN_EGG))
+                && !Performance.drops(new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, Items.DIAMOND))), "a Jerry Rune não sumiu, ou levou outra junto");
+        ctx.runOnClient(mc -> cfg().noParticles = cfg().fewerParticles = true);
         check(is(mc -> {
             for (var e : mc.level.entitiesForRendering()) {
                 if (e instanceof ItemEntity) return Performance.hides(e, 0, -60, 0) && !Performance.hides(e, 0, -60, 25);
@@ -516,7 +545,8 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.waitTicks(3);
         shots("outros-baus");
         sent.clear();
-        container(176 + 20, 34); // segunda linha: Mochila 5
+        int left = ctx.computeOnClient(mc -> ((com.exemplo.paivapack.mixin.ContainerScreenAccessor) mc.gui.screen()).paivapack$left());
+        container(30 - left, 34); // segunda linha: Mochila 5, à esquerda porque a lista de itens está à direita
         check(sent.equals(List.of("backpack 5")), "clicar na mochila mandou " + sent);
         clickSearch(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
         esc();
@@ -729,7 +759,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         int core = RoomPrint.hash(90, y -> y == 90 ? "minecraft:glass" : y == 69 ? "minecraft:stone" : "minecraft:air");
         String route = """
                 {"rooms":[{"name":"Sala-Teste","cores":[%d],"secrets":3}],"secrets":{},"routes":{"sala-teste":[[
-                {"path":[[15,70,7],[15,70,12],[18,70,17]],"ether":[[12,69,14]],"type":"interact","at":[18,70,20]},
+                {"path":[[15,70,7],[15,70,12],[18,70,17]],"ether":[[12,69,14]],"mine":[[6,70,15],[6,71,15]],"type":"interact","at":[18,70,20]},
                 {"path":[[18,70,17],[23,70,8]],"tnt":[[22,70,14]],"pearl":[[20.5,70,10.5,-20,0]],"type":"item","at":[23,70,8]},
                 {"type":"bat","at":[10,72,20]}]]}}""".formatted(core);
         ctx.runOnClient(mc -> DungeonRooms.use(DungeonData.load(new StringReader(route))));
@@ -748,7 +778,21 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         int behind = pixels("rota-atras-da-parede", 0x9BE8BF);
         check(behind > 100, "o secret sumiu atrás da parede: " + behind);
         server("fill 6 70 9 14 76 9 air");
-        ctx.runOnClient(mc -> cfg().dungeonPanel = true);
+        server("fill -2 70 7 -2 71 7 stone");
+        world.getServer().runOnServer(s -> {
+            ItemStack breaker = real(Items.DIAMOND_PICKAXE, "Dungeonbreaker", "DUNGEONBREAKER", 1);
+            breaker.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Charges: 14/20⸕"))));
+            s.getPlayerList().getPlayers().getFirst().getInventory().setItem(4, breaker);
+        });
+        ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(4));
+        ctx.waitTicks(10);
+        seen("rota-dungeonbreaker", 0xFFD58A, 60);
+        server("clear @a");
+        server("fill -2 70 7 -2 71 7 air");
+        ctx.runOnClient(mc -> {
+            mc.player.getInventory().setSelectedSlot(0);
+            cfg().dungeonPanel = true;
+        });
         ctx.waitTicks(10);
         server("tp @a 10.5 70 9.5 0 30");
         ctx.waitTicks(8);
@@ -890,7 +934,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         row("pontos", "Criptas", "5/5");
         tell("Your Bonzo's Mask saved your life!");
         ctx.waitTicks(10);
-        check(is(mc -> Hud.rows("boss").stream().anyMatch(r -> r.label().equals("Bonzo's Mask"))), "painel do boss: " + rows("boss"));
+        check(is(mc -> Hud.rows("mascaras").stream().anyMatch(r -> r.label().equals("Bonzo's Mask"))), "painel das máscaras: " + rows("mascaras"));
         world.getServer().runOnServer(s -> {
             var player = s.getPlayerList().getPlayers().getFirst();
             ItemStack map = net.minecraft.world.item.MapItem.create(player.level(), 7, 7, (byte) 0, true, false);
@@ -965,13 +1009,18 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         }
     }
 
-    private float rolled() {
-        return ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.ItemHover.scroll((AbstractContainerScreen<?>) mc.gui.screen(), 5000));
+    /** Onde sai uma descrição destas medidas; nulo quando o jogo desenha sozinho. */
+    private com.exemplo.paivapack.inventory.ItemHover.Place placed(int width, int height) {
+        return ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.ItemHover.place((AbstractContainerScreen<?>) mc.gui.screen(),
+                net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE, 100, 100, width, height));
     }
 
     private String tooltip(int index) {
-        return ctx.computeOnClient(mc -> net.minecraft.client.gui.screens.Screen.getTooltipFromItem(mc, slot(mc, index)).stream()
-                .map(Component::getString).toList().toString());
+        return ctx.computeOnClient(mc -> {
+            ItemStack item = slot(mc, index);
+            String text = net.minecraft.client.gui.screens.Screen.getTooltipFromItem(mc, item).stream().map(Component::getString).toList().toString();
+            return text + com.exemplo.paivapack.inventory.Tooltips.foot(item).stream().map(r -> r.label() + "  " + r.value()).toList();
+        });
     }
 
     private void items() {
@@ -996,6 +1045,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         enchants.putInt("smite", 6);
         tag.put("enchantments", enchants);
         CustomData.set(DataComponents.CUSTOM_DATA, sword, tag);
+        ctx.runOnClient(mc -> ItemDrawer.set(Catalog.fromText("ENCHANTED_DIAMOND\tEnchanted Diamond\tDIAMOND\t0\t\t-1\t1\tUNCOMMON\t\t1280\t0\t")));
         chest("Large Chest", Map.of(10, sword, 11, real(Items.DIAMOND, "Enchanted Diamond", "ENCHANTED_DIAMOND", 64), 12, named(Items.PLAYER_HEAD, "Cobblestone Minion XI"),
                 13, named(Items.PLAYER_HEAD, "[Lvl 87] Mole"), 14, lore(real(Items.ENCHANTED_BOOK, "Enchanted Book", "ENCHANTED_BOOK", 1), "Growth VI")));
         hovered("descricao-espada", 10);
@@ -1007,7 +1057,8 @@ public class PaivaPackGameTest implements FabricClientGameTest {
                 .anyMatch(c -> c.getString().startsWith("Sharpness VII") && !c.getString().contains("Smite") && c.getStyle().getColor() != null
                         && c.getStyle().getColor().getValue() == 0xFFD58A))), "o encantamento no máximo não ficou dourado");
         text = tooltip(11);
-        check(text.contains("Bazar, vender  76.8k (1.2k cada)") && text.contains("NPC  81.9k"), "preço do diamante: " + text);
+        check(text.contains("Vender no Bazar  76.8k") && text.contains("Cada um  1.2k / 1.3k") && text.contains("NPC paga mais  81.9k"), "preço do diamante: " + text);
+        hovered("descricao-diamante", 11);
         marked("[12:11, 13:87, 14:6]");
         esc();
         ok("descrição dos itens");
@@ -1203,7 +1254,8 @@ public class PaivaPackGameTest implements FabricClientGameTest {
     /** O modo desempenho fica desligado nos três: ele tira trabalho do jogo e esconderia o custo do resto. */
     private static void options(int mode) {
         Config factory = new Config();
-        java.util.Set<String> light = java.util.Set.of("lightVideo", "fewerParticles", "hidePlayers", "hideEntities", "hideBlocks", "noWeather", "noGlint", "saveInBackground");
+        java.util.Set<String> light = java.util.Set.of("lightVideo", "fewerParticles", "hidePlayers", "hideEntities", "hideBlocks", "noWeather", "noGlint", "saveInBackground", "skipBehindWalls", "stillStands", "lowWorld", "tinyWorld",
+                "minVideo", "noParticles", "noAmbient", "stillTextures", "noSky", "hideNames", "plainPlayers", "hideDamage", "skyClock", "noHypixelTextures", "darkMode");
         for (java.lang.reflect.Field f : Config.class.getFields()) {
             if (f.getType() != boolean.class || java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
             try {
@@ -1413,6 +1465,8 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         check(is(mc -> com.exemplo.paivapack.inventory.ChestValue.top().equals("Hyperion")), "lista de valores");
         shots("lista-de-valores");
         esc();
+        check(!is(mc -> com.exemplo.paivapack.inventory.ChestValue.listing()), "com o baú fechado, a lista ainda escondia os painéis");
+        ctx.takeScreenshot("paineis-de-volta");
         chest("Cobblestone Minion XI", Map.of(19, real(Items.IRON_SWORD, "Hyperion", "HYPERION", 1), 21, real(Items.COBBLESTONE, "Cobblestone", "COBBLESTONE", 64)));
         check(is(mc -> com.exemplo.paivapack.inventory.ChestValue.shown().equals("Vale 192")), "minion: " + ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.ChestValue.shown()));
         esc();
@@ -1540,6 +1594,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.waitTicks(2);
         check(is(mc -> VitalBars.now() != null && VitalBars.now().health() == 1234), "não leu a vida");
         shots("vida-e-mana");
+        ctx.runOnClient(mc -> cfg().hideDamage = false);
         server("summon armor_stand ~ ~1 ~3 {Invisible:1b,NoGravity:1b,CustomNameVisible:1b,CustomName:\"✧1,234,567✧\",Tags:[\"dano\"]}");
         ctx.waitTicks(10);
         check(is(mc -> java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false)
@@ -1549,6 +1604,14 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.waitTicks(20);
         check(rows("estado").contains("Bolos"), "bônus: " + rows("estado"));
         shots("bonus");
+        ctx.runOnClient(mc -> cfg().hideDamage = true);
+        server("summon armor_stand ~ ~1 ~3 {Invisible:1b,NoGravity:1b,CustomNameVisible:1b,CustomName:\"✧7,654,321✧\"}");
+        server("summon armor_stand ~ ~1 ~4 {Invisible:1b,NoGravity:1b,CustomNameVisible:1b,CustomName:\"Ana\"}");
+        ctx.waitTicks(10);
+        check(is(mc -> java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false).noneMatch(e -> e.hasCustomName()
+                && e.getCustomName().getString().contains("7,654,321") && e.isCustomNameVisible())), "o número de dano continua aparecendo");
+        check(is(mc -> java.util.stream.StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false).anyMatch(e -> e.hasCustomName()
+                && e.getCustomName().getString().equals("Ana") && e.isCustomNameVisible())), "um nome comum sumiu junto com o dano");
         ok("vida, dano e bônus");
     }
 
@@ -1591,6 +1654,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         esc();
         tab("Dungeon: Catacombs", "[312] Ana (Mage XLII)", "[45] Beto (Healer IX)");
         ctx.waitTicks(10);
+        ctx.runOnClient(mc -> cfg().leapMenu = false); // as letras de classe ficam para quem prefere o menu do jogo
         chest("Spirit Leap", Map.of(11, named(Items.PLAYER_HEAD, "Ana"), 15, named(Items.PLAYER_HEAD, "Beto")));
         shots("spirit-leap");
         marked("[11:MAna, 15:HBeto]");
@@ -1655,6 +1719,13 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             server("tp @a -186.5 69 -85.5 -35 25");
             ctx.waitTicks(40);
             check(pixels("sala-museum", 0xC9B8FF) > 200, "a rota não apareceu em Museum-5");
+            ctx.runOnClient(mc -> cfg().secretRoute = false);
+            int every = pixels("sala-todos-os-secrets", 0x9BE8BF);
+            check(every > 60, "os secrets da sala não apareceram sem a rota: " + every);
+            ctx.runOnClient(mc -> cfg().allSecrets = false);
+            int none = pixels("sala-sem-secrets", 0x9BE8BF);
+            check(none < every / 4, "os secrets continuam na tela com tudo desligado: " + none + " de " + every);
+            ctx.runOnClient(mc -> cfg().secretRoute = cfg().allSecrets = true);
             ok("rota em salas reais");
         }
         System.out.println("[TESTE] OK: tudo");
@@ -1662,6 +1733,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
 
     /** Dois mobs iguais: um à vista e um atrás da parede. Só o primeiro pode ganhar contorno. */
     private void mobs() {
+        server("time set noon"); // o céu do fim da tarde tem a cor do contorno
         server("tp @a 7.5 70 -1.5 0 5");
         server("fill 12 70 6 18 76 6 stone");
         for (String at : new String[] {"5.5 70 6.5", "15.5 70 9.5"}) {
@@ -1835,6 +1907,814 @@ public class PaivaPackGameTest implements FabricClientGameTest {
     }
 
     /** Funções dos mods menores: roda, comparação, preços, Scatha, Safari, tempos, lugar e vida. */
+    /** Um retrato do desenho que o jogo escolhe para um papel com este modelo. */
+    private static String modelOf(String model) {
+        Minecraft mc = Minecraft.getInstance();
+        ItemStack item = new ItemStack(Items.PAPER);
+        if (model != null) item.set(DataComponents.ITEM_MODEL, net.minecraft.resources.Identifier.parse(model));
+        List<Object> layers = new ArrayList<>();
+        mc.getItemModelResolver().appendItemLayers(new net.minecraft.client.renderer.item.ItemStackRenderState() {
+            @Override public void appendModelIdentityElement(Object element) { layers.add(element.getClass().getSimpleName() + System.identityHashCode(element)); }
+        }, item, net.minecraft.world.item.ItemDisplayContext.GUI, mc.level, null, 0);
+        return layers.toString();
+    }
+
+    /** O que vai para o desenho de um mob: fogo e nome. */
+    private String seen(String name) {
+        return ctx.computeOnClient(mc -> {
+            for (var e : mc.level.entitiesForRendering()) {
+                if (!e.hasCustomName() || !e.getCustomName().getString().equals(name)) continue;
+                var state = mc.getEntityRenderDispatcher().extractEntity(e, 1);
+                return ((state.displayFireAnimation ? "fogo " : "") + (state.nameTag != null ? "nome" : "")).strip();
+            }
+            return "sumiu";
+        });
+    }
+
+    /** A claridade média da tela, de 0 a 255. */
+    private double light(String name) {
+        ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false)); // o chat tapa meia tela
+        try {
+            var image = javax.imageio.ImageIO.read(ctx.takeScreenshot(name).toFile());
+            long sum = 0;
+            int n = 0;
+            // Só o gramado do lado direito: a lava, a mão e o chat têm brilho próprio
+            for (int y = image.getHeight() * 47 / 100; y < image.getHeight() * 58 / 100; y += 5) {
+                for (int x = image.getWidth() * 9 / 10; x < image.getWidth(); x += 5, n++) sum += image.getRGB(x, y) >> 8 & 255;
+            }
+            return sum / (double) n;
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    /** A distância da câmera até os olhos. */
+    private double back() {
+        return ctx.computeOnClient(mc -> mc.gameRenderer.mainCamera().position().distanceTo(mc.player.getEyePosition()));
+    }
+
+    private int drawn() {
+        ctx.waitTicks(4);
+        return ctx.computeOnClient(mc -> {
+            int n = 0;
+            var eye = mc.gameRenderer.mainCamera().position();
+            for (var e : mc.level.entitiesForRendering()) if (e != mc.player && !com.exemplo.paivapack.performance.Performance.hides(e, eye.x, eye.y, eye.z)) n++;
+            return n;
+        });
+    }
+
+    /** O tempo da CPU e da placa de vídeo por quadro, com a placa terminando o trabalho antes de cada medida. */
+    private String cost(int rounds) {
+        List<Long> t = new ArrayList<>();
+        for (int i = 0; i < rounds; i++) {
+            ctx.waitTick();
+            t.add(ctx.computeOnClient(mc -> {
+                org.lwjgl.opengl.GL11.glFinish();
+                long from = System.nanoTime();
+                mc.gameRenderer.update(mc.getDeltaTracker());
+                mc.gameRenderer.extract(mc.getDeltaTracker(), true);
+                mc.gameRenderer.render(mc.getDeltaTracker(), true);
+                org.lwjgl.opengl.GL11.glFinish();
+                return System.nanoTime() - from;
+            }));
+        }
+        t.sort(null);
+        return String.format(java.util.Locale.ROOT, "%.2f ms (p95 %.2f)", t.get(t.size() / 2) / 1e6, t.get(t.size() * 95 / 100) / 1e6);
+    }
+
+    private void cuts() {
+        board("Hub");
+        tab("Area: Hub");
+        server("time set noon");
+        server("tp @a 0.5 -60 0.5 0 5");
+        ctx.runOnClient(mc -> {
+            options(0);
+            cfg().chatWords.clear();
+        });
+        for (int i = 0; i < 160; i++) {
+            server("summon armor_stand " + (i % 16 - 7.5) + " -60 " + (i / 16 * 2 + 9.5) + " {NoGravity:1b,Tags:[\"corte\"],equipment:{head:{id:\"minecraft:diamond_helmet\",count:1},chest:{id:\"minecraft:golden_chestplate\",count:1},legs:{id:\"minecraft:iron_leggings\",count:1}}}");
+        }
+        server("fill -12 -60 6 12 -57 6 stone");
+        server("setblock 3 -60 4 lava");
+        ctx.waitTicks(50);
+        ctx.getInput().resizeWindow(1920, 1080);
+        check(drawn() == 160, "sem o corte, todos deviam ser desenhados: " + drawn());
+        System.out.println("[TESTE] CUSTO atrás da parede, sem corte: " + cost(60));
+        ctx.runOnClient(mc -> cfg().skipBehindWalls = true);
+        check(drawn() == 0, "atrás da parede ainda desenha: " + drawn());
+        // Ao entrar em um servidor, a primeira imagem pode sair antes do primeiro tick: aqui o jogo fechava
+        ctx.runOnClient(mc -> {
+            try {
+                var level = Class.forName("com.exemplo.paivapack.performance.Walls").getDeclaredField("level");
+                level.setAccessible(true);
+                level.set(null, null);
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            }
+            var eye = mc.gameRenderer.mainCamera().position();
+            int hidden = 0;
+            for (var e : mc.level.entitiesForRendering()) if (com.exemplo.paivapack.performance.Performance.hides(e, eye.x, eye.y, eye.z)) hidden++;
+            check(hidden > 0, "sem o primeiro tick, a parede devia continuar escondendo");
+        });
+        System.out.println("[TESTE] CUSTO atrás da parede, com corte: " + cost(60));
+        server("setblock 0 -59 6 air");
+        ctx.waitTicks(20);
+        int hole = drawn();
+        check(hole > 0 && hole < 160, "por um buraco deviam aparecer alguns: " + hole);
+        server("fill -12 -60 6 12 -57 6 glass");
+        ctx.waitTicks(20);
+        check(drawn() == 160, "vidro não esconde: " + drawn());
+        server("fill -12 -60 6 12 -57 6 air");
+        ctx.waitTicks(20);
+        check(drawn() == 160, "sem parede, todos aparecem: " + drawn());
+        check(visited(3) >= 160, "sem a opção, os suportes seguem normais");
+        ctx.runOnClient(mc -> cfg().stillStands = true);
+        ctx.waitTicks(30);
+        // O servidor repete a posição de todos de tempos em tempos, e aí eles acordam por três ticks: vale a janela mais quieta
+        int awake = visited(3);
+        for (int i = 0; i < 4 && awake > 60; i++) awake = visited(3);
+        check(awake <= 60, "os suportes parados continuam gastando: " + awake);
+        check(ctx.computeOnClient(mc -> stands(mc).stream().mapToInt(e -> e.tickCount).min().orElse(0)) > 30, "a idade dos suportes parou");
+        server("execute as @e[tag=corte,limit=1,sort=nearest,x=0.5,y=-60,z=0.5] at @s run tp @s ~ ~3 ~");
+        ctx.waitTicks(20);
+        check(is(mc -> {
+            for (var e : mc.level.entitiesForRendering()) if (e != mc.player && Math.abs(e.getY() + 57) < 0.01 && e.yo == e.getY()) return true;
+            return false;
+        }), "um suporte que se mexe parou no caminho");
+        server("summon zombie 0.5 -60 5.5 {NoAI:1b,Glowing:1b,Silent:1b}");
+        ctx.waitTicks(20);
+        for (String[] mode : new String[][] {{"cheio", ""}, {"70", "lowWorld"}, {"50", "tinyWorld"}}) {
+            ctx.runOnClient(mc -> {
+                cfg().lowWorld = mode[1].equals("lowWorld");
+                cfg().tinyWorld = mode[1].equals("tinyWorld");
+            });
+            ctx.waitTicks(4);
+            ctx.takeScreenshot("mundo-" + mode[0]);
+            ctx.getInput().resizeWindow(3840, 2160);
+            ctx.waitTicks(4);
+            System.out.println("[TESTE] CUSTO mundo " + mode[0] + " em 4K: " + cost(60));
+            ctx.getInput().resizeWindow(1920, 1080);
+            ctx.waitTicks(4);
+        }
+        ctx.runOnClient(mc -> cfg().tinyWorld = false);
+        System.out.println("[TESTE] CUSTO sem nada ligado: " + cost(60));
+        int chunks = ctx.computeOnClient(mc -> mc.options.renderDistance().get());
+        boolean bob = is(mc -> mc.options.bobView().get());
+        ctx.runOnClient(mc -> {
+            com.exemplo.paivapack.performance.Performance.setVideo(true, false);
+            com.exemplo.paivapack.performance.Performance.setVideo(true, true);
+            cfg().noParticles = cfg().noAmbient = cfg().stillTextures = cfg().noSky = cfg().hideNames = cfg().plainPlayers = cfg().tinyWorld = true;
+            cfg().fewerParticles = cfg().hidePlayers = cfg().hideEntities = cfg().hideBlocks = cfg().noWeather = cfg().noGlint = true;
+        });
+        ctx.waitTicks(30);
+        ctx.takeScreenshot("tudo-ligado");
+        System.out.println("[TESTE] CUSTO com tudo ligado: " + cost(60));
+        // O fogo de artifício mexe na partícula que acabou de criar: sem ela o jogo fechava
+        server("summon firework_rocket 3 -58 6 {LifeTime:2,FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{explosions:[{shape:\"small_ball\",colors:[I;16711680]}]}}}}");
+        ctx.waitTicks(30);
+        // O céu nasce de novo ao recarregar as texturas, já com o mundo menor; depois a tela menor deixa de existir
+        ctx.runOnClient(mc -> cfg().noSky = false);
+        var reload = ctx.computeOnClient(mc -> mc.reloadResourcePacks());
+        ctx.waitFor(mc -> reload.isDone() && mc.gui.overlay() == null, 1200);
+        ctx.waitTicks(10);
+        ctx.runOnClient(mc -> cfg().tinyWorld = false);
+        ctx.waitTicks(10);
+        ctx.takeScreenshot("ceu-depois-do-mundo-menor");
+        check(is(mc -> mc.options.renderDistance().get() <= 4 && !mc.options.bobView().get()), "o vídeo no mínimo não aplicou");
+        ctx.runOnClient(mc -> {
+            com.exemplo.paivapack.performance.Performance.setVideo(false, true);
+            com.exemplo.paivapack.performance.Performance.setVideo(false, false);
+        });
+        check(is(mc -> mc.options.renderDistance().get() == chunks && mc.options.bobView().get() == bob), "desligar não devolveu as opções de vídeo");
+        ctx.runOnClient(mc -> options(1));
+        ctx.runOnClient(mc -> {
+            cfg().dropAlert = true;
+            Market.set(Prices.parse(resource("precos_bazar.json"), "{\"WARDEN_HEART\": 54000000, \"FOUL_FLESH\": 20000}"));
+        });
+        tell("INSANE DROP! (Warden Heart) (+300% ✯ Magic Find)");
+        alert("Warden Heart [+54m]");
+        settle(500);
+        ctx.takeScreenshot("drop");
+        tell("RARE DROP! (2x Foul Flesh) (+120% ✯ Magic Find)");
+        alert("Warden Heart [+54m]");
+        server("fill -3 -60 -1 3 -56 -1 stone");
+        ctx.runOnClient(mc -> {
+            options(1);
+            cfg().freeCamera = false;
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        });
+        ctx.waitTicks(20);
+        double glued = back();
+        ctx.takeScreenshot("f5-normal");
+        ctx.runOnClient(mc -> cfg().freeCamera = true);
+        ctx.waitTicks(5);
+        double free = back();
+        ctx.takeScreenshot("f5-livre");
+        check(glued < 2 && free > 3.5, "F5 na parede: " + glued + " e " + free);
+        check(drawn() >= 160, "com a câmera na parede, sumiu gente: " + drawn());
+        ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        check(is(mc -> net.minecraft.client.CameraType.THIRD_PERSON_BACK.cycle() == net.minecraft.client.CameraType.FIRST_PERSON), "o F5 ainda passa pela câmera da frente");
+        check(is(mc -> !cfg().noFrontCamera || net.minecraft.client.CameraType.FIRST_PERSON.cycle() == net.minecraft.client.CameraType.THIRD_PERSON_BACK), "o F5 deixou de ir para as costas");
+
+        server("kill @e[type=zombie]");
+        server("summon zombie 0.5 -60 5.5 {NoAI:1b,Silent:1b,Fire:2000s,HasVisualFire:1b,CustomName:\"Queimado\",CustomNameVisible:1b}");
+        server("summon zombie 0.5 -60 34.5 {NoAI:1b,Silent:1b,HasVisualFire:1b,CustomName:\"Longe\",CustomNameVisible:1b}");
+        ctx.waitTicks(20);
+        ctx.runOnClient(mc -> {
+            cfg().noMobFire = false;
+            cfg().hideNames = false;
+        });
+        check(seen("Queimado").equals("fogo nome") && seen("Longe").equals("fogo nome"), "o mundo de teste devia ter fogo e nomes: " + seen("Queimado") + "/" + seen("Longe"));
+        ctx.runOnClient(mc -> {
+            cfg().noMobFire = true;
+            cfg().hideNames = true;
+        });
+        check(seen("Queimado").equals("nome"), "fogo no mob: " + seen("Queimado"));
+        check(seen("Longe").isEmpty(), "nome longe: " + seen("Longe"));
+
+        server("time set midnight");
+        ctx.runOnClient(mc -> cfg().fullBright = false);
+        ctx.waitTicks(10);
+        double dark = light("noite-escura");
+        ctx.runOnClient(mc -> cfg().fullBright = true);
+        ctx.waitTicks(10);
+        double bright = light("noite-clara");
+        check(bright > dark * 1.8, "tudo claro: de " + dark + " para " + bright);
+
+        command("/escuro 60");
+        ctx.waitTicks(3);
+        double dim = light("modo-escuro");
+        check(dim < bright * 0.75, "modo escuro: de " + bright + " para " + dim);
+        command("/escuro");
+        ctx.waitTicks(3);
+        check(is(mc -> !cfg().darkMode && cfg().darkness == 60), "/escuro sozinho devia desligar");
+        server("tp @a 0.5 -60 0.5 0 60");
+        server("setblock 0 -60 2 oak_stairs");
+        server("time set noon");
+        ctx.waitTicks(10);
+        seen("bloco-na-mira", 0xC9B8FF, 60);
+        server("setblock 0 -60 2 air");
+        server("tp @a 0.5 -60 0.5 0 5");
+
+        command("/ceu meia-noite");
+        ctx.waitTicks(3);
+        check(is(mc -> cfg().skyClock && cfg().skyTime == 18000 && mc.level.getOverworldClockTime() == 18000), "a hora do céu não mudou");
+        command("/ceu normal");
+        ctx.waitTicks(3);
+        check(is(mc -> !cfg().skyClock), "o céu não voltou");
+
+        server("effect give @a nausea 60 0 true");
+        server("effect give @a blindness 60 0 true");
+        ctx.waitTicks(165);
+        ctx.runOnClient(mc -> cfg().noNausea = cfg().noBlindness = false);
+        ctx.waitTicks(3);
+        check(is(mc -> mc.player.getEffectBlendFactor(net.minecraft.world.effect.MobEffects.NAUSEA, 1) > 0.5), "o teste devia ter náusea");
+        double blind = light("cego");
+        ctx.runOnClient(mc -> cfg().noNausea = cfg().noBlindness = true);
+        ctx.waitTicks(3);
+        check(is(mc -> mc.player.getEffectBlendFactor(net.minecraft.world.effect.MobEffects.NAUSEA, 1) == 0 && mc.player.portalEffectIntensity == 0), "a tela ainda gira");
+        double sees = light("sem-cegueira");
+        check(sees > blind * 1.5, "sem cegueira: de " + blind + " para " + sees);
+        server("effect clear @a");
+
+        ctx.runOnClient(mc -> cfg().noHypixelTextures = true);
+        check(is(mc -> modelOf("hypixel_skyblock:item/power_stones/mandraa").equals(modelOf(null))), "a textura do Hypixel continua");
+        ctx.runOnClient(mc -> cfg().noHypixelTextures = false);
+        check(is(mc -> !modelOf("hypixel_skyblock:item/power_stones/mandraa").equals(modelOf(null))), "a textura do Hypixel devia aparecer");
+
+        tab("Area: Catacombs");
+        board("The Catacombs (F7)");
+        server("tp @a 0.5 -60 0.5 0 5");
+        server("fill -3 -60 3 3 -56 3 stone");
+        server("summon armor_stand 0.5 -60 5.5 {Invisible:1b,NoGravity:1b,CustomName:\"Wither Key\",CustomNameVisible:1b,equipment:{head:{id:\"minecraft:diamond_block\",count:1}}}");
+        ctx.waitTicks(25);
+        check(!is(mc -> com.exemplo.paivapack.hud.Alerts.last().contains("Chave")), "a chave foi marcada atrás da parede");
+        server("fill -3 -60 3 3 -56 3 air");
+        ctx.waitTicks(25);
+        alert("Chave do Wither!");
+        ctx.takeScreenshot("chave");
+        tab("Area: Hub");
+        board("Hub");
+
+        tell("You have joined [MVP+] Ana's party!");
+        tell("Party > [MVP+] Ana: !warp");
+        check(!lastChat().contains("[Levar"), "quem não é líder não leva: " + lastChat());
+        tell("The party was transferred to " + ctx.computeOnClient(mc -> mc.getUser().getName()) + " by [MVP+] Ana");
+        tell("Party > [MVP+] Ana: !warp");
+        check(lastChat().equals("Ana: !warp [Levar o grupo]"), "pedido de warp: " + lastChat());
+        tell("Party > Ana: !coords");
+        check(lastChat().equals("Ana: !coords [Responder]"), "pedido de coordenadas: " + lastChat());
+        tell("Party > Ana: !m7");
+        check(lastChat().equals("Ana: !m7 [Entrar na M7]"), "pedido de dungeon: " + lastChat());
+        ctx.takeScreenshot("pedidos-do-grupo");
+        tell("Party > Ana: !dt");
+        alert("Ana quer uma pausa");
+        ok("cortes de desempenho");
+    }
+
+    private void protect() {
+        board("Hub");
+        tab("Area: Hub");
+        server("clear @a");
+        world.getServer().runOnServer(s -> {
+            var bag = s.getPlayerList().getPlayers().getFirst().getInventory();
+            bag.setItem(0, tagged(real(Items.IRON_SWORD, "Hyperion", "HYPERION", 1), t -> t.putString("uuid", "meu-hyperion")));
+            bag.setItem(1, tagged(real(Items.IRON_SWORD, "Hyperion", "HYPERION", 1), t -> t.putString("uuid", "outro-hyperion")));
+            bag.setItem(2, new ItemStack(Items.DIRT));
+        });
+        ctx.runOnClient(mc -> {
+            options(1);
+            cfg().protectedItems.clear();
+            mc.player.getInventory().setSelectedSlot(2);
+        });
+        ctx.waitTicks(25);
+        command("/protectitem");
+        check(lastChat().startsWith("Segure um item"), "terra não tem o que proteger: " + lastChat());
+        ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
+        ctx.waitTicks(3);
+        command("/protectitem");
+        check(lastChat().startsWith("Hyperion está protegido"), "proteger: " + lastChat());
+        ctx.getInput().pressKey(o -> o.keyDrop);
+        ctx.waitTicks(5);
+        alert("Protegido: Hyperion");
+        check(held(0) && is(mc -> !mc.player.getMainHandItem().isEmpty()), "a tecla jogou fora o item protegido");
+        ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(1));
+        ctx.waitTicks(3);
+        ctx.getInput().pressKey(o -> o.keyDrop);
+        ctx.waitTicks(5);
+        check(!held(1), "outro item igual, sem proteção, devia cair");
+        server("kill @e[type=item]");
+        chest("Weaponsmith", Map.of(49, named(Items.HOPPER, "Sell Item")));
+        hover(81);
+        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.waitTicks(5);
+        check(held(0) && is(mc -> mc.player.containerMenu.getCarried().isEmpty()), "o clique na loja pegou o item protegido");
+        shots("protegido");
+        esc();
+        chest("Large Chest", Map.of(0, named(Items.HOPPER, "Coisa")));
+        hover(81);
+        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.waitTicks(5);
+        check(is(mc -> !mc.player.containerMenu.getCarried().isEmpty()), "em um baú comum o clique tem que funcionar");
+        double[] outside = ctx.computeOnClient(mc -> new double[] {(field(mc, "leftPos") - 60) * (double) mc.getWindow().getGuiScale(), mc.getWindow().getHeight() / 2.0});
+        ctx.getInput().setCursorPos(outside[0], outside[1]);
+        ctx.waitTicks(3);
+        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.waitTicks(5);
+        check(is(mc -> !mc.player.containerMenu.getCarried().isEmpty()), "clicar fora jogou o item protegido");
+        hover(81);
+        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.waitTicks(5);
+        esc();
+        ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
+        ctx.waitTicks(3);
+        command("/proteger");
+        check(lastChat().startsWith("Hyperion não está"), "soltar: " + lastChat());
+        ctx.getInput().pressKey(o -> o.keyDrop);
+        ctx.waitTicks(5);
+        check(!held(0), "sem proteção o item devia cair");
+        ok("itens protegidos");
+    }
+
+    /** Pelo servidor: o jogador ainda tem o item neste espaço. */
+    private boolean held(int slot) {
+        return world.getServer().computeOnServer(s -> !s.getPlayerList().getPlayers().getFirst().getInventory().getItem(slot).isEmpty());
+    }
+
+    private void gyro() {
+        server("clear @a");
+        server("kill @e[type=item]");
+        server("time set noon");
+        server("tp @a 0.5 -52 0.5 0 40");
+        server("setblock 0 -53 0 glass");
+        ctx.runOnClient(mc -> options(1));
+        world.getServer().runOnServer(s -> {
+            ItemStack wand = real(Items.BLAZE_ROD, "Gyrokinetic Wand", "GYROKINETIC_WAND", 1);
+            wand.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Ability: Gravity Storm  LEFT CLICK"), Component.literal("Cooldown: 30s"),
+                    Component.literal("Ability: Cells Alignment  RIGHT CLICK"), Component.literal("Cooldown: 10s"))));
+            s.getPlayerList().getPlayers().getFirst().getInventory().setItem(0, wand);
+        });
+        ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
+        ctx.waitTicks(20);
+        seen("gyro-pronta", 0x9BE8BF, 300);
+        bar("100/100❤     -1200 Mana (Gravity Storm)     50/100✎ Mana");
+        ctx.waitTicks(12);
+        check(rows("mascaras").contains("Gravity Storm"), "painel da Gyro: " + rows("mascaras"));
+        seen("gyro-esperando", 0xFF8A8A, 300);
+        server("setblock 0 -53 0 air");
+        ok("Gyrokinetic Wand");
+    }
+
+    private void lives() {
+        world.getServer().runOnServer(s -> {
+            ItemStack mask = real(Items.PLAYER_HEAD, "Bonzo's Mask", "STARRED_BONZO_MASK", 1);
+            mask.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Ability: Clownin' Around"), Component.literal("Cooldown: 162s"))));
+            ItemStack spirit = real(Items.PLAYER_HEAD, "Spirit Mask", "SPIRIT_MASK", 1);
+            spirit.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Ability: Second Wind"), Component.literal("Cooldown: 5s"))));
+            var bag = s.getPlayerList().getPlayers().getFirst().getInventory();
+            bag.setItem(1, mask);
+            bag.setItem(2, spirit);
+        });
+        ctx.waitTicks(10);
+        tell("Your ⚚ Bonzo's Mask saved your life!");
+        tell("Second Wind Activated! Your Spirit Mask saved your life!");
+        tell("Your Phoenix Pet saved you from certain death!");
+        ctx.waitTicks(8);
+        check(rows("mascaras").contains("imune"), "a máscara devia mostrar que está imune: " + rows("mascaras"));
+        ctx.waitTicks(80);
+        check(rows("mascaras").contains("2:3"), "a Bonzo devia usar o tempo da descrição: " + rows("mascaras"));
+        check(rows("mascaras").contains("0:5"), "o Phoenix leva um minuto: " + rows("mascaras"));
+        ctx.waitTicks(30);
+        alert("Spirit Mask voltou");
+        shots("mascaras");
+        ok("máscaras e Phoenix");
+    }
+
+    private void blood() {
+        server("clear @a");
+        server("kill @e[type=!player]");
+        server("tp @a 0.5 -60 0.5 0 10");
+        tab("Dungeon: Catacombs");
+        board("The Catacombs (F7)", "Cleared: 50% (150)");
+        ctx.waitTicks(25);
+        tell("[NPC] Mort: Here, I found this map when I first entered the dungeon.");
+        tell("The BLOOD DOOR has been opened!");
+        String head = "equipment:{head:{id:\"minecraft:player_head\",count:1}}";
+        server("summon zombie 0.5 -60 12.5 {NoAI:1b,Silent:1b," + head + "}");
+        server("summon armor_stand 1.5 -60 12.5 {NoGravity:1b,Invisible:1b,Tags:[\"sangue\"]," + head + "}");
+        ctx.waitTicks(10);
+        check(rows("sangue").contains("Matar em"), "a espera da sala do sangue: " + rows("sangue"));
+        for (int i = 1; i < 12; i++) {
+            server("tp @e[tag=sangue] " + (1.5 + i * 0.2) + " -60 " + (12.5 - i * 0.1));
+            ctx.waitTicks(1);
+        }
+        check(ctx.computeOnClient(mc -> spawns()) == 1, "o lugar em que o mob nasce não foi achado");
+        server("tp @a 6.5 -60 0.5 -30 10");
+        ctx.waitTicks(4);
+        shots("sangue");
+        seen("sangue-lugar", 0xFFC08A, 60);
+
+        server("summon item 2.5 -59 6.5 {NoGravity:1b,Item:{id:\"minecraft:bone_meal\",count:1},PickupDelay:32767}");
+        ctx.waitTicks(10);
+        check(is(mc -> hidden(mc, e -> e instanceof net.minecraft.world.entity.item.ItemEntity)), "a farinha do arqueiro devia sumir");
+        server("kill @e[type=zombie]");
+        ctx.waitTicks(4);
+        check(is(mc -> hidden(mc, e -> e instanceof net.minecraft.world.entity.LivingEntity l && l.deathTime > 0)), "o mob morto devia sumir na hora");
+
+        bar("100/100❤     -500 Mana (Fire Freeze)     50/100✎ Mana");
+        ctx.waitTicks(10);
+        check(rows("gelo").contains("Congela em"), "Fire Freeze: " + rows("gelo"));
+        for (int i = 0; i < 14; i++) {
+            bar("100/100❤     50/100✎ Mana");
+            ctx.waitTicks(8);
+        }
+        alert("Congelou!");
+        check(rows("gelo").contains("Congelado por"), "Fire Freeze: " + rows("gelo"));
+        server("kill @e[type=!player]");
+        tab("Area: Hub");
+        board("Hub");
+        ctx.waitTicks(30);
+        ok("sala do sangue, Fire Freeze e enfeites");
+    }
+
+    private static boolean hidden(net.minecraft.client.Minecraft mc, java.util.function.Predicate<net.minecraft.world.entity.Entity> which) {
+        for (var e : mc.level.entitiesForRendering()) if (which.test(e)) return com.exemplo.paivapack.world.Clutter.hides(e);
+        return false;
+    }
+
+    /** Quantos lugares da sala do sangue já têm direção certa. */
+    private static int spawns() {
+        try {
+            var all = Class.forName("com.exemplo.paivapack.world.BloodCamp").getDeclaredField("falls");
+            all.setAccessible(true);
+            int n = 0;
+            for (Object f : ((Map<?, ?>) all.get(null)).values()) {
+                var to = f.getClass().getDeclaredField("to");
+                to.setAccessible(true);
+                if (to.get(f) != null) n++;
+            }
+            return n;
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private void map() {
+        server("clear @a");
+        server("gamemode spectator @a");
+        String me = ctx.computeOnClient(mc -> mc.getUser().getName());
+        for (String c : new String[] {"tp @a -153.5 74 -160.5 0 20", "forceload add -170 -170 -130 -130"}) server(c);
+        ctx.waitTicks(40);
+        for (String c : new String[] {"fill -168 90 -168 -138 90 -138 glass", "setblock -168 90 -168 blue_terracotta", "fill -168 69 -168 -138 69 -138 stone"}) server(c);
+        int core = RoomPrint.hash(90, y -> y == 90 ? "minecraft:glass" : y == 69 ? "minecraft:stone" : "minecraft:air");
+        ctx.runOnClient(mc -> {
+            options(1);
+            cfg().dungeonPanel = cfg().dungeonScore = cfg().dungeonTimes = false;
+            DungeonRooms.use(DungeonData.load(new StringReader("{\"rooms\":[{\"name\":\"Sala-Teste\",\"cores\":[%d],\"secrets\":5}],\"secrets\":{},\"routes\":{}}".formatted(core))));
+        });
+        String[] team = {"Dungeon: Catacombs", "[300] " + me + " (Mage L)", "[210] Ana (Healer XL)", "[150] Bia (Archer XXX)"};
+        tab(team);
+        board("The Catacombs (F7)", "Cleared: 50% (150)");
+        byte[] map = new byte[128 * 128];
+        int[][] parts = {{5, 5, 16, 16, 30}, {21, 10, 4, 6, 63}, {25, 5, 36, 16, 63}, {61, 10, 4, 6, 66}, {65, 5, 16, 16, 66}, {70, 10, 6, 6, 18},
+                {30, 21, 6, 4, 63}, {25, 25, 16, 16, 63}, {30, 30, 6, 6, 34}, {41, 30, 4, 6, 119}, {45, 25, 36, 36, 63}, {60, 40, 6, 6, 34}, {85, 5, 16, 56, 63}, {90, 30, 6, 6, 30},
+                {30, 41, 6, 4, 82}, {25, 45, 16, 16, 82}, {10, 41, 6, 4, 62}, {5, 25, 16, 16, 63}, {5, 45, 16, 16, 62}, {5, 65, 56, 16, 63}, {5, 65, 16, 36, 63},
+                {65, 65, 16, 16, 74}, {85, 65, 16, 16, 85}, {90, 70, 6, 6, 119}, {70, 61, 6, 4, 63}, {90, 61, 6, 4, 85}, {25, 85, 16, 16, 18}, {30, 81, 6, 4, 18}};
+        for (int[] p : parts) for (int y = p[1]; y < p[1] + p[3]; y++) for (int x = p[0]; x < p[0] + p[2]; x++) map[y * 128 + x] = (byte) p[4];
+        world.getServer().runOnServer(s -> {
+            ItemStack item = new ItemStack(Items.FILLED_MAP);
+            item.set(DataComponents.MAP_ID, new net.minecraft.world.level.saveddata.maps.MapId(777));
+            s.getPlayerList().getPlayers().getFirst().getInventory().setItem(8, item);
+        });
+        ctx.waitTicks(10);
+        ctx.runOnClient(mc -> {
+            var self = net.minecraft.world.level.saveddata.maps.MapDecorationTypes.FRAME;
+            var other = net.minecraft.world.level.saveddata.maps.MapDecorationTypes.BLUE_MARKER;
+            mc.getConnection().handleMapItemData(new net.minecraft.network.protocol.game.ClientboundMapItemDataPacket(new net.minecraft.world.level.saveddata.maps.MapId(777), (byte) 0, true,
+                    List.of(new net.minecraft.world.level.saveddata.maps.MapDecoration(self, (byte) -62, (byte) -72, (byte) 0, java.util.Optional.empty()),
+                            new net.minecraft.world.level.saveddata.maps.MapDecoration(other, (byte) 18, (byte) -40, (byte) 6, java.util.Optional.empty()),
+                            new net.minecraft.world.level.saveddata.maps.MapDecoration(other, (byte) -100, (byte) 40, (byte) 12, java.util.Optional.empty())),
+                    new net.minecraft.world.level.saveddata.maps.MapItemSavedData.MapPatch(0, 0, 128, 128, map)));
+        });
+        for (int i = 0; i < 20 && !is(mc -> "Sala-Teste".equals(DungeonRoute.room())); i++) ctx.waitTicks(5);
+        bar("100/100❤   2/5 Secrets   50/100✎");
+        ctx.waitTicks(12);
+        row("mapa", "Sala-Teste", "");
+        bar("100/100❤   5/5 Secrets   50/100✎");
+        ctx.waitTicks(12);
+        alert("Segredos completos");
+        bar("100/100❤   2/5 Secrets   50/100✎");
+        ctx.waitTicks(12);
+        shots("mapa-novo");
+        world.getServer().runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().setItem(0, real(Items.PLAYER_HEAD, "Infinileap", "INFINITE_SPIRIT_LEAP", 1)));
+        ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
+        ctx.waitTicks(12);
+        shots("mapa-nomes");
+
+        tell("[NPC] Mort: Here, I found this map when I first entered the dungeon.");
+        board("The Catacombs (M6)", "Cleared: 100% (250)");
+        ctx.waitTicks(25);
+        tell("[BOSS] Sadan: So you made it all the way here... Now you wish to defy me? Sadan?!");
+        ctx.waitTicks(25);
+        server("setblock -153 70 -153 flower_pot");
+        ctx.waitTicks(10);
+        long left = ctx.computeOnClient(mc -> potEnd()) - System.currentTimeMillis();
+        check(left > 9000 && left < 12_000, "a Terracotta do modo Master volta em 12 segundos: " + left);
+        ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+        shots("terracotta");
+        tell("[BOSS] Sadan: ENOUGH!");
+        ctx.waitTicks(5);
+        check(ctx.computeOnClient(mc -> potEnd()) == 0, "o tempo das Terracottas devia sumir");
+        ok("mapa novo e Terracottas");
+    }
+
+    /** Quando volta a primeira Terracotta, ou zero. */
+    private static long potEnd() {
+        try {
+            var f = Class.forName("com.exemplo.paivapack.world.Terracottas").getDeclaredField("back");
+            f.setAccessible(true);
+            return ((Map<?, ?>) f.get(null)).values().stream().mapToLong(v -> (Long) v).findFirst().orElse(0);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    /** Por quantos suportes o jogo passou neste tempo: ao passar, ele refaz a posição antiga que o teste estragou. */
+    private int visited(int ticks) {
+        ctx.runOnClient(mc -> stands(mc).forEach(e -> e.zOld = 1e6));
+        ctx.waitTicks(ticks);
+        return ctx.computeOnClient(mc -> {
+            int n = 0;
+            for (var e : stands(mc)) if (e.zOld != 1e6) n++;
+            stands(mc).forEach(e -> e.zOld = e.getZ());
+            return n;
+        });
+    }
+
+    private static List<net.minecraft.world.entity.Entity> stands(Minecraft mc) {
+        List<net.minecraft.world.entity.Entity> all = new ArrayList<>();
+        for (var e : mc.level.entitiesForRendering()) if (e instanceof net.minecraft.world.entity.decoration.ArmorStand) all.add(e);
+        return all;
+    }
+
+    /** Uma lista de mentira, com nomes de verdade e materiais do jogo antigo. */
+    private void fakeItems() {
+        StringBuilder all = new StringBuilder();
+        String[] tiers = {"COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"};
+        String[] things = {"DIAMOND", "EMERALD", "COAL", "IRON_SWORD", "BOW", "GOLD_INGOT", "BLAZE_ROD", "ENDER_PEARL", "BOOK", "BONE", "SLIME_BALL", "DIAMOND_PICKAXE", "GOLDEN_APPLE", "FEATHER"};
+        for (int i = 0; i < 900; i++) all.append("TESTE_" + i + "\tCoisa " + (1000 + i) + "\t" + things[i % things.length] + "\t0\t\t-1\t\t" + tiers[i % 6] + "\t\t0\t0\t\n");
+        String[][] real = {{"MITHRIL_ORE", "Mithril", "PRISMARINE_CRYSTALS", "COMMON", "8"}, {"TITANIUM_ORE", "Titanium", "IRON_INGOT", "RARE", "12"},
+                {"FINE_RUBY_GEM", "❤ Fine Ruby Gemstone", "REDSTONE", "RARE", "19200"}, {"ENCHANTED_MITHRIL", "Enchanted Mithril", "PRISMARINE_CRYSTALS", "UNCOMMON", "1280"},
+                {"UMBER_KEY", "Umber Key", "TRIPWIRE_HOOK", "RARE", "0"}, {"HYPERION", "Hyperion", "IRON_SWORD", "LEGENDARY", "0"}};
+        for (String[] r : real) all.append(r[0] + "\t" + r[1] + "\t" + r[2] + "\t0\t\t-1\t\t" + r[3] + "\t\t" + r[4] + "\t0\t\n");
+        ctx.runOnClient(mc -> {
+            ItemDrawer.set(Catalog.fromText(all.toString()));
+            Market.set(Prices.parse("""
+                    {"products":{"MITHRIL_ORE":{"quick_status":{"sellPrice":10,"buyPrice":14}},"TITANIUM_ORE":{"quick_status":{"sellPrice":2000,"buyPrice":2600}},
+                    "FINE_RUBY_GEM":{"quick_status":{"sellPrice":41000,"buyPrice":52000}},"UMBER_KEY":{"quick_status":{"sellPrice":90000,"buyPrice":120000}}}}""", "{\"HYPERION\":900000000}"));
+        });
+    }
+
+    private void itemList() {
+        board("Hub");
+        tab("Area: Hub");
+        fakeItems();
+        ctx.waitTicks(20);
+        open(InventoryScreen.class);
+        ctx.waitTicks(3);
+        check(is(mc -> com.exemplo.paivapack.inventory.ItemList.showing() && com.exemplo.paivapack.inventory.ItemList.first()[0] == 906), "a lista não apareceu no inventário");
+        shots("lista-ao-lado");
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(3);
+        int[] first = ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.ItemList.first());
+        double gui = ctx.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
+        ctx.getInput().setCursorPos(first[1] * gui, first[2] * gui);
+        ctx.waitTicks(2);
+        ctx.getInput().scroll(-3);
+        ctx.waitTicks(2);
+        ctx.takeScreenshot("lista-rolada");
+        check(is(mc -> com.exemplo.paivapack.inventory.ItemList.page() == 1), "a roda não virou uma página");
+        int[] arrow = ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.ItemList.next());
+        ctx.getInput().setCursorPos(arrow[0] * gui, arrow[1] * gui);
+        ctx.waitTicks(2);
+        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.waitTicks(2);
+        check(is(mc -> com.exemplo.paivapack.inventory.ItemList.page() == 2), "a seta não virou a página");
+        esc();
+        chest("Large Chest", Map.of(0, real(Items.IRON_SWORD, "Hyperion", "HYPERION", 1)));
+        ctx.runOnClient(mc -> ((net.minecraft.client.gui.components.EditBox) mc.gui.screen().children().stream()
+                .filter(w -> w instanceof net.minecraft.client.gui.components.EditBox).findFirst().orElseThrow()).setValue("fine ruby"));
+        ctx.waitTicks(3);
+        check(is(mc -> com.exemplo.paivapack.inventory.ItemList.first()[0] == 1), "a pesquisa não filtrou a lista");
+        first = ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.ItemList.first());
+        ctx.getInput().setCursorPos(first[1] * gui, first[2] * gui);
+        ctx.waitTicks(2);
+        ctx.takeScreenshot("lista-nota");
+        sent.clear();
+        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.waitTicks(3);
+        check(sent.equals(List.of("bz Fine Ruby Gemstone")), "o clique na lista mandou " + sent);
+        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+        ctx.waitTicks(3);
+        check(is(mc -> mc.gui.screen() instanceof ItemScreen), "o botão direito não abriu o item");
+        ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+        ctx.waitTicks(3);
+        check(is(mc -> mc.gui.screen() instanceof ContainerScreen && com.exemplo.paivapack.inventory.ItemList.showing()), "fechar o item não voltou ao baú com a lista");
+        ctx.runOnClient(mc -> ((net.minecraft.client.gui.components.EditBox) mc.gui.screen().children().stream()
+                .filter(w -> w instanceof net.minecraft.client.gui.components.EditBox).findFirst().orElseThrow()).setValue(""));
+        ctx.runOnClient(mc -> cfg().itemList = false);
+        ctx.waitTicks(2);
+        check(is(mc -> !com.exemplo.paivapack.inventory.ItemList.showing()), "a lista não desligou");
+        ctx.runOnClient(mc -> cfg().itemList = true);
+        esc();
+        ok("lista de itens ao lado");
+    }
+
+    private static List<String> ranking() { return com.exemplo.paivapack.inventory.ProfitPanel.shown(); }
+
+    /** O melhor da Forge, a loja de Bits e quanto rendem os minions, ao lado de cada menu. */
+    private void profits() {
+        ctx.runOnClient(mc -> {
+            catalog();
+            Market.set(Prices.parse(resource("precos_bazar.json"), resource("precos_leilao.json")));
+        });
+        tab("Area: Dwarven Mines");
+        board("⏣ The Forge");
+        ctx.waitTicks(20);
+        chest("The Forge", Map.of(10, named(Items.FURNACE, "Forge Slot 1")));
+        for (int i = 0; i < 20 && is(mc -> ranking().isEmpty()); i++) ctx.waitTicks(10);
+        List<String> forge = ctx.computeOnClient(mc -> ranking());
+        check(forge.size() > 5 && forge.getFirst().contains("HotM"), "forja: " + forge);
+        shots("forja-lucro");
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(3);
+        double gui = ctx.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
+        int[] at = ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.ProfitPanel.at(0));
+        ctx.getInput().setCursorPos(at[0] * gui, at[1] * gui);
+        ctx.waitTicks(3);
+        ctx.takeScreenshot("forja-nota");
+        sent.clear();
+        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.waitTicks(3);
+        check(sent.size() == 1 && sent.getFirst().matches("(bz|ahs) .+"), "o clique na forja mandou " + sent);
+        ctx.getInput().setCursorPos(at[0] * gui, (at[1] - 18) * gui); // a linha pequena do título
+        ctx.waitTicks(2);
+        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.waitTicks(3);
+        check(!ctx.computeOnClient(mc -> ranking()).equals(forge), "o clique no título não trocou a ordem");
+        esc();
+        check(!is(mc -> com.exemplo.paivapack.inventory.ProfitPanel.showing()), "com o menu fechado, o painel ainda escondia os outros");
+
+        tab("Area: Hub");
+        board("⏣ Community Center");
+        ctx.waitTicks(20);
+        ctx.runOnClient(mc -> Market.set(Prices.parse(resource("precos_bazar.json"), "{\"KAT_FLOWER\":1400000,\"HEAT_CORE\":4100000,\"HOLOGRAM\":900000,\"DITTO_BLOB\":1100000,\"BUILDERS_WAND\":11000000,"
+                + "\"BLOCK_ZAPPER\":4000000,\"RUNE_SACK\":9000000,\"KISMET_FEATHER\":1700000,\"PORTALIZER\":2500000,\"ENCHANTED_SNOW_BLOCK\":600}")));
+        chest("Bits Shop", Map.of(10, lore(real(Items.POPPY, "Kat Flower", "KAT_FLOWER", 1), "Cost", "1 Bits")));
+        ctx.waitTicks(5);
+        List<String> bits = ctx.computeOnClient(mc -> ranking());
+        check(bits.size() > 5 && bits.getFirst().contains(" | 1 Bits | 1.4M"), "bits, com o preço lido da loja: " + bits);
+        shots("bits-lucro");
+        esc();
+
+        tab("Area: Private Island");
+        board("⏣ Your Island");
+        ctx.waitTicks(20);
+        server("tp @a 0.5 -60 0.5");
+        server("summon armor_stand 2.5 -60 2.5 {Small:1b,NoGravity:1b}");
+        ctx.waitTicks(10);
+        ctx.runOnClient(mc -> {
+            for (var e : mc.level.entitiesForRendering()) {
+                if (e instanceof net.minecraft.world.entity.decoration.ArmorStand && e.blockPosition().equals(new net.minecraft.core.BlockPos(2, -60, 2))) {
+                    net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(mc.player, mc.level, net.minecraft.world.InteractionHand.MAIN_HAND, e, null);
+                }
+            }
+        });
+        chest("Snow Minion XI", Map.of(4, lore(named(Items.PLAYER_HEAD, "Snow Minion XI"), "Time Between Actions: 5.2s", "Max Storage: 960"),
+                19, real(Items.LAVA_BUCKET, "Enchanted Lava Bucket", "ENCHANTED_LAVA_BUCKET", 1), 37, real(Items.PISTON, "Super Compactor 3000", "SUPER_COMPACTOR_3000", 1),
+                46, real(Items.DIAMOND, "Diamond Spreading", "DIAMOND_SPREADING", 1), 21, real(Items.SNOW_BLOCK, "Enchanted Snow Block", "ENCHANTED_SNOW_BLOCK", 32)));
+        ctx.waitTicks(5);
+        List<String> snow = ctx.computeOnClient(mc -> ranking());
+        check(snow.stream().anyMatch(l -> l.startsWith("Enchanted Snow Block | 52 por dia | 31.2k")) && snow.contains("Ilha toda, 1 minion visto |  | "), "minion: " + snow);
+        shots("minion-lucro");
+        esc();
+        ctx.waitTicks(15);
+        row("minions", "Minions vistos", "1");
+        shots("minions-painel");
+        server("kill @e[type=armor_stand]");
+        ctx.waitTicks(100);
+        check(is(mc -> com.exemplo.paivapack.inventory.MinionMemory.book().places().isEmpty()), "o minion que saiu continua na conta");
+        ok("lucro da forja, dos bits e dos minions");
+    }
+
+    private void sacks(String added, String removed) {
+        server("tellraw @a [{\"text\":\"[Sacks] \"},{\"text\":\"+1 items\",\"hover_event\":{\"action\":\"show_text\",\"value\":\"Added items:\\n  " + added
+                + "\\n\"}},{\"text\":\", -1 items\",\"hover_event\":{\"action\":\"show_text\",\"value\":\"Removed items:\\n  " + removed + "\\n\"}}]");
+        ctx.waitTicks(8);
+    }
+
+    private void mineProfit() {
+        server("clear @a");
+        tab("Area: Dwarven Mines", "Powders:", " Mithril: 1,000", " Gemstone: 45,000");
+        board("⏣ The Mist", "Purse: 1,234,567");
+        tab("Area: Dwarven Mines", "Soulflow: 45,120", "Powders:", " Mithril: 1,000", " Gemstone: 45,000");
+        ctx.waitTicks(30);
+        List<String> side = ctx.computeOnClient(mc -> {
+            var scores = mc.level.getScoreboard();
+            var shown = com.exemplo.paivapack.world.SkyBlock.sidebar(scores.listPlayerScores(scores.getDisplayObjective(net.minecraft.world.scores.DisplaySlot.SIDEBAR)));
+            return shown.stream().filter(l -> l.display() != null).map(l -> l.display().getString()).toList();
+        });
+        check(side.equals(List.of("Soulflow: 45,120")), "o Soulflow não entrou no placar do jogo: " + side);
+        shots("placar-do-jogo");
+        row("lucromina", "Comece a minerar", "");
+        ctx.waitTicks(55); // o inventário assenta em três segundos
+        world.getServer().runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().setItem(3, real(Items.IRON_INGOT, "Titanium", "TITANIUM_ORE", 64)));
+        ctx.waitTicks(12);
+        sacks("+12,000 Mithril (Mining Sack)", "-5 Coal (Mining Sack)");
+        tab("Area: Dwarven Mines", "Powders:", " Mithril: 3,500", " Gemstone: 45,000");
+        tell("Mithril Miner Commission Complete! Visit the King to claim your rewards!");
+        ctx.waitTicks(30);
+        row("lucromina", "Comissões", "1");
+        row("lucromina", "Total", "248k");
+        row("lucromina", "Titanium  64", "128k");
+        row("lucromina", "Mithril  12k", "120k");
+        tell("New buff: Gain +100 Mining Speed.");
+        check(!is(mc -> com.exemplo.paivapack.hud.Alerts.last().contains("Sky Mall")), "o Sky Mall comum não devia avisar");
+        tell("New buff: 10x chance to find Golden and Diamond Goblins.");
+        alert("10x Goblin no Sky Mall!");
+        settle(600);
+        shots("sky-mall");
+        shots("lucro-painel");
+        chest("Large Chest", Map.of(0, real(Items.IRON_INGOT, "Titanium", "TITANIUM_ORE", 64)));
+        esc();
+        ctx.waitTicks(12);
+        row("lucromina", "Total", "248k");
+        tab("Area: Crystal Hollows", "Powders:", " Mithril: 3,500", " Gemstone: 45,000");
+        ctx.waitTicks(30);
+        tell("  CHEST LOCKPICKED");
+        sacks("+40 ❤ Fine Ruby Gemstone (Gemstone Sack)", "-5 Coal (Mining Sack)");
+        ctx.waitTicks(25);
+        row("lucromina", "Total", "1.8M");
+        ctx.runOnClient(mc -> com.exemplo.paivapack.world.MineProfit.session().add("mina.dwarven.time", 1_500_000));
+        ctx.waitTicks(25);
+        shots("lucro-hora");
+        command("/lucro");
+        look("lucro");
+        tap("place:hollows");
+        look("lucro-lugar");
+        tap("orders");
+        ctx.waitTicks(25);
+        check(is(mc -> cfg().mineOrders), "a ordem de venda não ligou");
+        tap("instant");
+        tap("restart");
+        tap("restart");
+        ctx.waitTicks(3);
+        look("lucro-vazio");
+        check(is(mc -> com.exemplo.paivapack.world.MineProfit.session().under("mina.").isEmpty()), "não zerou");
+        esc();
+        ok("lucro da mineração");
+    }
+
     private void small() {
         ctx.runOnClient(mc -> {
             cfg().sessionPanel = cfg().serverPanel = true;
@@ -1911,10 +2791,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         press(GLFW.GLFW_KEY_K);
         hover(13);
         ctx.waitTicks(3);
-        check(ctx.computeOnClient(mc -> {
-            List<Component> lines = AbstractContainerScreen.getTooltipFromItem(mc, slot(mc, 13));
-            return lines.stream().map(Component::getString).toList().toString();
-        }).contains("Strength  +50"), "a comparação não apareceu");
+        check(tooltip(13).contains("Strength  +50"), "a comparação não apareceu");
         ctx.takeScreenshot("comparar");
         double[] at = ctx.computeOnClient(mc -> new double[] {mc.mouseHandler.xpos(), mc.mouseHandler.ypos()});
         world.getServer().runOnServer(s -> s.getPlayerList().getPlayers().getFirst().closeContainer());
@@ -1926,23 +2803,44 @@ public class PaivaPackGameTest implements FabricClientGameTest {
 
         ItemStack tall = named(Items.PAPER, "Descrição comprida");
         tall.set(DataComponents.LORE, new ItemLore(java.util.stream.IntStream.range(0, 90).mapToObj(i -> (Component) Component.literal("Linha " + i)).toList()));
-        chest("Rolar", Map.of(13, tall, 10, named(Items.STONE, "Curta")));
+        ItemStack wide = named(Items.BOOK, "Descrição larga");
+        wide.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Uma linha que não acaba, ".repeat(12)))));
+        chest("Rolar", Map.of(13, tall, 10, named(Items.STONE, "Curta"), 16, wide));
         hover(10);
-        ctx.getInput().scroll(4);
+        ctx.getInput().scroll(-4);
         ctx.waitTicks(3);
-        check(rolled() == 0, "a descrição curta saiu do lugar: " + rolled());
+        check(placed(80, 40) == null, "mexeu em uma descrição que cabe");
         hover(13);
-        ctx.getInput().scroll(4);
+        check(placed(60, 910).y() == 6, "a comprida devia abrir pelo começo: " + placed(60, 910));
+        ctx.takeScreenshot("rolar-comeco");
+        ctx.getInput().scroll(-4);
         ctx.waitTicks(3);
-        check(rolled() > 0, "a descrição comprida não rolou");
-        ctx.getInput().scroll(500);
+        check(placed(60, 910).y() == 6 - 72, "a roda não desceu: " + placed(60, 910));
+        ctx.getInput().scroll(-500);
         ctx.waitTicks(3);
-        ctx.takeScreenshot("rolar");
-        check(rolled() < 900, "a descrição comprida saiu da tela: " + rolled());
-        esc();
-        chest("Rolar", Map.of(13, tall));
+        int bottom = ctx.computeOnClient(mc -> mc.gui.screen().height) - 6;
+        check(placed(60, 910).y() + 910 == bottom, "o fim devia parar na margem: " + placed(60, 910));
+        ctx.takeScreenshot("rolar-fim");
+        hover(16);
+        ctx.getInput().holdKey(GLFW.GLFW_KEY_LEFT_SHIFT);
+        ctx.getInput().scroll(-5);
+        ctx.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_SHIFT);
+        ctx.waitTicks(3);
+        check(placed(1500, 20).x() == 6 - 90, "Shift e a roda deviam ir para o lado: " + placed(1500, 20));
+        ctx.takeScreenshot("rolar-lado");
         hover(13);
-        check(rolled() == 0, "a rolagem ficou da tela anterior: " + rolled());
+        check(placed(60, 910).y() == 6, "outro item devia começar do alto");
+        ctx.getInput().holdKey(GLFW.GLFW_KEY_LEFT_CONTROL);
+        ctx.getInput().scroll(-1);
+        ctx.waitTicks(3);
+        check(placed(60, 910).scale() < 1 && placed(60, 910).y() == 6, "Ctrl e a roda deviam diminuir: " + placed(60, 910));
+        ctx.takeScreenshot("rolar-menor");
+        hover(10);
+        ctx.takeScreenshot("rolar-menor-curta");
+        ctx.getInput().scroll(1);
+        ctx.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_CONTROL);
+        ctx.waitTicks(3);
+        check(placed(80, 40) == null, "o tamanho normal não voltou");
         esc();
         ok("funções pequenas");
     }
@@ -2236,15 +3134,12 @@ public class PaivaPackGameTest implements FabricClientGameTest {
                 "", "Event: Spooky Festival", " Starts In: 12h", "", "Party: No party", "", "Pet:", " [Lvl 100] Golden Dragon", " MAX LEVEL", "", "Daily Quests:", " Win 1 Minigame: 0/1"));
         tab(tab.toArray(String[]::new));
         ctx.waitTicks(25);
-        holds("placar", "Late Winter 4th");
-        row("placar", "Purse", "1,234,567");
-        check(!rows("placar").contains("hypixel.net") && !rows("placar").contains("12/23/26"), "placar: " + rows("placar"));
         ctx.runOnClient(mc -> cfg().statsPanel = true);
         row("numeros", "Speed", "400");
         shots("placar");
         ctx.getInput().holdKey(o -> o.keyPlayerList);
         ctx.waitTicks(15);
-        String columns = ctx.computeOnClient(mc -> com.exemplo.paivapack.hud.BoardPanel.tab());
+        String columns = ctx.computeOnClient(mc -> com.exemplo.paivapack.hud.TabPanel.tab());
         check(columns.contains("Jogador11") && columns.contains("Golden Dragon"), "tab: " + columns);
         shots("tab");
         ctx.getInput().releaseKey(o -> o.keyPlayerList);
@@ -2304,7 +3199,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         marked("[13:]");
         esc();
         ctx.runOnClient(mc -> {
-            ItemDrawer.set(Catalog.fromText("WOLF_TALISMAN\tWolf Talisman\tPAPER\t0\t\t-1\t0\tCOMMON\tACCESSORY\t0\t0\nWOLF_RING\tWolf Ring\tPAPER\t0\t\t-1\t0\tUNCOMMON\tACCESSORY\t0\t0\nSEA_CREATURE_TALISMAN\tSea Creature Talisman\tPAPER\t0\t\t-1\t0\tCOMMON\tACCESSORY\t0\t0\nSPEED_TALISMAN\tSpeed Talisman\tPAPER\t0\t\t-1\t0\tCOMMON\tACCESSORY\t0\t0\nSPEED_RING\tSpeed Ring\tPAPER\t0\t\t-1\t0\tUNCOMMON\tACCESSORY\t0\t0\nSCARF_GRIMOIRE\tScarf's Grimoire\tPAPER\t0\t\t-1\t0\tLEGENDARY\tACCESSORY\t0\t0\nTREASURE_TALISMAN\tTreasure Talisman\tPAPER\t0\t\t-1\t0\tRARE\tACCESSORY\t0\t0"));
+            ItemDrawer.set(Catalog.fromText("WOLF_TALISMAN\tWolf Talisman\tPAPER\t0\t\t-1\t0\tCOMMON\tACCESSORY\t0\t0\nWOLF_RING\tWolf Ring\tPAPER\t0\t\t-1\t0\tUNCOMMON\tACCESSORY\t0\t0\nSEA_CREATURE_TALISMAN\tSea Creature Talisman\tPAPER\t0\t\t-1\t0\tCOMMON\tACCESSORY\t0\t0\nSPEED_TALISMAN\tSpeed Talisman\tPAPER\t0\t\t-1\t0\tCOMMON\tACCESSORY\t0\t0\nSPEED_RING\tSpeed Ring\tPAPER\t0\t\t-1\t0\tUNCOMMON\tACCESSORY\t0\t0\nSCARF_GRIMOIRE\tScarf's Grimoire\tPAPER\t0\t\t-1\t0\tLEGENDARY\tACCESSORY\t0\t0\nTREASURE_TALISMAN\tTreasure Talisman\tPAPER\t0\t\t-1\t0\tRARE\tACCESSORY\t0\t0".replace("\n", "\t\n") + "\t"));
             Market.set(Prices.parse("{\"products\":{}}", "{\"WOLF_TALISMAN\":5000,\"WOLF_RING\":60000,\"SEA_CREATURE_TALISMAN\":90000,\"SPEED_TALISMAN\":2000,\"SPEED_RING\":21000,\"SCARF_GRIMOIRE\":8400000,\"TREASURE_TALISMAN\":1900000}"));
         });
         chest("Accessory Bag (1/2)", Map.of(10, real(Items.PAPER, "Speed Talisman", "SPEED_TALISMAN", 1)));
@@ -2732,23 +3627,34 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         });
     }
 
+    /** O Hypixel manda as cores dentro do texto, grudadas nos números. */
+    private static String painted(String text) {
+        return "§7" + text.replaceAll("(?<![\\d§.,:])(?=\\d)", "§6").replace('❤', '\uE010').replace('❈', '\uE008').replace('✎', '\uE003').replace('⏣', '\uE067');
+    }
+
     private void board(String... lines) {
         for (int i = 0; i < 3; i++) {
             server("scoreboard players reset linha" + i + " sb");
             if (i >= lines.length) continue;
             server("team add linha" + i);
-            server("team modify linha" + i + " prefix \"" + lines[i] + " \"");
+            server("team modify linha" + i + " prefix \"" + painted(lines[i]) + " \"");
             server("team join linha" + i + " linha" + i);
             server("scoreboard players set linha" + i + " sb " + (9 - i));
         }
     }
 
     private void bar(String text) {
-        world.getServer().runOnServer(s -> s.getPlayerList().getPlayers().getFirst().sendSystemMessage(Component.literal(text), true));
+        world.getServer().runOnServer(s -> s.getPlayerList().getPlayers().getFirst().sendSystemMessage(Component.literal(painted(text)), true));
         ctx.waitTicks(3);
     }
 
     private String rows(String panel) { return ctx.computeOnClient(mc -> Hud.rows(panel).toString()); }
+
+    /** Espera o painel, que é refeito algumas vezes por segundo. */
+    private void shows(String panel, String text) {
+        for (int i = 0; i < 8 && !rows(panel).contains(text); i++) ctx.waitTicks(2);
+        check(rows(panel).contains(text), "painel " + panel + " sem " + text + ": " + rows(panel));
+    }
 
     private void row(String panel, String label, String value) {
         // O painel é refeito algumas vezes por segundo, não a cada quadro
@@ -2801,7 +3707,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
 
     /** Clica em algo do menu pelo nome, rolando a lista até ele aparecer. */
     private void spot(String name) {
-        for (int i = 0; i < 12; i++) {
+        for (int i = 0; i < 40; i++) {
             ctx.waitTicks(2);
             double[] at = ctx.computeOnClient(mc -> ((MenuScreen) mc.gui.screen()).spot(name));
             if (at != null) {
@@ -2852,6 +3758,13 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             return ItemDrawer.modern("minecraft:" + Catalog.legacy(parts[0]), parts.length > 1 ? Integer.parseInt(parts[1]) : 0) == null;
         }).toList().toString());
         check(lost.equals("[]"), "materiais sem item: " + lost);
+        ctx.runOnClient(mc -> {
+            ItemDrawer.set(Catalog.fromText("MANDRAA\tMandraa\tPAPER\t0\t\t-1\t\tRARE\t\t1\t0\thypixel_skyblock:item/power_stones/mandraa\n"
+                    + "BOTROOT\tBotroot\tPAPER\t0\t\t-1\t\tRARE\t\t1\t0\tminecraft:weeping_vines\nFALTA\tFalta\tPAPER\t0\t\t-1\t\tRARE\t\t1\t0\thypixel_skyblock:item/nada\n"));
+            check(("" + ItemDrawer.of("MANDRAA").get(DataComponents.ITEM_MODEL)).equals("hypixel_skyblock:item/power_stones/mandraa"), "o desenho do pacote do servidor não veio");
+            check(("" + ItemDrawer.of("BOTROOT").get(DataComponents.ITEM_MODEL)).equals("minecraft:weeping_vines"), "o desenho do próprio jogo não veio");
+            check(ItemDrawer.of("FALTA").get(DataComponents.ITEM_MODEL).equals(new ItemStack(Items.PAPER).get(DataComponents.ITEM_MODEL)), "sem o pacote devia ficar o papel");
+        });
         ctx.runOnClient(mc -> catalog());
         command("/pv Fulano");
         check(is(mc -> mc.gui.screen() instanceof PlayerScreen p && p.lookup().state() == PlayerSource.State.OFF), "com off, nenhuma busca devia sair");
@@ -2866,14 +3779,314 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         tap("page:INVENTORY");
         tap("bag:ender_chest");
         settle(400);
+        tap("page:IMPROVE");
+        ctx.getInput().resizeWindow(1920, 1080);
+        settle(400);
+        ctx.runOnClient(mc -> Market.set(Prices.parse(resource("precos_bazar.json"), resource("precos_leilao.json").replaceFirst("\\{", "{\"HASTE_ARTIFACT\": 800000, "))));
+        ctx.runOnClient(mc -> ItemDrawer.set(Catalog.fromText(ItemDrawer.catalog().toText() + "HASTE_ARTIFACT\tHaste Artifact\tSUGAR\t0\t\t-1\t\tEPIC\tACCESSORY\t0\t0\t\n")));
+        esc();
+        ctx.runOnClient(mc -> mc.gui.setScreen(new PlayerScreen("Fulano")));
+        ctx.waitTicks(3);
+        tap("sample");
+        tap("page:IMPROVE");
+        settle(400);
+        String missing = "Haste Artifact";
+        sent.clear();
+        double[] line = ctx.computeOnClient(mc -> ((InkScreen) mc.gui.screen()).spot("buy:" + missing));
+        check(line != null, "o acessório que falta não tem clique: " + missing);
+        double unit = ctx.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
+        ctx.getInput().setCursorPos(line[0] * unit, line[1] * unit);
+        ctx.waitTicks(3);
+        ctx.takeScreenshot("perfil-talisma");
+        tap("buy:" + missing);
+        check(sent.equals(List.of("ahs " + missing)), "o clique no talismã mandou: " + sent);
+        ctx.runOnClient(mc -> mc.gui.setScreen(new PlayerScreen("Fulano")));
+        ctx.waitTicks(3);
+        tap("sample");
+        tap("page:INVENTORY"); // a tela lembra a última página
         esc();
         check(is(mc -> mc.gui.screen() == null), "esc não fechou o perfil");
         served();
         ok("visualizador de perfil");
     }
 
+    /** O painel do Party Finder, os botões do /pl e as teclas do /loadout. */
+    private void party() {
+        List<String> paths = new CopyOnWriteArrayList<>();
+        com.sun.net.httpserver.HttpServer server;
+        try {
+            server = fakeServer(paths);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(3);
+        chest("Party Finder", Map.of(10, lore(named(Items.PLAYER_HEAD, "Ana's Party"), "Dungeon: Master Mode The Catacombs", "Floor: Floor VII", "", "Members: ", " Ana: Mage (42)", " Beto: Tank (30)", " Empty", "", "Click to join!"),
+                12, lore(named(Items.PLAYER_HEAD, "Caio's Party"), "Dungeon: The Catacombs", "Floor: Floor V", "", "Members: ", " Caio: Archer (20)", "", "Click to join!")));
+        hover(12);
+        ctx.waitTicks(4);
+        hover(10); // passar por cima não busca ninguém
+        for (int i = 0; i < 20 && is(mc -> ranking().stream().filter(l -> l.contains("Cata 44")).count() < 2); i++) ctx.waitTicks(10);
+        List<String> members = ctx.computeOnClient(mc -> ranking());
+        check(members.size() == 2 && members.getFirst().startsWith("Ana | Mage 42  S+ 6:29  18.3 secrets/run | Cata 44"), "grupo: " + members);
+        check(paths.stream().noneMatch(p -> p.endsWith("/Caio")), "buscou um grupo só por passar o mouse: " + paths);
+        double gui = ctx.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
+        int[] at = ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.ProfitPanel.at(0));
+        ctx.getInput().setCursorPos(at[0] * gui, at[1] * gui);
+        ctx.waitTicks(6);
+        ctx.takeScreenshot("quem-esta-no-grupo");
+        check(ctx.computeOnClient(mc -> ranking()).equals(members), "o painel sumiu quando o mouse foi até ele");
+        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.waitTicks(5);
+        check(is(mc -> mc.gui.screen() instanceof PlayerScreen p && p.lookup().name.equals("Ana")), "o clique no nome não abriu o perfil");
+        esc();
+
+        String me = ctx.computeOnClient(mc -> mc.getUser().getName());
+        String rule = "-----------------------------------------------------";
+        ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+        command("/pl");
+        ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false)); // o servidor de teste não conhece o comando
+        for (String line : List.of(rule, "Party Members (3)", "", "Party Leader: [MVP+] " + me + " ●", "", "Party Members: [VIP] Bia ● Caio_9 ●", rule)) tell(line);
+        ctx.waitTicks(5);
+        ctx.getInput().pressKey(o -> o.keyChat);
+        ctx.waitTicks(3);
+        ctx.takeScreenshot("lista-do-grupo");
+        List<String> chat = ctx.computeOnClient(mc -> heard(mc));
+        check(chat.stream().anyMatch(l -> l.equals("Grupo 3  [Levar]  [Liberar convites]")) && chat.stream().anyMatch(l -> l.equals("  Bia  [Passar]  [Expulsar]"))
+                && chat.stream().noneMatch(l -> l.startsWith("Party ") || l.startsWith("---")), "/pl: " + chat);
+        esc();
+        ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+        command("/pl");
+        ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+        for (String line : List.of(rule, "You are not currently in a party.", rule)) tell(line);
+        ctx.waitTicks(5);
+        check(ctx.computeOnClient(mc -> heard(mc)).stream().filter(l -> l.startsWith("---") || l.startsWith("You are not")).count() >= 2, "uma resposta diferente sumiu: " + ctx.computeOnClient(mc -> heard(mc)));
+
+        ItemStack ready = lore(named(Items.DIAMOND_CHESTPLATE, "Loadout 2"), "", "Left-click to equip!");
+        chest("(1/2) Loadouts", Map.of(14, named(Items.BARRIER, "Loadout 1"), 15, ready));
+        ctx.takeScreenshot("loadouts");
+        ctx.getInput().pressKey(GLFW.GLFW_KEY_1);
+        ctx.waitTicks(3);
+        check(is(mc -> mc.player.containerMenu.getCarried().isEmpty()), "a tecla clicou em um loadout que não dá para usar");
+        ctx.getInput().pressKey(GLFW.GLFW_KEY_2);
+        ctx.waitTicks(5);
+        check(is(mc -> !mc.player.containerMenu.getCarried().isEmpty()), "a tecla 2 não clicou no segundo loadout");
+        ctx.runOnClient(mc -> mc.player.closeContainer());
+        ctx.waitTicks(3);
+        server.stop(0);
+        ok("grupo");
+    }
+
+    /** O andar 7 do começo ao fim, pelas falas dos bosses. */
+    private void seventh() {
+        String me = ctx.computeOnClient(mc -> mc.getUser().getName());
+        ctx.runOnClient(mc -> options(1));
+        server("clear @a");
+        server("time set noon");
+        server("tp @a 0.5 -60 0.5 0 10");
+        tab("Dungeon: Catacombs", "[300] " + me + " (Mage L)", "[210] Ana (Healer XL)", "[150] Bia (Archer XXX)");
+        board("The Catacombs (M7)", "Cleared: 100% (300)");
+        ctx.waitTicks(25);
+        tell("[NPC] Mort: Here, I found this map when I first entered the dungeon.");
+        tell("[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!");
+        shows("setimo", "Começa");
+        world.getServer().runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().setItem(8, real(Items.END_CRYSTAL, "Energy Crystal", "ENERGY_CRYSTAL", 1)));
+        ctx.waitTicks(8);
+        shows("setimo", "coloque");
+        server("clear @a");
+        ctx.waitTicks(8);
+        check(ctx.computeOnClient(mc -> heard(mc)).stream().anyMatch(l -> l.startsWith("Cristal colocado em 0.")), "o tempo do cristal: " + ctx.computeOnClient(mc -> heard(mc)));
+        tell("[BOSS] Maxor: YOU TRICKED ME!");
+        alert("Maxor parou");
+        tell("[BOSS] Storm: Pathetic Maxor, just like expected.");
+        shows("setimo", "Raio");
+        shows("setimo", "Pad");
+        ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+        shots("andar7-storm");
+        tell("[BOSS] Goldor: Who dares trespass into my domain?");
+        chest("Click in order!", Map.of(10, named(Items.PAPER, "1")));
+        ctx.runOnClient(mc -> mc.player.closeContainer());
+        tell(me + " activated a terminal! (1/7)");
+        check(ctx.computeOnClient(mc -> heard(mc)).stream().anyMatch(l -> l.startsWith("Terminal ") && l.endsWith("recorde")), "o tempo do terminal: " + ctx.computeOnClient(mc -> heard(mc)));
+        tell("Ana completed a lever! (2/7)");
+        tell("Ana completed a device! (3/7)");
+        row("terminais", "Terminais", "1/4");
+        row("terminais", "Alavancas", "1/2");
+        row("terminais", "Aparelho", "pronto");
+        ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+        shots("andar7-terminais");
+        tell("Bia activated a terminal! (7/7)");
+        alert("Seção pronta");
+        tell("The gate has been destroyed!");
+        row("terminais", "Terminais", "0/5");
+        tell("The Core entrance is opening!");
+        alert("O núcleo abriu");
+        List<String> chat = ctx.computeOnClient(mc -> heard(mc));
+        check(chat.stream().anyMatch(l -> l.startsWith("Seções: ")) && chat.stream().anyMatch(l -> l.startsWith("  Ana  0 terminais  1 alavancas  1 aparelhos")), "o placar dos terminais: " + chat);
+        tell("[BOSS] Necron: All this, for nothing...");
+        shows("setimo", "Relíquias");
+        server("tp @a 54.5 -60 36.5 0 -80");
+        server("tp @a 54.5 4 36.5 0 0");
+        server("setblock 54 3 36 glass");
+        world.getServer().runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().setItem(8, real(Items.PLAYER_HEAD, "Corrupted Red Relic", "RED_KING_RELIC", 1)));
+        ctx.waitTicks(10);
+        seen("reliquia", 0xFF8A8A, 60);
+        server("clear @a");
+        ctx.waitTicks(8);
+        check(is(mc -> cfg().dungeonBests.containsKey("M7:relic:RED")), "o recorde da relíquia");
+        tell("Ragnarock was cancelled due to taking damage!");
+        alert("Ragnarock cancelado");
+        tell("PUZZLE FAIL! " + me + " killed a Blaze in the wrong order! Yikes!");
+        ctx.waitTicks(3);
+        check(ctx.computeOnClient(mc -> heard(mc)).stream().anyMatch(l -> l.contains("First Draft]")), "o botão do First Draft");
+        tell("                             > EXTRA STATS <");
+        ctx.waitTicks(3);
+        check(ctx.computeOnClient(mc -> heard(mc)).stream().anyMatch(l -> l.contains("[Outra corrida]  [Números da corrida]")), "os botões do fim: " + ctx.computeOnClient(mc -> heard(mc)));
+        server("setblock 54 3 36 air");
+        ok("andar 7");
+    }
+
+    private void leaping() {
+        tab("Dungeon: Catacombs", "[300] Ana (Healer XL)", "[210] Bia (Archer XXX)", "[150] Caio (Mage L)");
+        board("The Catacombs (F7)", "Cleared: 50% (150)");
+        server("tp @a 0.5 -60 0.5 0 10");
+        ctx.waitTicks(25);
+        ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+        world.getServer().runOnServer(s -> {
+            SimpleContainer content = new SimpleContainer(54);
+            String[] names = {"[MVP+] Ana", "Bia", "[VIP] Caio", "Duda"};
+            for (int i = 0; i < names.length; i++) {
+                ItemStack head = named(Items.PLAYER_HEAD, names[i]);
+                if (i < 3) head.set(DataComponents.PROFILE, net.minecraft.world.item.component.ResolvableProfile.createResolved(new GameProfile(new UUID(9, i), "Jogador" + i)));
+                content.setItem(11 + i, head);
+            }
+            s.getPlayerList().getPlayers().getFirst().openMenu(new SimpleMenuProvider((id, inv, p) -> ChestMenu.sixRows(id, inv, content), Component.literal("Spirit Leap")));
+        });
+        ctx.waitTicks(15);
+        check(is(mc -> mc.gui.screen() instanceof com.exemplo.paivapack.inventory.LeapMenu), "o menu de pulo não abriu");
+        List<String> names = ctx.computeOnClient(mc -> ((com.exemplo.paivapack.inventory.LeapMenu) mc.gui.screen()).names());
+        check(names.equals(List.of("Bia Archer", "Ana Healer", "Caio Mage", "Duda ")), "os nomes do menu de pulo: " + names);
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(6);
+        ctx.takeScreenshot("menu-de-pulo");
+        ctx.getInput().resizeWindow(854, 480);
+        ctx.waitTicks(5);
+        ctx.getInput().pressKey(GLFW.GLFW_KEY_4);
+        ctx.waitTicks(5);
+        check(is(mc -> mc.player.containerMenu.getCarried().isEmpty()), "pulou para quem morreu");
+        ctx.getInput().pressKey(GLFW.GLFW_KEY_2);
+        ctx.waitTicks(5);
+        check(is(mc -> mc.player.containerMenu.getCarried().getHoverName().getString().contains("Ana")), "a tecla 2 não clicou na Ana");
+        ctx.runOnClient(mc -> mc.player.closeContainer());
+        ctx.waitTicks(5);
+        ok("menu de pulo");
+    }
+
+    /** O Kuudra pelas falas da Elle, com o jogador no lugar do Triangle. */
+    private void elle() {
+        tab("Area: Kuudra");
+        board("⏣ Kuudra's Hollow (T5)");
+        server("forceload add -67 -122");
+        ctx.waitTicks(10);
+        server("setblock -67 76 -122 glass");
+        server("tp @a -66.5 77 -121.5 55 0");
+        ctx.waitTicks(30);
+        tell("[NPC] Elle: Head over to the main platform, I will join you when I get a bite!");
+        tell("[NPC] Elle: Not again!");
+        ctx.waitTicks(3);
+        check(ctx.computeOnClient(mc -> heard(mc)).stream().anyMatch(l -> l.equals("Não veio caixa em Triangle. [Avisar o grupo]")), "a caixa que faltou: " + ctx.computeOnClient(mc -> heard(mc)));
+        alert("Puxe o Square, depois o Shop");
+        tell("[NPC] Elle: Okay adventurers, I will go and fish up Kuudra!");
+        server(sign("-97.5 78 -111.5", "✓ SUPPLIES RECEIVED ✓"));
+        ctx.waitTicks(20);
+        shows("kuudra", "1/6");
+        tell("[MVP+] Bia recovered one of Elle's supplies! (1/6)");
+        ctx.waitTicks(3);
+        check(ctx.computeOnClient(mc -> heard(mc)).stream().anyMatch(l -> l.startsWith("Bia entregou em ")), "o tempo da entrega");
+        ctx.waitTicks(60); // o aviso no meio da tela tem a mesma cor
+        seen("kuudra-entregas", 0xFFD58A, 60);
+        seen("kuudra-perola", 0xC9B8FF, 30);
+        tell("[NPC] Elle: OMG! Great work collecting my supplies!");
+        server(sign("-66.5 78 -118.5", "Building Progress 94% (2 Players Helping)"));
+        ctx.waitTicks(15);
+        alert("Vá atordoar o Kuudra");
+        row("kuudra", "Montando", "2");
+        tell("Your Fresh Tools Perk bonus doubles your building speed for the next 10 seconds!");
+        shows("kuudra", "Fresh ");
+        ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+        shots("kuudra-montagem");
+        server("kill @e[type=armor_stand]");
+        server("tp @a 0.5 -60 0.5 0 10");
+        server("forceload remove all");
+        chest("Perk Menu", Map.of(10, named(Items.STICK, "Bomberman III"), 11, named(Items.STICK, "Ballista Mechanic II")));
+        check(ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.SlotMarks.marks().stream().map(m -> m.slot()).toList()).equals(List.of(10)), "os perks fracos");
+        ctx.runOnClient(mc -> mc.player.closeContainer());
+        ctx.waitTicks(3);
+        ok("Kuudra completo");
+    }
+
+    /** Pets por tecla, dois espaços ligados e o tempo entre dungeons. */
+    private void bound() {
+        tab("Area: Hub");
+        board("Hub");
+        server("tp @a 0.5 -60 0.5 0 10");
+        server("clear @a");
+        ctx.waitTicks(25);
+        chest("(1/2) Pets", Map.of(10, lore(named(Items.PLAYER_HEAD, "[Lvl 100] Bee"), "Click to despawn!"), 11, lore(named(Items.PLAYER_HEAD, "[Lvl 100] Sheep"), "Left-click to summon!")));
+        ctx.getInput().pressKey(GLFW.GLFW_KEY_1);
+        ctx.waitTicks(4);
+        check(is(mc -> mc.player.containerMenu.getCarried().isEmpty()), "a tecla guardou o pet que já está fora");
+        ctx.getInput().pressKey(GLFW.GLFW_KEY_2);
+        ctx.waitTicks(5);
+        check(is(mc -> mc.player.containerMenu.getCarried().getHoverName().getString().contains("Sheep")), "a tecla 2 não chamou o segundo pet");
+        ctx.runOnClient(mc -> mc.player.closeContainer());
+        ctx.waitTicks(5);
+        server("clear @a");
+        ctx.waitTicks(3);
+        server("item replace entity @a hotbar.2 with diamond");
+        server("item replace entity @a inventory.0 with emerald");
+        ctx.waitTicks(5);
+        open(InventoryScreen.class);
+        point(9);
+        ctx.getInput().pressKey(GLFW.GLFW_KEY_B);
+        ctx.waitTicks(3);
+        point(38);
+        ctx.getInput().pressKey(GLFW.GLFW_KEY_B);
+        ctx.waitTicks(3);
+        check(is(mc -> cfg().slotPairs.equals(Map.of(9, 38))), "os espaços ligados: " + ctx.computeOnClient(mc -> cfg().slotPairs.toString()));
+        check(is(mc -> slot(mc, 9).is(Items.EMERALD) && slot(mc, 38).is(Items.DIAMOND)), "ligar mexeu nos itens: " + ctx.computeOnClient(mc -> slot(mc, 9) + " " + slot(mc, 38)));
+        ctx.waitTicks(10);
+        ctx.takeScreenshot("espacos-ligados");
+        ctx.getInput().holdKey(GLFW.GLFW_KEY_LEFT_SHIFT);
+        ctx.waitTicks(2);
+        ctx.getInput().pressMouse(0);
+        ctx.waitTicks(5);
+        ctx.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_SHIFT);
+        check(is(mc -> slot(mc, 9).is(Items.DIAMOND) && slot(mc, 38).is(Items.EMERALD)), "shift e clique não trocou os dois");
+        ctx.getInput().pressKey(GLFW.GLFW_KEY_B);
+        ctx.waitTicks(3);
+        check(is(mc -> cfg().slotPairs.isEmpty()), "a ligação não foi desfeita");
+        esc();
+        tell("[MVP+] Ana entered The Catacombs, Floor VII!");
+        shows("cronometros", "Warp");
+        ok("teclas de pet e espaços ligados");
+    }
+
+    /** Põe o mouse em cima de um espaço do menu aberto. */
+    private void point(int slot) {
+        double[] at = ctx.computeOnClient(mc -> {
+            var screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
+            var corner = (com.exemplo.paivapack.mixin.ContainerScreenAccessor) screen;
+            var s = screen.getMenu().getSlot(slot);
+            double gui = mc.getWindow().getGuiScale();
+            return new double[] {(corner.paivapack$left() + s.x + 8) * gui, (corner.paivapack$top() + s.y + 8) * gui};
+        });
+        ctx.getInput().setCursorPos(at[0], at[1]);
+        ctx.waitTicks(3);
+    }
+
     /** O caminho inteiro por HTTP, com um servidor de mentira que conhece dois jogadores. */
-    private void served() {
+    private com.sun.net.httpserver.HttpServer fakeServer(List<String> paths) throws java.io.IOException {
         String member = ctx.computeOnClient(mc -> {
             try (var in = PlayerSource.class.getResourceAsStream("/assets/paivapack/dados/perfil_exemplo.json")) {
                 return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
@@ -2882,24 +4095,30 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             }
         });
         com.google.gson.JsonObject sample = com.google.gson.JsonParser.parseString(member).getAsJsonObject().getAsJsonObject("member");
+        var server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", e -> {
+            String path = e.getRequestURI().getPath();
+            paths.add(path + (e.getRequestHeaders().getFirst("User-Agent").startsWith("PaivaSkyPack/") ? "" : " sem nome"));
+            String name = path.substring(path.lastIndexOf('/') + 1);
+            int status = name.equals("Ninguem") ? 404 : name.equals("Vencida") ? 503 : 200;
+            byte[] out = (status != 200 ? "{\"message\":\"nada\"}" : path.startsWith("/v1/account/")
+                    ? "{\"id\":\"id" + name + "\",\"name\":\"" + name + "\",\"profiles\":[{\"profileId\":\"p1\",\"profileName\":\"Mango\",\"selected\":true,\"members\":[{\"active\":true,\"username\":\"Colega\"}]}]}"
+                    : path.startsWith("/v1/rank/") ? "{\"newPackageRank\":\"MVP_PLUS\",\"secrets\":12345,\"guildMember\":{\"guild\":{\"name\":\"Guilda\"}}}"
+                    : path.contains("/bag/") ? com.google.gson.JsonParser.parseString(member).getAsJsonObject().getAsJsonObject("bags").get(name).toString()
+                    : path.endsWith("/garden") || path.endsWith("/museum") ? sample.get(name).toString() : sample.toString()).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            e.sendResponseHeaders(status, out.length);
+            e.getResponseBody().write(out);
+            e.close();
+        });
+        server.start();
+        ctx.runOnClient(mc -> PaivaPack.config().profileServer = "http://127.0.0.1:" + server.getAddress().getPort());
+        return server;
+    }
+
+    private void served() {
         List<String> paths = new CopyOnWriteArrayList<>();
         try {
-            var server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
-            server.createContext("/", e -> {
-                String path = e.getRequestURI().getPath();
-                paths.add(path + (e.getRequestHeaders().getFirst("User-Agent").startsWith("PaivaSkyPack/") ? "" : " sem nome"));
-                String name = path.substring(path.lastIndexOf('/') + 1);
-                int status = name.equals("Ninguem") ? 404 : name.equals("Vencida") ? 503 : 200;
-                byte[] out = (status != 200 ? "{\"message\":\"nada\"}" : path.startsWith("/v1/account/")
-                        ? "{\"id\":\"id" + name + "\",\"name\":\"" + name + "\",\"profiles\":[{\"profileId\":\"p1\",\"profileName\":\"Mango\",\"selected\":true,\"members\":[{\"active\":true,\"username\":\"Colega\"}]}]}"
-                        : path.startsWith("/v1/rank/") ? "{\"newPackageRank\":\"MVP_PLUS\",\"secrets\":12345,\"guildMember\":{\"guild\":{\"name\":\"Guilda\"}}}"
-                        : path.endsWith("/garden") || path.endsWith("/museum") ? sample.get(name).toString() : sample.toString()).getBytes(java.nio.charset.StandardCharsets.UTF_8);
-                e.sendResponseHeaders(status, out.length);
-                e.getResponseBody().write(out);
-                e.close();
-            });
-            server.start();
-            ctx.runOnClient(mc -> PaivaPack.config().profileServer = "http://127.0.0.1:" + server.getAddress().getPort());
+            var server = fakeServer(paths);
             command("/pv Amigo");
             ready("Amigo");
             tap("page:COMPARE");
@@ -2920,12 +4139,15 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             board("Hub");
             ctx.waitTicks(20);
             tell("Party Finder > Novato joined the dungeon group! (Mage Level 42)");
-            settle(800);
+            settle(1500);
+            ctx.getInput().resizeWindow(1920, 1080);
+            ctx.waitTicks(3);
             ctx.takeScreenshot("entrou-no-grupo");
             check(paths.contains("/v1/account/Novato"), "não buscou quem entrou: " + paths);
             check(paths.contains("/v1/rank/idAmigo") && paths.stream().noneMatch(x -> x.contains("sem nome")), "pedidos: " + paths);
             check(paths.stream().noneMatch(x -> x.startsWith("/v1/rank/idNovato") || x.contains("/museum")), "pediu o que ninguém ia ver: " + paths);
             check(paths.stream().distinct().count() == paths.size(), "perguntou duas vezes: " + paths);
+            check(paths.contains("/v1/profile/idNovato/p1/bag/armor"), "não buscou a armadura de quem entrou: " + paths);
             server.stop(0);
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
@@ -2974,6 +4196,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
     private static String cofl(String url) throws java.io.IOException {
         asked.add(url);
         if (url.endsWith("/item/price/HYPERION")) return resource("cofl/price_HYPERION.json");
+        if (url.endsWith("/flip/forge")) return resource("cofl/forge.json");
         if (url.endsWith("HYPERION/history/week")) return resource("cofl/week_HYPERION.json");
         if (url.endsWith("HYPERION/history/month")) return resource("cofl/month_HYPERION.json");
         if (url.endsWith("186ffcbe38f1/sold")) return "[{\"highestBid\":540000000,\"timestamp\":\"2026-12-01T00:00:00\"}]";
@@ -2998,8 +4221,8 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         settle(500);
         tooltip(0); // parado em cima há tempo bastante: agora pergunta
         settle(1200);
-        String text = ctx.computeOnClient(mc -> net.minecraft.client.gui.screens.Screen.getTooltipFromItem(mc, slot(mc, 0)).toString());
-        check(text.contains("mediana") && text.contains("1.1B") && text.contains("540M"), "faltou o preço do SkyCofl: " + text);
+        String text = tooltip(0);
+        check(text.contains("Mediana de venda  1.1B") && text.contains("contra a mediana  -") && text.contains("540M"), "faltou o preço do SkyCofl: " + text);
         check(asked.stream().distinct().count() == asked.size(), "perguntou duas vezes: " + asked);
         hover(0);
         settle(300);
@@ -3168,6 +4391,11 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             check(stored.equals(List.of(expected)), "chat guardado: " + stored);
             check(drawn.equals(List.of(expected)), "chat desenhado: " + drawn);
         });
+    }
+
+    /** As mensagens guardadas, sem cor nem contador de repetição. */
+    private static List<String> heard(Minecraft mc) {
+        return chatList(mc, "allMessages").stream().map(m -> ((GuiMessage) m).content().getString().replaceFirst(" \\[\\d+x]$", "")).toList();
     }
 
     private static List<?> chatList(Minecraft mc, String name) {

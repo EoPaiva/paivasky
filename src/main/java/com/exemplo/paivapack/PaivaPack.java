@@ -14,6 +14,11 @@ import com.exemplo.paivapack.inventory.InventoryExtras;
 import com.exemplo.paivapack.inventory.ItemCooldowns;
 import com.exemplo.paivapack.inventory.ItemSearch;
 import com.exemplo.paivapack.inventory.ItemDrawer;
+import com.exemplo.paivapack.inventory.ItemList;
+import com.exemplo.paivapack.inventory.MinionMemory;
+import com.exemplo.paivapack.inventory.LeapMenu;
+import com.exemplo.paivapack.inventory.MenuKeys;
+import com.exemplo.paivapack.inventory.ProfitPanel;
 import com.exemplo.paivapack.inventory.ItemHover;
 import com.exemplo.paivapack.inventory.ItemKey;
 import com.exemplo.paivapack.inventory.MenuHelp;
@@ -21,17 +26,23 @@ import com.exemplo.paivapack.inventory.MenuNotes;
 import com.exemplo.paivapack.inventory.Mousemat;
 import com.exemplo.paivapack.inventory.MuseumMemory;
 import com.exemplo.paivapack.inventory.OtherChests;
+import com.exemplo.paivapack.inventory.Protect;
+import com.exemplo.paivapack.inventory.SlotBinds;
 import com.exemplo.paivapack.inventory.SlotMarks;
 import com.exemplo.paivapack.inventory.StoragePreview;
 import com.exemplo.paivapack.inventory.Tooltips;
 import com.exemplo.paivapack.inventory.Wardrobe;
 import com.exemplo.paivapack.ui.ItemScreen;
+import com.exemplo.paivapack.performance.Performance;
 import com.exemplo.paivapack.ui.MenuScreen;
+import com.exemplo.paivapack.ui.MineScreen;
 import com.exemplo.paivapack.ui.StorageScreen;
 import com.exemplo.paivapack.ui.WheelScreen;
 import com.exemplo.paivapack.player.PartyArrivals;
 import com.exemplo.paivapack.ui.PlayerScreen;
 import com.exemplo.paivapack.world.Activity;
+import com.exemplo.paivapack.world.Texts;
+import com.exemplo.paivapack.world.ClassKeys;
 import com.exemplo.paivapack.world.Combat;
 import com.exemplo.paivapack.world.Devices;
 import com.exemplo.paivapack.world.Dungeon;
@@ -44,6 +55,8 @@ import com.exemplo.paivapack.world.Fishing;
 import com.exemplo.paivapack.world.Mining;
 import com.exemplo.paivapack.world.Puzzles;
 import com.exemplo.paivapack.world.SkyBlock;
+import com.exemplo.paivapack.world.BlockOverlay;
+import com.exemplo.paivapack.world.SkyChanger;
 import com.exemplo.paivapack.world.SlayerBoss;
 import com.exemplo.paivapack.world.StarredMobs;
 import com.exemplo.paivapack.world.Status;
@@ -81,13 +94,20 @@ public class PaivaPack implements ClientModInitializer {
         Path folder = FabricLoader.getInstance().getConfigDir();
         config = Config.load(folder.resolve("paivapack/opcoes.json"), folder.resolve("compactchat.txt"));
         Notes.register(folder.resolve("paivapack/anotacoes"));
+        Texts.register();
         Profile.register();
         Gear.register(folder.resolve("paivapack/equipamento"));
         InventoryExtras.register();
         ItemSearch.register();
         OtherChests.register(folder.resolve("paivapack/baus"));
         ChestValue.register();
+        Performance.register();
+        ItemList.register();
+        ProfitPanel.register();
+        MenuKeys.register();
+        MinionMemory.register(folder.resolve("paivapack/minions"));
         SlotMarks.register();
+        Protect.register();
         MenuHelp.register();
         MenuNotes.register();
         ItemDrawer.register(folder.resolve("paivapack"));
@@ -96,6 +116,7 @@ public class PaivaPack implements ClientModInitializer {
         MuseumMemory.register(folder.resolve("paivapack/museu"));
         StoragePreview.register(folder.resolve("paivapack/mochilas"));
         Wardrobe.register();
+        LeapMenu.register();
         ItemCooldowns.register();
         SkyBlock.register();
         Entities.register();
@@ -103,6 +124,8 @@ public class PaivaPack implements ClientModInitializer {
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("paivapack", "main"));
         ItemKey.register(category);
         ItemHover.register(category);
+        SlotBinds.register(category);
+        ClassKeys.register(category);
         ChatKey.register(category);
         KeyMapping wheel = Keys.add("roda", InputConstants.KEY_V, category);
         Waypoints.register();
@@ -118,6 +141,8 @@ public class PaivaPack implements ClientModInitializer {
         Puzzles.register();
         Devices.register();
         StarredMobs.register();
+        SkyChanger.register();
+        BlockOverlay.register();
         Mining.register();
         Fishing.register();
         Hud.register();
@@ -150,6 +175,12 @@ public class PaivaPack implements ClientModInitializer {
                 dispatcher.register(ClientCommands.literal(name).requires(c -> config.coflHistory)
                         .executes(c -> item(null))
                         .then(ClientCommands.argument("item", StringArgumentType.greedyString()).executes(c -> item(StringArgumentType.getString(c, "item")))));
+            }
+            for (String name : new String[] {"lucro", "profit"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.mineProfit).executes(c -> {
+                    next = MineScreen::new;
+                    return 1;
+                }));
             }
             for (String name : new String[] {"guardado", "stored"}) {
                 dispatcher.register(ClientCommands.literal(name).requires(c -> config.storagePreview).executes(c -> {

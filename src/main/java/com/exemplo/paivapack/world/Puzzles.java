@@ -48,7 +48,7 @@ public final class Puzzles {
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay || here == null) return;
-            for (String line : message.getString().split("\n")) {
+            for (String line : Texts.plain(message).split("\n")) {
                 String text = line.strip();
                 if (text.startsWith("PUZZLE SOLVED!") || text.startsWith("PUZZLE FAIL!")) {
                     known.put(here.room, null);

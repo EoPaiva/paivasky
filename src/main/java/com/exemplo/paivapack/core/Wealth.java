@@ -43,7 +43,7 @@ public record Wealth(double coins, double looks, double bound, Map<String, Doubl
             add(all, pet(p, prices));
             if (!p.text("skin").isEmpty()) looks += prices.buy(SKIN + p.text("skin"));
         }
-        m.children("sacks").forEach((id, n) -> add(all, new Thing(ItemNames.of(id), "sacks", "", n.number() * prices.of(id), false, List.of())));
+        m.children("sacks").forEach((id, n) -> add(all, new Thing(ItemNames.item(id), "sacks", "", n.number() * prices.of(id), false, List.of())));
         m.children("stats.miscStats.essence").forEach((kind, n) -> add(all, new Thing(ItemNames.of(kind) + " Essence", "essence", "",
                 n.number() * prices.of("ESSENCE_" + kind.toUpperCase(Locale.ROOT)), false, List.of())));
         all.sort(Comparator.comparingDouble(Thing::coins).reversed());
@@ -87,7 +87,7 @@ public record Wealth(double coins, double looks, double bound, Map<String, Doubl
         String given = g.text("t").replaceAll("§.|[^\\p{L}\\p{Nd}\\p{Punct} ]", "").strip();
         String key = g.text("k");
         // Um pet guardado como item: "PET-ENDER_DRAGON-LEGENDARY"
-        return !given.isEmpty() ? given : ItemNames.of(key.startsWith("PET-") ? key.substring(4, Math.max(4, key.lastIndexOf('-'))) : key);
+        return !given.isEmpty() ? given : key.startsWith("PET-") ? ItemNames.of(key.substring(4, Math.max(4, key.lastIndexOf('-')))) : ItemNames.item(key);
     }
 
     private static Thing pet(Tree p, Prices prices) {

@@ -50,6 +50,9 @@ class FarmTextTest {
         assertNull(MiningText.loot("Outra coisa x4"));
         assertEquals(3000, MiningText.tank(List.of("x", "Fuel: 1,234/3k")));
         assertEquals("+100 Mining Speed", MiningText.mall("New buff: Gain +100 Mining Speed."));
+        assertTrue(MiningText.goblins("New buff: 10x chance to find Golden and Diamond Goblins."));
+        assertFalse(MiningText.goblins("New buff: Gain +100 Mining Speed."));
+        assertFalse(MiningText.goblins("Ana: New buff: 10x chance to find Golden and Diamond Goblins."));
         assertEquals("Raffle começou", MiningText.alert("      RAFFLE STARTED!"));
         assertNull(MiningText.alert("[VIP] Ana: RAFFLE STARTED!"));
         assertEquals("Verme chegando!", MiningText.alert("You hear the sound of something approaching..."));

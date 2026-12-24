@@ -81,7 +81,7 @@ public final class Diana {
             }
             return InteractionResult.PASS;
         });
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && holding) chat(message.getString()); });
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && holding) chat(Texts.plain(message)); });
         WorldDrawing.add(camera -> {
             if (!holding) return;
             burrows.seen().forEach((spot, kind) -> Draw.place(pos(spot), color(kind), name(kind)));

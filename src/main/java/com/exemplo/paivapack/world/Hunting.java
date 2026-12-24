@@ -89,13 +89,13 @@ final class Hunting {
         }, Hunting::readLasso);
         Entities.watch(() -> c.huntMobs && (Forest.galatea() || Forest.torrhus()), mobs::clear, e -> {
             if (e instanceof Shulker) mobs.add(e);
-            else if (e instanceof LivingEntity && e.getName().getString().contains("Birries")) mobs.add(e);
+            else if (e instanceof LivingEntity && Texts.plain(e.getName()).contains("Birries")) mobs.add(e);
         });
         Entities.watch(() -> c.capsulePath && Forest.safari(), targets::clear, e -> {
             if (e instanceof LivingEntity && !(e instanceof Player) && !(e instanceof ArmorStand)) targets.add(e);
         });
         Particles.listen(p -> particle(c, p));
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active()) heard(message.getString()); });
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active()) heard(Texts.plain(message)); });
         WorldDrawing.add(camera -> draw(c));
     }
 
@@ -107,7 +107,7 @@ final class Hunting {
         if (caught == null) return;
         for (ArmorStand a : names) {
             if (a.distanceToSqr(caught) > 16) continue;
-            String text = a.getCustomName().getString();
+            String text = Texts.plain(a.getCustomName());
             if (text.strip().equals("REEL")) reel = true;
             else if (text.length() == BAR && text.isBlank()) lasso = first(a.getCustomName()) / (double) BAR;
         }

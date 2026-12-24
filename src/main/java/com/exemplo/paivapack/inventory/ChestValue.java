@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.KeyCommands;
@@ -43,7 +44,7 @@ public final class ChestValue {
     public static void register() {
         ScreenEvents.AFTER_INIT.register((mc, opened, width, height) -> {
             if (!(opened instanceof ContainerScreen chest) || !KeyCommands.onHypixel()) return;
-            String title = chest.getTitle().getString();
+            String title = Texts.plain(chest.getTitle());
             boolean reward = DungeonChest.is(title) && PaivaPack.config().dungeonChests;
             if (!reward && (!PaivaPack.config().chestValue || !CHESTS.contains(title) && Storage.page(title) == null && !MINION.matcher(title).matches() && !Storage.sack(title))) return;
             Market.prices(); // já vai buscando
@@ -54,7 +55,11 @@ public final class ChestValue {
             ScreenEvents.afterTick(opened).register(s -> {
                 if (ticks[0]++ % 10 == 0) text = reward ? profitText(chest) : total(chest);
             });
-            ScreenEvents.remove(opened).register(s -> screen = null);
+            ScreenEvents.remove(opened).register(s -> {
+                if (screen != s) return; // outro baú já tomou o lugar
+                screen = null;
+                list = List.of();
+            });
         });
     }
 
@@ -62,22 +67,22 @@ public final class ChestValue {
         Prices now = Market.prices();
         if (now == null) return "";
         double sum = 0;
-        boolean minion = MINION.matcher(chest.getTitle().getString()).matches();
-        boolean sack = Storage.sack(chest.getTitle().getString());
-        boolean shards = chest.getTitle().getString().endsWith("Hunting Box");
+        boolean minion = MINION.matcher(Texts.plain(chest.getTitle())).matches();
+        boolean sack = Storage.sack(Texts.plain(chest.getTitle()));
+        boolean shards = Texts.plain(chest.getTitle()).endsWith("Hunting Box");
         Map<String, double[]> each = new HashMap<>();
         for (Slot slot : chest.getMenu().slots) {
             if (slot.container instanceof Inventory || !slot.hasItem() || minion && MINION_PARTS.contains(slot.index)) continue;
             long amount = sack ? Storage.stored(SkyBlockItem.lore(slot.getItem())) : slot.getItem().getCount();
             double worth = now.of(SkyBlockItem.priceKey(slot.getItem())) * amount;
             if (shards) {
-                Attributes.Held held = Attributes.held(slot.getItem().getHoverName().getString(), SkyBlockItem.lore(slot.getItem()));
+                Attributes.Held held = Attributes.held(Texts.plain(slot.getItem().getHoverName()), SkyBlockItem.lore(slot.getItem()));
                 amount = held == null ? 0 : held.owned();
                 worth = held == null ? 0 : now.of(held.shard().id()) * amount;
             }
             sum += worth;
-            if (worth <= 0 || !PaivaPack.config().valueList) continue;
-            double[] all = each.computeIfAbsent(slot.getItem().getHoverName().getString().strip(), k -> new double[2]);
+            if (worth <= 0 || !PaivaPack.config().valueList || minion && PaivaPack.config().minionProfit) continue; // o painel do minion fica nesse lugar
+            double[] all = each.computeIfAbsent(Texts.plain(slot.getItem().getHoverName()).strip(), k -> new double[2]);
             all[0] += amount;
             all[1] += worth;
         }
@@ -98,7 +103,7 @@ public final class ChestValue {
         for (Slot slot : slots) {
             if (slot.container instanceof Inventory || !slot.hasItem()) continue;
             String key = SkyBlockItem.priceKey(slot.getItem());
-            String name = slot.getItem().getHoverName().getString();
+            String name = Texts.plain(slot.getItem().getHoverName());
             if (key != null) sum += now.of(key) * slot.getItem().getCount();
             else if (name.contains(" Essence")) sum += DungeonChest.worth(name, now);
             else if (name.equals("Open Reward Chest")) sum -= DungeonChest.cost(SkyBlockItem.lore(slot.getItem()));
@@ -127,7 +132,7 @@ public final class ChestValue {
     }
 
     /** A lista está na tela, no lugar dos painéis da esquerda. */
-    public static boolean listing() { return !list.isEmpty() && Minecraft.getInstance().gui.screen() == screen; }
+    public static boolean listing() { return screen != null && !list.isEmpty() && Minecraft.getInstance().gui.screen() == screen; }
 
     /** O nome do que mais vale no baú, ou vazio. */
     public static String top() { return list.isEmpty() ? "" : list.getFirst()[0]; }

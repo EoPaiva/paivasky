@@ -20,12 +20,15 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
 
 /** Biscoito, poção, bolo e flechas do jogador, e os avisos de hora marcada. */
 public final class Status {
     private static final long CAKE = Duration.ofHours(48).toMillis();
     private static final long JERRY = Duration.ofMinutes(6).toMillis();
     private static final long SOON = Duration.ofMinutes(1).toMillis();
+
+    private static final int FEW = 32;
 
     private static String god;
     private static String cookie;
@@ -47,7 +50,7 @@ public final class Status {
         SkyBlock.onLeave(() -> god = cookie = null);
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay || !SkyBlock.active()) return;
-            String text = message.getString();
+            String text = Texts.plain(message);
             if (StatusText.cake(text)) {
                 c.cakeUntil = System.currentTimeMillis() + CAKE;
                 c.save();
@@ -62,7 +65,7 @@ public final class Status {
         long now = System.currentTimeMillis();
         Minecraft mc = Minecraft.getInstance();
         Component footer = ((PlayerTabAccessor) mc.gui.hud.getTabList()).paivapack$footer();
-        List<String> lines = footer == null ? List.of() : footer.getString().lines().toList();
+        List<String> lines = footer == null ? List.of() : Texts.plain(footer).lines().toList();
         String before = cookie;
         cookie = SkyBlock.tab().value("Cookie Buff") != null ? SkyBlock.tab().value("Cookie Buff") : StatusText.cookie(lines);
         god = SkyBlock.tab().value("God Potion") != null ? SkyBlock.tab().value("God Potion") : StatusText.godPotion(lines);
@@ -98,6 +101,20 @@ public final class Status {
         }
     }
 
+    /** O veneno que ainda resta nas mochilas do jogador, só de quem tem algum. */
+    private static void poison(List<Row> rows) {
+        int toxic = 0;
+        int twilight = 0;
+        for (ItemStack item : Minecraft.getInstance().player.getInventory().getNonEquipmentItems()) {
+            if (item.isEmpty()) continue;
+            String id = SkyBlockItem.id(item);
+            if (id.equals("TOXIC_ARROW_POISON")) toxic += item.getCount();
+            else if (id.equals("TWILIGHT_ARROW_POISON")) twilight += item.getCount();
+        }
+        if (toxic > 0) rows.add(Row.of("Toxic Poison", "" + toxic, toxic < FEW ? Colors.DANGER : Colors.WHITE));
+        if (twilight > 0) rows.add(Row.of("Twilight Poison", "" + twilight, twilight < FEW ? Colors.DANGER : Colors.WHITE));
+    }
+
     private static List<Row> rows() {
         long now = System.currentTimeMillis();
         long cake = PaivaPack.config().cakeUntil;
@@ -106,6 +123,7 @@ public final class Status {
         if (god != null) rows.add(Row.of(t("Poção divina", "God potion"), god));
         if (cake > now) rows.add(Row.of(t("Bolos", "Cakes"), SkyTime.clock(cake - now)));
         if (arrows != null) rows.add(Row.of(arrows.name(), "" + arrows.count(), arrows.count() < 100 ? Colors.DANGER : Colors.WHITE));
+        if (PaivaPack.config().arrowPoison) poison(rows);
         if (jerryAt > now) rows.add(Row.of("Jerry", SkyTime.clock(jerryAt - now)));
         return rows;
     }

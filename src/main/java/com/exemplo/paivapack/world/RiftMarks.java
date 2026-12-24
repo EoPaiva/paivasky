@@ -95,7 +95,7 @@ final class RiftMarks {
     }
 
     private static void look(Config c, Entity e) {
-        String name = e.getName().getString().strip();
+        String name = Texts.plain(e.getName()).strip();
         if (c.riftWarnings && RiftText.shy(name) && e.distanceToSqr(Minecraft.getInstance().player) < 64) Rift.shy();
         if (!(e instanceof LivingEntity mob) || mob == Minecraft.getInstance().player || !mob.isAlive()) return;
         boolean wanted = c.riftMobs && (name.equals("Blobbercyst")
@@ -120,7 +120,7 @@ final class RiftMarks {
         if (state.isAir()) guards.remove(pos);
         else if (state.is(Blocks.DIAMOND_BLOCK) || state.getBlock().getDescriptionId().endsWith("_stained_glass")) {
             var level = Minecraft.getInstance().level;
-            boolean near = !level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(15), p -> GUARDS.contains(p.getName().getString().strip())).isEmpty();
+            boolean near = !level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(15), p -> GUARDS.contains(Texts.plain(p.getName()).strip())).isEmpty();
             if (near && !guards.contains(pos)) guards.add(pos);
         }
     }
@@ -158,7 +158,7 @@ final class RiftMarks {
     private static void draw(Config c) {
         Minecraft mc = Minecraft.getInstance();
         long now = System.currentTimeMillis();
-        for (Entity e : mobs) if (e.isAlive() && Entities.visible(e)) Draw.visible(Entities.box(e), e instanceof Player && !e.getName().getString().startsWith("Blobbercyst") ? Colors.READY : Colors.DANGER);
+        for (Entity e : mobs) if (e.isAlive() && Entities.visible(e)) Draw.visible(Entities.box(e), e instanceof Player && !Texts.plain(e.getName()).startsWith("Blobbercyst") ? Colors.READY : Colors.DANGER);
         if (c.livingCave && Rift.in("Living Cave", "Living Stillness")) cave(now);
         for (Map.Entry<BlockPos, Long> e : timite.entrySet()) {
             long left = e.getValue() + TIMITE - now;

@@ -190,37 +190,55 @@ public final class Ink implements GuiElementRenderState {
         }
     }
 
-    /** @return onde o texto termina */
-    public float text(Type type, String text, float x, float baseline, int argb) {
+    private static int paint(char code, int now, int first) {
+        int rgb = Colors.code(code);
+        return rgb >= 0 ? first & 0xFF000000 | rgb : code == 'r' || code == 'R' ? first : now;
+    }
+
+    /** Entende os códigos de cor e negrito do jogo no meio do texto. @return onde o texto termina */
+    public float text(Type first, String text, float x, float baseline, int color) {
         float at = x;
         int bottom = Math.round(baseline);
+        Type type = first;
+        int argb = color;
         for (int i = 0; i < text.length(); i++) {
+            if (Type.code(text, i)) {
+                char mark = text.charAt(++i);
+                type = first.after(mark, type);
+                argb = paint(mark, argb, color);
+                continue;
+            }
             int code = text.charAt(i);
-            Type.Glyph first = type.glyph(code, 0);
-            float exact = at + type.inset(code, first);
+            Type.Glyph whole = type.glyph(code, 0);
+            float exact = at + type.inset(code, whole);
             int left = (int) Math.floor(exact);
             int step = type.steps() == 1 ? 0 : (int) ((exact - left) * type.steps());
             if (type.steps() == 1) left = Math.round(exact);
-            Type.Glyph g = step == 0 ? first : type.glyph(code, step);
+            Type.Glyph g = step == 0 ? whole : type.glyph(code, step);
             if (g.w() > 0) quad(left + g.left(), bottom - g.top(), left + g.left() + g.w(), bottom - g.top() + g.h(), g.spot(), argb);
-            at += type.step(code, first);
+            at += type.step(code, whole);
         }
         return at;
     }
 
     /** Texto por cima do jogo: primeiro as sombras de todas as letras, depois as letras. */
-    public float shaded(Type type, String text, float x, float baseline, int argb) {
+    public float shaded(Type first, String text, float x, float baseline, int argb) {
         float at = x;
         int bottom = Math.round(baseline);
         int shade = argb & 0xFF000000;
+        Type type = first;
         for (int i = 0; i < text.length(); i++) {
+            if (Type.code(text, i)) {
+                type = first.after(text.charAt(++i), type);
+                continue;
+            }
             int code = text.charAt(i);
             Type.Glyph g = type.shadow(code);
             int left = Math.round(at + type.inset(code, g));
             if (g.w() > 0) quad(left + g.left(), bottom - g.top(), left + g.left() + g.w(), bottom - g.top() + g.h(), g.spot(), shade);
             at += type.step(code, g);
         }
-        return text(type, text, x, baseline, argb);
+        return text(first, text, x, baseline, argb);
     }
 
     public void dot(float x, float y, float size, int argb) { quad(x, y, x + size, y + size, Atlas.white(), argb); }

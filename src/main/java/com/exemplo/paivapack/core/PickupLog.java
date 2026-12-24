@@ -49,11 +49,13 @@ public final class PickupLog {
     }
 
     /** O texto que aparece ao passar o mouse no aviso dos sacks. */
-    public void sacks(String hover, long time) {
+    public static List<Line> sack(String hover) {
+        List<Line> all = new ArrayList<>();
         for (String line : hover.split("\n")) {
             Matcher m = SACK.matcher(line.strip());
-            if (m.matches()) add(m.group(2), Digits.large(m.group(1).substring(1)) * (m.group(1).startsWith("-") ? -1 : 1), time);
+            if (m.matches()) all.add(new Line(m.group(2), Digits.large(m.group(1).substring(1)) * (m.group(1).startsWith("-") ? -1 : 1)));
         }
+        return all;
     }
 
     /** Do mais novo ao mais antigo. */

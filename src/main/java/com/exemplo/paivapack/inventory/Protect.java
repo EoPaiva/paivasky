@@ -1,0 +1,132 @@
+package com.exemplo.paivapack.inventory;
+
+import com.exemplo.paivapack.world.Texts;
+import static com.exemplo.paivapack.core.Words.t;
+
+import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.chat.Offer;
+import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.hud.Alerts;
+import com.exemplo.paivapack.paint.Colors;
+import com.exemplo.paivapack.paint.Ink;
+import com.exemplo.paivapack.world.SkyBlock;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+
+/** "/protectitem": o item da mão não é jogado fora, vendido, desmontado, trocado nem leiloado por engano. */
+public final class Protect {
+    private static final int OUTSIDE = -999;
+    /** O jogo cria outro objeto quando o item muda, então cada um é lido uma vez. */
+    private static final Map<ItemStack, String> keys = new WeakHashMap<>();
+    private static final Ink ink = new Ink();
+
+    private Protect() { }
+
+    public static void register() {
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
+            for (String name : new String[] {"protectitem", "proteger"}) {
+                dispatcher.register(ClientCommands.literal(name).executes(c -> toggle(c.getSource().getPlayer().getMainHandItem())));
+            }
+        });
+    }
+
+    private static int toggle(ItemStack item) {
+        Config c = PaivaPack.config();
+        String key = key(item);
+        if (key.isEmpty()) {
+            Offer.say(t("Segure um item do SkyBlock e digite de novo.", "Hold a SkyBlock item and type it again."), Colors.DANGER);
+            return 0;
+        }
+        boolean on = !c.protectedItems.remove(key);
+        if (on) c.protectedItems.add(key);
+        c.save();
+        String name = Texts.plain(item.getHoverName());
+        Offer.say(on ? name + t(" está protegido. Repita o comando para soltar.", " is protected. Repeat the command to undo.")
+                : name + t(" não está mais protegido.", " is no longer protected."), on ? Colors.READY : Colors.WHITE);
+        if (on && !c.protectItems) Offer.say(t("A opção \"Proteger itens\" está desligada no menu.", "\"Protect items\" is off in the menu."), Colors.DANGER);
+        return 1;
+    }
+
+    /** Cada arma ou armadura tem um número só dela; o que empilha é protegido pelo tipo. */
+    private static String key(ItemStack item) {
+        if (item.isEmpty()) return "";
+        return keys.computeIfAbsent(item, i -> {
+            String own = SkyBlockItem.tag(i).getStringOr("uuid", "");
+            return own.isEmpty() ? SkyBlockItem.id(i) : own;
+        });
+    }
+
+    private static boolean any() { return PaivaPack.config().protectItems && !PaivaPack.config().protectedItems.isEmpty() && SkyBlock.active(); }
+
+    private static boolean has(ItemStack item) {
+        String key = key(item);
+        return !key.isEmpty() && PaivaPack.config().protectedItems.contains(key);
+    }
+
+    /** Verdadeiro se jogar fora o item da mão deve ser ignorado. Na dungeon a mesma tecla usa a habilidade da classe. */
+    public static boolean keepsHeld() {
+        if (!any() || SkyBlock.inDungeon()) return false;
+        return stop(Minecraft.getInstance().player.getMainHandItem());
+    }
+
+    /** Verdadeiro se este clique faria o jogador perder um item protegido. */
+    public static boolean keeps(AbstractContainerScreen<?> screen, Slot slot, int id, int button, ContainerInput input) {
+        if (!any()) return false;
+        if (id == OUTSIDE && input == ContainerInput.QUICK_CRAFT) return false; // repartir arrastando também usa este número
+        if (id == OUTSIDE) return stop(screen.getMenu().getCarried());
+        if (slot == null) return false;
+        if (input == ContainerInput.THROW) return stop(slot.getItem());
+        boolean fromBar = input == ContainerInput.SWAP && button >= 0 && button < 9;
+        ItemStack bar = fromBar ? Minecraft.getInstance().player.getInventory().getItem(button) : ItemStack.EMPTY;
+        ItemStack risk = has(slot.getItem()) ? slot.getItem() : has(bar) ? bar : has(screen.getMenu().getCarried()) ? screen.getMenu().getCarried() : null;
+        return risk != null && loses(screen, slot) && stop(risk);
+    }
+
+    private static boolean loses(AbstractContainerScreen<?> screen, Slot slot) {
+        String title = Texts.plain(screen.getTitle()).strip();
+        if (title.equals("Salvage Items") || title.startsWith("You  ") || title.endsWith("Auction House")
+                || title.equals("Create Auction") || title.equals("Create BIN Auction")) return true;
+        return !sells(slot) && screen.getMenu().slots.stream().anyMatch(Protect::sells);
+    }
+
+    /** O botão de vender que só aparece na loja de um NPC. */
+    private static boolean sells(Slot slot) {
+        ItemStack item = slot.getItem();
+        if (item.isEmpty()) return false;
+        String name = Texts.plain(item.getHoverName());
+        return name.equals("Sell Item") || name.equals("Sell Inventory") || SkyBlockItem.lore(item).stream().anyMatch(l -> l.contains("buyback"));
+    }
+
+    private static boolean stop(ItemStack item) {
+        if (!has(item)) return false;
+        Alerts.show(t("Protegido: ", "Protected: ") + Texts.plain(item.getHoverName()), Colors.READY);
+        return true;
+    }
+
+    /** Um cadeado pequeno no canto. Chamado com a origem no canto do baú. */
+    public static void draw(GuiGraphicsExtractor g, AbstractContainerScreen<?> screen) {
+        if (!any()) return;
+        List<Slot> slots = screen.getMenu().slots;
+        int gui = Minecraft.getInstance().getWindow().getGuiScale();
+        ink.start();
+        for (Slot slot : slots) {
+            if (!slot.isActive() || !slot.hasItem() || !has(slot.getItem())) continue;
+            float x = slot.x * gui;
+            float y = slot.y * gui;
+            float w = Math.max(6, 5 * gui);
+            int thick = Math.max(1, Math.round(gui * 0.8F));
+            ink.ring(x + w * 0.2F, y, w * 0.6F, w * 0.9F, w * 0.3F, thick, 0xFFFFFFFF);
+            ink.round(x, y + w * 0.45F, w, w * 0.75F, w * 0.18F, Colors.argb(1, Colors.READY));
+        }
+        ink.show(g);
+    }
+}

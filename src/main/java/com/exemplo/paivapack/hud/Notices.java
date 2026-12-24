@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.hud;
 
+import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
@@ -13,6 +14,7 @@ import com.exemplo.paivapack.core.Reminders;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.paint.Colors;
+import com.exemplo.paivapack.world.MineProfit;
 import com.exemplo.paivapack.world.SkyBlock;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.ArrayList;
@@ -27,8 +29,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 
@@ -81,15 +81,10 @@ public final class Notices {
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!SkyBlock.active()) return;
             if (overlay) {
-                Matcher m = STACKS.matcher(message.getString());
+                Matcher m = STACKS.matcher(Texts.plain(message));
                 stacks = m.find() ? m.group(1) : "";
-            } else if (c.pickupLog && message.getString().startsWith("[Sacks]")) {
-                for (Component part : message.toFlatList()) {
-                    if (part.getStyle().getHoverEvent() instanceof HoverEvent.ShowText hover) {
-                        log.sacks(hover.value().getString(), System.currentTimeMillis());
-                        break;
-                    }
-                }
+            } else if (c.pickupLog && Texts.plain(message).startsWith("[Sacks]")) {
+                for (PickupLog.Line line : MineProfit.sacks(message)) log.add(line.name(), line.amount(), System.currentTimeMillis());
             }
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
@@ -117,7 +112,7 @@ public final class Notices {
         for (int i = 0; i < 36; i++) {
             ItemStack item = inventory.getItem(i);
             if (i == SKYBLOCK_MENU || item.isEmpty()) continue;
-            all.merge(item.getHoverName().getString().strip(), item.getCount(), Integer::sum);
+            all.merge(Texts.plain(item.getHoverName()).strip(), item.getCount(), Integer::sum);
         }
         return all;
     }

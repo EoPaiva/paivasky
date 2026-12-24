@@ -71,7 +71,7 @@ final class Carnival {
         Hud.add(new Panel("frutas", "Frutas", "Fruit digging", Stack.Side.LEFT, () -> c.carnival, Carnival::fruitRows, () -> List.of(
                 Row.of(t("Cave em", "Dig at"), "C4", Colors.READY), Row.of(t("Chance de bomba", "Bomb chance"), "8%"))));
         SkyBlock.onLeave(Carnival::end);
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && c.carnival && SkyBlock.active()) chat(message.getString()); });
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && c.carnival && SkyBlock.active()) chat(Texts.plain(message)); });
         BlockChanges.listen(() -> c.carnival && game != Game.NONE, Carnival::changed);
         Entities.watch(() -> game == Game.ZOMBIES && c.carnival, () -> zombies.keySet().removeIf(e -> !e.isAlive()), e -> {
             if (!(e instanceof Zombie zombie)) return;
@@ -81,7 +81,7 @@ final class Carnival {
         Entities.watch(() -> game == Game.FRUITS && c.carnival, () -> { }, e -> {
             if (!(e instanceof ArmorStand) || !e.hasCustomName()) return;
             int cell = cell(e.blockPosition());
-            FruitDig.Thing thing = cell < 0 ? null : SeasonText.shown(e.getCustomName().getString());
+            FruitDig.Thing thing = cell < 0 ? null : SeasonText.shown(Texts.plain(e.getCustomName()));
             if (thing != null && field.found(cell, thing)) think();
         });
         WorldDrawing.add(camera -> {

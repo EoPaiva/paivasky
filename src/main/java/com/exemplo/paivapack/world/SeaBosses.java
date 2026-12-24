@@ -57,8 +57,8 @@ final class SeaBosses {
             helpers.clear();
         }, SeaBosses::read, SeaBosses::ended);
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay && SkyBlock.active() && c.lootRange && message.getString().strip().startsWith("LOOT SHARE You received loot for assisting ")) {
-                Alerts.quiet(t("Você recebeu loot de ", "You got loot from ") + message.getString().strip().substring("LOOT SHARE You received loot for assisting ".length()).replaceAll("!$", ""));
+            if (!overlay && SkyBlock.active() && c.lootRange && Texts.plain(message).strip().startsWith("LOOT SHARE You received loot for assisting ")) {
+                Alerts.quiet(t("Você recebeu loot de ", "You got loot from ") + Texts.plain(message).strip().substring("LOOT SHARE You received loot for assisting ".length()).replaceAll("!$", ""));
             }
         });
         WorldDrawing.add(camera -> {
@@ -75,7 +75,7 @@ final class SeaBosses {
 
     private static void read(Entity e) {
         if (!(e instanceof ArmorStand) || !e.hasCustomName()) return;
-        String name = e.getCustomName().getString();
+        String name = Texts.plain(e.getCustomName());
         if (name.contains("Jawbus Follower")) helpers.add(e.position());
         FishingText.Life life = FishingText.boss(name);
         if (life == null) return;

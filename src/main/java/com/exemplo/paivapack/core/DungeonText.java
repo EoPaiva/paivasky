@@ -22,9 +22,14 @@ public final class DungeonText {
         String text = message.strip();
         Matcher m = KEY.matcher(text);
         if (m.matches()) return m.group(1).startsWith("the") ? t("Chave do sangue: abra a porta", "Blood key: open the door") : t("Chave: abra a próxima porta", "Key: open the next door");
-        m = FAILED.matcher(text);
-        if (m.find()) return m.group(1) + t(" errou o enigma", " failed the puzzle");
-        return null;
+        String who = failed(text);
+        return who == null ? null : who + t(" errou o enigma", " failed the puzzle");
+    }
+
+    /** Quem errou um enigma, ou nulo. */
+    public static String failed(String message) {
+        Matcher m = FAILED.matcher(message.strip());
+        return m.find() ? m.group(1) : null;
     }
 
     /** A pontuação do fim da dungeon, ou -1. */

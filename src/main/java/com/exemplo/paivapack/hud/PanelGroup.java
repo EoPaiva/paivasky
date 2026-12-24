@@ -6,9 +6,9 @@ import java.util.Set;
 
 /** Os painéis que aparecem juntos. O editor mostra um grupo por vez, com os gerais apagados ao fundo. */
 enum PanelGroup {
-    GENERAL, DUNGEON("dungeon", "dungeons", "pontos", "tempos", "mapa", "marcos", "dragoes", "shield", "vida"),
-    COMBAT("slayer", "boss", "medidor", "bestiario", "end", "crimson", "pedidos", "diana", "arachne", "fantasmas", "efeitos"),
-    MINING("po", "forja", "comissoes", "mineshaft", "portal", "nucleus", "pecas", "tesouros", "rei", "scatha", "ferramenta", "gecko", "pickobulus", "flowstate", "dwarven", "hollows"),
+    GENERAL, DUNGEON("dungeon", "dungeons", "pontos", "tempos", "mapa", "marcos", "dragoes", "shield", "vida", "setimo", "terminais", "sangue", "gelo", "mascaras"),
+    COMBAT("slayer", "boss", "medidor", "bestiario", "end", "crimson", "pedidos", "diana", "arachne", "fantasmas", "efeitos", "kuudra"),
+    MINING("po", "forja", "comissoes", "mineshaft", "portal", "nucleus", "pecas", "tesouros", "rei", "scatha", "ferramenta", "gecko", "pickobulus", "flowstate", "dwarven", "hollows", "lucromina"),
     FISHING("pesca", "tempopesca", "trofeus", "raras", "chefesmar", "dourado"), FARMING("colheita", "garden", "visitantes", "pragas", "trapper"),
     FORAGING("arvore", "floresta", "caca", "laco", "safari", "crux"), EVENTS("rift", "ovos", "halloween", "presentes", "frutas", "bingo", "almas");
 

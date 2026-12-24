@@ -53,10 +53,10 @@ public final class Dungeon {
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay || !SkyBlock.inDungeon()) return;
             if (c.dungeonAlerts) {
-                String note = DungeonText.note(message.getString());
+                String note = DungeonText.note(Texts.plain(message));
                 if (note != null) Alerts.quiet(note);
             }
-            if (run.message(message.getString(), System.currentTimeMillis(), c.dungeonBests)) c.save();
+            if (run.message(Texts.plain(message), System.currentTimeMillis(), c.dungeonBests)) c.save();
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(ClientCommands.literal(COMMAND).executes(x -> {
             if (run.score() >= 270) KeyCommands.send("pc " + (run.score() >= 300 ? 300 : 270) + " score");

@@ -35,7 +35,7 @@ public final class SlayerMeter {
     static void register(Config c) {
         Hud.add(new Panel("medidor", "Medidor do slayer", "Slayer RNG meter", Stack.Side.LEFT, () -> c.rngMeter, SlayerMeter::rows, () -> List.of(
                 Row.bar("Judgement Core", "62%", Colors.WHITE, 0.62), Row.of(t("Garantido em", "Guaranteed in"), "214 bosses"))));
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && c.rngMeter && SkyBlock.active()) message(message.getString()); });
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && c.rngMeter && SkyBlock.active()) message(Texts.plain(message)); });
     }
 
     private static void message(String text) {

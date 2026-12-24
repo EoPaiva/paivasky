@@ -24,7 +24,7 @@ public final class FishingText {
     private static final Pattern CAKE = Pattern.compile("(?:Big )?Yum! You (?:gain|refresh) .* for 48 hours!");
     private static final Pattern TREASURE = Pattern.compile("\\W? ?((?:GOOD|GREAT|OUTSTANDING) JUNK|GOOD|GREAT|OUTSTANDING|MUSICAL) CATCH! .*");
     private static final Pattern RARE = Pattern.compile("(?:\\w+ )*(?:RARE|INSANE|CRAZY|PRAY|VERY|PET|UNCOMMON|LEGENDARY|RNGESUS)\\b.*DROP! \\(?(.+?)\\)?(?: \\(\\+.*|$)");
-    private static final Pattern LIFE = Pattern.compile("([\\d,.]+[kMB]?)/([\\d,.]+[kMB]?)[❤\\uE010]");
+    private static final Pattern LIFE = Pattern.compile("([\\d,.]+[kMB]?)/([\\d,.]+[kMB]?)❤");
     private static final Pattern DYE = Pattern.compile("WOW! (?:\\[[^]]+] )?(\\w{1,16}) found an? (.+ Dye)(?: #[\\d,]+)?!");
     private static final Pattern REINDRAKE = Pattern.compile("WOAH! (?:\\[[^]]+] )?(\\w{1,16}) summoned (a|two) Reindrakes? from the depths!");
     /** Chefes que saem da água ou da lava. */

@@ -30,6 +30,9 @@ public final class SkyBlockItem {
                 || tag.contains("dungeon_item_level");
     }
 
+    /** O nome deste item na lista de preços, ou nulo se ele não é do SkyBlock. */
+    public static String price(ItemStack item) { return priceKey(item); }
+
     static String priceKey(ItemStack item) {
         Stored from = new Stored(tag(item));
         return Prices.key(from.text("id"), from.text("petInfo"), from.levels("enchantments"));

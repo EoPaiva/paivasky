@@ -49,7 +49,7 @@ public final class Improve {
         List<Line> lines = new ArrayList<>();
         for (Accessories.Missing a : missing.subList(0, Math.min(LISTED, missing.size()))) {
             lines.add(new Line(a.name(), Prices.format(a.price()), -1, PlayerPages.WHITE,
-                    List.of("+" + a.power() + " Magical Power", Prices.format(a.each()) + t(" por ponto", " per point"))));
+                    List.of("+" + a.power() + " Magical Power", Prices.format(a.each()) + t(" por ponto", " per point")), market(prices, a.id(), a.name())));
         }
         return new Block(t("Acessórios que faltam: ", "Missing accessories: ") + missing.size(), lines);
     }
@@ -76,7 +76,7 @@ public final class Improve {
         }
         List<Line> lines = new ArrayList<>();
         books.entrySet().stream().sorted(Comparator.comparingDouble(e -> e.getValue() * prices.buy(e.getKey())))
-                .forEach(e -> lines.add(new Line(e.getValue() + "x " + ItemNames.of(e.getKey()), Prices.format(e.getValue() * prices.buy(e.getKey())), -1, PlayerPages.WHITE, pieces.get(e.getKey()))));
+                .forEach(e -> lines.add(new Line(e.getValue() + "x " + ItemNames.item(e.getKey()), Prices.format(e.getValue() * prices.buy(e.getKey())), -1, PlayerPages.WHITE, pieces.get(e.getKey()))));
         return new Block(t("Na armadura e no equipamento", "On armor and equipment"), lines);
     }
 
@@ -113,12 +113,18 @@ public final class Improve {
         });
         gifts.sort(Comparator.comparingDouble(Gift::cost));
         return gifts.stream().limit(most).map(g -> new Line(g.pieces.size() < 2 ? name(g.pieces.isEmpty() ? g.id : g.pieces.getFirst(), catalog) : ItemNames.of(g.id) + ", " + g.pieces.size() + t(" peças", " pieces"),
-                Prices.format(g.cost), -1, PlayerPages.WHITE, g.pieces.stream().map(p -> name(p, catalog)).toList())).toList();
+                Prices.format(g.cost), -1, PlayerPages.WHITE, g.pieces.stream().map(p -> name(p, catalog)).toList(),
+                g.pieces.size() > 1 ? "" : market(prices, g.pieces.isEmpty() ? g.id : g.pieces.getFirst(), name(g.pieces.isEmpty() ? g.id : g.pieces.getFirst(), catalog)))).toList();
+    }
+
+    /** O comando que abre a busca deste item onde ele é vendido. */
+    public static String market(Prices prices, String id, String name) {
+        return (prices.bazaar(id) ? "bz " : "ahs ") + name.replaceAll("[^\\p{ASCII}]", "").strip();
     }
 
     private static String name(String id, Catalog catalog) {
         Catalog.Entry known = catalog == null ? null : catalog.get(id);
-        return known == null ? ItemNames.of(id) : known.name();
+        return known == null ? ItemNames.item(id) : known.name();
     }
 
     private static Block near(Tree m) {

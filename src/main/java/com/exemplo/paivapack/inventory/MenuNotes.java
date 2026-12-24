@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
@@ -68,7 +69,7 @@ public final class MenuNotes {
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay || visitors.isEmpty()) return;
-            Matcher m = ACCEPTED.matcher(message.getString().strip());
+            Matcher m = ACCEPTED.matcher(Texts.plain(message).strip());
             if (m.matches()) visitors.remove(m.group(1));
         });
     }
@@ -128,8 +129,8 @@ public final class MenuNotes {
     // ---- visitantes
 
     private static List<Mark> visitor(List<Slot> slots) {
-        if (slots.size() <= ACCEPT || !slots.get(ACCEPT).getItem().getHoverName().getString().equals("Accept Offer")) return List.of();
-        String name = slots.get(VISITOR).getItem().getHoverName().getString().strip();
+        if (slots.size() <= ACCEPT || !Texts.plain(slots.get(ACCEPT).getItem().getHoverName()).equals("Accept Offer")) return List.of();
+        String name = Texts.plain(slots.get(VISITOR).getItem().getHoverName()).strip();
         if (visitors.containsKey(name)) return List.of();
         Map<String, Integer> needs = FarmText.needs(SkyBlockItem.lore(slots.get(ACCEPT).getItem()));
         if (needs.isEmpty()) return List.of();
@@ -158,7 +159,7 @@ public final class MenuNotes {
     static int have(String name) {
         int count = 0;
         for (ItemStack item : Minecraft.getInstance().player.getInventory().getNonEquipmentItems()) {
-            if (item.getHoverName().getString().strip().equals(name)) count += item.getCount();
+            if (Texts.plain(item.getHoverName()).strip().equals(name)) count += item.getCount();
         }
         return count;
     }
@@ -192,7 +193,7 @@ public final class MenuNotes {
                 continue;
             }
             String top = lore.stream().map(TOP::matcher).filter(Matcher::matches).map(m -> m.group(1)).findFirst().orElse("");
-            goals.put(s.index, new Goal(s.getItem().getHoverName().getString().strip(), community, top));
+            goals.put(s.index, new Goal(Texts.plain(s.getItem().getHoverName()).strip(), community, top));
         }
         return marks;
     }
@@ -219,7 +220,7 @@ public final class MenuNotes {
 
         @Override
         public void clicked(int slot) {
-            if (opened || slot >= slots.size() || !slots.get(slot).getItem().getHoverName().getString().equals("Open Reward Chest")) return;
+            if (opened || slot >= slots.size() || !Texts.plain(slots.get(slot).getItem().getHoverName()).equals("Open Reward Chest")) return;
             opened = true;
             Counters.chest(ChestValue.profit(slots));
         }

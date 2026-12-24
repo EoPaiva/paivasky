@@ -16,9 +16,9 @@ public final class StatusText {
     public record Arrows(String name, int count) { }
 
     private static final String N = "([\\d,]+)";
-    private static final Pattern HEALTH = Pattern.compile(N + "/" + N + "[❤\\uE010](?:\\+[\\d,]+[▁-▆])?");
-    private static final Pattern DEFENSE = Pattern.compile(N + "[❈\\uE008](?: Defense)?");
-    private static final Pattern MANA = Pattern.compile(N + "/" + N + "[✎\\uE003](?: Mana)?(?: ?" + N + "[ʬ\\uE017])?");
+    private static final Pattern HEALTH = Pattern.compile(N + "/" + N + "❤(?:\\+[\\d,]+[▁-▆])?");
+    private static final Pattern DEFENSE = Pattern.compile(N + "❈(?: Defense)?");
+    private static final Pattern MANA = Pattern.compile(N + "/" + N + "✎(?: Mana)?(?: ?" + N + "ʬ)?");
     private static final Pattern DAMAGE = Pattern.compile("([✧✯]?)([\\d,]+)[✧✯]?([❤+⚔☄♞]?)");
     private static final Pattern ARROWS = Pattern.compile("Active Arrow: (.+) \\(" + N + "\\)");
     private static final Pattern GOD = Pattern.compile("You have a God Potion active! ([\\w ]+)");

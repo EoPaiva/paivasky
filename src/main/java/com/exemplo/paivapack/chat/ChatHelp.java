@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.chat;
 
+import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
@@ -37,10 +38,11 @@ public final class ChatHelp {
     public static void register() {
         creatures = SeaCreatures.load();
         Offer.register();
+        PartyChat.register();
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) ->
-                overlay || !SkyBlock.active() || !hidden(message.getString()));
+                overlay || !SkyBlock.active() || !hidden(Texts.plain(message)));
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay && SkyBlock.active()) heard(message.getString());
+            if (!overlay && SkyBlock.active()) heard(Texts.plain(message));
         });
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
             if (!(screen instanceof ChatScreen)) return;
@@ -77,8 +79,6 @@ public final class ChatHelp {
             Offer.say(t("Cuidado, isso parece golpe. Não abra links, não empreste itens e não pague adiantado.",
                     "Careful, this looks like a scam. Do not open links, lend items or pay first."), DANGER);
         }
-        String drop = c.dropShare ? ChatText.drop(text) : null;
-        if (drop != null) Offer.line(drop + " ", t("[Contar ao grupo]", "[Tell the party]"), "pc " + drop + "!");
         if (!c.spookHelp) return;
         String answer = ChatRules.math(text);
         if (answer != null) Offer.line(t("A resposta é ", "The answer is ") + answer + " ", t("[Responder]", "[Answer]"), "ac " + answer);
@@ -88,9 +88,9 @@ public final class ChatHelp {
     /** Só muda o que aparece na tela: quem lê as mensagens recebe o texto original. */
     static Component swap(Component message) {
         Config c = PaivaPack.config();
-        SeaCreatures.Creature caught = c.shortCatches ? creatures.fromChat(message.getString()) : null;
+        SeaCreatures.Creature caught = c.shortCatches ? creatures.fromChat(Texts.plain(message)) : null;
         if (caught != null) return Component.literal(caught.name()).withColor(Rarity.soft(caught.rarity()));
-        if (!c.chatSwap || c.chatWords.isEmpty() || ChatRules.find(c.chatWords, message.getString()) == null) return message;
+        if (!c.chatSwap || c.chatWords.isEmpty() || ChatRules.find(c.chatWords, Texts.plain(message)) == null) return message;
         MutableComponent fresh = Component.empty();
         message.visit((style, text) -> {
             fresh.append(Component.literal(ChatRules.swap(c.chatWords, text)).withStyle(style));
@@ -100,7 +100,7 @@ public final class ChatHelp {
     }
 
     static Component stamp(Component message) {
-        if (!PaivaPack.config().timestamps || message.getString().isBlank()) return message;
+        if (!PaivaPack.config().timestamps || Texts.plain(message).isBlank()) return message;
         return Component.empty().append(Component.literal(LocalTime.now().format(CLOCK) + "  ").withColor(0x8A8A8A)).append(message);
     }
 }

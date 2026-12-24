@@ -1,6 +1,5 @@
 package com.exemplo.paivapack.mixin;
 
-import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.hud.SignSum;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.font.TextFieldHelper;

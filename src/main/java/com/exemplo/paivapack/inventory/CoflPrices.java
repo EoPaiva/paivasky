@@ -5,6 +5,7 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.core.Cofl;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.Web;
+import com.exemplo.paivapack.hud.Row;
 import com.exemplo.paivapack.paint.Colors;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -14,7 +15,6 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -60,7 +60,7 @@ public final class CoflPrices {
 
     private static ItemStack hovered;
     private static long since;
-    private static List<Component> lines = List.of();
+    private static List<Row> lines = List.of();
     private static State shown;
 
     private CoflPrices() { }
@@ -100,7 +100,7 @@ public final class CoflPrices {
     }
 
     /** As linhas para o item embaixo do mouse. Vazias até a resposta chegar. */
-    static List<Component> lines(ItemStack item) {
+    static List<Row> lines(ItemStack item) {
         long now = System.currentTimeMillis();
         if (item != hovered) {
             hovered = item;
@@ -119,21 +119,20 @@ public final class CoflPrices {
         State at = sale == null || summary.state != State.READY ? summary.state : sale.state;
         if (at != shown) {
             shown = at;
-            List<Component> fresh = new ArrayList<>();
+            List<Row> fresh = new ArrayList<>();
             Cofl.Summary s = summary.value;
             if (s != null && s.median() > 0) {
-                fresh.add(row(t("SkyCofl, mediana", "SkyCofl, median"), Prices.format(s.median()), Colors.WHITE));
-                fresh.add(row(t("Vendas por dia", "Sales per day"), s.perDay() < 10 ? String.format(java.util.Locale.ROOT, "%.1f", s.perDay()) : Prices.format(s.perDay()), Colors.WHITE));
+                fresh.add(Row.of(t("Mediana de venda", "Median sale"), Prices.format(s.median()), Colors.WHITE));
+                double bin = prices == null ? 0 : prices.of(key);
+                long off = Math.round((bin / s.median() - 1) * 100);
+                if (bin > 0 && off != 0) fresh.add(Row.of(t("Leilão contra a mediana", "BIN against median"), (off > 0 ? "+" : "") + off + "%", off < 0 ? Colors.READY : Colors.DANGER));
+                fresh.add(Row.of(t("Vendas por dia", "Sales per day"), s.perDay() < 10 ? String.format(java.util.Locale.ROOT, "%.1f", s.perDay()) : Prices.format(s.perDay()), Colors.WHITE));
             }
             if (sale != null && sale.value != null) {
-                fresh.add(row(t("Última venda deste", "Last sale of this one"), Prices.format(sale.value.coins()) + "  " + Cofl.ago(sale.value.time(), now / 1000), Colors.WHITE));
+                fresh.add(Row.of(t("Última venda deste", "Last sale of this one"), Prices.format(sale.value.coins()) + ", " + Cofl.ago(sale.value.time(), now / 1000), Colors.WHITE));
             }
             lines = fresh;
         }
         return lines;
-    }
-
-    private static Component row(String label, String value, int color) {
-        return Component.literal(label + "  ").withColor(Colors.DIM).append(Component.literal(value).withColor(color));
     }
 }

@@ -88,7 +88,7 @@ final class FishingKit {
             return InteractionResult.PASS;
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay && SkyBlock.active()) heard(message.getString().strip(), creatures);
+            if (!overlay && SkyBlock.active()) heard(Texts.plain(message).strip(), creatures);
         });
         WorldDrawing.add(camera -> {
             if (c.sulphurRange) for (BlockPos p : sponges) Draw.visible(new AABB(p).inflate(4), 0xFFE08A);
@@ -181,7 +181,7 @@ final class FishingKit {
         double share = 0;
         for (EquipmentSlot s : ARMOR) {
             ItemStack piece = me.getItemBySlot(s);
-            if (piece.getHoverName().getString().contains("Frozen Blaze")) pieces++;
+            if (Texts.plain(piece.getHoverName()).contains("Frozen Blaze")) pieces++;
             int level = SkyBlockItem.tag(piece).getCompoundOrEmpty("enchantments").getIntOr("ultimate_bobbin_time", 0);
             if (level > 0) share++;
         }
@@ -195,7 +195,7 @@ final class FishingKit {
     }
 
     private static void bait(ItemStack item) {
-        String name = item.getHoverName().getString();
+        String name = Texts.plain(item.getHoverName());
         int left = -1;
         for (String line : SkyBlockItem.lore(item)) {
             Matcher m = BAIT.matcher(line);

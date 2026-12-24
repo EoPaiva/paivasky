@@ -3,7 +3,6 @@ package com.exemplo.paivapack.world;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.Notes;
-import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.ForestText;
 import com.exemplo.paivapack.core.Rate;
@@ -96,7 +95,7 @@ public final class Forest {
         }, e -> {
             if (!(e instanceof ArmorStand) || !e.hasCustomName()) return;
             double away = e.distanceToSqr(Minecraft.getInstance().player);
-            ForestText.Tree t = away < nextAway ? ForestText.tree(e.getCustomName().getString()) : null;
+            ForestText.Tree t = away < nextAway ? ForestText.tree(Texts.plain(e.getCustomName())) : null;
             if (t == null) return;
             nextTree = t;
             nextAway = away;
@@ -112,7 +111,7 @@ public final class Forest {
     }
 
     private static void heard(Config c, Component message) {
-        String text = message.getString();
+        String text = Texts.plain(message);
         if (text.contains("Sweep Details: ")) cutting = true;
         else if (cutting) {
             ForestText.Cut now = ForestText.cut(text);
@@ -144,7 +143,7 @@ public final class Forest {
 
     private static String hover(Component message) {
         StringBuilder all = new StringBuilder();
-        for (Component part : message.toFlatList()) if (part.getStyle().getHoverEvent() instanceof HoverEvent.ShowText show && all.isEmpty()) all.append(show.value().getString());
+        for (Component part : message.toFlatList()) if (part.getStyle().getHoverEvent() instanceof HoverEvent.ShowText show && all.isEmpty()) all.append(Texts.plain(show.value()));
         return all.toString();
     }
 
@@ -239,7 +238,7 @@ public final class Forest {
     static boolean mutes(String sound) {
         if (sound.startsWith("entity.phantom.")) return galatea() || torrhus() || safari();
         // A máquina de fusão solta fogos no volume máximo
-        if (sound.startsWith("entity.firework_rocket.")) return Minecraft.getInstance().gui.screen() instanceof ContainerScreen s && s.getTitle().getString().contains("Fusion");
+        if (sound.startsWith("entity.firework_rocket.")) return Minecraft.getInstance().gui.screen() instanceof ContainerScreen s && Texts.plain(s.getTitle()).contains("Fusion");
         return sound.equals("entity.creaking.death") && (galatea() || torrhus());
     }
 

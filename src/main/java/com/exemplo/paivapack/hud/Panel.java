@@ -12,6 +12,7 @@ import com.exemplo.paivapack.paint.Type;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Um grupo de informação na tela, só texto. É refeito quando algo muda, nunca a cada quadro. As medidas são em pontos reais da tela. */
 public class Panel {
@@ -58,6 +59,9 @@ public class Panel {
 
     /** @param unit quanto vale um ponto do desenho */
     protected void drawExtra(Ink ink, float x, float y, float unit) { }
+
+    /** O que anda a cada quadro, por cima do desenho pronto. */
+    protected void over(GuiGraphicsExtractor g) { }
 
     /** Para quem desenha algo que muda sem mudar as linhas. */
     protected boolean moved() { return false; }

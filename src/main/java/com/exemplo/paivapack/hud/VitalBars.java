@@ -2,6 +2,7 @@ package com.exemplo.paivapack.hud;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Ease;
+import com.exemplo.paivapack.core.Legacy;
 import com.exemplo.paivapack.core.StatusText;
 import com.exemplo.paivapack.core.StatusText.Vitals;
 import com.exemplo.paivapack.paint.Colors;
@@ -50,7 +51,7 @@ public final class VitalBars {
     static void register() {
         ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
             if (!overlay || !SkyBlock.active()) return message;
-            String text = message.getString();
+            String text = Legacy.signs(message.getString()); // o Hypixel troca ❤ por um símbolo só dele, do mesmo tamanho
             Vitals read = StatusText.vitals(text, now);
             if (read == null) return message;
             if (!read.equals(now)) write(read);

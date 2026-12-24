@@ -49,7 +49,7 @@ final class Deployables {
         });
         Entities.watch(() -> c.deployables, near::clear, e -> {
             if (!(e instanceof ArmorStand) || !e.hasCustomName()) return;
-            String name = e.getCustomName().getString();
+            String name = Texts.plain(e.getCustomName());
             double away = e.distanceTo(Minecraft.getInstance().player);
             DeployText.Thing thing = DeployText.read(name);
             if (thing != null && away < thing.range()) near.merge(thing.name(), thing.seconds(), Math::max);

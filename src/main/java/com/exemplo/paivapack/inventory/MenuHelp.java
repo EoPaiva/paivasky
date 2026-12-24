@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.Notes;
@@ -54,6 +55,7 @@ public final class MenuHelp {
     private static final int AUCTION_ITEM = 13;
     private static final double DEAR = 1.3;
     private static final double CHEAP = 0.7;
+    private static final Pattern WEAK_PERKS = Pattern.compile("Steady Hands.*|Bomberman.*|Mining Frenzy.*|Elle's Lava Rod|Elle's Pickaxe|Auto Revive|Human Cannonball.*");
     private static String warned = "";
     private static final int GOLD = 0xFFD58A;
 
@@ -70,6 +72,8 @@ public final class MenuHelp {
             return terminal == null ? null : slots -> terminal.solve(SlotMarks.cells(slots, false)).stream()
                     .map(m -> Mark.text(m.slot(), m.text(), Colors.READY, m.strength())).toList();
         });
+        SlotMarks.add(title -> !c.kuudraPerks || !title.equals("Perk Menu") ? null : slots -> SlotMarks.cells(slots, false).stream()
+                .filter(cell -> WEAK_PERKS.matcher(cell.name()).matches()).map(cell -> Mark.of(cell.slot(), Colors.BLACK, 1)).toList());
         SlotMarks.add(title -> {
             Experiment table = c.experiments ? Experiment.of(title) : null;
             return table == null ? null : new Table(table);
@@ -114,7 +118,7 @@ public final class MenuHelp {
 
         private SlotText.Tag read(ItemStack item) {
             var data = SkyBlockItem.tag(item);
-            return SlotText.of(title, BuiltInRegistries.ITEM.getKey(item.getItem()).getPath(), item.getHoverName().getString().strip(),
+            return SlotText.of(title, BuiltInRegistries.ITEM.getKey(item.getItem()).getPath(), Texts.plain(item.getHoverName()).strip(),
                     SkyBlockItem.lore(item), name -> data.getIntOr(name, 0));
         }
     }
@@ -143,9 +147,9 @@ public final class MenuHelp {
     private static List<Mark> pets(List<Slot> slots) {
         List<Mark> marks = new ArrayList<>();
         for (Slot s : slots) {
-            if (mine(s) || Menus.petName(s.getItem().getHoverName().getString()) == null) continue;
+            if (mine(s) || Menus.petName(Texts.plain(s.getItem().getHoverName())) == null) continue;
             if (Gear.inUse(s.getItem())) marks.add(Mark.of(s.index, Colors.READY, 0.9));
-            else if (s.getItem().getHoverName().getString().startsWith("⭐")) marks.add(Mark.of(s.index, GOLD, 0.35));
+            else if (Texts.plain(s.getItem().getHoverName()).startsWith("⭐")) marks.add(Mark.of(s.index, GOLD, 0.35));
         }
         return marks;
     }
@@ -210,7 +214,7 @@ public final class MenuHelp {
         if (prices == null) return List.of();
         Map<Integer, Double> profit = new HashMap<>();
         for (Slot s : slots) {
-            if (mine(s) || !DungeonChest.is(s.getItem().getHoverName().getString())) continue;
+            if (mine(s) || !DungeonChest.is(Texts.plain(s.getItem().getHoverName()))) continue;
             List<String> lore = SkyBlockItem.lore(s.getItem());
             profit.put(s.index, DungeonChest.contents(lore, prices) - DungeonChest.cost(lore));
         }
@@ -231,7 +235,9 @@ public final class MenuHelp {
             if (mine(s) || !s.getItem().is(Items.PLAYER_HEAD)) continue;
             Party party = Party.read(SkyBlockItem.lore(s.getItem()));
             if (party.members() == 0) continue;
-            marks.add(Mark.text(s.index, "" + party.members(), party.open() ? Colors.READY : Colors.DANGER, party.open() ? 0.8 : 0.4));
+            StringBuilder letters = new StringBuilder(); // as classes que ainda cabem
+            for (String c : party.missing()) letters.append(c.charAt(0));
+            marks.add(new Mark(s.index, "" + party.members(), party.floor().isEmpty() ? "" : letters.toString(), party.open() ? Colors.READY : Colors.DANGER, party.open() ? 0.8 : 0.4, null));
         }
         return marks;
     }
@@ -241,7 +247,7 @@ public final class MenuHelp {
         List<Mark> marks = new ArrayList<>();
         for (Slot s : slots) {
             if (mine(s) || !s.getItem().is(Items.PLAYER_HEAD)) continue;
-            String name = s.getItem().getHoverName().getString().strip();
+            String name = Texts.plain(s.getItem().getHoverName()).strip();
             String job = classes.getOrDefault(name, "");
             boolean dead = SkyBlockItem.lore(s.getItem()).stream().anyMatch(l -> l.toLowerCase(Locale.ROOT).contains("dead"));
             marks.add(new Mark(s.index, job.isEmpty() ? "" : job.substring(0, 1), name.length() > 6 ? name.substring(0, 6) : name,
@@ -250,7 +256,8 @@ public final class MenuHelp {
         return marks;
     }
 
-    static int color(String job) {
+    /** A cor da classe da dungeon. */
+    public static int color(String job) {
         return switch (job) {
             case "Mage" -> 0x5FD0E6;
             case "Healer" -> Colors.MYTHIC;
@@ -267,6 +274,12 @@ public final class MenuHelp {
         for (Slot s : slots) {
             if (!s.hasItem() || !SkyBlockItem.isReal(s.getItem()) || SkyBlockItem.precious(s.getItem())) continue;
             if (SkyBlockItem.lore(s.getItem()).stream().noneMatch(l -> DUNGEON_ITEM.matcher(l).matches())) continue;
+            // Peça de dungeon com bônus e sem estrela; a de 50% é a melhor que cai e vale olhar antes
+            int boost = SkyBlockItem.tag(s.getItem()).getIntOr("baseStatBoostPercentage", 0);
+            if (boost > 0 && !Texts.plain(s.getItem().getHoverName()).contains("✪") && !SkyBlockItem.id(s.getItem()).endsWith("ICE_SPRAY_WAND")) {
+                marks.add(Mark.of(s.index, boost >= 50 ? Colors.MYTHIC : GOLD, 0.8));
+                continue;
+            }
             double worth = prices == null ? 0 : prices.of(SkyBlockItem.priceKey(s.getItem()));
             if (worth > 0 && worth < SALVAGE_LIMIT) marks.add(Mark.of(s.index, GOLD, 0.8));
         }
@@ -277,7 +290,7 @@ public final class MenuHelp {
     private static List<Mark> sales(List<Slot> slots) {
         Set<String> sold = new HashSet<>();
         for (Slot s : slots) {
-            if (mine(s) || !s.getItem().getHoverName().getString().equals("Sell Inventory Now")) continue;
+            if (mine(s) || !Texts.plain(s.getItem().getHoverName()).equals("Sell Inventory Now")) continue;
             for (String line : SkyBlockItem.lore(s.getItem())) {
                 Matcher m = SELLS.matcher(line.strip());
                 if (m.matches()) sold.add(m.group(2));
@@ -285,7 +298,7 @@ public final class MenuHelp {
         }
         if (sold.isEmpty()) return List.of();
         List<Mark> marks = new ArrayList<>();
-        for (Slot s : slots) if (mine(s) && s.hasItem() && sold.contains(s.getItem().getHoverName().getString())) marks.add(Mark.of(s.index, GOLD, 0.8));
+        for (Slot s : slots) if (mine(s) && s.hasItem() && sold.contains(Texts.plain(s.getItem().getHoverName()))) marks.add(Mark.of(s.index, GOLD, 0.8));
         return marks;
     }
 
@@ -298,7 +311,7 @@ public final class MenuHelp {
 
     /** O menu dos troféus diz o contador certo de cada peixe: ele corrige o nosso. */
     private static List<Mark> trophies(List<Slot> slots) {
-        for (Slot s : slots) if (!mine(s) && s.hasItem()) FishingText.sync(Notes.book(), s.getItem().getHoverName().getString().strip(), SkyBlockItem.lore(s.getItem()));
+        for (Slot s : slots) if (!mine(s) && s.hasItem()) FishingText.sync(Notes.book(), Texts.plain(s.getItem().getHoverName()).strip(), SkyBlockItem.lore(s.getItem()));
         return List.of();
     }
 
@@ -314,10 +327,10 @@ public final class MenuHelp {
         for (Slot s : slots) {
             if (mine(s) || !s.hasItem() || s == shown) continue;
             List<String> text = new ArrayList<>(SkyBlockItem.lore(s.getItem()));
-            text.add(s.getItem().getHoverName().getString());
+            text.add(Texts.plain(s.getItem().getHoverName()));
             double price = SmallText.price(text);
             if (price <= 0 || (selling ? price >= worth * CHEAP : price <= worth * DEAR)) continue;
-            String told = shown.getItem().getHoverName().getString() + price;
+            String told = Texts.plain(shown.getItem().getHoverName()) + price;
             if (!told.equals(warned)) Alerts.show((selling ? t("Barato: vale ", "Too cheap: worth ") : t("Caro: vale ", "Overpriced: worth ")) + Prices.format(worth), Colors.DANGER);
             warned = told;
             return List.of(Mark.of(s.index, Colors.DANGER, 1));

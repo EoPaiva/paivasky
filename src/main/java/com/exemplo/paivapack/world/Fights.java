@@ -81,7 +81,7 @@ final class Fights {
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay || !SkyBlock.active()) return;
-            String text = message.getString().strip();
+            String text = Texts.plain(message).strip();
             if (c.arachne && nest()) arachne(text);
             if (c.ghosts && mist()) ghost(text);
             if (c.dragonFight && EndIsland.here()) dragon(text);

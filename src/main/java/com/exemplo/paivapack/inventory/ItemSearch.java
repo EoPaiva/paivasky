@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Search;
 import com.exemplo.paivapack.mixin.ContainerScreenAccessor;
@@ -22,8 +23,8 @@ import org.lwjgl.glfw.GLFW;
 public final class ItemSearch {
     private static final int WIDTH = 130;
     private static final int MIN_WIDTH = 90;
-    private static final int HEIGHT = 16;
-    private static final int GAP = 4;
+    static final int HEIGHT = 16;
+    static final int GAP = 4;
     private static final int DARK = 0xB8000000;
 
     /** Continua valendo ao trocar de baú, para procurar o mesmo item em vários. */
@@ -79,7 +80,7 @@ public final class ItemSearch {
         });
     }
 
-    /** Embaixo do baú; se não couber, no canto direito da tela. Sem espaço nem ali, some até o livro fechar. */
+    /** Embaixo da lista de itens. Sem ela, embaixo do baú; se não couber, no canto direito da tela. Sem espaço nem ali, some até o livro fechar. */
     private static void place(AbstractContainerScreen<?> screen, EditBox box) {
         ContainerScreenAccessor at = (ContainerScreenAccessor) screen;
         int bottom = at.paivapack$top() + at.paivapack$height() + InventoryExtras.heightBelow(screen);
@@ -87,7 +88,12 @@ public final class ItemSearch {
         int x;
         int y;
         int width = WIDTH;
-        if (screen.height - bottom >= HEIGHT + GAP) {
+        int[] list = ItemList.below(screen);
+        if (list != null) {
+            x = list[0];
+            y = list[1];
+            width = list[2];
+        } else if (screen.height - bottom >= HEIGHT + GAP) {
             x = at.paivapack$left() + (at.paivapack$width() - WIDTH) / 2;
             y = bottom + Math.min(GAP, (screen.height - bottom - HEIGHT) / 2);
         } else {
@@ -95,7 +101,7 @@ public final class ItemSearch {
             x = screen.width - GAP - width;
             y = screen.height - GAP - HEIGHT;
         }
-        box.visible = width >= MIN_WIDTH;
+        box.visible = width >= (list == null ? MIN_WIDTH : 0);
         if (!box.visible) {
             if (box.isFocused()) screen.setFocused(null);
             return;
@@ -121,6 +127,6 @@ public final class ItemSearch {
     }
 
     public static boolean found(ItemStack item) {
-        return matches.computeIfAbsent(item, i -> Search.matches(i.getHoverName().getString(), query));
+        return matches.computeIfAbsent(item, i -> Search.matches(Texts.plain(i.getHoverName()), query));
     }
 }

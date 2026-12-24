@@ -10,7 +10,7 @@ class StatusTextTest {
     @Test void readsBothIconSets() {
         Vitals v = new Vitals(1234, 2000, 500, 300, 800, 0);
         assertEquals(v, StatusText.vitals("1,234/2,000❤     500❈ Defense     300/800✎ Mana", null));
-        assertEquals(v, StatusText.vitals("1,234/2,000\uE010     500\uE008 Defense     300/800\uE003 Mana", null));
+        assertEquals(v, StatusText.vitals(Legacy.strip("1,234/2,000\uE010     500\uE008 Defense     300/800\uE003 Mana"), null));
         assertEquals(7404, v.effective());
         assertNull(StatusText.vitals("+5 Farming (10/100)", null));
     }

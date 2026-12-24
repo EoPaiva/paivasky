@@ -47,7 +47,7 @@ public final class Greenhouse {
                 Row.of(t("Mortas", "Killed"), "41"), Row.of(t("Moedas por hora", "Coins per hour"), "3.2M"))));
         SkyBlock.onLeave(Greenhouse::found);
         SkyBlock.onRead(() -> read(c));
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && Farming.inGarden()) chat(c, message.getString().strip()); });
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && Farming.inGarden()) chat(c, Texts.plain(message).strip()); });
         Sounds.listen(p -> {
             if (!c.phantomleaf || !hiding || !Farming.inGarden()) return;
             double far = GardenText.leaf(Sounds.name(p), p.getPitch(), p.getVolume());

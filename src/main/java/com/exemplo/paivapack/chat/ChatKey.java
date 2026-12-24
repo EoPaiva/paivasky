@@ -53,7 +53,7 @@ public final class ChatKey {
 
     private static String brief(String text) { return text.length() > 60 ? text.substring(0, 60) + t(" e mais", " and more") : text; }
 
-    /** @param mod se o botão foi escrito pelo próprio PaivaSky */
+    /** @param mod se o botão foi escrito pelo próprio PaivaSky e pode sair sem confirmar */
     static void seen(Component message, boolean mod) {
         message.visit((style, text) -> {
             if (style.getClickEvent() instanceof ClickEvent.RunCommand run) {

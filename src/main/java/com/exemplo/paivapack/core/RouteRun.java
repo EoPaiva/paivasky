@@ -13,6 +13,8 @@ public final class RouteRun {
 
     public int index() { return index; }
 
+    public List<DungeonData.Step> steps() { return steps; }
+
     public int size() { return steps.size(); }
 
     /** Nulo quando a rota acabou. */
