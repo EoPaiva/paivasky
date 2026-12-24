@@ -145,11 +145,24 @@ public final class Type {
 
     int steps() { return steps; }
 
+    /** A mesma letra, mais grossa. */
+    Type bold() { return family == Family.MEDIUM ? this : get(Family.MEDIUM, px, track); }
+
+    /** O que vem depois de um "§": cor nova desfaz o negrito, como no jogo. */
+    Type after(char code, Type now) { return code == 'l' || code == 'L' ? bold() : code == 'r' || code == 'R' || Colors.code(code) >= 0 ? this : now; }
+
+    static boolean code(String text, int i) { return text.charAt(i) == '§' && i + 1 < text.length(); }
+
     public float width(String text) {
         float w = 0;
+        Type now = this;
         for (int i = 0; i < text.length(); i++) {
+            if (code(text, i)) {
+                now = after(text.charAt(++i), now);
+                continue;
+            }
             int code = text.charAt(i);
-            w += step(code, glyph(code, 0));
+            w += now.step(code, now.glyph(code, 0));
         }
         return w == 0 ? 0 : w - track;
     }
@@ -175,7 +188,7 @@ public final class Type {
         if (width(text) <= room) return text;
         float dots = width("…");
         int end = text.length();
-        while (end > 0 && width(text.substring(0, end)) + dots > room) end--;
+        while (end > 0 && (width(text.substring(0, end)) + dots > room || text.charAt(end - 1) == '§')) end--;
         return text.substring(0, end).stripTrailing() + "…";
     }
 }

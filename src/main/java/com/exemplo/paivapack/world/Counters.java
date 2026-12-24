@@ -39,12 +39,12 @@ public final class Counters {
         SkyBlock.onRead(() -> { if (c.bestiaryPanel) bestiary.read(SkyBlock.tab().section("Bestiary")); });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay || !SkyBlock.inDungeon()) return;
-            int score = DungeonText.score(message.getString());
+            int score = DungeonText.score(Texts.plain(message));
             if (score >= 0) {
                 runs++;
                 best = Math.max(best, score);
             }
-            long took = DungeonText.took(message.getString());
+            long took = DungeonText.took(Texts.plain(message));
             if (took > 0) {
                 time += took;
                 timed++;

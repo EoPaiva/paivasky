@@ -67,7 +67,7 @@ public final class SlayerHelp {
             if (c.slayerAlerts && close && !soon) Alerts.show(t("Boss chegando", "Boss coming"), Colors.WHITE);
             soon = close;
         });
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active()) chat(message.getString().strip()); });
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active()) chat(Texts.plain(message).strip()); });
         BlockChanges.listen(() -> c.slayerHelp && Activity.slayer.fighting() && SkyBlock.area().equals("The End"), (pos, state) -> {
             if (state.is(Blocks.BEACON)) beacons.put(pos, System.currentTimeMillis());
             else beacons.remove(pos);
@@ -82,7 +82,7 @@ public final class SlayerHelp {
         }, SlayerHelp::fight);
         Entities.watch(() -> c.minibosses && CombatText.quest(SkyBlock.board()) != null, minis::clear, e -> {
             if (!(e instanceof ArmorStand) || !e.hasCustomName()) return;
-            String name = CombatText.miniboss(e.getCustomName().getString());
+            String name = CombatText.miniboss(Texts.plain(e.getCustomName()));
             Entity mob = name == null ? null : StarredMobs.under(e);
             if (mob == null || !Entities.visible(mob)) return;
             minis.add(mob);
@@ -144,14 +144,14 @@ public final class SlayerHelp {
         String me = mc.player.getGameProfile().name();
         boss = null;
         for (ArmorStand s : signs) {
-            if (!me.equals(BossOwners.owner(s.getCustomName().getString()))) continue;
+            if (!me.equals(BossOwners.owner(Texts.plain(s.getCustomName())))) continue;
             if (StarredMobs.under(s) instanceof LivingEntity mob) boss = mob;
             break;
         }
         attunement = null;
         long now = System.currentTimeMillis();
         for (ArmorStand s : signs) {
-            String text = s.getCustomName().getString();
+            String text = Texts.plain(s.getCustomName());
             int pillar = CombatText.pillar(text);
             if (pillar >= 0 && pillar <= 5 && mc.player.distanceToSqr(s) < 22 * 22) tell("pilar" + pillar, t("Pilar em ", "Pillar in ") + pillar, Colors.DANGER, 1500);
             if (boss == null || s.distanceToSqr(boss) > 16) continue;

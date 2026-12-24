@@ -92,7 +92,7 @@ final class MiningTools {
                 titanium.removeIf(p -> p.distToCenterSqr(me) > 900);
             }
         });
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active()) chat(c, message.getString()); });
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active()) chat(c, Texts.plain(message)); });
         BlockChanges.listen(() -> c.chestLock && (uncovered > 0 || !chests.isEmpty()), MiningTools::chest);
         BlockChanges.listen(() -> c.titanium && SkyBlock.area().equals("Dwarven Mines"), MiningTools::shiny);
         Particles.listen(p -> { if (Mining.inHollows()) particle(c, p); });

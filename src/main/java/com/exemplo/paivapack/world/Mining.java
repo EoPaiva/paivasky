@@ -7,6 +7,7 @@ import com.exemplo.paivapack.core.Commissions;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.MetalDetector;
 import com.exemplo.paivapack.core.MiningText;
+import com.exemplo.paivapack.core.PlayerPages;
 import com.exemplo.paivapack.core.Rate;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.Stack;
@@ -77,8 +78,8 @@ public final class Mining {
         SkyBlock.onRead(Mining::read);
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!SkyBlock.active()) return;
-            if (overlay) measure(message.getString());
-            else chat(message.getString());
+            if (overlay) measure(Texts.plain(message));
+            else chat(Texts.plain(message));
         });
         Entities.watch(() -> c.metalDetector && !detector.ready() && inHollows() || c.mineshaft && inMineshaft(), () -> { }, Mining::look);
         WorldDrawing.add(Mining::draw);
@@ -158,9 +159,9 @@ public final class Mining {
         if (c.miningAlerts) {
             String alert = MiningText.alert(text);
             if (alert != null) Alerts.show(alert, Colors.WHITE);
-            String mall = MiningText.mall(text);
-            if (mall != null) Alerts.quiet("Sky Mall: " + mall);
         }
+        // Os outros bônus do dia não valem um aviso
+        if (c.mallGoblin && MiningText.goblins(text)) Alerts.big(t("10x Goblin no Sky Mall!", "10x Goblin on Sky Mall!"), PlayerPages.GOLD);
         if (c.mineSolvers) {
             String answer = MiningText.fetchur(text);
             if (answer != null) {
@@ -192,7 +193,7 @@ public final class Mining {
     private static void look(Entity e) {
         if (!(e instanceof ArmorStand stand)) return;
         if (inHollows()) {
-            if (e.hasCustomName()) detector.keeper(e.getCustomName().getString(), e.getBlockX(), e.getBlockY(), e.getBlockZ());
+            if (e.hasCustomName()) detector.keeper(Texts.plain(e.getCustomName()), e.getBlockX(), e.getBlockY(), e.getBlockZ());
             return;
         }
         String name = CORPSES.get(SkyBlockItem.id(stand.getItemBySlot(EquipmentSlot.HEAD)));

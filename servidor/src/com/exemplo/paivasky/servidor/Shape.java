@@ -463,7 +463,7 @@ final class Shape {
     private static Map<String, Object> misc(Tree m) {
         Map<String, Object> essence = new LinkedHashMap<>();
         m.children("currencies.essence").forEach((kind, e) -> essence.put(kind, e.whole("current")));
-        return map("firstJoin", m.number("profile.first_join"), "soulflow", m.number("item_data.soulflow"), "pelts", m.number("quests.trapper_quest.pelt_count"),
+        return map("firstJoin", m.number("profile.first_join"), "soulflow", m.number("item_data.soulflow"), "favoriteArrow", m.text("item_data.favorite_arrow"), "pelts", m.number("quests.trapper_quest.pelt_count"),
                 "highestPetScore", m.number("leveling.highest_pet_score"), "essence", essence);
     }
 

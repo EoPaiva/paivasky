@@ -17,6 +17,9 @@ public final class RoomPrint {
     /** Centro do quadrado da grade em que está a coordenada. Vale para x e para z. */
     public static int center(int v) { return Math.floorDiv(v - START + SIZE / 2, SIZE) * SIZE + START; }
 
+    /** O centro do quadrado número n, contando do canto da dungeon. */
+    public static int at(int n) { return START + n * SIZE; }
+
     /** @param block o nome do bloco em cada altura */
     public static int hash(int height, IntFunction<String> block) {
         int top = Math.clamp(height, BOTTOM - 1, TOP);

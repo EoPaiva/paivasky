@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.KeyCommands;
@@ -55,6 +56,9 @@ public final class InventoryExtras {
         return screen instanceof InventoryScreen && PaivaPack.config().buttons && onSkyBlock() ? TAB_VISIBLE : 0;
     }
 
+    /** O mesmo, do lado esquerdo. */
+    static int widthLeft(Screen screen) { return screen instanceof InventoryScreen && PaivaPack.config().equipment && onSkyBlock() ? COLUMN_WIDTH : 0; }
+
     private static void draw(InventoryScreen screen, GuiGraphicsExtractor g, int mx, int my, boolean rift) {
         ContainerScreenAccessor at = (ContainerScreenAccessor) screen;
         int left = at.paivapack$left();
@@ -99,7 +103,7 @@ public final class InventoryExtras {
             int itemY = y + gearY(i) + (TILE - 16) / 2;
             if (!item.isEmpty()) {
                 g.item(item, itemX, itemY);
-                String level = i == PET ? Menus.petLevel(item.getHoverName().getString()) : null;
+                String level = i == PET ? Menus.petLevel(Texts.plain(item.getHoverName())) : null;
                 if (level != null) g.itemDecorations(font, item, itemX, itemY, level);
             }
             if (i != hovered) continue;
@@ -176,7 +180,7 @@ public final class InventoryExtras {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || !KeyCommands.onHypixel()) return false;
         Objective side = mc.level.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR);
-        return side != null && side.getDisplayName().getString().contains("SKYBLOCK");
+        return side != null && Texts.plain(side.getDisplayName()).contains("SKYBLOCK");
     }
 
     /** No Rift o equipamento é outro. A linha do lugar no placar usa este símbolo só lá. */
@@ -184,7 +188,7 @@ public final class InventoryExtras {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return false;
         for (PlayerTeam team : mc.level.getScoreboard().getPlayerTeams()) {
-            if (team.getPlayerPrefix().getString().contains("ф")) return true;
+            if (Texts.plain(team.getPlayerPrefix()).contains("ф")) return true;
         }
         return false;
     }

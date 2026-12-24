@@ -90,8 +90,8 @@ public final class Rift {
         SkyBlock.onRead(() -> { if (here()) read(c); });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!here()) return;
-            if (overlay) bar(message.getString());
-            else heard(c, message.getString().strip());
+            if (overlay) bar(Texts.plain(message));
+            else heard(c, Texts.plain(message).strip());
         });
         WorldDrawing.add(camera -> {
             if (!here()) return;
@@ -122,7 +122,7 @@ public final class Rift {
             if (motes >= 0 && have > motes) rate.add(have - motes, now);
             motes = have;
         }
-        for (Component line : SkyBlock.boardText()) if (line.getString().contains("Effigies")) effigies(line, now);
+        for (Component line : SkyBlock.boardText()) if (Texts.plain(line).contains("Effigies")) effigies(line, now);
         var me = Minecraft.getInstance().player;
         if (c.crux || c.sunGecko) {
             cruxes = List.of();

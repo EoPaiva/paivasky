@@ -8,6 +8,8 @@ import com.exemplo.paivapack.core.Digits;
 import com.exemplo.paivapack.core.DungeonData;
 import com.exemplo.paivapack.core.DungeonText;
 import com.exemplo.paivapack.core.RouteRun;
+import com.exemplo.paivapack.hud.Labels;
+import com.exemplo.paivapack.inventory.SkyBlockItem;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.world.DungeonRooms.Room;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -15,6 +17,8 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -22,6 +26,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /** Mostra o caminho até cada secret, um por vez. Não anda nem clica por ele. */
@@ -29,7 +34,7 @@ public final class DungeonRoute {
     /** O andamento em uma sala. */
     private static final class Trip {
         final Room room;
-        /** Sem rota pronta, mostra todos os secrets que faltam. */
+        /** Os que faltam: aparecem todos quando a sala não tem rota pronta, ou quando o jogador quer ver todos. */
         final List<DungeonData.Secret> secrets;
         RouteRun run;
         boolean cleared;
@@ -46,6 +51,8 @@ public final class DungeonRoute {
 
     private static final int EVERY = 5;
     private static final int SECRET = Colors.READY;
+    /** Os outros da sala, enquanto a rota mostra o próximo. */
+    private static final int OTHER = 0xB6E3C6;
     private static final int ETHERWARP = 0x8FB8FF;
     private static final int BREAK = 0xFFD58A;
     private static final int CLICK = Colors.WHITE;
@@ -53,6 +60,9 @@ public final class DungeonRoute {
     private static final int PEARL = 0x5FD0E6;
     private static final Map<Room, Trip> trips = new IdentityHashMap<>();
     private static Trip here;
+    private static final Pattern CHARGES = Pattern.compile("Charges: (\\d+)/(\\d+)");
+    private static ItemStack read;
+    private static int[] charges;
     private static int ticks;
 
     private DungeonRoute() { }
@@ -87,29 +97,29 @@ public final class DungeonRoute {
             double[] at = {mc.player.getX(), mc.player.getY(), mc.player.getZ()};
             int[] in = here.inside(BlockPos.containing(at[0], at[1], at[2]));
             if (here.run != null) here.run.near(in[0] + 0.5, at[1], in[2] + 0.5);
-            else here.secrets.removeIf(s -> !clickable(s) && s.kind().matches("item|bat")
+            here.secrets.removeIf(s -> !clickable(s) && s.kind().matches("item|bat")
                     && Math.abs(s.x() - in[0]) <= 2 && Math.abs(s.y() - in[1]) <= 2 && Math.abs(s.z() - in[2]) <= 2);
         });
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (level.isClientSide() && here != null && on()) {
                 int[] p = here.inside(hit.getBlockPos());
                 if (here.run != null) here.run.clicked(p[0], p[1], p[2]);
-                else here.secrets.removeIf(s -> clickable(s) && s.x() == p[0] && s.y() == p[1] && s.z() == p[2]);
+                here.secrets.removeIf(s -> clickable(s) && s.x() == p[0] && s.y() == p[1] && s.z() == p[2]);
             }
             return InteractionResult.PASS; // só olha; o clique segue igual
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!overlay || here == null) return;
-            String secrets = DungeonText.secrets(message.getString());
+            String secrets = DungeonText.secrets(Texts.plain(message));
             if (secrets == null) return;
             String[] n = secrets.split("/");
             here.cleared = Digits.whole(n[0]) >= Digits.whole(n[1]);
         });
-        DungeonRooms.need(() -> PaivaPack.config().secretRoute);
+        DungeonRooms.need(() -> PaivaPack.config().secretRoute || PaivaPack.config().allSecrets);
         WorldDrawing.add(DungeonRoute::draw);
     }
 
-    private static boolean on() { return PaivaPack.config().secretRoute && SkyBlock.inDungeon(); }
+    private static boolean on() { return (PaivaPack.config().secretRoute || PaivaPack.config().allSecrets) && SkyBlock.inDungeon(); }
 
     private static boolean clickable(DungeonData.Secret s) { return s.kind().matches("chest|wither|lever"); }
 
@@ -129,25 +139,66 @@ public final class DungeonRoute {
 
     private static void draw(Vec3 camera) {
         Trip f = here;
-        if (f == null || f.cleared || !PaivaPack.config().secretRoute) return;
-        if (f.run == null) {
+        if (f == null || f.cleared || !on()) return;
+        DungeonData.Step step = f.run == null || !PaivaPack.config().secretRoute ? null : f.run.current();
+        if (PaivaPack.config().allSecrets || f.run == null) {
             for (DungeonData.Secret s : f.secrets) {
-                Draw.place(f.world(new int[] {s.x(), s.y(), s.z()}), SECRET, name(s.kind()));
+                boolean marked = step != null && Math.abs(step.at()[0] - s.x()) <= 1 && Math.abs(step.at()[1] - s.y()) <= 1 && Math.abs(step.at()[2] - s.z()) <= 1;
+                if (!marked) Draw.place(f.world(new int[] {s.x(), s.y(), s.z()}), step == null ? SECRET : OTHER, name(s.kind()));
             }
-            return;
         }
-        DungeonData.Step step = f.run.current();
         if (step == null) return;
         path(f, step);
         boxes(f, step.ether(), ETHERWARP, "etherwarp");
         boxes(f, step.use(), CLICK, t("clicar", "click"));
         boxes(f, step.tnt(), BOOM, "superboom");
-        if (step.mine() != null) for (int[] p : step.mine()) {
-            BlockPos pos = f.world(p);
-            if (!Minecraft.getInstance().level.getBlockState(pos).isAir()) Draw.place(pos, BREAK, null);
-        }
+        breaks(f, step);
         if (step.pearl() != null) for (double[] p : step.pearl()) pearl(f, p);
         Draw.place(f.world(step.at()), SECRET, name(step.type()));
+    }
+
+    /** Com a Dungeonbreaker na mão, os blocos ganham a ordem e o resto da sala aparece fraco, para saber se as cargas dão. */
+    private static void breaks(Trip f, DungeonData.Step step) {
+        Minecraft mc = Minecraft.getInstance();
+        ItemStack held = mc.player.getMainHandItem();
+        boolean breaker = PaivaPack.config().breakerRoute && SkyBlockItem.id(held).equals("DUNGEONBREAKER");
+        int left = 0;
+        BlockPos next = null;
+        if (step.mine() != null) for (int i = 0; i < step.mine().length; i++) {
+            BlockPos pos = f.world(step.mine()[i]);
+            if (mc.level.getBlockState(pos).isAir()) continue;
+            left++;
+            if (next == null) next = pos;
+            Draw.place(pos, breaker && pos == next ? Colors.READY : BREAK, null);
+            if (breaker && pos != next) Labels.note(Vec3.atCenterOf(pos), String.valueOf(i + 1), BREAK);
+        }
+        if (!breaker) return;
+        if (next != null) {
+            int[] charges = charges(held);
+            String text = t("quebrar ", "break ") + left;
+            if (charges != null) text += " · " + charges[0] + "/" + charges[1];
+            Labels.note(Vec3.atCenterOf(next), text, charges != null && charges[0] < left ? Colors.DANGER : Colors.WHITE);
+        }
+        for (DungeonData.Step other : f.run.steps()) {
+            if (other == step || other.mine() == null) continue;
+            for (int[] p : other.mine()) {
+                BlockPos pos = f.world(p);
+                if (!mc.level.getBlockState(pos).isAir()) Draw.faint(pos, BREAK);
+            }
+        }
+    }
+
+    /** Quantas cargas a picareta tem, ou nulo se a descrição não diz. */
+    private static int[] charges(ItemStack breaker) {
+        if (breaker != read) {
+            read = breaker;
+            charges = null;
+            for (String line : SkyBlockItem.lore(breaker)) {
+                Matcher m = CHARGES.matcher(line);
+                if (m.find()) charges = new int[] {Digits.whole(m.group(1)), Digits.whole(m.group(2))};
+            }
+        }
+        return charges;
     }
 
     private static String name(String kind) {

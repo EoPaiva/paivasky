@@ -119,15 +119,23 @@ public final class ScreenExtras {
         }
     }
 
+    /** Nulo enquanto não há medida. */
+    public static String tps() { return tps.value() < 0 ? null : String.format(Locale.ROOT, "%.1f", tps.value()); }
+
+    /** Em milésimos; zero ou um se o servidor não conta. */
+    public static int ping() {
+        Minecraft mc = Minecraft.getInstance();
+        var me = mc.getConnection() == null || mc.player == null ? null : mc.getConnection().getPlayerInfo(mc.player.getUUID());
+        return me == null ? 0 : me.getLatency();
+    }
+
     private static List<Row> rows() {
         Minecraft mc = Minecraft.getInstance();
         List<Row> rows = new ArrayList<>();
-        double speed = tps.value();
-        if (speed >= 0) rows.add(Row.of("TPS", String.format(Locale.ROOT, "%.1f", speed), speed < 15 ? Colors.DANGER : Colors.WHITE));
+        if (tps() != null) rows.add(Row.of("TPS", tps(), tps.value() < 15 ? Colors.DANGER : Colors.WHITE));
         long silent = tps.silent(System.currentTimeMillis());
         if (silent > LAG) rows.add(Row.of(t("Servidor travado", "Server stopped"), String.format(Locale.ROOT, "%.1fs", silent / 1000.0), Colors.DANGER));
-        var me = mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(mc.player.getUUID());
-        if (me != null && me.getLatency() > 1) rows.add(Row.of("Ping", me.getLatency() + " ms"));
+        if (ping() > 1) rows.add(Row.of("Ping", ping() + " ms"));
         rows.add(Row.of("FPS", "" + mc.getFps()));
         return rows;
     }

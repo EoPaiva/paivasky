@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.Notes;
@@ -46,7 +47,7 @@ final class SeasonMenus {
 
     private static boolean mine(Slot s) { return s.container instanceof Inventory; }
 
-    private static String name(Slot s) { return s.getItem().getHoverName().getString().strip(); }
+    private static String name(Slot s) { return Texts.plain(s.getItem().getHoverName()).strip(); }
 
     // ---- DNA
 
@@ -141,7 +142,7 @@ final class SeasonMenus {
         List<String> lore = SkyBlockItem.lore(item);
         if (!lore.contains("Cost")) return null;
         String id = SkyBlockItem.priceKey(item);
-        double sell = (id == null ? MenuNotes.named(item.getHoverName().getString()) : MenuNotes.worth(id)) * item.getCount();
+        double sell = (id == null ? MenuNotes.named(Texts.plain(item.getHoverName())) : MenuNotes.worth(id)) * item.getCount();
         return ShopDeal.of(lore, sell, MenuNotes::named);
     }
 

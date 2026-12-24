@@ -2,6 +2,7 @@ package com.exemplo.paivapack.ui;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Catalog;
 import com.exemplo.paivapack.core.Config;
@@ -26,6 +27,7 @@ import com.exemplo.paivapack.player.PlayerSource.Extra;
 import com.exemplo.paivapack.player.PlayerSource.Lookup;
 import com.exemplo.paivapack.player.PlayerSource.State;
 import com.mojang.authlib.GameProfile;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -368,6 +370,12 @@ public final class PlayerScreen extends InkScreen {
         field("rival", "", t("Ou escreva um nome", "Or type a name"), x, py + 56 * s, Math.min(width, 300 * s), 16, this::against);
     }
 
+    /** Fecha a tela antes: o jogo abre a AH por cima. */
+    private void buy(String command) {
+        minecraft.gui.setScreen(null);
+        KeyCommands.send(command);
+    }
+
     private void block(Block b, float x, float y, float width, float in, float top, float bottom) {
         ink.fade(in);
         ink.text(Style.ROW.at(s), b.title(), x, y + 18 * s, 0xFFFFFFFF);
@@ -376,14 +384,21 @@ public final class PlayerScreen extends InkScreen {
         Type value = Style.VALUE.at(s);
         for (Line l : b.lines()) {
             if (y + ROW * s > top && y < bottom) {
-                boolean over = over(x, y, width, ROW * s);
+                boolean buy = !l.command().isEmpty() && KeyCommands.onHypixel();
+                boolean over = buy ? spot("buy:" + l.label(), x, y, width, ROW * s, () -> buy(l.command())) : over(x, y, width, ROW * s);
                 float room = value.width(l.value());
                 boolean colored = page == Page.PETS;
                 ink.text(label, label.fit(l.label(), width - room - 16 * s), x, y + 19 * s,
                         Colors.argb(1, colored ? l.color() : over ? Colors.WHITE : 0xA8A8A8));
                 ink.text(value, l.value(), x + width - room, y + 19 * s, Colors.argb(1, l.color()));
                 if (l.part() >= 0) bar(x, y + 26 * s, width, l.part() * in, l.color(), over ? 1 : 0.75);
-                if (over && !l.tip().isEmpty()) tip(l.tip());
+                if (over && buy) {
+                    List<String> tip = new ArrayList<>(l.tip());
+                    tip.add(l.command().startsWith("bz") ? t("Clique para procurar no Bazar", "Click to search the Bazaar") : t("Clique para procurar na AH", "Click to search the AH"));
+                    tip(tip);
+                } else if (over && !l.tip().isEmpty()) {
+                    tip(l.tip());
+                }
             }
             y += ROW * s;
         }

@@ -18,11 +18,11 @@ import java.util.regex.Pattern;
 
 /** A lista oficial de itens do SkyBlock, que o Hypixel publica sem pedir chave. Guardada só com o que o mod usa, ela cabe em um arquivo pequeno. */
 public final class Catalog {
-    /** @param skin o desenho da cabeça, ou vazio; @param color a cor do couro, ou -1; @param npc quanto um NPC paga */
-    public record Entry(String id, String name, String material, int damage, String skin, int color, boolean shiny, String tier, String category, double npc, double motes) { }
+    /** @param skin o desenho da cabeça, ou vazio; @param color a cor do couro, ou -1; @param npc quanto um NPC paga; @param model o desenho do pacote de texturas do servidor, ou vazio */
+    public record Entry(String id, String name, String material, int damage, String skin, int color, boolean shiny, String tier, String category, double npc, double motes, String model) { }
 
     private static final Pattern TEXTURE = Pattern.compile("texture/([0-9a-f]+)");
-    private static final int PARTS = 11;
+    private static final int PARTS = 12;
     private static final Map<String, String> OLD = new HashMap<>();
     private final Map<String, Entry> all = new LinkedHashMap<>();
 
@@ -82,6 +82,7 @@ public final class Catalog {
         String name = "";
         String material = "";
         String skin = "";
+        String model = "";
         String tier = "";
         String category = "";
         int damage = 0;
@@ -97,6 +98,7 @@ public final class Catalog {
                 case "material" -> material = in.nextString();
                 case "durability" -> damage = in.nextInt();
                 case "skin" -> skin = skin(in);
+                case "item_model" -> model = in.nextString();
                 case "color" -> color = color(in.nextString());
                 case "glowing" -> shiny = in.nextBoolean();
                 case "tier" -> tier = in.nextString();
@@ -107,7 +109,7 @@ public final class Catalog {
             }
         }
         in.endObject();
-        if (!id.isEmpty()) all.put(id, new Entry(id, name.isEmpty() ? ItemNames.of(id) : name, material, damage, skin, color, shiny, tier, category, npc, motes));
+        if (!id.isEmpty()) all.put(id, new Entry(id, name.isEmpty() ? ItemNames.of(id) : name, material, damage, skin, color, shiny, tier, category, npc, motes, model));
     }
 
     private static String skin(JsonReader in) throws IOException {
@@ -150,7 +152,7 @@ public final class Catalog {
     public String toText() {
         StringBuilder text = new StringBuilder();
         for (Entry e : all.values()) {
-            text.append(String.join("\t", e.id, e.name, e.material, "" + e.damage, e.skin, "" + e.color, e.shiny ? "1" : "", e.tier, e.category, "" + e.npc, "" + e.motes)).append('\n');
+            text.append(String.join("\t", e.id, e.name, e.material, "" + e.damage, e.skin, "" + e.color, e.shiny ? "1" : "", e.tier, e.category, "" + e.npc, "" + e.motes, e.model)).append('\n');
         }
         return text.toString();
     }
@@ -162,7 +164,7 @@ public final class Catalog {
             if (p.length != PARTS) return;
             try {
                 c.all.put(p[0], new Entry(p[0], p[1], p[2], Integer.parseInt(p[3]), p[4], Integer.parseInt(p[5]), !p[6].isEmpty(), p[7], p[8],
-                        Double.parseDouble(p[9]), Double.parseDouble(p[10])));
+                        Double.parseDouble(p[9]), Double.parseDouble(p[10]), p[11]));
             } catch (NumberFormatException e) {
                 // uma linha estragada não derruba as outras
             }

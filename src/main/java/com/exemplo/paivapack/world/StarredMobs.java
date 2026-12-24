@@ -37,13 +37,13 @@ public final class StarredMobs {
         Integer color = null;
         Entity mob = e;
         if (e instanceof ArmorStand) {
-            if (!e.hasCustomName() || !DungeonText.starred(e.getCustomName().getString())) return;
+            if (!e.hasCustomName() || !DungeonText.starred(Texts.plain(e.getCustomName()))) return;
             mob = under(e);
             color = STARRED;
         } else if (e instanceof Bat) {
             color = BAT;
         } else if (e instanceof Player && e != Minecraft.getInstance().player) {
-            color = MINIBOSSES.get(e.getName().getString().strip());
+            color = MINIBOSSES.get(Texts.plain(e.getName()).strip());
         }
         if (mob != null && color != null && Entities.visible(mob)) marked.put(mob, color);
     }

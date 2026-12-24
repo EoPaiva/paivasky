@@ -83,7 +83,7 @@ final class EndIsland {
             if (c.endPanel && target instanceof EnderMan e && here() && zealot(e)) hit.add(e);
             return InteractionResult.PASS;
         });
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && here()) chat(c, message.getString().strip()); });
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && here()) chat(c, Texts.plain(message).strip()); });
         SkyBlock.onRead(() -> {
             if (here() && c.endPanel) heads();
             long now = System.currentTimeMillis();
@@ -116,7 +116,7 @@ final class EndIsland {
 
     private static boolean zealot(EnderMan e) {
         return !e.level().getEntitiesOfClass(ArmorStand.class, e.getBoundingBox().inflate(1),
-                s -> s.hasCustomName() && s.getCustomName().getString().contains("Zealot")).isEmpty();
+                s -> s.hasCustomName() && Texts.plain(s.getCustomName()).contains("Zealot")).isEmpty();
     }
 
     private static void chat(Config c, String text) {

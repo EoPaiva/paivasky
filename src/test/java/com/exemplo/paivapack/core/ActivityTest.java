@@ -37,11 +37,28 @@ class ActivityTest {
         assertEquals(-1, log.left(61_000), "sem o XP que falta não dá para calcular");
     }
 
+    @Test void dropsAreValued() {
+        assertEquals(new ChatText.Loot("Warden Heart", 1, true), ChatText.loot("INSANE DROP! (Warden Heart) (+300% ✯ Magic Find)"));
+        assertEquals(new ChatText.Loot("Volta", 1, false), ChatText.loot("RARE DROP! Volta (+212% ✯ Magic Find)"));
+        assertEquals(new ChatText.Loot("Foul Flesh", 14, false), ChatText.loot("RARE DROP! (14x Foul Flesh) (+120% ✯ Magic Find)"));
+        assertEquals("Enchanted Book (Flash I)", ChatText.loot("INSANE DROP! (Enchanted Book (Flash I)) (+300% ✯ Magic Find)").name());
+        assertEquals("Enchanted Book (Flash I)", ChatText.loot("RARE DROP! Enchanted Book (Flash I) (+300% ✯ Magic Find)").name());
+        assertEquals("Enchanted Ender Pearl", ChatText.loot("RARE DROP! Enchanted Ender Pearl").name());
+        assertNull(ChatText.loot("Party > Ana: INSANE DROP! (Warden Heart)"));
+        Prices prices = Prices.parse("{\"products\":{\"ENCHANTMENT_SMITE_7\":{\"quick_status\":{\"sellPrice\":3000000}}}}", "{\"WARDEN_HEART\":54000000,\"FOUL_FLESH\":20000}");
+        assertEquals(54_000_000, ChatText.loot("INSANE DROP! (Warden Heart)").worth(prices));
+        assertEquals(280_000, ChatText.loot("RARE DROP! (14x Foul Flesh)").worth(prices));
+        assertEquals(3_000_000, ChatText.loot("VERY RARE DROP!  (Smite VII) (+99% ✯ Magic Find)").worth(prices));
+        assertEquals(0, ChatText.loot("RARE DROP! Nada Conhecido").worth(prices));
+    }
+
     @Test void rareDrops() {
-        assertEquals("Warden Heart", ChatText.drop("INSANE DROP! (Warden Heart) (+300% ✯ Magic Find)"));
-        assertEquals("Judgement Core", ChatText.drop("CRAZY RARE DROP!  (Judgement Core) (+250 ✯ Magic Find)"));
-        assertNull(ChatText.drop("RARE DROP! Enchanted Ender Pearl"), "comum demais para avisar");
-        assertNull(ChatText.drop("Party > Ana: INSANE DROP! (Warden Heart)"));
+        assertEquals(new ChatText.Loot("Warden Heart", 1, true), ChatText.loot("INSANE DROP! (Warden Heart) (+300% ✯ Magic Find)"));
+        assertEquals(new ChatText.Loot("Judgement Core", 1, true), ChatText.loot("CRAZY RARE DROP!  (Judgement Core) (+250 ✯ Magic Find)"));
+        assertFalse(ChatText.loot("RARE DROP! Enchanted Ender Pearl").rarest());
+        assertEquals(new ChatText.Loot("Necron's Handle", 1, false), ChatText.loot("   RARE REWARD! Necron's Handle"), "baú de dungeon");
+        assertNull(ChatText.loot("RARE REWARD! Ana found a Necron's Handle in their Bedrock Chest!"), "é de outra pessoa");
+        assertNull(ChatText.loot("Party > Ana: INSANE DROP! (Warden Heart)"));
     }
 
     @Test void chatNoise() {

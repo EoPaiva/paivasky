@@ -19,6 +19,11 @@ final class Draw {
         if (text != null) Labels.add(Vec3.atCenterOf(pos).add(0, 0.9, 0), text, color, false);
     }
 
+    /** Um lugar do mapa que ainda não é a vez. */
+    static void faint(BlockPos pos, int color) {
+        Gizmos.cuboid(new AABB(pos).inflate(0.004), GizmoStyle.stroke(Colors.argb(0.35F, color), 1.5F)).setAlwaysOnTop();
+    }
+
     /** Contorno de algo à vista: respeita as paredes. */
     static void visible(AABB box, int color) {
         Gizmos.cuboid(box, GizmoStyle.strokeAndFill(Colors.argb(1, color), 3, Colors.argb(0.12F, color)));
@@ -27,4 +32,7 @@ final class Draw {
     static void line(Vec3 from, Vec3 to, int color, float width) {
         Gizmos.line(from, to, Colors.argb(0.9F, color), width).setAlwaysOnTop();
     }
+
+    /** Uma linha que os blocos tapam. */
+    static void sight(Vec3 from, Vec3 to, int color, float alpha) { Gizmos.line(from, to, Colors.argb(0.9F * alpha, color), 3); }
 }

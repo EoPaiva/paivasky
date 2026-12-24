@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
@@ -13,7 +14,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -51,14 +51,14 @@ public final class Wardrobe extends Screen implements Curtain {
     private Wardrobe(ContainerScreen menu) {
         super(menu.getTitle());
         this.menu = menu;
-        Matcher m = TITLE.matcher(menu.getTitle().getString().strip());
+        Matcher m = TITLE.matcher(Texts.plain(menu.getTitle()).strip());
         pages = m.matches() && m.group(1) != null ? m.group(1) + "/" + m.group(2) : m.matches() && m.group(3) != null ? m.group(3) + "/" + m.group(4) : "";
     }
 
     public static void register() {
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
             if (PaivaPack.config().wardrobe && com.exemplo.paivapack.world.SkyBlock.active() && screen instanceof ContainerScreen chest
-                    && TITLE.matcher(chest.getTitle().getString().strip()).matches()) next = chest;
+                    && TITLE.matcher(Texts.plain(chest.getTitle()).strip()).matches()) next = chest;
         });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (next == null) return;
@@ -173,7 +173,7 @@ public final class Wardrobe extends Screen implements Curtain {
     }
 
     private void turn(String name) {
-        for (int i = 45; i < 54; i++) if (item(i).getHoverName().getString().strip().equals(name)) press(i);
+        for (int i = 45; i < 54; i++) if (Texts.plain(item(i).getHoverName()).strip().equals(name)) press(i);
     }
 
     @Override

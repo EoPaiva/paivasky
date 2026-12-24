@@ -1,11 +1,10 @@
 package com.exemplo.paivapack.hud;
 
-import static com.exemplo.paivapack.core.Words.t;
+import com.exemplo.paivapack.world.Texts;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.BoardView;
 import com.exemplo.paivapack.core.Config;
-import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.paint.Atlas;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
@@ -22,11 +21,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
-/** O placar do SkyBlock e a lista do Tab, com a letra e o espaço do resto do mod. */
-public final class BoardPanel {
+/** A lista do Tab, com a letra e o espaço do resto do mod. */
+public final class TabPanel {
     private record Entry(String label, String value, int color, boolean head) { }
 
-    private static final int GOLD = 0xFFD58A;
     private static final float LINE = 21;
     private static final float GAP = 38;
     private static final int COLUMN = 24;
@@ -44,14 +42,10 @@ public final class BoardPanel {
     private static int drawnHeight;
     private static int drawnWith = -1;
 
-    private BoardPanel() { }
-
-    static boolean board() { return PaivaPack.config().cleanBoard && SkyBlock.active(); }
+    private TabPanel() { }
 
     public static void register() {
         Config c = PaivaPack.config();
-        Hud.addFirst(new Panel("placar", "SkyBlock", "SkyBlock", Stack.Side.RIGHT, () -> c.cleanBoard, BoardPanel::rows, () -> List.of(
-                Row.of("Late Winter 4th", "10:30pm"), Row.text("Village"), Row.of("Purse", "1,234,567", GOLD), Row.of("Bits", "3,200"))));
         SkyBlock.onRead(() -> { if (c.cleanTab && Minecraft.getInstance().options.keyPlayerList.isDown()) read(); });
         HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, before -> (g, delta) -> {
             if (!c.cleanTab || !SkyBlock.active() || !Minecraft.getInstance().options.keyPlayerList.isDown()) {
@@ -64,22 +58,12 @@ public final class BoardPanel {
         });
     }
 
-    private static List<Row> rows() {
-        if (!board()) return List.of();
-        List<Row> rows = new ArrayList<>();
-        for (BoardView.Line line : BoardView.of(SkyBlock.board())) {
-            boolean coins = line.label().equals("Purse") || line.label().equals("Piggy");
-            rows.add(line.value().isEmpty() ? Row.text(line.label(), soft(SkyBlock.boardText().get(line.at()))) : Row.of(line.label(), line.value(), coins ? GOLD : Colors.WHITE));
-        }
-        return rows;
-    }
-
     /** A cor que o servidor deu, clara o bastante para ler sem caixa atrás. */
     private static int soft(Component text) {
         int most = 0;
         int color = Colors.WHITE;
         for (Component part : text.toFlatList()) {
-            int length = part.getString().strip().length();
+            int length = Texts.plain(part).strip().length();
             if (length <= most) continue;
             most = length;
             color = part.getStyle().getColor() == null ? Colors.WHITE : part.getStyle().getColor().getValue();
@@ -94,7 +78,7 @@ public final class BoardPanel {
     private static void read() {
         List<List<Entry>> sections = new ArrayList<>();
         for (Component name : SkyBlock.tabText()) {
-            String raw = name.getString();
+            String raw = Texts.plain(name);
             String text = BoardView.clean(raw);
             if (text.isEmpty() || text.equals("Info")) continue;
             Matcher player = PLAYER.matcher(text);

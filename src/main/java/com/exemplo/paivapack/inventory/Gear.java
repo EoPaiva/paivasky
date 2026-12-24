@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.Profile;
@@ -57,11 +58,11 @@ public final class Gear {
         Profile.onChange(Gear::load);
         Arrays.fill(equipment, ItemStack.EMPTY);
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay && enabled()) chat(message.getString());
+            if (!overlay && enabled()) chat(Texts.plain(message));
         });
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
             if (!enabled() || !(screen instanceof AbstractContainerScreen<?> menu)) return;
-            Menus.Kind kind = Menus.kind(menu.getTitle().getString());
+            Menus.Kind kind = Menus.kind(Texts.plain(menu.getTitle()));
             if (kind == null) return;
             int[] ticks = {0};
             ScreenEvents.afterTick(screen).register(s -> {
@@ -88,7 +89,7 @@ public final class Gear {
         for (Slot slot : menu.getMenu().slots) {
             if (slot.container instanceof Inventory || slot.getItem().isEmpty()) continue;
             items.put(slot.index, slot.getItem());
-            names.put(slot.index, slot.getItem().getHoverName().getString());
+            names.put(slot.index, Texts.plain(slot.getItem().getHoverName()));
         }
         switch (kind) {
             case EQUIPMENT -> {
@@ -123,7 +124,7 @@ public final class Gear {
 
     static boolean inUse(ItemStack item) {
         ItemLore lore = item.get(DataComponents.LORE);
-        return lore != null && lore.lines().stream().anyMatch(l -> l.getString().contains("Click to despawn"));
+        return lore != null && lore.lines().stream().anyMatch(l -> Texts.plain(l).contains("Click to despawn"));
     }
 
     private static void setPet(ItemStack item) {

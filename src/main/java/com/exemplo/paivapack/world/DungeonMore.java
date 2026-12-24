@@ -97,7 +97,7 @@ final class DungeonMore {
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!SkyBlock.inDungeon()) return;
-            String text = message.getString();
+            String text = Texts.plain(message);
             if (overlay) {
                 String now = DungeonText.secrets(text);
                 if (c.secretChime && now != null && more(found, now)) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F));
@@ -134,7 +134,7 @@ final class DungeonMore {
     private static void blessings() {
         Component footer = ((PlayerTabAccessor) Minecraft.getInstance().gui.hud.getTabList()).paivapack$footer();
         if (footer == null) return;
-        for (String line : footer.getString().split("\n")) {
+        for (String line : Texts.plain(footer).split("\n")) {
             String[] one = FightText.blessing(line);
             if (one != null) blessings.put(one[0], one[1]);
         }

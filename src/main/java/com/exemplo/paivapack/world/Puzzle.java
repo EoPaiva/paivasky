@@ -225,7 +225,7 @@ abstract class Puzzle {
         void look(Minecraft mc) {
             List<Mob> found = new ArrayList<>();
             for (ArmorStand s : all(ArmorStand.class)) {
-                Matcher m = s.hasCustomName() ? NAME.matcher(s.getCustomName().getString()) : null;
+                Matcher m = s.hasCustomName() ? NAME.matcher(Texts.plain(s.getCustomName())) : null;
                 Entity body = m != null && m.matches() ? StarredMobs.under(s) : null;
                 if (body != null) found.add(new Mob(body, Digits.large(m.group(1).replaceAll("\\D", ""))));
             }
@@ -398,7 +398,7 @@ abstract class Puzzle {
             for (int[] p : PEOPLE) {
                 AABB near = new AABB(room.world(p)).inflate(0.6, 3, 0.6);
                 boolean here = !Minecraft.getInstance().level.getEntitiesOfClass(ArmorStand.class, near,
-                        s -> s.hasCustomName() && s.getCustomName().getString().contains(owner)).isEmpty();
+                        s -> s.hasCustomName() && Texts.plain(s.getCustomName()).contains(owner)).isEmpty();
                 if (here) chest = room.world(p[0] + 1, p[1], p[2]);
             }
         }

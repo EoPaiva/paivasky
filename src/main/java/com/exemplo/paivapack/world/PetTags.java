@@ -17,7 +17,7 @@ public final class PetTags {
 
     static void register() {
         Entities.watch(() -> PaivaPack.config().petNames, () -> next = new HashSet<>(), e -> {
-            if (e instanceof ArmorStand && e.hasCustomName() && PET.matcher(e.getCustomName().getString()).matches()) next.add(e.getId());
+            if (e instanceof ArmorStand && e.hasCustomName() && PET.matcher(Texts.plain(e.getCustomName())).matches()) next.add(e.getId());
         }, () -> hidden = next);
         SkyBlock.onLeave(() -> hidden = Set.of());
     }

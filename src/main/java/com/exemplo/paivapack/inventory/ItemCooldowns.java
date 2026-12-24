@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Cooldowns;
@@ -40,7 +41,7 @@ public final class ItemCooldowns {
             Player player = Minecraft.getInstance().player;
             if (!PaivaPack.config().cooldowns || player == null || !KeyCommands.onHypixel()) return;
             long now = System.currentTimeMillis();
-            String text = message.getString();
+            String text = Texts.plain(message);
             if (overlay) {
                 String name = Cooldowns.used(text);
                 cooldowns.bar(name == null ? null : find(player, name), now, now - lastClick < RECENT_CLICK);

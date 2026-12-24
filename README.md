@@ -32,8 +32,11 @@ is how it works:
 
 ## What the mod does not do
 
-It does not play, aim, or click for you. It does not change, delay, or cancel what your game sends to the server. Each key press or click sends a
-single command.
+It does not play, aim, or click for you. It does not change or delay what your game sends to the server, and each key press or click sends a single
+action. There are two things to know:
+
+- "Protect items" ignores your own drop key or sell click on an item you chose to protect.
+- "Share by itself" writes an expensive drop in party chat without a press. It is off by default and is the only automatic message.
 
 Hypixel does not approve any mod, and all use is at your own risk. Some features touch items that Hypixel's rules name as not allowed, such as
 markers that stay visible behind walls. They are listed in [LEIA-ME.md](LEIA-ME.md#regras-do-hypixel-leia-antes-de-usar), and each one can be

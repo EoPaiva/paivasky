@@ -79,14 +79,14 @@ final class SmallThings {
         });
         Entities.watch(() -> c.scatha && Mining.inHollows(), () -> { }, e -> {
             if (!(e instanceof ArmorStand) || !e.hasCustomName() || worms.contains(e.getId())) return;
-            String name = e.getCustomName().getString();
+            String name = Texts.plain(e.getCustomName());
             boolean rare = name.contains("] Scatha ");
             if (!rare && !name.contains("] Worm ")) return;
             worms.add(e.getId());
             worm(rare);
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay && SkyBlock.active()) heard(c, message.getString().strip());
+            if (!overlay && SkyBlock.active()) heard(c, Texts.plain(message).strip());
         });
         WorldDrawing.add(camera -> {
             if (!c.trapper || hint == null) return;

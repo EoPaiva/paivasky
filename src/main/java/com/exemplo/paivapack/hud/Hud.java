@@ -4,6 +4,7 @@ import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.core.Words;
 import com.exemplo.paivapack.inventory.ChestValue;
+import com.exemplo.paivapack.inventory.ProfitPanel;
 import com.exemplo.paivapack.paint.Atlas;
 import com.exemplo.paivapack.paint.Ink;
 import com.exemplo.paivapack.world.SkyBlock;
@@ -30,14 +31,18 @@ public final class Hud {
     private static int drawnWidth;
     private static int drawnHeight;
     private static boolean changed = true;
+    private static int covered = Integer.MAX_VALUE;
     private static int ticks;
 
     private Hud() { }
 
     public static void add(Panel panel) { panels.add(panel); }
 
-    /** Um painel que fica na frente da pilha do seu lado. */
-    static void addFirst(Panel panel) { panels.addFirst(panel); }
+    /** Daqui para a direita, em pontos da tela, há outra coisa: os painéis que encostam nela esperam. */
+    public static void cover(int from) {
+        changed |= from != covered;
+        covered = from;
+    }
 
     /** Alguma opção mudou: remonta no próximo quadro. */
     public static void touch() { changed = true; }
@@ -79,11 +84,13 @@ public final class Hud {
             layout(shown, drawnWidth, drawnHeight);
             busy = 0;
             for (Panel p : shown) {
+                if (p.left() + p.width() > covered) continue;
                 p.draw(ink, PaivaPack.config().panelBackground);
                 busy = Math.max(busy, p.centerEnd(drawnWidth, drawnHeight));
             }
         }
         ink.show(g);
+        for (Panel p : shown) if (!p.rows().isEmpty() && p.left() + p.width() <= covered) p.over(g);
     }
 
     /** Verdadeiro se a interface está à vista: o F1 esconde a do jogo e a nossa. */
@@ -114,24 +121,24 @@ public final class Hud {
         });
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("paivapack", "panels"),
                 (g, delta) -> {
-                    if (SkyBlock.active() && visible() && !ChestValue.listing()
+                    if (SkyBlock.active() && visible() && !ChestValue.listing() && !ProfitPanel.showing()
                             && !(Minecraft.getInstance().gui.screen() instanceof HudEditor)) draw(g);
                 });
         for (Identifier id : VANILLA) {
             HudElementRegistry.replaceElement(id, before -> (g, delta) -> {
                 if (Minecraft.getInstance().gui.screen() instanceof Curtain) return;
                 if (id == VanillaHudElements.BOSS_BAR && PaivaPack.config().hideBossBar && SkyBlock.active()) return;
-                if (id == VanillaHudElements.SCOREBOARD && BoardPanel.board()) return;
                 if ((id == VanillaHudElements.HEALTH_BAR || id == VanillaHudElements.FOOD_BAR || id == VanillaHudElements.ARMOR_BAR)
                         && VitalBars.showing()) return;
                 before.extractRenderState(g, delta);
             });
         }
+        DarkMode.register();
         Labels.register();
         Alerts.register();
         ScreenExtras.register();
         VitalBars.register();
-        BoardPanel.register();
+        TabPanel.register();
         Notices.register();
     }
 }

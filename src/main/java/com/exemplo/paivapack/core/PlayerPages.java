@@ -34,8 +34,12 @@ public final class PlayerPages {
         public String label() { return t(portuguese, english); }
     }
 
-    /** @param part quanto da barra está cheia, ou negativo quando a linha não tem barra */
-    public record Line(String label, String value, float part, int color, List<String> tip) {
+    /**
+     * @param part quanto da barra está cheia, ou negativo quando a linha não tem barra
+     * @param command o que o clique na linha manda ao jogo, sem a barra; vazio quando a linha não tem clique
+     */
+    public record Line(String label, String value, float part, int color, List<String> tip, String command) {
+        Line(String label, String value, float part, int color, List<String> tip) { this(label, value, part, color, tip, ""); }
         Line(String label, String value) { this(label, value, -1, WHITE, List.of()); }
         Line(String label, String value, int color) { this(label, value, -1, color, List.of()); }
     }
@@ -264,7 +268,7 @@ public final class PlayerPages {
                 double n = amounts.number(id);
                 if (n <= 0) continue;
                 String tier = tiers.text(id);
-                lines.add(new Line(ItemNames.of(id), count(n), -1, WHITE, tier.isEmpty() ? List.of() : List.of("Tier " + tier)));
+                lines.add(new Line(ItemNames.item(id), count(n), -1, WHITE, tier.isEmpty() ? List.of() : List.of("Tier " + tier)));
             }
             all.add(new Block(group, lines));
         });
@@ -306,7 +310,7 @@ public final class PlayerPages {
             crystals.add(new Line(ItemNames.of(name.replace("_crystal", "")), placed + (found ? t("tem", "found") : t("falta", "missing")), found ? GREEN : GREY));
         });
         List<Line> forge = new ArrayList<>();
-        for (Tree f : d.list("forgeProcesses")) forge.add(new Line(t("Espaço ", "Slot ") + f.text("slot"), ItemNames.of(f.text("id"))));
+        for (Tree f : d.list("forgeProcesses")) forge.add(new Line(t("Espaço ", "Slot ") + f.text("slot"), ItemNames.item(f.text("id"))));
         List<Line> tunnels = new ArrayList<>();
         Tree g = d.at("glacite");
         add(tunnels, t("Minas visitadas", "Mineshafts entered"), g.number("mineshaftsEntered"));
@@ -496,7 +500,7 @@ public final class PlayerPages {
     private static List<Block> sacks(Tree m) {
         List<Line> all = new ArrayList<>();
         m.children("sacks").entrySet().stream().filter(e -> e.getValue().number() > 0).sorted((a, b) -> Double.compare(b.getValue().number(), a.getValue().number()))
-                .forEach(e -> all.add(new Line(ItemNames.of(e.getKey()), count(e.getValue().number()))));
+                .forEach(e -> all.add(new Line(ItemNames.item(e.getKey()), count(e.getValue().number()))));
         return inThree(t("Sacos", "Sacks"), all);
     }
 

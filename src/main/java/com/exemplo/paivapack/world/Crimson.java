@@ -44,7 +44,7 @@ final class Crimson {
         SkyBlock.onRead(() -> back.values().removeIf(at -> System.currentTimeMillis() - at > LINGER));
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay || !here()) return;
-            String text = message.getString();
+            String text = Texts.plain(message);
             String down = CombatText.down(text);
             if (down != null) back.put(down, System.currentTimeMillis() + BACK);
             String rising = CombatText.rising(text);
@@ -57,7 +57,7 @@ final class Crimson {
 
     private static void look(Entity e) {
         if (!(e instanceof ArmorStand) || !e.hasCustomName()) return;
-        String name = e.getCustomName().getString();
+        String name = Texts.plain(e.getCustomName());
         if (!name.contains("Ashfang ") || !name.contains("Follower") && !name.contains("Underling") && !name.contains("Acolyte")) return;
         long now = System.currentTimeMillis();
         // Os três grupos nascem juntos; quem já estava lá não conta

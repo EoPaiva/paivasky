@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.Notes;
@@ -38,7 +39,7 @@ public final class AccessoryList {
     static void register(Config c) {
         SlotMarks.add(title -> c.accessories && title.contains("Accessory Bag") ? AccessoryList::remember : null);
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
-            boolean open = c.accessories && screen instanceof ContainerScreen chest && chest.getTitle().getString().contains("Accessory Bag") && SkyBlock.active();
+            boolean open = c.accessories && screen instanceof ContainerScreen chest && Texts.plain(chest.getTitle()).contains("Accessory Bag") && SkyBlock.active();
             if (open) ScreenEvents.afterForeground(screen).register((s, g, mx, my, delta) -> draw(g, (ContainerScreenAccessor) s));
         });
     }

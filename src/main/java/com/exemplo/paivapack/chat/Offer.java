@@ -6,6 +6,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 
@@ -24,12 +25,31 @@ public final class Offer {
         });
     }
 
+    /** Uma linha já montada. */
+    public static void add(Component line) { waiting.add(line); }
+
+    public static MutableComponent text(String text, int color) { return Component.literal(text).withColor(color); }
+
+    /** Um texto que explica mais com o mouse em cima. */
+    public static MutableComponent noted(String text, int color, Component note) {
+        return Component.literal(text).withStyle(Style.EMPTY.withColor(color).withHoverEvent(new HoverEvent.ShowText(note)));
+    }
+
+    /** @param note o que aparece com o mouse em cima; nulo se nada */
+    public static MutableComponent button(String text, int color, String command, String note) {
+        Style style = Style.EMPTY.withColor(color).withClickEvent(new ClickEvent.RunCommand("/" + command));
+        return Component.literal(text).withStyle(note == null ? style : style.withHoverEvent(new HoverEvent.ShowText(Component.literal(note))));
+    }
+
     public static void say(String text, int color) { waiting.add(Component.literal(text).withColor(color)); }
 
-    public static void line(String text, String button, String command) {
+    public static void line(String text, String button, String command) { line(text, button, command, true); }
+
+    /** @param quick se a tecla do último botão manda já no primeiro aperto */
+    static void line(String text, String button, String command, boolean quick) {
         Style style = Style.EMPTY.withColor(Colors.MOON).withBold(true).withClickEvent(new ClickEvent.RunCommand("/" + command));
         MutableComponent line = Component.literal(text).withColor(Colors.DIM);
         waiting.add(line.append(Component.literal(button).withStyle(style)));
-        ChatKey.seen(waiting.getLast(), true);
+        ChatKey.seen(waiting.getLast(), quick);
     }
 }

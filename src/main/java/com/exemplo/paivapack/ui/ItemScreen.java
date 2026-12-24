@@ -348,7 +348,7 @@ public final class ItemScreen extends InkScreen {
     private String name(Catalog.Entry e) {
         if (e != null) return e.name();
         if (key.startsWith("PET-")) return ItemNames.of(key.substring(4, key.lastIndexOf('-')));
-        return ItemNames.of(key.replaceFirst("^ENCHANTMENT_(ULTIMATE_)?", ""));
+        return ItemNames.item(key);
     }
 
     private static String few(double n) { return n < 10 ? String.format(Locale.ROOT, "%.1f", n) : Prices.format(n); }

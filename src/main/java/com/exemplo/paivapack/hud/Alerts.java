@@ -17,9 +17,13 @@ import net.minecraft.sounds.SoundEvents;
 
 /** Avisos curtos no alto da tela, com som. Só aparecem para o jogador. */
 public final class Alerts {
-    private record Alert(String text, int color, long at) { }
+    private record Alert(String text, int color, long at, long life) {
+        boolean big() { return life == LONG; }
+    }
 
     private static final long LIFE = 3500;
+    private static final long LONG = 8000;
+    private static final long SHORT = 2200;
     private static final long ENTER = 450;
     private static final long LEAVE = 220;
     private static final int MAX = 3;
@@ -33,18 +37,34 @@ public final class Alerts {
     public static String last() { return last; }
 
     public static void show(String text, int color) {
+        add(text, color, LIFE);
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.3F));
+    }
+
+    /** Do tamanho de um título e por mais tempo, para o que não pode passar batido. */
+    public static void big(String text, int color) {
+        add(text, color, LONG);
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1));
+    }
+
+    /** Um drop passa rápido, para não cobrir a luta. */
+    public static void drop(String text) {
+        add(text, Colors.MYTHIC, SHORT);
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.6F));
+    }
+
+    private static void add(String text, int color, long life) {
         last = text;
         alerts.removeIf(a -> a.text.equals(text));
         if (alerts.size() >= MAX) alerts.removeFirst();
-        alerts.add(new Alert(text, color, System.currentTimeMillis()));
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.3F));
+        alerts.add(new Alert(text, color, System.currentTimeMillis(), life));
     }
 
     /** Sem som, para responder a algo que o próprio jogador fez. */
     public static void quiet(String text) {
         last = text;
         alerts.removeIf(a -> a.text.equals(text));
-        alerts.add(new Alert(text, Colors.WHITE, System.currentTimeMillis()));
+        alerts.add(new Alert(text, Colors.WHITE, System.currentTimeMillis(), LIFE));
     }
 
     static void register() {
@@ -54,7 +74,7 @@ public final class Alerts {
 
     private static void draw(GuiGraphicsExtractor g) {
         long now = System.currentTimeMillis();
-        alerts.removeIf(a -> now - a.at > LIFE);
+        alerts.removeIf(a -> now - a.at > a.life);
         if (!Hud.visible()) return;
         var window = Minecraft.getInstance().getWindow();
         float s = Ink.scale();
@@ -64,13 +84,17 @@ public final class Alerts {
             Alert a = alerts.get(i);
             long age = now - a.at;
             float in = Ease.expoOut(age / (float) ENTER);
-            Type type = (i == alerts.size() - 1 ? Style.ALERT : Style.HERO).at(s);
             float room = window.getWidth() * 0.86F;
-            if (type.width(a.text) > room) type = Style.MARK.at(s);
+            Type type = (i == alerts.size() - 1 ? Style.ALERT : Style.HERO).at(s);
+            if (a.big()) { // o maior que cabe entre os painéis dos lados
+                type = Style.TITLE.at(1.5F * s);
+                float most = window.getWidth() * 0.6F;
+                if (type.width(a.text) > most) type = Style.TITLE.at(1.5F * s * most / type.width(a.text));
+            } else if (type.width(a.text) > room) type = Style.MARK.at(s);
             String text = type.fit(a.text, room);
-            ink.fade(Math.min(in, (LIFE - age) / (float) LEAVE));
+            ink.fade(Math.min(in, (a.life - age) / (float) LEAVE));
             ink.shaded(type, text, (window.getWidth() - type.width(text)) / 2, y + (1 - in) * 16 * s, Colors.argb(1, a.color));
-            y += (i == alerts.size() - 1 ? 50 : 42) * s;
+            y += (a.big() ? 110 : i == alerts.size() - 1 ? 50 : 42) * s;
         }
         ink.show(g);
     }

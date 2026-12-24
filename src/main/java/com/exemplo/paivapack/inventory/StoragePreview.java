@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.Profile;
 import com.exemplo.paivapack.core.SafeFile;
@@ -47,7 +48,7 @@ public final class StoragePreview {
         SlotMarks.add(title -> title.equals("Storage") ? StoragePreview::names : null);
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
             if (!PaivaPack.config().storagePreview || !(screen instanceof ContainerScreen chest)) return;
-            String title = chest.getTitle().getString();
+            String title = Texts.plain(chest.getTitle());
             String page = Storage.page(title);
             if (page != null) ScreenEvents.remove(screen).register(s -> remember(page, chest));
             if (title.equals("Storage")) ScreenEvents.afterForeground(screen).register((s, g, mx, my, delta) -> draw(g, chest));
@@ -82,7 +83,7 @@ public final class StoragePreview {
     }
 
     private static String page(Slot s) {
-        return s == null || s.container instanceof Inventory || !s.hasItem() ? null : Storage.button(s.getItem().getHoverName().getString());
+        return s == null || s.container instanceof Inventory || !s.hasItem() ? null : Storage.button(Texts.plain(s.getItem().getHoverName()));
     }
 
     private static void remember(String page, ContainerScreen chest) {

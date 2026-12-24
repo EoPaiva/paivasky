@@ -111,7 +111,7 @@ public final class Fishing {
             crowded = old = false;
         });
         Entities.watch(() -> c.nearCreatures && !away(System.currentTimeMillis()), seen::clear, e -> {
-            if (!(e instanceof ArmorStand) || !e.hasCustomName() || creatures.fromTag(e.getCustomName().getString()) == null) return;
+            if (!(e instanceof ArmorStand) || !e.hasCustomName() || creatures.fromTag(Texts.plain(e.getCustomName())) == null) return;
             seen.add(e.getId());
             near.putIfAbsent(e.getId(), System.currentTimeMillis());
         }, Fishing::crowd);
@@ -120,14 +120,14 @@ public final class Fishing {
             return InteractionResult.PASS;
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay && SkyBlock.active()) chat(message.getString().strip());
+            if (!overlay && SkyBlock.active()) chat(Texts.plain(message).strip());
         });
     }
 
     /** O tempo que o jogo escreve em cima da boia do próprio jogador. */
     private static String readBait(FishingHook hook) {
         for (ArmorStand s : hook.level().getEntitiesOfClass(ArmorStand.class, hook.getBoundingBox().inflate(0.5, 4, 0.5), ArmorStand::hasCustomName)) {
-            String name = s.getCustomName().getString();
+            String name = Texts.plain(s.getCustomName());
             if (FishingText.bite(name) || FishingText.countdown(name)) return name;
         }
         return "";

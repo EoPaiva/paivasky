@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.mixin;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.performance.Performance;
 import com.exemplo.paivapack.world.SkyBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
@@ -8,6 +9,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -19,7 +21,19 @@ abstract class AvatarRenderMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V",
             at = @At("TAIL"))
     private void paivapack$noArmor(Avatar entity, AvatarRenderState state, float delta, CallbackInfo ci) {
+        if (Performance.plain(entity)) {
+            state.showCape = state.showHat = state.showJacket = state.showLeftPants = state.showRightPants = state.showLeftSleeve = state.showRightSleeve = false;
+            state.parrotOnLeftShoulder = state.parrotOnRightShoulder = null;
+            state.arrowCount = state.stingerCount = 0;
+            paivapack$undress(state);
+            return;
+        }
         if (!PaivaPack.config().hideArmor || entity != Minecraft.getInstance().player || !SkyBlock.active()) return;
+        paivapack$undress(state);
+    }
+
+    @Unique
+    private static void paivapack$undress(AvatarRenderState state) {
         state.headEquipment = ItemStack.EMPTY;
         state.chestEquipment = ItemStack.EMPTY;
         state.legsEquipment = ItemStack.EMPTY;

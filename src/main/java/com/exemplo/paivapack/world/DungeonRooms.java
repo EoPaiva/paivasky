@@ -72,6 +72,11 @@ public final class DungeonRooms {
     /** A sala atual, ou nulo. */
     static Room here() { return here; }
 
+    /** A sala já visitada em um quadrado da grade do mapa, ou nulo. */
+    static Room at(int col, int row) { return cells.get(new Cell(RoomPrint.at(col), RoomPrint.at(row))); }
+
+    static int count() { return cells.size(); }
+
     static DungeonData data() { return data; }
 
     /** Troca os dados; o teste usa uma sala montada por ele. */

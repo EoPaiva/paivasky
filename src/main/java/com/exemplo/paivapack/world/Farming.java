@@ -82,9 +82,9 @@ final class Farming {
                 if (c.trapper) Alerts.show(t("Trapper pronto", "Trapper ready"), Colors.READY);
             }
         });
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active()) chat(c, message.getString()); });
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active()) chat(c, Texts.plain(message)); });
         Entities.watch(() -> c.trapper && animal != null, animals::clear, e -> {
-            if (!(e instanceof ArmorStand) || !e.hasCustomName() || !FarmText.tracked(e.getCustomName().getString())) return;
+            if (!(e instanceof ArmorStand) || !e.hasCustomName() || !FarmText.tracked(Texts.plain(e.getCustomName()))) return;
             Entity mob = StarredMobs.under(e);
             if (mob != null && Entities.visible(mob)) animals.add(mob);
         });

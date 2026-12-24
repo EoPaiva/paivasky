@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.core.Terminal.Cell;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
@@ -54,7 +55,7 @@ public final class SlotMarks {
         ScreenEvents.AFTER_INIT.register((mc, opened, width, height) -> {
             if (!(opened instanceof ContainerScreen chest)) return;
             if (screen != chest) { // mudar o tamanho da janela não pode apagar a memória
-                String title = chest.getTitle().getString().strip();
+                String title = Texts.plain(chest.getTitle()).strip();
                 screen = chest;
                 marks = List.of();
                 sources = makers.stream().map(m -> m.apply(title)).filter(s -> s != null).toList();
@@ -135,7 +136,7 @@ public final class SlotMarks {
         for (Slot slot : slots) {
             if (slot.container instanceof Inventory) continue;
             ItemStack item = slot.getItem();
-            String name = item.getHoverName().getString();
+            String name = Texts.plain(item.getHoverName());
             cells.add(new Cell(slot.index, BuiltInRegistries.ITEM.getKey(item.getItem()).getPath(),
                     lore ? name + "\n" + String.join("\n", SkyBlockItem.lore(item)) : name, item.getCount(), item.hasFoil()));
         }

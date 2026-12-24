@@ -24,7 +24,7 @@ public final class CombatText {
     private static final List<String> BOSSES = List.of("Arachne", "Bladesoul", "Mage Outlaw", "Barbarian Duke X", "Ashfang", "Magma Boss",
             "Kuudra", "Vanquisher", "Endstone Protector", "End Stone Protector", "Headless Horseman", "Magma Cube Boss");
     private static final List<String> RARE = List.of("Minos Inquisitor", "King Minos", "Manticore", "Sphinx");
-    private static final Pattern HEALTH = Pattern.compile("([\\d,.]+[kMBT]?)(?:/([\\d,.]+[kMBT]?))?[❤\\uE010]");
+    private static final Pattern HEALTH = Pattern.compile("([\\d,.]+[kMBT]?)(?:/([\\d,.]+[kMBT]?))?❤");
     private static final Pattern PROGRESS = Pattern.compile("\\(?([\\d,.]+k?)/([\\d,.]+k?)\\)? (?:Combat XP|Kills)");
     private static final Pattern QUEST = Pattern.compile("(?:" + String.join("|", SLAYERS) + ") [IVX]+");
     private static final Pattern RISING = Pattern.compile("BEWARE - (.+) Is Spawning\\.");

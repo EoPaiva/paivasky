@@ -1,5 +1,6 @@
 package com.exemplo.paivapack;
 
+import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.core.Menus;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +23,7 @@ public final class Profile {
     static void register() {
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay || !KeyCommands.onHypixel()) return;
-            String next = Menus.profileId(message.getString());
+            String next = Menus.profileId(Texts.plain(message));
             if (next == null || next.equals(id)) return;
             listeners.forEach(l -> l.accept(next));
             id = next;

@@ -29,7 +29,7 @@ final class CrimsonMore {
                 Row.of("Bladesoul", ""), Row.of("Lavahorse", "x3", Colors.READY))));
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay || !SkyBlock.active()) return;
-            String text = message.getString().strip();
+            String text = Texts.plain(message).strip();
             if (c.vanquisher && Crimson.here() && text.equals("A Vanquisher is spawning nearby!")) {
                 BlockPos me = Minecraft.getInstance().player.blockPosition();
                 Alerts.show(t("Vanquisher nascendo", "Vanquisher spawning"), Colors.MYTHIC);

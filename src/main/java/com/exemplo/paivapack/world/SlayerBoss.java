@@ -52,7 +52,7 @@ public final class SlayerBoss {
     }
 
     private static void markOther(Entity e) {
-        String owner = e.hasCustomName() ? BossOwners.owner(e.getCustomName().getString()) : null;
+        String owner = e.hasCustomName() ? BossOwners.owner(Texts.plain(e.getCustomName())) : null;
         Minecraft mc = Minecraft.getInstance();
         if (owner == null || owner.equals(mc.player.getGameProfile().name()) || !mc.player.hasLineOfSight(e)) return;
         Waypoints.boss(owner, e.blockPosition(), owners.seen(owner, System.currentTimeMillis()));

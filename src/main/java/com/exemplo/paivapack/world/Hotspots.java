@@ -76,13 +76,13 @@ public final class Hotspots {
     }
 
     private static void read(Entity e) {
-        if (!(e instanceof ArmorStand) || !e.hasCustomName() || !e.getCustomName().getString().strip().equals("HOTSPOT")) return;
+        if (!(e instanceof ArmorStand) || !e.hasCustomName() || !Texts.plain(e.getCustomName()).strip().equals("HOTSPOT")) return;
         Spot s = spots.computeIfAbsent(e.blockPosition(), k -> new Spot(ground(e)));
         s.seen = System.currentTimeMillis();
         if (!s.buff.isEmpty()) return;
         Entity note = Minecraft.getInstance().level.getEntity(e.getId() + 1);
         if (note == null || !note.hasCustomName()) return;
-        String text = note.getCustomName().getString().strip();
+        String text = Texts.plain(note.getCustomName()).strip();
         int color = FishingText.hotspot(text);
         if (color == 0) return;
         texts.add(e.getId());

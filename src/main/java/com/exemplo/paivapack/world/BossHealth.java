@@ -41,7 +41,7 @@ final class BossHealth {
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay || !SkyBlock.active() || !SkyBlock.area().equals("Spider's Den")) return;
-            int placed = CombatText.arachne(message.getString());
+            int placed = CombatText.arachne(Texts.plain(message));
             if (placed > 0) called = placed;
         });
         Entities.watch(() -> PaivaPack.config().bossHealth, () -> {
@@ -63,7 +63,7 @@ final class BossHealth {
             h = new Health("Kuudra", cube.getHealth(), cube.getMaxHealth());
             far = 0;
         } else if (e instanceof ArmorStand && e.hasCustomName() && far < nearest) {
-            h = CombatText.health(e.getCustomName().getString());
+            h = CombatText.health(Texts.plain(e.getCustomName()));
             if (h == null || !Minecraft.getInstance().player.hasLineOfSight(e) && !mine(e)) return;
             if (mine(e)) far = 0; // o do próprio jogador vem primeiro
         }

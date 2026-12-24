@@ -154,6 +154,7 @@ class PlayerPagesTest {
         List<Block> all = Improve.of(member, PRICES, catalog);
         assertEquals(List.of("Rat Talisman", "Bat Artifact"), all.getFirst().lines().stream().map(Line::label).toList());
         assertEquals("80k", all.getFirst().lines().getFirst().value());
+        assertEquals("ahs Rat Talisman", all.getFirst().lines().getFirst().command());
         List<Line> worn = all.get(1).lines();
         // O peitoral tem 6 dos 10 livros e a cabeça, nenhum
         assertEquals(new Line("14x Hot Potato Book", "840k", -1, PlayerPages.WHITE, List.of("Ancient Storm's Chestplate: 240k", "Diamond Necron Head: 600k")), worn.getFirst());
@@ -164,6 +165,8 @@ class PlayerPagesTest {
         List<Line> gifts = Improve.donations(member, PRICES, catalog, 9);
         assertEquals("Melon, 4 pieces", gifts.getFirst().label());
         assertEquals("10k", gifts.getFirst().value(), "o conjunto soma as quatro peças");
+        assertEquals("", gifts.getFirst().command(), "um conjunto não cabe em uma busca só");
+        assertEquals("", line(Page.MUSEUM, "Donated").command());
         assertEquals(2, gifts.size(), "sem preço, fica de fora");
         assertEquals("400/647", line(Page.MUSEUM, "Donated").value());
         assertTrue(Improve.of(member, null, catalog).stream().allMatch(b -> b.title().startsWith("Close")));
@@ -183,11 +186,20 @@ class PlayerPagesTest {
     @Test void whoJoinedTheParty() {
         PartyMember who = PartyMember.joined("Party Finder > Fulano joined the dungeon group! (Mage Level 42)");
         assertEquals(new PartyMember("Fulano", "Mage"), who);
-        assertEquals("Cata 44, Mage 45, 21.4k secrets, 1412 MP, Hyperion, Terminator", who.line(member));
+        PartyCard card = PartyCard.of(who, member, true);
+        assertEquals(List.of("Fulano  Mage 45  Cata 44  1412 MP", "21.4k secrets  18.3 per run  1.2k runs  M7 S+ 6:29  F7 S+ 4:48", "Pet  Golden Dragon 200  Power  Bloody"),
+                card.plain().subList(0, 3));
+        assertEquals("Weapon  Heroic Hyperion  Bow  Spiritual Terminator", card.plain().get(3));
+        assertTrue(card.plain().get(4).startsWith("Armor  ") && card.plain().get(4).endsWith("Ancient Storm's Boots"), card.plain().get(4));
+        assertTrue(card.plain().get(5).startsWith("✔ Hyperion  ✔ Terminator  ✖ Gyro"), card.plain().get(5));
+        assertEquals("[See profile]  [Kick]", card.plain().getLast());
+        assertEquals("[See profile]", PartyCard.of(who, member, false).plain().getLast());
+        assertEquals(java.util.Set.of("inventory", "armor"), card.places());
+        assertEquals("pv Fulano", card.lines().getFirst().getFirst().command());
         PartyMember kuudra = PartyMember.joined("Party Finder > Fulano joined the group! (Combat Level 50)");
         assertEquals("", kuudra.role());
-        assertTrue(kuudra.line(member).startsWith("Combat 57, Kuudra 335"));
-        assertEquals("no dungeons, inventory hidden", who.line(Tree.parse("{}")));
+        assertEquals("Fulano  Combat 57  Kuudra 335  1412 MP", PartyCard.of(kuudra, member, false).plain().getFirst());
+        assertEquals(List.of("Fulano  Mage 0  Cata 0", "No dungeons", "Inventory hidden in the player's API", "[See profile]"), PartyCard.of(who, Tree.parse("{}"), false).plain());
         assertNull(PartyMember.joined("Party > Fulano: Party Finder > X joined the dungeon group! (Mage Level 42)"));
     }
 

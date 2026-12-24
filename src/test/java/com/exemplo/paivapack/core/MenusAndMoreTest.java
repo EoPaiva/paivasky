@@ -39,7 +39,7 @@ class MenusAndMoreTest {
         log.look(Map.of("Coal", 14, "Stick", 1), 100);
         log.look(Map.of("Coal", 20), 200);
         assertEquals(List.of(new PickupLog.Line("Coal", 10)), log.lines(200));
-        log.sacks("Added items:\n  +1,200 Cobblestone (Mining Sack)\n  -5 Coal (Mining Sack)\n\nThis message", 300);
+        for (PickupLog.Line l : PickupLog.sack("Added items:\n  +1,200 Cobblestone (Mining Sack)\n  -5 Coal (Mining Sack)\n\nThis message")) log.add(l.name(), l.amount(), 300);
         assertEquals(Set.of(new PickupLog.Line("Coal", 5), new PickupLog.Line("Cobblestone", 1200)), Set.copyOf(log.lines(300)));
         log.rebase();
         log.look(Map.of("Diamond", 64), 400);
@@ -116,5 +116,5 @@ class MenusAndMoreTest {
         assertFalse(MenuText.full("Stored: 12/20k"));
     }
 
-    private static Catalog.Entry item(String id, String tier) { return new Catalog.Entry(id, id, "SKULL_ITEM", 3, "", -1, false, tier, "ACCESSORY", 0, 0); }
+    private static Catalog.Entry item(String id, String tier) { return new Catalog.Entry(id, id, "SKULL_ITEM", 3, "", -1, false, tier, "ACCESSORY", 0, 0, ""); }
 }

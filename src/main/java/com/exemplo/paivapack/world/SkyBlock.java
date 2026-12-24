@@ -1,8 +1,12 @@
 package com.exemplo.paivapack.world;
 
+import com.exemplo.paivapack.PaivaPack;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.numbers.BlankFormat;
 import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.core.TabInfo;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -31,6 +35,7 @@ public final class SkyBlock {
     private static List<Component> tabText = List.of();
     private static TabInfo tab = TabInfo.EMPTY;
     private static boolean active;
+    private static int soulflowAt = -1;
     private static Level level;
     private static int ticks;
 
@@ -43,6 +48,15 @@ public final class SkyBlock {
 
     /** As mesmas linhas, com as cores. */
     public static List<Component> boardText() { return boardText; }
+
+    /** As linhas que o jogo vai desenhar no placar, com o Soulflow embaixo das moedas. O nome vazio vem antes da linha de mesmo número. */
+    public static Collection<PlayerScoreEntry> sidebar(Collection<PlayerScoreEntry> lines) {
+        String soulflow = active && soulflowAt >= 0 && PaivaPack.config().boardSoulflow ? tab.value("Soulflow") : null;
+        if (soulflow == null) return lines;
+        List<PlayerScoreEntry> more = new ArrayList<>(lines);
+        more.add(new PlayerScoreEntry("", soulflowAt, Component.literal("Soulflow: ").append(Component.literal(soulflow).withStyle(ChatFormatting.DARK_AQUA)), BlankFormat.INSTANCE));
+        return more;
+    }
 
     public static TabInfo tab() { return tab; }
 
@@ -79,7 +93,7 @@ public final class SkyBlock {
     private static boolean read(Minecraft mc) {
         Scoreboard scores = mc.level.getScoreboard();
         Objective side = scores.getDisplayObjective(DisplaySlot.SIDEBAR);
-        if (side == null || !side.getDisplayName().getString().contains("SKYBLOCK")) return false;
+        if (side == null || !Texts.plain(side.getDisplayName()).contains("SKYBLOCK")) return false;
         List<String> lines = new ArrayList<>();
         List<Component> texts = new ArrayList<>();
         List<PlayerScoreEntry> order = scores.listPlayerScores(side).stream().filter(l -> !l.isHidden())
@@ -87,18 +101,22 @@ public final class SkyBlock {
         for (PlayerScoreEntry line : order) {
             // O nome da linha é só um identificador invisível; o texto fica antes e depois dele
             PlayerTeam team = scores.getPlayersTeam(line.owner());
-            Component text = team == null ? line.ownerName() : team.getPlayerPrefix().copy().append(team.getPlayerSuffix());
+            Component text = Texts.clean(team == null ? line.ownerName() : team.getPlayerPrefix().copy().append(team.getPlayerSuffix()));
             texts.add(text);
-            lines.add(text.getString().strip());
+            lines.add(Texts.plain(text).strip());
         }
         board = lines;
         boardText = texts;
+        soulflowAt = -1;
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).startsWith("Purse:") || lines.get(i).startsWith("Piggy:")) soulflowAt = i + 1 < order.size() ? order.get(i + 1).value() : order.get(i).value() - 1;
+        }
         List<Component> names = new ArrayList<>();
         mc.getConnection().getListedOnlinePlayers().stream().sorted(ORDER).limit(80).forEach(i -> {
-            if (i.getTabListDisplayName() != null) names.add(i.getTabListDisplayName());
+            if (i.getTabListDisplayName() != null) names.add(Texts.clean(i.getTabListDisplayName()));
         });
         tabText = names;
-        tab = TabInfo.parse(names.stream().map(Component::getString).toList());
+        tab = TabInfo.parse(names.stream().map(Texts::plain).toList());
         return true;
     }
 }

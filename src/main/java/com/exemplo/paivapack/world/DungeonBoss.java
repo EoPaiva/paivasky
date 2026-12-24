@@ -3,7 +3,7 @@ package com.exemplo.paivapack.world;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
-import com.exemplo.paivapack.core.SkyTime;
+import com.exemplo.paivapack.core.SeventhFloor;
 import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Hud;
@@ -11,10 +11,11 @@ import com.exemplo.paivapack.hud.Panel;
 import com.exemplo.paivapack.hud.Row;
 import com.exemplo.paivapack.paint.Colors;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -30,38 +31,28 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Ajuda nos bosses: o Livid certo, onde caem os mobs do Watcher, vida dos guardiões e dragões e o tempo das máscaras. */
+/** Ajuda nos bosses: o Livid certo e a vida dos guardiões e dragões. */
 public final class DungeonBoss {
-    private record Save(String name, Pattern text, long lasts) { }
-
-    /** @param from onde o mob estava quando apareceu */
-    private record Fall(Vec3 from, Vec3 to) { }
-
-    private static final List<Save> SAVES = List.of(
-            new Save("Bonzo's Mask", Pattern.compile("Your (?:⚚ )?Bonzo's Mask saved your life!"), 180_000),
-            new Save("Spirit Mask", Pattern.compile("Second Wind Activated! Your Spirit Mask saved your life!"), 30_000),
-            new Save("Phoenix", Pattern.compile("Your Phoenix Pet saved you from certain death!"), 60_000));
-    private static final long SHOW_READY = 8000;
-    private static final String FREEZE = "[BOSS] The Professor: Oh? You found my Guardians' one weakness?";
-    private static final long FREEZE_IN = 5700;
     private static final BlockPos LIVID_WOOL = new BlockPos(5, 110, 42);
     private static final long LIVID_WAIT = 2000;
     private static final Pattern GUARDIAN = Pattern.compile("(?:﴾ )?(The Professor|\\w+ Guardian) ([\\d.,]+[kKMB]?)❤.*");
-    /** Os mobs do Watcher caem mais longe na primeira leva. */
-    private static final double FIRST_FALL = 16.1;
-    private static final double NEXT_FALL = 11.9;
-    private static final int FIRST_WAVE = 4;
 
-    private static final Map<String, Long> saved = new LinkedHashMap<>();
     private static final Map<String, String> health = new LinkedHashMap<>();
-    private static final Map<Entity, Fall> falls = new HashMap<>();
-    private static long freezeAt;
     private static long blindSince;
     private static Entity livid;
-    private static int fallen;
+    /** As lanternas que acendem em volta da arena do Thorn, em x e z. Posições do NoammAddons (GPL-3.0). */
+    private static final int LAMP_Y = 77;
+    private static final Set<BlockPos> LAMPS = lamps(-3, 33, -9, 31, -16, 26, -20, 20, -23, 13, -24, 6, -24, 0, -22, -7, -18, -13, -12, -19, -5, -22, 1, -24, 8, -24,
+            14, -23, 21, -19, 27, -14, 31, -8, 33, -1, 34, 5, 33, 12, 31, 19, 27, 25, 20, 30, 14, 33, 7, 34);
+    private static final Set<BlockPos> MASTER_LAMPS = lamps(-2, 33, -7, 32, -13, 28, -17, 24, -21, 18, -23, 13, -24, 7, -24, 2, -23, -4, -21, -9, -17, -14, -12, -19, -6, -22,
+            -1, -23, 5, -24, 10, -24, 16, -22, 21, -19, 27, -15, 30, -10, 32, -5, 34, 1, 34, 7, 33, 12, 31, 18, 28, 23,
+            23, 28, 18, 31, 12, 33, 7, 34);
+    private static final BlockPos LAST_LAMP = new BlockPos(7, LAMP_Y, 34);
+    private static final int BEAR = 68;
+    private static final Set<BlockPos> lit = new HashSet<>();
+    private static long bearAt;
 
     private DungeonBoss() { }
 
@@ -69,45 +60,44 @@ public final class DungeonBoss {
 
     public static void register() {
         Hud.add(new Panel("boss", "Boss", "Boss", Stack.Side.RIGHT, () -> PaivaPack.config().bossHelp, DungeonBoss::rows,
-                () -> List.of(Row.of("Bonzo's Mask", "2:41"))));
+                () -> List.of(Row.of("Power", "84%"))));
         SkyBlock.onLeave(() -> {
-            saved.clear();
             health.clear();
-            falls.clear();
-            freezeAt = blindSince = 0;
+            blindSince = 0;
             livid = null;
-            fallen = 0;
+            lit.clear();
+            bearAt = 0;
+        });
+        BlockChanges.listen(() -> on() && Dungeon.boss('4'), (pos, state) -> {
+            if (pos.getY() != LAMP_Y || !lampsHere().contains(pos)) return;
+            boolean on = state.is(Blocks.SEA_LANTERN);
+            if (on) lit.add(pos);
+            else lit.remove(pos);
+            if (pos.equals(LAST_LAMP)) bearAt = on ? ServerClock.now() + BEAR : 0;
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay || !on()) return;
-            String text = message.getString().strip();
-            long now = System.currentTimeMillis();
-            for (Save s : SAVES) if (s.text.matcher(text).find()) saved.put(s.name, now + s.lasts);
-            if (text.equals(FREEZE)) freezeAt = now + FREEZE_IN;
+            String text = Texts.plain(message).strip();
             if (text.equals("A Spirit Bear has appeared!")) Alerts.show(t("Spirit Bear nasceu!", "Spirit Bear is up!"), Colors.READY);
         });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (!on() || mc.player == null) return;
             long now = System.currentTimeMillis();
-            if (freezeAt > 0 && now >= freezeAt) {
-                freezeAt = 0;
-                Alerts.show(t("Fire Freeze agora!", "Fire Freeze now!"), Colors.MOON);
-            }
             if (livid == null && Dungeon.boss('5')) findLivid(mc, now);
         });
-        Entities.watch(DungeonBoss::on, () -> {
-            health.clear();
-            falls.keySet().removeIf(e -> !e.isAlive());
-        }, DungeonBoss::look);
+        Entities.watch(DungeonBoss::on, health::clear, DungeonBoss::look);
         WorldDrawing.add(camera -> {
-            if (!on()) return;
-            if (livid != null && livid.isAlive() && Entities.visible(livid)) Draw.visible(Entities.box(livid).inflate(0.1), Colors.READY);
-            for (Fall f : falls.values()) {
-                if (f.to == null) continue;
-                Draw.visible(new AABB(f.to.x - 0.5, f.to.y + 2, f.to.z - 0.5, f.to.x + 0.5, f.to.y + 4, f.to.z + 0.5), 0xFFC08A);
-            }
+            if (on() && livid != null && livid.isAlive() && Entities.visible(livid)) Draw.visible(Entities.box(livid).inflate(0.1), Colors.READY);
         });
     }
+
+    private static Set<BlockPos> lamps(int... at) {
+        Set<BlockPos> all = new HashSet<>();
+        for (int i = 0; i < at.length; i += 2) all.add(new BlockPos(at[i], LAMP_Y, at[i + 1]));
+        return all;
+    }
+
+    private static Set<BlockPos> lampsHere() { return Dungeon.run.master() ? MASTER_LAMPS : LAMPS; }
 
     // ---- Livid: a cor da lã no teto é a do verdadeiro, depois que a cegueira do começo passa
 
@@ -120,7 +110,7 @@ public final class DungeonBoss {
         String name = lividName(mc.level.getBlockState(LIVID_WOOL).getBlock());
         if (name == null) return;
         for (Player p : mc.level.players()) {
-            if (!p.getName().getString().equals(name + " Livid")) continue;
+            if (!Texts.plain(p.getName()).equals(name + " Livid")) continue;
             livid = p;
             Alerts.show(t("Livid certo: ", "Right Livid: ") + name, Colors.READY);
             return;
@@ -148,10 +138,9 @@ public final class DungeonBoss {
         }
         if (!(e instanceof ArmorStand stand)) return;
         if (Dungeon.boss('3') && stand.hasCustomName()) {
-            Matcher m = GUARDIAN.matcher(stand.getCustomName().getString());
+            Matcher m = GUARDIAN.matcher(Texts.plain(stand.getCustomName()));
             if (m.matches()) health.put(m.group(1).replace("The ", ""), m.group(2));
         }
-        if (Dungeon.run.phase().equals("watcher")) fall(stand);
     }
 
     /** O mimic não usa armadura; os outros zumbis pequenos usam. */
@@ -173,30 +162,14 @@ public final class DungeonBoss {
         return names[best];
     }
 
-    /** Uma cabeça que sai de perto do Watcher anda reto até o lugar em que o mob nasce. */
-    private static void fall(ArmorStand stand) {
-        if (!stand.hasItemInSlot(EquipmentSlot.HEAD)) return;
-        Fall f = falls.get(stand);
-        if (f == null) {
-            boolean watcher = !stand.level().getEntitiesOfClass(Zombie.class, stand.getBoundingBox().inflate(2.5),
-                    z -> !z.isBaby() && z.hasItemInSlot(EquipmentSlot.HEAD)).isEmpty();
-            if (watcher) falls.put(stand, new Fall(stand.position(), null));
-        } else if (f.to == null && stand.position().distanceToSqr(f.from) > 1) {
-            Vec3 way = stand.position().subtract(f.from).normalize();
-            falls.put(stand, new Fall(f.from, f.from.add(way.scale(fallen++ < FIRST_WAVE ? FIRST_FALL : NEXT_FALL))));
-        }
-    }
-
     // ---- painel
 
     private static List<Row> rows() {
         if (!SkyBlock.inDungeon()) return List.of();
-        long now = System.currentTimeMillis();
         List<Row> rows = new ArrayList<>();
-        saved.values().removeIf(until -> now > until + SHOW_READY);
-        saved.forEach((name, until) -> rows.add(now < until ? Row.of(name, SkyTime.clock(until - now))
-                : Row.of(name, t("pronta", "ready"), Colors.READY)));
-        if (freezeAt > 0) rows.add(Row.of("Fire Freeze", SkyTime.clock(freezeAt - now)));
+        long bear = bearAt - ServerClock.now();
+        if (bear > 0) rows.add(Row.big("Spirit Bear", SeventhFloor.seconds(bear), 0xD0A6FF));
+        else if (Dungeon.boss('4') && !lit.isEmpty()) rows.add(Row.of("Spirit Bear", lit.size() + "/" + lampsHere().size()));
         health.forEach((name, left) -> rows.add(Row.of(name, left)));
         return rows;
     }

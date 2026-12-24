@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 
-/** Encurta os números de dano: 1.234.567 vira 1.2M. Só muda o que este jogador vê. */
+/** Esconde os números de dano ou encurta: 1.234.567 vira 1.2M. Só muda o que este jogador vê. */
 public final class DamageText {
     private static final int CRITICAL = 0xFFD58A;
 
@@ -18,13 +18,13 @@ public final class DamageText {
     /** Chamado quando o servidor muda o nome de alguma coisa. */
     public static void named(Entity entity) {
         Config c = PaivaPack.config();
-        if (!(c.compactDamage || c.hideNormalHits) || !(entity instanceof ArmorStand) || !SkyBlock.active()) return;
+        if (!(c.hideDamage || c.compactDamage || c.hideNormalHits) || !(entity instanceof ArmorStand) || !SkyBlock.active()) return;
         Component name = entity.getCustomName();
         if (name == null || !entity.isInvisible()) return;
-        String text = name.getString();
+        String text = Texts.plain(name);
         Boolean critical = StatusText.critical(text);
         if (critical == null) return;
-        if (c.hideNormalHits && !critical) {
+        if (c.hideDamage || c.hideNormalHits && !critical) {
             entity.setCustomNameVisible(false);
             return;
         }

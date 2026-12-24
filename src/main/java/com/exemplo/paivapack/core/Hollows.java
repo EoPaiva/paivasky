@@ -18,7 +18,7 @@ public final class Hollows {
 
     /** O lugar onde o jogador está, segundo o placar. */
     public static String place(List<String> board) {
-        for (String line : board) for (String p : PLACES) if (line.contains("⏣") && line.contains(p)) return p;
+        for (String line : board) for (String p : PLACES) if (SmallText.place(List.of(line)).contains(p)) return p;
         return null;
     }
 

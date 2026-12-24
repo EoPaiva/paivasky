@@ -51,7 +51,7 @@ public final class Waypoints {
         ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) ->
                 overlay || !PaivaPack.config().coords ? message : clickable(message));
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay && PaivaPack.config().coords) fromGroup(message.getString());
+            if (!overlay && PaivaPack.config().coords) fromGroup(Texts.plain(message));
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
             dispatcher.register(ClientCommands.literal(COMMAND)
@@ -129,12 +129,12 @@ public final class Waypoints {
     /** Deixa clicável só o trecho da coordenada; o resto da mensagem fica igual. */
     private static Component clickable(Component message) {
         // Do fim para o começo, para não mudar a posição das que faltam
-        for (Coords c : Coords.find(message.getString()).reversed()) message = clickable(message, c);
+        for (Coords c : Coords.find(Texts.plain(message)).reversed()) message = clickable(message, c);
         return message;
     }
 
     private static Component clickable(Component message, Coords c) {
-        String text = message.getString();
+        String text = Texts.plain(message);
         String sender = Coords.sharedBy(text);
         String command = "/" + COMMAND + " " + c.x() + " " + c.y() + " " + c.z()
                 + " " + (sender == null ? t("Marca", "Mark") : name(sender, c.note(text)));

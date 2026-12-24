@@ -6,7 +6,8 @@ import java.util.regex.Pattern;
 
 /** Mensagens do chat: o que merece aviso e o que só polui. */
 public final class ChatText {
-    private static final Pattern DROP = Pattern.compile("(?:CRAZY RARE|INSANE) DROP!\\s+\\(?(.+?)\\)?(?: \\(\\+.*)?");
+    private static final Pattern ANY_DROP = Pattern.compile("(?:(CRAZY RARE|INSANE|PRAY TO RNGESUS)|VERY RARE|RARE) (?:DROP|REWARD)!\\s+(?!.* found an? )(.+?)(?: \\(\\+[^()]*\\))?");
+    private static final Pattern COUNTED = Pattern.compile("([\\d,]+)x (.+)");
     private static final List<Pattern> NOISE = List.of(
             "(?:>>> )?(?:\\[[^]]+] )?\\w{1,16} (?:joined|slid into|spooked into) the lobby!(?: <<<)?",
             "Warping\\.\\.\\.", "Warping you to your SkyBlock island\\.\\.\\.", "Warping using transfer token\\.\\.\\.",
@@ -20,10 +21,25 @@ public final class ChatText {
 
     private ChatText() { }
 
-    /** O item, se o drop é dos mais raros. */
-    public static String drop(String message) {
-        Matcher m = DROP.matcher(message.strip());
-        return m.matches() ? m.group(1) : null;
+    /** @param rarest o jogo o anunciou como dos mais raros */
+    public record Loot(String name, int count, boolean rarest) {
+
+        /** Quanto vale; zero se o preço não é conhecido. */
+        public double worth(Prices prices) {
+            double price = DungeonChest.worth(name, prices);
+            // Alguns livros vêm só com o nome do encantamento
+            return count * (price > 0 ? price : DungeonChest.worth("Enchanted Book (" + name + ")", prices));
+        }
+    }
+
+    /** O que caiu, em qualquer das mensagens de drop raro, ou nulo. */
+    public static Loot loot(String message) {
+        Matcher m = ANY_DROP.matcher(message.strip());
+        if (!m.matches()) return null;
+        String name = m.group(2);
+        if (name.startsWith("(") && name.endsWith(")")) name = name.substring(1, name.length() - 1);
+        Matcher many = COUNTED.matcher(name);
+        return many.matches() ? new Loot(many.group(2), Digits.whole(many.group(1)), m.group(1) != null) : new Loot(name, 1, m.group(1) != null);
     }
 
     public static boolean noise(String message) {

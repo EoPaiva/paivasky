@@ -3,10 +3,10 @@
   "package": "com.exemplo.paivapack.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "AvatarRenderMixin", "BlockDebrisMixin", "BlockEntityRenderMixin", "ChatComponentMixin", "ClientLevelMixin", "ContainerScreenAccessor", "ContainerScreenMixin", "EntityRenderMixin",
-    "FireMixin", "FluidMixin", "FramerateMixin", "GlintMixin", "GuiGraphicsMixin", "HandMixin", "HotbarMixin", "ItemEntityMixin", "KeyMappingMixin", "LivingRenderMixin", "MouseHandlerMixin",
-    "PacketMixin", "ParticleEngineMixin", "PlayerTabAccessor",
-    "SignEditMixin", "SlotMixin", "SoundManagerMixin", "TooltipMixin", "WeatherMixin"
+    "AvatarRenderMixin", "BlockDebrisMixin", "BlockEntityRenderMixin", "CameraMixin", "CameraTypeMixin", "ChatComponentMixin", "ClientLevelMixin", "ClockMixin", "ContainerScreenAccessor", "ContainerScreenMixin", "EffectFogMixin", "EffectsMixin", "EntityRenderMixin",
+    "FireMixin", "FluidMixin", "FramerateMixin", "GlintMixin", "GuiGraphicsMixin", "HandMixin", "HotbarMixin", "ItemEntityMixin", "KeyMappingMixin", "LivingRenderMixin", "ItemModelMixin", "LightmapMixin", "LocalPlayerMixin", "NauseaMixin", "MouseHandlerMixin", "NameTagMixin",
+    "PacketMixin", "PingMixin", "PlayerTabAccessor",
+    "SidebarMixin", "SignEditMixin", "SkyMixin", "SkyTargetMixin", "SlotMixin", "SoundManagerMixin", "TextureAtlasMixin", "TooltipMixin", "WeatherMixin", "WorldScaleMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

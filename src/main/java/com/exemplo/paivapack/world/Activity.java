@@ -3,9 +3,11 @@ package com.exemplo.paivapack.world;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.chat.PartyChat;
 import com.exemplo.paivapack.core.ChatText;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.DungeonText;
+import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.SkillLog;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.SlayerLog;
@@ -15,18 +17,27 @@ import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Hud;
 import com.exemplo.paivapack.hud.Panel;
 import com.exemplo.paivapack.hud.Row;
+import com.exemplo.paivapack.inventory.ItemDrawer;
+import com.exemplo.paivapack.inventory.Market;
+import com.exemplo.paivapack.inventory.MenuNotes;
 import com.exemplo.paivapack.paint.Colors;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 
 /** Painéis de dungeon, slayer, skill, pet e eventos, e o aviso de drop raro. */
 public final class Activity {
+    private static final double WORTH_TELLING = 1_000_000;
+    private static final double WORTH_SHARING = 5_000_000;
     private static final SkillLog skills = new SkillLog();
     static final SlayerLog slayer = new SlayerLog();
     private static String roomSecrets = "";
 
     private Activity() { }
+
+    /** "2/6", ou vazio fora de uma sala com secrets. */
+    static String roomSecrets() { return roomSecrets; }
 
     public static void register() {
         Config c = PaivaPack.config();
@@ -47,7 +58,7 @@ public final class Activity {
         SkyBlock.onLeave(() -> roomSecrets = "");
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!SkyBlock.active()) return;
-            String text = message.getString();
+            String text = Texts.plain(message);
             long now = System.currentTimeMillis();
             if (overlay) {
                 skills.bar(text, now);
@@ -56,9 +67,21 @@ public final class Activity {
                 return;
             }
             slayer.message(text, now);
-            String drop = c.dropAlert ? ChatText.drop(text) : null;
-            if (drop != null) Alerts.show(drop + "!", Colors.MYTHIC);
+            ChatText.Loot loot = c.dropAlert || c.dropShare ? ChatText.loot(text) : null;
+            if (loot != null) dropped(c, loot);
         });
+    }
+
+    /** Os mais raros avisam sempre; os outros, só quando valem a pena. */
+    private static void dropped(Config c, ChatText.Loot loot) {
+        Prices prices = Market.prices();
+        double worth = prices == null ? 0 : loot.worth(prices);
+        if (worth == 0) worth = loot.count() * MenuNotes.worth(ItemDrawer.id(loot.name()));
+        if (!loot.rarest() && worth < WORTH_TELLING) return;
+        String name = loot.count() > 1 ? loot.count() + "x " + loot.name() : loot.name();
+        String value = worth > 0 ? " [+" + Prices.format(worth).toLowerCase(Locale.ROOT) + "]" : "";
+        if (c.dropAlert) Alerts.drop(name + (value.isEmpty() ? "!" : value));
+        if (loot.rarest() || worth >= WORTH_SHARING) PartyChat.drop(name + value);
     }
 
     private static List<Row> dungeonRows() {

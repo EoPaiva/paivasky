@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.core.Attributes;
@@ -118,7 +119,7 @@ final class ForestMenus {
         List<Mark> marks = new ArrayList<>();
         for (Slot s : slots) {
             if (s.container instanceof Inventory || !s.hasItem()) continue;
-            Attributes.Held held = Attributes.held(s.getItem().getHoverName().getString(), SkyBlockItem.lore(s.getItem()));
+            Attributes.Held held = Attributes.held(Texts.plain(s.getItem().getHoverName()), SkyBlockItem.lore(s.getItem()));
             if (held == null) continue;
             String level = held.level() > 0 ? "" + held.level() : "";
             if (held.ready()) marks.add(new Mark(s.index, "", level, Colors.READY, 0.7, null));

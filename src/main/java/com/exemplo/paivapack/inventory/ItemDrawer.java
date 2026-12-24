@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.inventory;
 
 import com.exemplo.paivapack.core.Catalog;
+import com.exemplo.paivapack.core.ItemNames;
 import com.exemplo.paivapack.core.PlayerBag;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.SafeFile;
@@ -14,6 +15,8 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -35,8 +38,8 @@ import org.slf4j.LoggerFactory;
 public final class ItemDrawer {
     private static final Logger LOG = LoggerFactory.getLogger("PaivaPack");
     private static final String ADDRESS = "https://api.hypixel.net/v2/resources/skyblock/items";
-    /** A lista muda pouco: uma vez a cada três dias basta. */
-    private static final long AGE = Duration.ofDays(3).toMillis();
+    /** Nomes e itens mudam nas atualizações do jogo: a lista guardada vale por meio dia. */
+    private static final long AGE = Duration.ofHours(12).toMillis();
     private static final long RETRY = Duration.ofMinutes(2).toMillis();
     private static final int KEPT = 1500;
     /** Nomes que mudaram depois da versão 1.13. */
@@ -47,6 +50,9 @@ public final class ItemDrawer {
     private static Map<String, String> names = Map.of();
     private static Catalog named;
     private static Path file;
+    /** Um desenho que não existe: o jogo devolve sempre o mesmo aviso, e um novo a cada troca de pacote de texturas. */
+    private static final Identifier NONE = Identifier.fromNamespaceAndPath("paivapack", "nada");
+    private static ItemModel models;
 
     static {
         String[] pairs = ("sign oak_sign grass short_grass cactus_green green_dye rose_red red_dye dandelion_yellow yellow_dye melon_block melon mob_spawner spawner "
@@ -57,7 +63,13 @@ public final class ItemDrawer {
 
     private ItemDrawer() { }
 
-    public static void register(Path folder) { file = folder.resolve("itens.txt"); }
+    public static void register(Path folder) {
+        file = folder.resolve("itens.txt");
+        ItemNames.official(id -> {
+            Catalog.Entry e = catalog == null ? null : catalog.get(id);
+            return e == null ? null : e.name();
+        });
+    }
 
     /** @return nulo enquanto a lista não chega */
     public static Catalog catalog() {
@@ -85,7 +97,7 @@ public final class ItemDrawer {
     }
 
     /** O código de um item pelo nome escrito no jogo, com ou sem o símbolo da frente; nulo se não existe. */
-    static String id(String name) {
+    public static String id(String name) {
         Catalog c = catalog();
         if (c == null) return null;
         if (named != c) {
@@ -109,7 +121,7 @@ public final class ItemDrawer {
     public static String name(String id) {
         Catalog c = catalog();
         Catalog.Entry e = c == null ? null : c.get(id);
-        return e == null ? com.exemplo.paivapack.core.ItemNames.of(id) : e.name();
+        return e == null ? ItemNames.item(id) : e.name();
     }
 
     private static void load() {
@@ -119,8 +131,11 @@ public final class ItemDrawer {
         Thread.ofVirtual().name("PaivaPack itens").start(() -> {
             try {
                 if (Files.exists(file) && System.currentTimeMillis() - Files.getLastModifiedTime(file).toMillis() < AGE) {
-                    catalog = Catalog.fromText(Files.readString(file));
-                    return;
+                    Catalog kept = Catalog.fromText(Files.readString(file));
+                    if (!kept.entries().isEmpty()) { // vazia quando foi guardada por uma versão antiga do mod
+                        catalog = kept;
+                        return;
+                    }
                 }
                 Catalog fresh;
                 try (InputStream in = Web.open(ADDRESS, "PaivaPack")) {
@@ -141,7 +156,9 @@ public final class ItemDrawer {
         Catalog c = catalog();
         Catalog.Entry e = c == null ? null : c.get(id);
         if (e == null) return new ItemStack(Items.BARRIER);
-        if (made.size() > KEPT) made.clear();
+        ItemModel none = Minecraft.getInstance().getModelManager().getItemModel(NONE);
+        if (made.size() > KEPT || none != models) made.clear(); // o pacote do servidor pode chegar depois
+        models = none;
         return made.computeIfAbsent(id, k -> {
             ItemStack item = item("minecraft:" + Catalog.legacy(e.material()), e.damage(), e, id);
             item.set(DataComponents.CUSTOM_NAME, plain("§f" + e.name()));
@@ -175,6 +192,7 @@ public final class ItemDrawer {
             item = new ItemStack(kind == null ? Items.BARRIER : kind);
             if (e != null && e.color() >= 0) item.set(DataComponents.DYED_COLOR, new DyedItemColor(e.color()));
         }
+        if (e != null && drawn(e.model())) item.set(DataComponents.ITEM_MODEL, Identifier.parse(e.model()));
         if (e != null && e.shiny()) item.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         if (!id.isEmpty()) {
             CompoundTag tag = new CompoundTag();
@@ -182,6 +200,13 @@ public final class ItemDrawer {
             item.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         }
         return item;
+    }
+
+    /** Os itens novos do SkyBlock são um papel com o desenho do pacote do servidor. Sem o pacote, fica o papel mesmo. */
+    private static boolean drawn(String model) {
+        Identifier id = model.isEmpty() ? null : Identifier.tryParse(model);
+        var all = Minecraft.getInstance().getModelManager();
+        return id != null && all.getItemModel(id) != all.getItemModel(NONE);
     }
 
     /** @return o item de hoje para um código da versão 1.8, ou nulo */

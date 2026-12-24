@@ -41,7 +41,7 @@ final class Dojo {
         SkyBlock.onLeave(Dojo::stop);
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay || !PaivaPack.config().dojo || !Crimson.here()) return;
-            String text = message.getString().replaceAll("§.", "");
+            String text = Texts.plain(message).replaceAll("§.", "");
             if (CombatText.dojoOver(text)) stop();
             String next = CombatText.dojo(text);
             if (next == null) return;
@@ -79,7 +79,7 @@ final class Dojo {
     private static void look(Entity e) {
         if (test.equals("Force") && e instanceof Zombie) zombies.putIfAbsent(e, System.currentTimeMillis() + ZOMBIE);
         if (!(e instanceof ArmorStand) || !e.hasCustomName()) return;
-        String name = e.getCustomName().getString().strip();
+        String name = Texts.plain(e.getCustomName()).strip();
         boolean wanted = false;
         int color = Colors.READY;
         if (test.equals("Force")) {

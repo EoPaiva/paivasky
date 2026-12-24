@@ -110,7 +110,7 @@ public final class MiningMore {
             pity = -1;
         });
         SkyBlock.onRead(() -> read(c));
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active()) chat(c, message.getString()); });
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active()) chat(c, Texts.plain(message)); });
         AttackBlockCallback.EVENT.register((player, level, hand, pos, side) -> {
             hit = pos.immutable();
             hitAt = System.currentTimeMillis();
@@ -129,7 +129,7 @@ public final class MiningMore {
         });
         Entities.watch(() -> c.miningMobs && !names.isEmpty(), mobs::clear, e -> {
             if (!(e instanceof ArmorStand) || !e.hasCustomName()) return;
-            String name = e.getCustomName().getString();
+            String name = Texts.plain(e.getCustomName());
             if (names.stream().noneMatch(name::contains)) return;
             Entity mob = StarredMobs.under(e);
             if (mob != null && Entities.visible(mob)) mobs.add(mob);
@@ -150,7 +150,7 @@ public final class MiningMore {
         return SkyBlock.active() && (area.equals("Dwarven Mines") || area.equals("Crystal Hollows") || area.equals("Mineshaft"));
     }
 
-    private static boolean glacite() {
+    static boolean glacite() {
         return SkyBlock.area().equals("Mineshaft") || SkyBlock.board().stream().anyMatch(l -> l.contains("Glacite Tunnels") || l.contains("Great Glacite Lake") || l.contains("Dwarven Base Camp"));
     }
 
@@ -173,7 +173,7 @@ public final class MiningMore {
             }
         }
         if (c.miningMobs) names = wanted();
-        if (c.kings && Minecraft.getInstance().gui.screen() instanceof ContainerScreen chest && chest.getTitle().getString().equals("Commissions")
+        if (c.kings && Minecraft.getInstance().gui.screen() instanceof ContainerScreen chest && Texts.plain(chest.getTitle()).equals("Commissions")
                 && Minecraft.getInstance().player.position().distanceTo(THRONE) < 10) {
             Notes.book().set("kings", Notes.book().get("kings") | 1L << Kings.now(System.currentTimeMillis()));
         }

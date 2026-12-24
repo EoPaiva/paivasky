@@ -67,7 +67,7 @@ public final class Season {
             path.reset();
         });
         SkyBlock.onRead(() -> read(c));
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active()) chat(c, message.getString().strip()); });
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active()) chat(c, Texts.plain(message).strip()); });
         UseItemCallback.EVENT.register((player, level, hand) -> {
             if (c.eggLocator && player == Minecraft.getInstance().player && SkyBlock.active() && SkyBlockItem.id(player.getItemInHand(hand)).equals("EGGLOCATOR")) {
                 lookedAt = System.currentTimeMillis();

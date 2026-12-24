@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.mixin;
 
+import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.chat.ChatLines;
 import com.exemplo.paivapack.chat.CompactChat;
 import java.util.List;
@@ -43,7 +44,7 @@ abstract class ChatComponentMixin implements ChatLines {
         int line = (int) Math.floor((bottom - y) / getScale() / getLineHeight());
         int index = line + chatScrollbarPos;
         if (line < 0 || line >= getLinesPerPage() || index >= trimmedMessages.size() || x / getScale() > getWidth() + 8) return null;
-        return trimmedMessages.get(index).parent().content().getString();
+        return Texts.plain(trimmedMessages.get(index).parent().content());
     }
 
     /** Tira a mensagem antiga do chat. Retorna false se ela já não estava lá. */
