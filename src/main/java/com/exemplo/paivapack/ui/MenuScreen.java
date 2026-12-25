@@ -18,6 +18,7 @@ import com.exemplo.paivapack.core.Words;
 import com.exemplo.paivapack.hud.Curtain;
 import com.exemplo.paivapack.hud.Hud;
 import com.exemplo.paivapack.hud.HudEditor;
+import com.exemplo.paivapack.hud.MarksScreen;
 import com.exemplo.paivapack.inventory.Icons;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
@@ -97,6 +98,7 @@ public final class MenuScreen extends Screen implements Curtain {
     /** Linha escolhida com as setas, ou -1. */
     private int keyboardRow = -1;
     private int row;
+    private float rim = 1;
     private Shortcut capturing;
     private int selected;
     private boolean resetArmed;
@@ -127,7 +129,7 @@ public final class MenuScreen extends Screen implements Curtain {
         seconds = Math.min(0.1F, (now - lastFrame) / 1e9F);
         lastFrame = now;
         var window = minecraft.getWindow();
-        s = Ink.scale();
+        s = Ink.screens();
         mx = (float) (minecraft.mouseHandler.xpos() * window.getWidth() / window.getScreenWidth());
         my = (float) (minecraft.mouseHandler.ypos() * window.getHeight() / window.getScreenHeight());
         float w = window.getWidth();
@@ -158,7 +160,7 @@ public final class MenuScreen extends Screen implements Curtain {
 
     private static float age(long since) { return (System.nanoTime() - since) / 1e9F; }
 
-    private void fade(float alpha) { ink.fade(alpha * (1 - peek)); }
+    private void fade(float alpha) { ink.fade(alpha * (1 - peek) * rim); }
 
     private boolean spot(String name, float x, float y, float w, float h, Runnable action) {
         spots.add(new Spot(name, x, y, w, h, action));
@@ -285,7 +287,31 @@ public final class MenuScreen extends Screen implements Curtain {
             else ink.text(type, lines[i], margin, base, Colors.argb(1, i == 0 ? Colors.WHITE : Colors.DIM));
             ink.noClip();
         }
+        if (!searching && !editing) everything(top + (step - 34 * s) / 2);
         return top + 2 * step + (tall ? 44 : 22) * s;
+    }
+
+    /** Desligar o mod inteiro, para montar do zero, e voltar ao que era. */
+    private void everything(float y) {
+        Type type = Style.LABEL.at(s);
+        float x = minecraft.getWindow().getWidth() - margin;
+        if (Feature.anyOn()) {
+            String off = t("Desligar tudo", "Turn everything off");
+            float w = type.width(off) + 34 * s;
+            x -= w;
+            pill("alloff", off, x, y, w, 34 * s, false, () -> {
+                Feature.allOff(config);
+                Hud.touch();
+            });
+            x -= 12 * s;
+        }
+        if (config.turnedOff.isEmpty()) return;
+        String back = t("Voltar como estava", "Restore what was on");
+        float w = type.width(back) + 34 * s;
+        pill("allback", back, x - w, y, w, 34 * s, false, () -> {
+            Feature.allBack(config);
+            Hud.touch();
+        });
     }
 
     private void searchLine(Type type, float base, float step) {
@@ -338,10 +364,13 @@ public final class MenuScreen extends Screen implements Curtain {
         ink.rect(x, listTop + (seen - bar) * scroll / (content - seen), line(), bar, Colors.argb(0.8, Colors.WHITE));
     }
 
-    /** Cada linha entra um pouco depois da de cima. @return quanto ela ainda está abaixo do lugar */
-    private float enter() {
+    /** Cada linha entra um pouco depois da de cima. @param at onde ela começa; @param tall a altura dela; @return quanto ela ainda está abaixo do lugar */
+    private float enter(float at, float tall) {
+        float seen = (Math.min(at + tall, listBottom) - Math.max(at, listTop)) / tall;
+        rim = Math.clamp((seen - 0.4F) / 0.6F, 0, 1); // cortada pela beirada da lista, ela some aos poucos
         float in = Ease.expoOut((age(entered) - 0.08F - Math.min(row, 14) * 0.022F) / 0.45F);
         fade(in);
+        rim = 1;
         return (1 - in) * 12 * s;
     }
 
@@ -354,7 +383,7 @@ public final class MenuScreen extends Screen implements Curtain {
 
     private float feature(Feature f, float at) {
         float h = 66 * s;
-        float y = at + enter();
+        float y = at + enter(at, h);
         int mine = row++;
         boolean over = listSpot("feature:" + f.option(), margin, at, listWidth, h, () -> toggle(f)) || mine == keyboardRow;
         boolean on = f.on();
@@ -369,6 +398,12 @@ public final class MenuScreen extends Screen implements Curtain {
                 editing = true;
                 enterPage();
             });
+            room -= w + 18 * s;
+        }
+        if (f.option().equals("dungeonMap") && on) {
+            String adjust = t("Ajustar", "Adjust");
+            float w = Style.LABEL.at(s).width(adjust) + 32 * s;
+            pill("map", adjust, right - 42 * s - 18 * s - w, y + 17 * s, w, 32 * s, true, () -> minecraft.gui.setScreen(new HudEditor(this, "mapa")));
             room -= w + 18 * s;
         }
         Type name = Style.ROW.at(s);
@@ -450,7 +485,7 @@ public final class MenuScreen extends Screen implements Curtain {
 
     private float keyRows(float y) {
         for (Shortcut k : List.copyOf(config.shortcuts)) {
-            float at = y + enter();
+            float at = y + enter(y, 48 * s);
             row++;
             boolean wait = k == capturing;
             boolean twice = !wait && Shortcuts.duplicated(config.shortcuts, k);
@@ -479,7 +514,7 @@ public final class MenuScreen extends Screen implements Curtain {
 
     private float aliasRows(float y) {
         for (Alias a : List.copyOf(config.aliases)) {
-            float at = y + enter();
+            float at = y + enter(y, 48 * s);
             row++;
             field("alias", a, 0, a.name, t("/curto", "/short"), margin, at, 158 * s, Aliases.duplicated(config.aliases, a), v -> a.name = v);
             field("command", a, 1, a.command, t("/comando inteiro", "/full command"), margin + 178 * s, at, listWidth - 178 * s - DEL * s, false, v -> a.command = v);
@@ -498,7 +533,7 @@ public final class MenuScreen extends Screen implements Curtain {
     /** @param second o texto do segundo campo vazio, ou nulo se só há um campo */
     private float wordRows(List<Alias> list, String first, String second, float y) {
         for (Alias a : List.copyOf(list)) {
-            float at = y + enter();
+            float at = y + enter(y, 48 * s);
             row++;
             float w = second == null ? listWidth - DEL * s - 20 * s : 158 * s;
             field("word", a, 0, a.name, first, margin, at, w, false, v -> a.name = v);
@@ -510,7 +545,7 @@ public final class MenuScreen extends Screen implements Curtain {
         }
         String text = t("Adicionar", "Add");
         float w = Style.LABEL.at(s).width(text) + 30 * s;
-        pill("add:" + System.identityHashCode(list), text, margin, y + enter(), w, 34 * s, true, () -> {
+        pill("add:" + System.identityHashCode(list), text, margin, y + enter(y, 48 * s), w, 34 * s, true, () -> {
             Alias a = new Alias("", "");
             list.add(a);
             focus = new Field(a, 0, new Input("", TEXT_LIMIT), v -> a.name = v);
@@ -522,14 +557,14 @@ public final class MenuScreen extends Screen implements Curtain {
     private float hint(String text, boolean wrong, float y) {
         if (text.isEmpty()) return y + 4 * s;
         Type type = Style.DETAIL.at(s);
-        ink.text(type, type.fit(text, listWidth), margin, y + enter() + 18 * s, Colors.argb(1, wrong ? Colors.DANGER : Colors.DIM));
+        ink.text(type, type.fit(text, listWidth), margin, y + enter(y, 30 * s) + 18 * s, Colors.argb(1, wrong ? Colors.DANGER : Colors.DIM));
         return y + 34 * s;
     }
 
     private interface Used { boolean test(String preset); }
 
     private float chips(String[] presets, float y, Consumer<String> add, Used used) {
-        float shift = enter();
+        float shift = enter(listTop, 1);
         float x = margin;
         Type type = Style.LABEL.at(s);
         for (int i = 0; i <= presets.length; i++) {
@@ -589,7 +624,7 @@ public final class MenuScreen extends Screen implements Curtain {
     // ---- os 14 botões do inventário
 
     private float buttons(float y) {
-        float shift = enter();
+        float shift = enter(listTop, 1);
         float cell = Math.min(60 * s, (listWidth - 6 * 8 * s) / 7);
         for (int i = 0; i < Config.BUTTONS; i++) {
             InventoryButton b = config.inventory.get(i);
@@ -637,7 +672,7 @@ public final class MenuScreen extends Screen implements Curtain {
     private void footer(float y) {
         fade(Ease.expoOut((age(opened) - 0.15F) / 0.5F));
         Type value = Style.VALUE.at(s);
-        String move = editing ? t("Voltar", "Back") : t("Mover painéis", "Move panels");
+        String move = editing ? t("Voltar", "Back") : t("Configurar painéis", "Set up panels");
         float w = value.width(move) + 44 * s;
         boolean over = spot("move", margin, y - 22 * s, w, 44 * s, () -> {
             if (editing) leaveEditor();
@@ -645,11 +680,18 @@ public final class MenuScreen extends Screen implements Curtain {
         });
         ink.round(margin, y - 22 * s, w, 44 * s, 22 * s, Colors.argb(1, over ? 0xD6D6D6 : Colors.WHITE));
         ink.text(value, move, margin + 22 * s, y + 5.4F * s, 0xFF000000);
+        String marks = t("Marcas do mundo", "World marks");
+        float marksX = margin + w + 12 * s;
+        float marksW = value.width(marks) + 44 * s;
+        boolean on = spot("marks", marksX, y - 22 * s, marksW, 44 * s, () -> minecraft.gui.setScreen(new MarksScreen(this)));
+        if (on) ink.round(marksX, y - 22 * s, marksW, 44 * s, 22 * s, 0xFFFFFFFF);
+        else ink.ring(marksX, y - 22 * s, marksW, 44 * s, 22 * s, Math.max(1, Math.round(s)), Colors.argb(0.6, Colors.WHITE));
+        ink.text(value, marks, marksX + 22 * s, y + 5.4F * s, on ? 0xFF000000 : 0xFFFFFFFF);
 
         ink.fade(1); // o ajuste continua à vista enquanto o resto some
         Type label = Style.DETAIL.at(s);
         String name = t("Fundo dos painéis", "Panel background");
-        float x = margin + w + 40 * s;
+        float x = marksX + marksW + 36 * s;
         ink.shaded(label, name, x, y + 5 * s, Colors.argb(0.85, Colors.WHITE));
         sliderX = x + label.width(name) + 22 * s;
         sliderW = 150 * s;

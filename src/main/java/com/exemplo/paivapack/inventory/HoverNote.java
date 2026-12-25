@@ -1,5 +1,7 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.hud.Row;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
@@ -18,7 +20,7 @@ final class HoverNote {
     /** @param left verdadeiro para a nota abrir para a esquerda do mouse, que está em pontos reais da tela */
     static void draw(GuiGraphicsExtractor g, String title, int color, String kind, List<Row> lines, List<String> hints, float mx, float my, boolean left) {
         var window = Minecraft.getInstance().getWindow();
-        float s = Math.max(Ink.scale(), window.getGuiScale() * 0.42F);
+        float s = Math.max(Ink.scale(), window.getGuiScale() * 0.42F) * (float) PaivaPack.config().size(Size.TOOLTIPS);
         Type name = Style.ROW.at(s);
         Type label = Style.BODY.at(s);
         Type value = Style.VALUE.at(s);

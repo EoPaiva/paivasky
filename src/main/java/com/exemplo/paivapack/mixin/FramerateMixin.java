@@ -1,6 +1,6 @@
 package com.exemplo.paivapack.mixin;
 
-import com.exemplo.paivapack.performance.Performance;
+import com.exemplo.paivapack.performance.Background;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.blaze3d.platform.FramerateLimitTracker;
 import org.spongepowered.asm.mixin.Mixin;
@@ -10,5 +10,5 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class FramerateMixin {
 
     @ModifyReturnValue(method = "getFramerateLimit", at = @At("RETURN"))
-    private int paivapack$background(int limit) { return Performance.limitFps(limit); }
+    private int paivapack$background(int limit) { return Background.limitFps(limit); }
 }

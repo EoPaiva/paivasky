@@ -1,7 +1,6 @@
 package com.exemplo.paivapack.core;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -49,5 +48,27 @@ class TerminalTest {
         assertEquals(List.of(2), slots(Terminal.of("Correct all the panes!").solve(List.of(
                 cell(1, "lime_stained_glass_pane", "On", 1), cell(2, "red_stained_glass_pane", "Off", 1)))));
         assertNull(Terminal.of("Ender Chest"));
+    }
+
+    @Test
+    void onlyTheRightClickPasses() {
+        Terminal order = Terminal.of("Click in order!");
+        List<Terminal.Cell> cells = List.of(cell(10, "red_stained_glass_pane", "4", 4), cell(12, "red_stained_glass_pane", "2", 2));
+        assertTrue(order.allows(cells, 12, 0));
+        assertFalse(order.allows(cells, 10, 0)); // é o terceiro, ainda não
+        assertFalse(order.allows(cells, 11, 0));
+        assertTrue(order.allows(List.of(), 11, 0)); // os itens ainda não chegaram
+    }
+
+    @Test
+    void theColorWheelTurnsBothWays() {
+        Terminal same = Terminal.of("Change all to same color!");
+        List<Terminal.Cell> cells = List.of(cell(1, "red_stained_glass_pane", "", 1), cell(2, "orange_stained_glass_pane", "", 1), cell(3, "orange_stained_glass_pane", "", 1),
+                cell(4, "yellow_stained_glass_pane", "", 1));
+        assertTrue(same.allows(cells, 1, 0));
+        assertFalse(same.allows(cells, 1, 1)); // o direito anda para trás
+        assertTrue(same.allows(cells, 4, 1));
+        assertFalse(same.allows(cells, 4, 0));
+        assertFalse(same.allows(cells, 2, 0)); // já está certo
     }
 }

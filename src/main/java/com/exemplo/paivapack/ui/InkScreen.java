@@ -3,6 +3,7 @@ package com.exemplo.paivapack.ui;
 import com.exemplo.paivapack.core.Ease;
 import com.exemplo.paivapack.core.Input;
 import com.exemplo.paivapack.hud.Curtain;
+import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
 import com.exemplo.paivapack.paint.Style;
@@ -34,7 +35,7 @@ public abstract class InkScreen extends Screen implements Curtain {
     private final Ink above = new Ink();
     private final List<Spot> spots = new ArrayList<>();
     private final List<Thing> things = new ArrayList<>();
-    private final Screen parent;
+    protected final Screen parent;
     private final long opened = System.nanoTime();
     private long entered = opened;
     private long lastFrame = opened;
@@ -50,6 +51,8 @@ public abstract class InkScreen extends Screen implements Curtain {
     /** Até onde a rolagem vai; quem desenha a página conta. */
     protected float furthest;
     protected Input input;
+    /** O campo que está sendo escrito; nulo quando a tela só tem um. */
+    protected String typing;
     private Consumer<String> submit;
     private List<String> tip = List.of();
     private ItemStack tipItem = ItemStack.EMPTY;
@@ -85,7 +88,7 @@ public abstract class InkScreen extends Screen implements Curtain {
         seconds = Math.min(0.1F, (now - lastFrame) / 1e9F);
         lastFrame = now;
         var window = minecraft.getWindow();
-        s = Ink.scale();
+        s = Ink.screens();
         w = window.getWidth();
         h = window.getHeight();
         mx = (float) (minecraft.mouseHandler.xpos() * w / window.getScreenWidth());
@@ -99,7 +102,7 @@ public abstract class InkScreen extends Screen implements Curtain {
         scrollTo = Math.clamp(scrollTo, 0, Math.max(0, furthest));
         scroll = Ease.follow(scroll, scrollTo, seconds, 18);
         back.start();
-        back.rect(0, 0, w, h, Colors.argb(0.87 * Ease.expoOut(age(opened) / 0.45F), Colors.BLACK));
+        back.rect(0, 0, w, h, Colors.argb(PaivaPack.config().menuDark * Ease.expoOut(age(opened) / 0.45F), Colors.BLACK));
         back.show(g); // antes de tudo: o boneco do jogador entra na tela na hora em que é pedido
         ink.start();
         draw(g);
@@ -230,11 +233,16 @@ public abstract class InkScreen extends Screen implements Curtain {
 
     /** O campo de texto da tela; só existe um por tela. */
     protected void field(String name, String value, String empty, float x, float y, float width, int limit, Consumer<String> done) {
-        boolean over = spot(name, x, y, width, 36 * s, () -> focus(value, limit, done));
+        boolean mine = input != null && (typing == null || typing.equals(name));
+        boolean over = spot(name, x, y, width, 36 * s, () -> {
+            if (!mine) input = null;
+            focus(value, limit, done);
+            typing = name;
+        });
         Type type = Style.BODY.at(s);
         float base = y + 23 * s;
-        ink.rect(x, y + 34 * s, width, line(), Colors.argb(input != null ? 1 : over ? 0.55 : 0.2, Colors.WHITE));
-        if (input == null) {
+        ink.rect(x, y + 34 * s, width, line(), Colors.argb(mine ? 1 : over ? 0.55 : 0.2, Colors.WHITE));
+        if (!mine) {
             ink.text(type, type.fit(value.isEmpty() ? empty : value, width), x, base, Colors.argb(1, value.isEmpty() ? 0x7C7C7C : Colors.WHITE));
             return;
         }
@@ -256,6 +264,7 @@ public abstract class InkScreen extends Screen implements Curtain {
     }
 
     protected void focus(String value, int limit, Consumer<String> done) {
+        typing = null;
         if (input == null) input = new Input(value, limit);
         submit = done;
     }

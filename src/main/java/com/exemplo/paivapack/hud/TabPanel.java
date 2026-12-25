@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.hud;
 
+import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.world.Texts;
 
 import com.exemplo.paivapack.PaivaPack;
@@ -113,9 +114,9 @@ public final class TabPanel {
             changed = false;
             drawnWidth = w;
             drawnHeight = h;
-            ink.start();
+            ink.start(Size.TAB);
             drawnWith = Atlas.generation();
-            float s = Math.min(Ink.scale() * BIG, h * 0.9F / (COLUMN * LINE * 1.25F));
+            float s = Math.min(Ink.scale(Size.TAB) * BIG, h * 0.9F / (COLUMN * LINE * 1.25F));
             Type label = Style.DETAIL.at(s);
             Type value = Style.VALUE.at(s);
             float[] wide = new float[columns.size()];

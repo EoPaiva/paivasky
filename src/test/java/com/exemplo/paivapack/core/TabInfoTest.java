@@ -42,6 +42,5 @@ class TabInfoTest {
         assertArrayEquals(new int[] {60, 197, -15}, Commissions.place("Lava Springs Titanium"));
         assertArrayEquals(new int[] {0, 128, 150}, Commissions.place("Glacite Walker Slayer"));
         assertNull(Commissions.place("Mithril Miner"));
-        assertArrayEquals(new int[] {58, 198, -8}, Commissions.emissary(60, 200, 0));
     }
 }

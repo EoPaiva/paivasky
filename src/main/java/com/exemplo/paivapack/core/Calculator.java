@@ -3,10 +3,13 @@ package com.exemplo.paivapack.core;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 /** Contas simples: + - * / ^ e parênteses, com 1.5k, 20m, 3b, 64 (st) e porcentagem. */
 public final class Calculator {
     private static final int LIMIT = 120;
+    /** Um número, um sinal e, se já houver, só o que cabe em uma conta. */
+    private static final Pattern STARTED = Pattern.compile("[-(\\s]*\\d[\\d.,]*(?:st|[kmb%])?[\\s)]*[-+*/^x×÷=](?:[\\d.,()\\s+*/^x×÷%?=-]|(?<=\\d)(?:st|[kmb]))*", Pattern.CASE_INSENSITIVE);
     private final String text;
     private int at;
 
@@ -20,6 +23,25 @@ public final class Calculator {
         double value = c.sum();
         return c.at == clean.length() ? value : Double.NaN;
     }
+
+    /**
+     * A conta que alguém escreve em uma pesquisa, como 10x10, 64*1.2m ou 10*1=?.
+     * @return o resultado escrito, ou nulo se não é uma conta ou ainda está pela metade
+     */
+    public static String typed(String text) {
+        String clean = text.strip().replaceFirst("\\s*=\\s*\\??$", "");
+        if (!started(text)) return null;
+        double value = solve(clean);
+        if (!Double.isFinite(value) || Math.abs(value) > 1e15) return null;
+        BigDecimal round = BigDecimal.valueOf(value).setScale(Math.abs(value) < 1000 ? 4 : 1, RoundingMode.HALF_UP).stripTrailingZeros();
+        String plain = round.toPlainString();
+        int dot = plain.indexOf('.');
+        String whole = dot < 0 ? plain : plain.substring(0, dot);
+        return whole.replaceAll("(?<=\\d)(?=(\\d{3})+$)", ",") + (dot < 0 ? "" : plain.substring(dot));
+    }
+
+    /** Parece uma conta, mesmo que ainda falte escrever o fim. */
+    public static boolean started(String text) { return STARTED.matcher(text.strip()).matches(); }
 
     /** Como se escreve em uma placa: até uma casa, sem expoente. Nulo se não dá para escrever. */
     public static String written(double value) {

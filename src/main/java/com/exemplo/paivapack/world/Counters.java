@@ -11,6 +11,7 @@ import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.hud.Hud;
 import com.exemplo.paivapack.hud.Panel;
 import com.exemplo.paivapack.hud.Row;
+import com.exemplo.paivapack.inventory.ChestValue;
 import com.exemplo.paivapack.inventory.MenuNotes;
 import com.exemplo.paivapack.paint.Colors;
 import java.util.ArrayList;
@@ -34,6 +35,8 @@ public final class Counters {
                 Row.bar("Ghost 21", "10.4k", Colors.WHITE, 0.74), Row.of(t("Nesta sessão", "This session"), "+312"))));
         Hud.add(new Panel("dungeons", "Dungeons feitas", "Dungeon runs", Stack.Side.RIGHT, () -> c.dungeonRuns, Counters::runRows, () -> List.of(
                 Row.of(t("Feitas", "Done"), "7"), Row.of(t("Tempo médio", "Average time"), "5:42"), Row.of(t("Lucro", "Profit"), "12.4M"))));
+        Hud.add(new Panel("bausdarun", "Baús desta corrida", "This run's chests", Stack.Side.RIGHT, () -> c.runChests, ChestValue::run, () -> List.of(
+                Row.of("Bedrock", "3.2M", Colors.READY), Row.of("Obsidian", "410k"), Row.of("Emerald", "-120k", Colors.DANGER))));
         Hud.add(new Panel("bingo", "Bingo", "Bingo", Stack.Side.RIGHT, () -> c.bingo, MenuNotes::bingoRows, () -> List.of(
                 Row.text("Reach Combat 12"), Row.text("Collect 5,000 Wheat"))));
         SkyBlock.onRead(() -> { if (c.bestiaryPanel) bestiary.read(SkyBlock.tab().section("Bestiary")); });

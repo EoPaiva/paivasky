@@ -17,6 +17,7 @@ public final class MobSounds {
     public static boolean mutes(String sound) {
         if (!SkyBlock.active()) return false;
         if (PaivaPack.config().forestSounds && Forest.mutes(sound)) return true;
+        if (PaivaPack.config().quietSecrets && SkyBlock.inDungeon() && (sound.startsWith("block.chest.") || sound.equals("block.lever.click"))) return true;
         if (!PaivaPack.config().mobSounds) return false;
         for (String s : LOUD.getOrDefault(SkyBlock.area(), List.of())) if (sound.startsWith(s)) return true;
         return false;

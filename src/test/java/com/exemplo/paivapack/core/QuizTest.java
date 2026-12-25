@@ -24,15 +24,32 @@ class QuizTest {
     @Test
     void staysQuietWhenItDoesNotKnow() {
         Quiz q = new Quiz();
-        q.message("How many total Fairy Souls are there?", 400);
-        q.message("     ⓐ 200 Fairy Souls", 400);
+        q.message("How many total Bats are there?", 400);
+        q.message("     ⓐ 200 Bats", 400);
         assertEquals(0, q.choice());
+    }
+
+    @Test
+    void knowsTheFairySoulsAndTheTwoSpellings() {
+        Quiz q = new Quiz();
+        q.message("   How many Fairy Souls are there in Spiders Den?", 400);
+        q.message("     ⓐ 12 Fairy Souls", 400);
+        q.message("     ⓒ 19 Fairy Souls", 400);
+        assertEquals('ⓒ', q.choice());
+        assertEquals("19 Fairy Souls", q.answer());
+        q.message("  What is the name of the vendor in the Hub who sells stained", 400);
+        q.message("  glass?", 400);
+        q.message("     ⓑ Wool Weaver", 400);
+        assertEquals('ⓑ', q.choice());
     }
 
     @Test
     void threeChests() {
         assertEquals("Baxter", Quiz.rewardOwner("[NPC] Baxter: My chest has the reward and I'm telling the truth!"));
         assertEquals("Luverne", Quiz.rewardOwner("[NPC] Luverne: The reward isn't in any of our chests."));
+        assertEquals("Hugo", Quiz.emptyOwner("[NPC] Hugo: They are both lying, the reward is in my chest!"));
+        assertEquals("Ardis", Quiz.emptyOwner("[NPC] Ardis: One of us is telling the truth!"));
+        assertNull(Quiz.emptyOwner("[NPC] Baxter: My chest has the reward and I'm telling the truth!"));
         assertNull(Quiz.rewardOwner("[NPC] Hugo: They are both telling the truth. The reward isn't in either of their chests."));
     }
 }

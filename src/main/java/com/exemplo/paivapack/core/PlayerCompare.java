@@ -29,7 +29,7 @@ public final class PlayerCompare {
         c.row(t("Nível do SkyBlock", "SkyBlock level"), m -> Math.floor(m.number("skyblockXp") / 100));
         c.row(t("Patrimônio", "Net worth"), m -> worth(m, prices));
         c.row(t("Peso Senither", "Senither weight"), PlayerPages::weight);
-        c.row("Magical Power", m -> m.number("stats.accessories.highestMagicalPower"));
+        c.row("Accessory Power", m -> m.number("stats.accessories.highestMagicalPower"));
         c.row("Pet Score", "stats.miscStats.highestPetScore");
         c.row("Fairy Souls", "stats.playerStats.fairySouls.collected");
         c.row(t("Minions diferentes", "Unique minions"), "minionSummary.uniqueTiersCrafted");

@@ -1,0 +1,87 @@
+package com.exemplo.paivapack.core;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.UnaryOperator;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** O lucro de verdade: o que entrou na venda menos o que o jogador pagou por aqueles itens. O que ele mesmo juntou não conta como flip. */
+public final class FlipLog {
+    private static final Pattern GOT = Pattern.compile("\\[Bazaar] Claimed ([\\d,]+)x (.+) worth .+ coins bought for ([\\d,.]+[kKmMbB]?) each!");
+    private static final Pattern BOUGHT = Pattern.compile("\\[Bazaar] Bought ([\\d,]+)x (.+) for ([\\d,.]+) coins!");
+    private static final Pattern SOLD = Pattern.compile("\\[Bazaar] Claimed ([\\d,.]+) coins from selling ([\\d,]+)x (.+) at .+ each!");
+    private static final Pattern DUMPED = Pattern.compile("\\[Bazaar] Sold ([\\d,]+)x (.+) for ([\\d,.]+) coins!");
+    private static final String STOCK = "flip.tem.";
+    private static final String PAID = "flip.pago.";
+    private static final String DAY = "flip.dia.";
+    private static final String ITEM = "flip.item.";
+    private static final int DAYS = 60;
+
+    public record Line(String id, long coins) { }
+
+    private FlipLog() { }
+
+    /** @return quanto essa venda rendeu, ou nulo se a mensagem não é uma venda de algo comprado */
+    public static Double chat(Notebook book, String line, UnaryOperator<String> ids, long day) {
+        Matcher m = GOT.matcher(line);
+        if (m.matches()) {
+            long amount = Digits.large(m.group(1));
+            take(book, ids.apply(m.group(2)), amount, amount * Digits.amount(m.group(3)));
+            return null;
+        }
+        m = BOUGHT.matcher(line);
+        if (m.matches()) {
+            take(book, ids.apply(m.group(2)), Digits.large(m.group(1)), Digits.real(m.group(3)));
+            return null;
+        }
+        m = SOLD.matcher(line);
+        if (m.matches()) return give(book, ids.apply(m.group(3)), Digits.large(m.group(2)), Digits.real(m.group(1)), day);
+        m = DUMPED.matcher(line);
+        return m.matches() ? give(book, ids.apply(m.group(2)), Digits.large(m.group(1)), Digits.real(m.group(3)), day) : null;
+    }
+
+    /** Entrou no estoque, com o que foi pago. */
+    public static void take(Notebook book, String id, long amount, double coins) {
+        if (id == null || amount <= 0 || coins <= 0) return;
+        book.add(STOCK + id, amount);
+        book.add(PAID + id, Math.round(coins));
+    }
+
+    private static Double give(Notebook book, String id, long amount, double coins, long day) {
+        long have = id == null ? 0 : book.get(STOCK + id);
+        if (have <= 0 || amount <= 0) return null;
+        long out = Math.min(have, amount);
+        long paid = Math.round((double) book.get(PAID + id) * out / have);
+        double gain = coins * out / amount - paid;
+        if (out == have) {
+            book.remove(STOCK + id);
+            book.remove(PAID + id);
+        } else {
+            book.add(STOCK + id, -out);
+            book.add(PAID + id, -paid);
+        }
+        book.add(DAY + day, Math.round(gain));
+        book.add(ITEM + id, Math.round(gain));
+        for (String old : List.copyOf(book.under(DAY).keySet())) if (Digits.large(old) < day - DAYS) book.remove(DAY + old);
+        return gain;
+    }
+
+    public static long day(Notebook book, long day) { return book.get(DAY + day); }
+
+    public static long total(Notebook book) { return book.under(ITEM).values().stream().mapToLong(Long::longValue).sum(); }
+
+    /** O que mais rendeu, do maior para o menor. */
+    public static List<Line> items(Notebook book) { return lines(book, ITEM); }
+
+    /** O que foi comprado e ainda não saiu, pelo que custou. */
+    public static List<Line> stock(Notebook book) { return lines(book, PAID); }
+
+    private static List<Line> lines(Notebook book, String prefix) {
+        List<Line> all = new ArrayList<>();
+        book.under(prefix).forEach((id, coins) -> all.add(new Line(id, coins)));
+        all.sort(Comparator.comparingLong(l -> -l.coins()));
+        return all;
+    }
+}

@@ -11,9 +11,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.LongConsumer;
+import net.minecraft.client.Minecraft;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -137,6 +140,23 @@ public final class PlayerSource {
         known.put(key, l);
         if (known.size() > KEPT) known.remove(known.keySet().iterator().next());
         return l;
+    }
+
+    /** Quantos secrets a conta já achou na vida, contado no fio do jogo; -1 se não veio. */
+    public static void secrets(UUID id, LongConsumer then) {
+        line.execute(() -> {
+            long total = -1;
+            try {
+                Tree got = ask("/v1/rank/" + id.toString().replace("-", "")).at("secrets");
+                if (got.number() > 0) total = Math.round(got.number());
+            } catch (IOException | RuntimeException e) {
+                LOG.info("Os secrets não vieram: {}", e.toString());
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            long found = total;
+            Minecraft.getInstance().execute(() -> then.accept(found));
+        });
     }
 
     /** Troca o perfil mostrado, como a lista de frutas do NEU. */

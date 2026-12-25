@@ -62,7 +62,8 @@ class DungeonTest {
         assertEquals(1, run.index());
         assertFalse(run.near(5, 64, 5), "item em outro andar");
         assertTrue(run.near(18.5, 61, 20)); // fez o terceiro antes do segundo
-        assertEquals(1, run.index());
+        assertEquals(2, run.index(), "dois já foram");
+        assertEquals("item", run.current().type());
         assertTrue(run.near(5.5, 60, 5.5));
         assertNull(run.current());
         run.move(-1);

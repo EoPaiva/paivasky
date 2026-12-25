@@ -1,10 +1,13 @@
 package com.exemplo.paivapack.hud;
 
+import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Ease;
+import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
+import com.exemplo.paivapack.performance.Background;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -17,7 +20,7 @@ import net.minecraft.sounds.SoundEvents;
 
 /** Avisos curtos no alto da tela, com som. Só aparecem para o jogador. */
 public final class Alerts {
-    private record Alert(String text, int color, long at, long life) {
+    private record Alert(String text, String detail, int color, long at, long life) {
         boolean big() { return life == LONG; }
     }
 
@@ -38,36 +41,61 @@ public final class Alerts {
 
     public static void show(String text, int color) {
         add(text, color, LIFE);
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.3F));
+        Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.3F)));
     }
 
     /** Do tamanho de um título e por mais tempo, para o que não pode passar batido. */
     public static void big(String text, int color) {
         add(text, color, LONG);
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1));
+        Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1)));
     }
 
     /** Um drop passa rápido, para não cobrir a luta. */
     public static void drop(String text) {
         add(text, Colors.MYTHIC, SHORT);
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.6F));
+        Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.6F)));
     }
 
-    private static void add(String text, int color, long life) {
+    /** Completa o aviso de drop que acabou de sair, em vez de dar outro para a mesma coisa. @return se havia um */
+    public static boolean join(String name, String end) {
+        for (int i = alerts.size() - 1; i >= 0; i--) {
+            Alert a = alerts.get(i);
+            if (System.currentTimeMillis() - a.at > 1000 || !a.text.equals(name + "!") && !a.text.startsWith(name + " [")) continue;
+            last = (a.text.endsWith("!") ? name : a.text) + end;
+            alerts.set(i, new Alert(last, a.detail, a.color, a.at, LIFE));
+            return true;
+        }
+        return false;
+    }
+
+    /** Com uma linha menor embaixo, que explica, e no lugar do anterior deste tipo, que já não vale. O tom do som diz qual é sem precisar ler. */
+    public static void show(String text, String detail, int color, float pitch) {
+        alerts.removeIf(a -> !a.detail.isEmpty());
+        add(text, detail, color, LIFE);
+        Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, pitch)));
+    }
+
+    /** O que está escrito embaixo do último aviso. */
+    public static String detail() { return alerts.isEmpty() ? "" : alerts.getLast().detail; }
+
+    private static void add(String text, int color, long life) { add(text, "", color, life); }
+
+    private static void add(String text, String detail, int color, long life) {
         last = text;
         alerts.removeIf(a -> a.text.equals(text));
         if (alerts.size() >= MAX) alerts.removeFirst();
-        alerts.add(new Alert(text, color, System.currentTimeMillis(), life));
+        alerts.add(new Alert(text, detail, color, System.currentTimeMillis(), life == LONG ? life : Math.round(life * PaivaPack.config().alertTime)));
     }
 
     /** Sem som, para responder a algo que o próprio jogador fez. */
     public static void quiet(String text) {
         last = text;
         alerts.removeIf(a -> a.text.equals(text));
-        alerts.add(new Alert(text, Colors.WHITE, System.currentTimeMillis(), LIFE));
+        alerts.add(new Alert(text, "", Colors.WHITE, System.currentTimeMillis(), LIFE));
     }
 
     static void register() {
+        SignHelp.register();
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("paivapack", "alerts"),
                 (g, delta) -> { if (!alerts.isEmpty()) draw(g); });
     }
@@ -77,9 +105,9 @@ public final class Alerts {
         alerts.removeIf(a -> now - a.at > a.life);
         if (!Hud.visible()) return;
         var window = Minecraft.getInstance().getWindow();
-        float s = Ink.scale();
-        ink.start();
-        float y = Math.max(window.getHeight() * 0.235F, Math.max(Hud.busy() + 52 * s, ScreenExtras.titleEnd(s) + 50 * s));
+        float s = Ink.scale(Size.ALERTS);
+        ink.start(Size.ALERTS);
+        float y = Math.max(window.getHeight() * (float) PaivaPack.config().alertHeight, Math.max(Hud.busy() + 52 * s, ScreenExtras.titleEnd(s) + 50 * s));
         for (int i = alerts.size() - 1; i >= 0; i--) { // o mais novo em cima e maior
             Alert a = alerts.get(i);
             long age = now - a.at;
@@ -94,6 +122,11 @@ public final class Alerts {
             String text = type.fit(a.text, room);
             ink.fade(Math.min(in, (a.life - age) / (float) LEAVE));
             ink.shaded(type, text, (window.getWidth() - type.width(text)) / 2, y + (1 - in) * 16 * s, Colors.argb(1, a.color));
+            if (!a.detail.isEmpty()) {
+                Type small = Style.ROW.at(s);
+                ink.shaded(small, a.detail, (window.getWidth() - small.width(a.detail)) / 2, y + (30 + (1 - in) * 16) * s, Colors.argb(0.85, Colors.WHITE));
+                y += 32 * s;
+            }
             y += (a.big() ? 110 : i == alerts.size() - 1 ? 50 : 42) * s;
         }
         ink.show(g);

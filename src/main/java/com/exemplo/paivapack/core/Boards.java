@@ -13,40 +13,61 @@ import java.util.PriorityQueue;
 public final class Boards {
     private static final int[][] SIDES = {{-1, 0}, {0, -1}, {0, 1}, {1, 0}};
     private static final int LIMIT = 300_000;
+    private static final int STRAIGHTER = 40_000;
 
     private Boards() { }
 
     // ---- gelo: passar uma vez por cada casa, do meio da última linha ao meio da primeira
 
+    /** Com menos curvas é mais fácil de andar: depois da primeira resposta ainda procura uma mais reta, por pouco tempo. */
     public static List<int[]> iceFill(boolean[][] wall) {
         int n = wall.length;
         int free = 0;
         for (boolean[] row : wall) for (boolean w : row) if (!w) free++;
         if (wall[n - 1][n / 2] || wall[0][n / 2]) return List.of();
-        Deque<int[]> path = new ArrayDeque<>();
-        boolean[][] used = new boolean[n][n];
-        used[n - 1][n / 2] = true;
-        path.addLast(new int[] {n - 1, n / 2});
-        int[] budget = {LIMIT};
-        return fill(wall, used, path, free - 1, budget) ? List.copyOf(path) : List.of();
+        Fill f = new Fill(wall, new boolean[n][n]);
+        f.used[n - 1][n / 2] = true;
+        f.path.addLast(new int[] {n - 1, n / 2});
+        f.go(free - 1, 0, 0);
+        return f.best;
     }
 
-    private static boolean fill(boolean[][] wall, boolean[][] used, Deque<int[]> path, int left, int[] budget) {
-        int[] at = path.getLast();
-        int n = wall.length;
-        if (left == 0) return at[0] == 0 && at[1] == n / 2;
-        if (at[0] == 0 && at[1] == n / 2 || budget[0]-- <= 0 || stranded(wall, used, at)) return false;
-        for (int[] d : SIDES) {
-            int r = at[0] + d[0];
-            int c = at[1] + d[1];
-            if (!open(wall, r, c) || used[r][c]) continue;
-            used[r][c] = true;
-            path.addLast(new int[] {r, c});
-            if (fill(wall, used, path, left - 1, budget)) return true;
-            path.removeLast();
-            used[r][c] = false;
+    private static final class Fill {
+        final boolean[][] wall;
+        final boolean[][] used;
+        final Deque<int[]> path = new ArrayDeque<>();
+        List<int[]> best = List.of();
+        int turns = Integer.MAX_VALUE;
+        int budget = LIMIT;
+
+        Fill(boolean[][] wall, boolean[][] used) {
+            this.wall = wall;
+            this.used = used;
         }
-        return false;
+
+        void go(int left, int side, int turned) {
+            int[] at = path.getLast();
+            int n = wall.length;
+            boolean out = at[0] == 0 && at[1] == n / 2;
+            if (left == 0 && out) {
+                best = List.copyOf(path);
+                turns = turned;
+                budget = Math.min(budget, STRAIGHTER);
+            }
+            if (left == 0 || out || budget-- <= 0 || stranded(wall, used, at)) return;
+            for (int i = 0; i < SIDES.length; i++) {
+                int s = (side + i) % SIDES.length; // primeiro, seguir reto
+                int more = turned + (i == 0 ? 0 : 1);
+                int r = at[0] + SIDES[s][0];
+                int c = at[1] + SIDES[s][1];
+                if (more >= turns || !open(wall, r, c) || used[r][c]) continue;
+                used[r][c] = true;
+                path.addLast(new int[] {r, c});
+                go(left - 1, s, more);
+                path.removeLast();
+                used[r][c] = false;
+            }
+        }
     }
 
     /** Uma casa que não é a saída precisa de uma entrada e uma saída livres. */
@@ -251,7 +272,7 @@ public final class Boards {
     }
 
     /** Distância do ponto ao segmento entre os centros dos dois blocos. */
-    static double away(double[] p, int[] a, int[] b) {
+    public static double away(double[] p, int[] a, int[] b) {
         double[] d = new double[3];
         double[] v = new double[3];
         double dot = 0;

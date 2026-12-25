@@ -4,10 +4,12 @@ import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Accessories;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.DungeonMeter;
 import com.exemplo.paivapack.core.MenuText;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.inventory.SlotMarks.Mark;
 import com.exemplo.paivapack.paint.Colors;
+import com.exemplo.paivapack.world.DungeonStart;
 import com.exemplo.paivapack.world.SlayerMeter;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +35,7 @@ final class MarketMenus {
     static void register(Config c) {
         SlotMarks.add(title -> c.bazaarOrders && ORDERS.matcher(title).matches() ? MarketMenus::orders : null);
         SlotMarks.add(title -> c.auctionMarks && (title.equals("Manage Auctions") || title.equals("Your Bids")) ? MarketMenus::auctions : null);
-        SlotMarks.add(title -> title.endsWith(" RNG Meter") && (c.guideMarks || c.rngMeter) ? slots -> meter(slots, title.replace(" RNG Meter", "").strip()) : null);
+        SlotMarks.add(title -> title.endsWith(" RNG Meter") && (c.guideMarks || c.rngMeter || c.dungeonMeter) ? slots -> meter(slots, title.replace(" RNG Meter", "").strip()) : null);
         SlotMarks.add(title -> c.guideMarks && title.equals("Power Stones Guide") ? MarketMenus::stones : null);
         SlotMarks.add(title -> c.guideMarks && MenuText.guide(title) ? MarketMenus::guide : null);
         SlotMarks.add(title -> c.harp && title.startsWith("Harp - ") ? MarketMenus::harp : null);
@@ -53,7 +55,7 @@ final class MarketMenus {
         for (Slot s : slots) {
             MenuText.Order order = mine(s) || !s.hasItem() ? null : MenuText.order(name(s), SkyBlockItem.lore(s.getItem()));
             if (order == null) continue;
-            String key = SkyBlockItem.priceKey(s.getItem());
+            String key = SkyBlockItem.menuKey(s.getItem());
             boolean known = prices != null && key != null && prices.bazaar(key) && order.price() > 0;
             boolean beaten = known && (order.sell() ? prices.buy(key) < order.price() - 0.05 : prices.of(key) > order.price() + 0.05);
             String part = order.filled() > 0 && order.filled() < 100 ? order.filled() + "%" : "";
@@ -97,9 +99,11 @@ final class MarketMenus {
         for (Slot s : slots) {
             List<String> lore = mine(s) || !s.hasItem() ? List.of() : SkyBlockItem.lore(s.getItem());
             if (lore.stream().anyMatch(l -> l.contains("You don't have an RNG drop"))) marks.add(Mark.of(s.index, Colors.DANGER, 0.7));
+            DungeonMeter.Goal dungeon = lore.isEmpty() ? null : DungeonMeter.read(slayer, name(s), lore);
+            if (dungeon != null) DungeonStart.goal(dungeon);
             if (lore.stream().noneMatch(l -> l.strip().equals("SELECTED"))) continue;
             marks.add(Mark.of(s.index, GOLD, 0.9));
-            long goal = Accessories.goal(slayer, SkyBlockItem.priceKey(s.getItem()));
+            long goal = Accessories.goal(slayer, SkyBlockItem.menuKey(s.getItem()));
             if (goal > 0) SlayerMeter.goal(slayer, name(s), goal);
         }
         return PaivaPack.config().guideMarks ? marks : List.of();

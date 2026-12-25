@@ -16,7 +16,7 @@ public final class Search {
         return true;
     }
 
-    private static String simple(String text) {
+    static String simple(String text) {
         return Normalizer.normalize(text.replaceAll("§.", ""), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).strip();
     }

@@ -2,6 +2,7 @@ package com.exemplo.paivapack.core;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,7 +46,7 @@ public final class KuudraRun {
 
     public record Supply(String name, int done, int all, long took) { }
 
-    public enum Phase { NONE, SUPPLIES, BUILD, FIGHT }
+    public enum Phase { NONE, SUPPLIES, BUILD, FIGHT, DOWN }
 
     public static final List<Pearl> PEARLS = List.of(
             new Pearl(Spot.SHOP, List.of(at(-71, 79, -135), at(-86, 78, -129)), List.of(at(-146, 107, -60), at(-147, 111, -69))),
@@ -69,6 +70,9 @@ public final class KuudraRun {
     private final Map<String, Long> fresh = new LinkedHashMap<>();
     private Phase phase = Phase.NONE;
     private long since;
+    /** Quando cada parte acabou, com o começo na frente. */
+    private final List<Long> marks = new ArrayList<>();
+    private int deaths;
     private Spot start;
     private Spot missing;
     private int percent;
@@ -83,6 +87,8 @@ public final class KuudraRun {
         start = missing = null;
         percent = builders = 0;
         stunTold = false;
+        marks.clear();
+        deaths = 0;
     }
 
     /** @return quem entregou um suprimento, ou nulo */
@@ -92,10 +98,20 @@ public final class KuudraRun {
         else if (text.startsWith("[NPC] Elle: Okay adventurers, I will go and fish up Kuudra!")) {
             phase = Phase.SUPPLIES;
             since = now;
+            marks.clear();
+            marks.add(now);
+            deaths = 0;
         } else if (text.startsWith("[NPC] Elle: OMG! Great work collecting my supplies!")) {
             phase = Phase.BUILD;
             since = now;
-        } else if (text.contains("The Ballista is finally ready!") && text.startsWith("[NPC] Elle:")) phase = Phase.FIGHT;
+            marks.add(now);
+        } else if (text.contains("The Ballista is finally ready!") && text.startsWith("[NPC] Elle:")) {
+            phase = Phase.FIGHT;
+            marks.add(now);
+        } else if (text.equals("KUUDRA DOWN!") && phase == Phase.FIGHT) {
+            phase = Phase.DOWN;
+            marks.add(now);
+        } else if (text.contains("was FINAL KILLED by Kuudra!") && !text.contains(":")) deaths++;
         else if (text.startsWith("Your Fresh Tools Perk bonus doubles your building speed")) fresh.put(me, now);
         Matcher m = FRESH.matcher(text);
         if (m.matches()) fresh.put(m.group(1), now);
@@ -182,6 +198,21 @@ public final class KuudraRun {
     }
 
     public Phase phase() { return phase; }
+
+    /** As partes da luta. */
+    public static final List<String> PARTS = List.of("supplies", "build", "fight");
+
+    /** A luta inteira, quando ela acabou e o mod viu desde o começo; senão, nulo. */
+    public RunLog.Run finished(String floor) {
+        if (phase != Phase.DOWN || marks.size() != PARTS.size() + 1) return null;
+        RunLog.Run r = new RunLog.Run();
+        r.floor = floor;
+        r.when = marks.getLast();
+        r.time = marks.getLast() - marks.getFirst();
+        r.deaths = deaths;
+        for (int i = 0; i < PARTS.size(); i++) r.parts.put(PARTS.get(i), marks.get(i + 1) - marks.get(i));
+        return r;
+    }
 
     public long time(long now) { return now - since; }
 

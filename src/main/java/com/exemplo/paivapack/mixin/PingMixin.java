@@ -13,5 +13,5 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class PingMixin {
 
     @Inject(method = "handlePing", at = @At("TAIL"))
-    private void paivapack$ping(ClientboundPingPacket packet, CallbackInfo ci) { ServerClock.ping(); }
+    private void paivapack$ping(ClientboundPingPacket packet, CallbackInfo ci) { ServerClock.ping(packet.getId()); }
 }

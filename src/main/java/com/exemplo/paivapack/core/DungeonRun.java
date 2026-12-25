@@ -18,6 +18,13 @@ public final class DungeonRun {
 
     private record Floor(int secrets, int seconds) { }
 
+    /** De onde vêm os pontos de agora. */
+    public record Points(int skill, int explore, int speed, int bonus) {
+        static final Points NONE = new Points(0, 0, 0, 0);
+
+        int sum() { return skill + explore + speed + bonus; }
+    }
+
     private static final Map<String, Floor> FLOORS = Map.ofEntries(Map.entry("E", new Floor(30, 1200)), Map.entry("F1", new Floor(30, 600)),
             Map.entry("F2", new Floor(40, 600)), Map.entry("F3", new Floor(50, 600)), Map.entry("F4", new Floor(60, 720)),
             Map.entry("F5", new Floor(70, 600)), Map.entry("F6", new Floor(85, 720)), Map.entry("F7", new Floor(100, 840)),
@@ -31,6 +38,7 @@ public final class DungeonRun {
     private static final Pattern CLEARED = Pattern.compile("Cleared: (\\d+)%.*");
     private static final Pattern ROOMS = Pattern.compile("Completed Rooms: (\\d+)");
     private static final Pattern SECRETS = Pattern.compile("Secrets Found: ([\\d.]+)%");
+    private static final Pattern FOUND = Pattern.compile("Secrets Found: (\\d+)");
     private static final Pattern CRYPTS = Pattern.compile("Crypts: (\\d+)");
     private static final Pattern PUZZLE = Pattern.compile(".+: \\[([✔✖✦])].*");
     private static final Pattern MIMIC = Pattern.compile(".*(?:Mimic dead!?|Mimic Killed!|\\$SKYTILS-DUNGEON-SCORE-MIMIC\\$)");
@@ -61,6 +69,11 @@ public final class DungeonRun {
     private boolean prince;
     private boolean bloodDone;
     private int score;
+    private Points points = Points.NONE;
+    private double secrets;
+    private int crypts;
+    private ScorePlan.Facts facts;
+    private boolean ezpz;
 
     private static Part part(String key, String pt, String en, String ends) { return new Part(key, pt, en, Pattern.compile(ends)); }
 
@@ -128,6 +141,8 @@ public final class DungeonRun {
         ended = 0;
         deaths = 0;
         score = 0;
+        facts = null;
+        points = Points.NONE;
         mimic = prince = bloodDone = false;
     }
 
@@ -165,8 +180,48 @@ public final class DungeonRun {
 
     public void killedMimic() { mimic = true; }
 
+    /** Com o bônus EZPZ do prefeito Paul, toda corrida ganha 10 pontos. */
+    public void ezpz(boolean on) { ezpz = on; }
+
     /** Estimativa; zero antes de começar. */
     public int score() { return score; }
+
+    public Points points() { return points; }
+
+    /** A porcentagem de salas limpas que o placar mostra, ou -1. */
+    public static int cleared(List<String> board) {
+        for (String line : board) {
+            Matcher m = CLEARED.matcher(line.strip());
+            if (m.find()) return Digits.whole(m.group(1));
+        }
+        return -1;
+    }
+
+    /** Quanto dos secrets da dungeon já foi achado, de 0 a 100. */
+    public double secrets() { return secrets; }
+
+    public int crypts() { return crypts; }
+
+    /** O que falta para o S+, ou para o S quando o S+ não dá mais. Nulo sem dados, na entrada e no fim. */
+    public ScorePlan plan() {
+        if (facts == null || !running()) return null;
+        ScorePlan best = ScorePlan.of(facts, 300);
+        return best == null || best.possible() ? best : ScorePlan.of(facts, 270);
+    }
+
+    /** Quanto falta para o relógio começar a tirar pontos; negativo se já tira. */
+    public long spare(long now) { return FLOORS.containsKey(floor) ? FLOORS.get(floor).seconds * 1000L - time(now) : 0; }
+
+    /** O nome de uma parte guardada. */
+    public static String partName(String floor, String key) {
+        if (floor.startsWith("K")) return switch (key) {
+            case "supplies" -> t("Suprimentos", "Supplies");
+            case "build" -> t("Balista", "Ballista");
+            default -> t("Luta", "Fight");
+        };
+        for (Part p : partsOf(floor)) if (p.key.equals(key)) return t(p.portuguese, p.english);
+        return key;
+    }
 
     public static String grade(int score) {
         return score >= 300 ? "S+" : score >= 270 ? "S" : score >= 230 ? "A" : score >= 160 ? "B" : score >= 100 ? "C" : "D";
@@ -201,18 +256,24 @@ public final class DungeonRun {
         // O sangue e o boss contam como salas; somá-los antes mostra a pontuação que a corrida vai ter
         boolean entrance = floor.equals("E");
         double done = total == 0 ? 0 : Math.min(1, (rooms + (bloodDone ? entrance || inBoss() ? 0 : 1 : entrance ? 1 : 2)) / total);
-        double secrets = number(tab, SECRETS);
+        secrets = number(tab, SECRETS);
+        crypts = (int) number(tab, CRYPTS);
         int failed = 0;
+        int lost = 0;
         for (String line : tab.lines()) {
             Matcher m = PUZZLE.matcher(line);
-            if (m.matches() && !m.group(1).equals("✔")) failed++;
+            if (!m.matches() || m.group(1).equals("✔")) continue;
+            failed++;
+            if (m.group(1).equals("✖")) lost++;
         }
-        int skill = 20 + Math.clamp((int) (80 * done) - failed * 10 - deaths * 2, 0, 80);
-        int explore = (int) (60 * done) + (int) (40 * Math.min(need.secrets, secrets) / need.secrets);
-        int bonus = Math.min(5, (int) number(tab, CRYPTS)) + (mimic || mimicFloor() && secrets >= 100 ? 2 : 0) + (prince ? 1 : 0);
-        int speed = speed(time(now) / 1000.0, need.seconds);
-        if (entrance) return Math.round(skill * 0.7F) + Math.round(explore * 0.7F) + Math.round(speed * 0.7F) + Math.round(bonus * 0.7F);
-        return skill + explore + speed + bonus;
+        boolean fought = mimic || mimicFloor() && secrets >= 100;
+        points = new Points(20 + Math.clamp((int) (80 * done) - failed * 10 - deaths * 2, 0, 80),
+                (int) (60 * done) + (int) (40 * Math.min(need.secrets, secrets) / need.secrets),
+                speed(time(now) / 1000.0, need.seconds), Math.min(5, crypts) + (fought ? 2 : 0) + (prince ? 1 : 0) + (ezpz ? 10 : 0));
+        if (entrance) return Math.round(points.skill * 0.7F) + Math.round(points.explore * 0.7F) + Math.round(points.speed * 0.7F) + Math.round(points.bonus * 0.7F);
+        facts = new ScorePlan.Facts(20 + Math.clamp(80 - lost * 10 - deaths * 2, 0, 80) + 60 + points.speed + points.bonus,
+                (int) number(tab, FOUND), secrets, need.secrets, crypts, mimicFloor() && !fought);
+        return points.sum();
     }
 
     private static double number(TabInfo tab, Pattern pattern) {

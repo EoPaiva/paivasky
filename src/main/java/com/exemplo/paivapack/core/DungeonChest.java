@@ -1,8 +1,11 @@
 package com.exemplo.paivapack.core;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -22,6 +25,59 @@ public final class DungeonChest {
             Map.entry("Implosion", "IMPLOSION_SCROLL"), Map.entry("Wither Cloak Sword", "WITHER_CLOAK"), Map.entry("Dungeon Disc", "DUNGEON_DISC_1"),
             Map.entry("Clown Disc", "DUNGEON_DISC_2"), Map.entry("Watcher Disc", "DUNGEON_DISC_3"), Map.entry("Old Disc", "DUNGEON_DISC_4"),
             Map.entry("Necron Disc", "DUNGEON_DISC_5"));
+
+    private static final Pattern PET = Pattern.compile("\\[Lvl \\d+] (.+)");
+    private static final String CHEST_KEY = "Dungeon Chest Key";
+
+    /** @param key o nome na lista de preços, para achar o desenho; vazio se não se sabe */
+    public record Item(String name, double worth, String key) { }
+
+    /** Um baú já somado. @param cost as moedas e a chave que ele pede */
+    public record Chest(String name, List<Item> items, double cost, boolean key) {
+        public double value() { return items.stream().mapToDouble(Item::worth).sum(); }
+
+        public double profit() { return value() - cost; }
+
+        /** O que mais vale primeiro. */
+        public List<Item> sorted() { return items.stream().sorted(Comparator.comparingDouble(Item::worth).reversed()).toList(); }
+    }
+
+    /**
+     * Um baú da lista do Croesus, pela descrição.
+     * @param tier diz a raridade de uma linha, que é o que separa o preço de um pet do de outro
+     */
+    public static Chest read(String name, List<String> lore, UnaryOperator<String> tier, Prices prices, boolean essence) {
+        List<Item> items = new ArrayList<>();
+        boolean inside = false;
+        for (String line : lore) {
+            String text = line.strip();
+            if (text.startsWith("Contents")) inside = true;
+            else if (text.isEmpty()) inside = false;
+            else if (inside && (essence || !ESSENCE.matcher(text).matches())) items.add(item(text, tier.apply(line), prices));
+        }
+        boolean key = needsKey(lore);
+        return new Chest(name, items, cost(lore) + (key ? prices.buy("DUNGEON_CHEST_KEY") : 0), key);
+    }
+
+    /** O segundo baú de uma corrida pede uma chave. */
+    public static boolean needsKey(List<String> lore) {
+        boolean cost = false;
+        for (String line : lore) {
+            String text = line.strip();
+            if (text.equals("Cost")) cost = true;
+            else if (text.isEmpty()) cost = false;
+            else if (cost && text.equals(CHEST_KEY)) return true;
+        }
+        return false;
+    }
+
+    public static boolean essence(String name) { return ESSENCE.matcher(name.strip()).matches(); }
+
+    private static Item item(String name, String tier, Prices prices) {
+        Matcher pet = PET.matcher(name);
+        Found found = pet.matches() ? new Found("PET-" + id(pet.group(1)) + "-" + tier, 1) : find(name, prices);
+        return new Item(name, prices.of(found.key) * found.count, found.key);
+    }
 
     private DungeonChest() { }
 
@@ -53,13 +109,20 @@ public final class DungeonChest {
         return sum;
     }
 
+    private record Found(String key, double count) { }
+
     /** Preço de um item pelo nome escrito, como "Wither Essence x12" ou "Enchanted Book (Rend I)". */
     public static double worth(String name, Prices prices) {
+        Found found = find(name, prices);
+        return prices.of(found.key) * found.count;
+    }
+
+    static String key(String name, Prices prices) { return find(name, prices).key; }
+
+    private static Found find(String name, Prices prices) {
         String text = name.replace("✪", "").strip();
         Matcher essence = ESSENCE.matcher(text);
-        if (essence.matches()) {
-            return prices.of("ESSENCE_" + essence.group(1).toUpperCase(Locale.ROOT)) * (essence.group(2) == null ? 1 : number(essence.group(2)));
-        }
+        if (essence.matches()) return new Found("ESSENCE_" + essence.group(1).toUpperCase(Locale.ROOT), essence.group(2) == null ? 1 : number(essence.group(2)));
         Matcher amount = AMOUNT.matcher(text);
         double count = 1;
         if (amount.matches()) {
@@ -69,11 +132,10 @@ public final class DungeonChest {
         Matcher book = BOOK.matcher(text);
         if (book.matches()) {
             String base = id(book.group(1)) + "_" + ROMAN.getOrDefault(book.group(2), 1);
-            double normal = prices.of("ENCHANTMENT_" + base);
-            return count * (normal > 0 ? normal : prices.of("ENCHANTMENT_ULTIMATE_" + base));
+            return new Found((prices.of("ENCHANTMENT_" + base) > 0 ? "ENCHANTMENT_" : "ENCHANTMENT_ULTIMATE_") + base, count);
         }
-        if (text.endsWith(" Shard")) return count * prices.of("SHARD_" + id(text.substring(0, text.length() - 6)));
-        return count * prices.of(ODD.getOrDefault(text, id(text)));
+        if (text.endsWith(" Shard")) return new Found("SHARD_" + id(text.substring(0, text.length() - 6)), count);
+        return new Found(ODD.getOrDefault(text, id(text)), count);
     }
 
     private static String id(String name) {

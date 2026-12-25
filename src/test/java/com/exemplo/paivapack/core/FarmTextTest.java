@@ -53,8 +53,7 @@ class FarmTextTest {
         assertTrue(MiningText.goblins("New buff: 10x chance to find Golden and Diamond Goblins."));
         assertFalse(MiningText.goblins("New buff: Gain +100 Mining Speed."));
         assertFalse(MiningText.goblins("Ana: New buff: 10x chance to find Golden and Diamond Goblins."));
-        assertEquals("Raffle começou", MiningText.alert("      RAFFLE STARTED!"));
-        assertNull(MiningText.alert("[VIP] Ana: RAFFLE STARTED!"));
+        assertNull(MiningText.alert("      RAFFLE STARTED!"), "quem avisa é o MineEvents");
         assertEquals("Verme chegando!", MiningText.alert("You hear the sound of something approaching..."));
     }
 

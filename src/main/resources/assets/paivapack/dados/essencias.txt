@@ -1,0 +1,164 @@
+Arachne's Belt	SPIDER	5
+Arachne's Boots	SPIDER	5
+Arachne's Chestplate	SPIDER	5
+Arachne's Cloak	SPIDER	5
+Arachne's Gloves	SPIDER	5
+Arachne's Helmet	SPIDER	5
+Arachne's Leggings	SPIDER	5
+Arachne's Necklace	SPIDER	5
+Arack	SPIDER	5
+Areita Shard	SAFARI	2
+Aurora Staff	CRIMSON	500
+Billygoat Shard	SAFARI	4
+Blade of the Volcano	CRIMSON	10
+Bloodbat Shard	SAFARI	2
+Bluebird Shard	SAFARI	2
+Caged Wisp	FOSSIL	500
+Cavernfish Shard	SAFARI	1
+Chuckwalla Shard	SAFARI	4
+Claw Fossil	FOSSIL	25
+Clubbed Fossil	FOSSIL	50
+Common Fighting Booster	FOREST	5
+Common Foraging Fortune Booster	FOREST	5
+Common Foraging Wisdom Booster	FOREST	5
+Common Hunting Wisdom Booster	FOREST	5
+Common Luck Booster	FOREST	5
+Common Sweep Booster	FOREST	5
+Doomspiral Shard	SAFARI	16
+Driftling Shard	SAFARI	2
+Duplico Shard	SAFARI	2
+End Stone Bow	DRAGON	5
+Ender Monocle	DRAGON	5
+Flaming Chestplate	CRIMSON	25
+Flaming Fist	CRIMSON	50
+Flitter Shard	SAFARI	1
+Fluffling Shard	SAFARI	4
+Footprint Fossil	FOSSIL	50
+Fossil the Fish	FOSSIL	25
+Foxtrot Shard	SAFARI	1
+Frozen Scute	FOSSIL	500
+Gazer Shard	SAFARI	2
+Gemzie Shard	SAFARI	8
+Gimmiegold Shard	SAFARI	4
+Glacial Artifact	ICE	15
+Glacial Ring	ICE	15
+Glacial Talisman	ICE	15
+Glacite Boots	ICE	2
+Glacite Chestplate	ICE	2
+Glacite Chunk	FOSSIL	25
+Glacite Helmet	ICE	2
+Glacite Leggings	ICE	2
+Handy Blood Chalice	DRAGON	15
+Helix Fossil	FOSSIL	25
+Hideonfloor Shard	SAFARI	4
+Hideonwall Shard	SAFARI	4
+Hideyho Shard	SAFARI	4
+Hollow Wand	CRIMSON	500
+Holy Dragon Boots	DRAGON	30
+Holy Dragon Chestplate	DRAGON	50
+Holy Dragon Helmet	DRAGON	35
+Holy Dragon Leggings	DRAGON	45
+Honeybug Shard	SAFARI	2
+Ice Rod	ICE	5
+Icy Sinker	ICE	20
+Krampus Helmet	ICE	25
+Kuudra Mandible	CRIMSON	500
+Litterbug Shard	SAFARI	2
+Luxurious Spool	SPIDER	1
+Macaw Shard	SAFARI	16
+Mantis Shrimp Shard	SAFARI	4
+Molten Belt	CRIMSON	500
+Molten Bracelet	CRIMSON	500
+Molten Cloak	CRIMSON	500
+Molten Necklace	CRIMSON	500
+Moogma Leggings	CRIMSON	20
+Netherrack-Looking Sunshade	CRIMSON	15
+Nozzlenose Shard	SAFARI	4
+Nutcracker Boots	ICE	15
+Nutcracker Chestplate	ICE	15
+Nutcracker Helmet	ICE	15
+Nutcracker Leggings	ICE	15
+Obsidian Chestplate	DRAGON	5
+Old Dragon Boots	DRAGON	20
+Old Dragon Chestplate	DRAGON	40
+Old Dragon Helmet	DRAGON	25
+Old Dragon Leggings	DRAGON	35
+Parakeet Shard	SAFARI	4
+Pickonimbus 2000	DIAMOND	5
+Pocket Espresso Machine	DRAGON	15
+Polaris Shard	SAFARI	2
+Prehistoric Egg	FOSSIL	25
+Protector Dragon Boots	DRAGON	20
+Protector Dragon Chestplate	DRAGON	40
+Protector Dragon Helmet	DRAGON	25
+Protector Dragon Leggings	DRAGON	35
+Pure Mithril Gem	DIAMOND	100
+Rampart Boots	CRIMSON	5
+Rampart Chestplate	CRIMSON	5
+Rampart Helmet	CRIMSON	5
+Rampart Leggings	CRIMSON	5
+Rockmite Shard	SAFARI	4
+Scarf's Grimoire	WITHER	240
+Scarf's Studies	WITHER	15
+Scarf's Thesis	WITHER	60
+Scrappy Shard	SAFARI	4
+Shattered Locket	FOSSIL	1000
+Shuddersquid Shard	SAFARI	2
+Shyworm Shard	SAFARI	1
+Signal Enhancer	FOREST	5
+Slug Boots	CRIMSON	15
+Snoozle Shard	SAFARI	4
+Snow Suit Boots	ICE	10
+Snow Suit Chestplate	ICE	10
+Snow Suit Helmet	ICE	10
+Snow Suit Leggings	ICE	10
+Solsnatcher Shard	SAFARI	2
+Spider Talisman	SPIDER	10
+Spine Fossil	FOSSIL	50
+Staff of the Volcano	CRIMSON	10
+Strong Dragon Boots	DRAGON	20
+Strong Dragon Chestplate	DRAGON	40
+Strong Dragon Helmet	DRAGON	25
+Strong Dragon Leggings	DRAGON	35
+Strongarm Shard	SAFARI	1
+Superior Dragon Boots	DRAGON	40
+Superior Dragon Chestplate	DRAGON	80
+Superior Dragon Helmet	DRAGON	50
+Superior Dragon Leggings	DRAGON	70
+Suspicious Scrap	FOSSIL	5
+Sword of Bad Health	CRIMSON	5
+Tarantula Ring	SPIDER	75
+Tarantula Talisman	SPIDER	50
+Taurus Helmet	CRIMSON	30
+Tepid Shard	SAFARI	1
+Tormentor	CRIMSON	500
+Treasure Artifact	GOLD	1080
+Treasure Ring	GOLD	120
+Treasure Talisman	GOLD	15
+Treefrog Shard	SAFARI	2
+Troodon Shard	SAFARI	4
+True Ice	ICE	50
+Tusk Fossil	FOSSIL	50
+Ugly Fossil	FOSSIL	50
+Uncommon Fighting Booster Upgrade	FOREST	5
+Uncommon Foraging Fortune Booster Upgrade	FOREST	5
+Uncommon Foraging Wisdom Booster Upgrade	FOREST	5
+Uncommon Hunting Wisdom Booster Upgrade	FOREST	5
+Uncommon Luck Booster Upgrade	FOREST	5
+Uncommon Sweep Booster Upgrade	FOREST	5
+Unstable Dragon Boots	DRAGON	20
+Unstable Dragon Chestplate	DRAGON	40
+Unstable Dragon Helmet	DRAGON	25
+Unstable Dragon Leggings	DRAGON	35
+Webbed Fossil	FOSSIL	50
+Wise Dragon Boots	DRAGON	20
+Wise Dragon Chestplate	DRAGON	40
+Wise Dragon Helmet	DRAGON	25
+Wise Dragon Leggings	DRAGON	35
+Woodchucker Shard	SAFARI	2
+Wumpa Shard	SAFARI	16
+Yeti Rod	ICE	20
+Young Dragon Boots	DRAGON	20
+Young Dragon Chestplate	DRAGON	40
+Young Dragon Helmet	DRAGON	25
+Young Dragon Leggings	DRAGON	35

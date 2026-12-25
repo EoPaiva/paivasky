@@ -4,11 +4,13 @@ import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.performance.Background;
 import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.BoardView;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Digits;
 import com.exemplo.paivapack.core.PickupLog;
+import com.exemplo.paivapack.core.Alarm;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.Reminders;
 import com.exemplo.paivapack.core.SkyTime;
@@ -34,15 +36,12 @@ import net.minecraft.world.item.ItemStack;
 
 /** O que entra e sai do inventário, o servidor que vai fechar, os lembretes e os números da luta. */
 public final class Notices {
-    private record Alarm(long at, String text) { }
-
     private static final Pattern CLOSING = Pattern.compile(".*Server closing: (\\d+):(\\d+).*");
     private static final Pattern STACKS = Pattern.compile("(?:^| )(\\d{1,2})[ᝐ⁑҉Ѫ⚶]");
     private static final int SKYBLOCK_MENU = 8;
     private static final int LISTED = 7;
     private static final long SETTLE = 3000;
     private static final PickupLog log = new PickupLog(5000);
-    private static final List<Alarm> alarms = new ArrayList<>();
     private static long arrived;
     private static int told = -1;
     private static String stacks = "";
@@ -65,12 +64,12 @@ public final class Notices {
         SkyBlock.onRead(() -> { if (c.restartAlert) closing(); });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             long now = System.currentTimeMillis();
-            if (!alarms.isEmpty() && mc.player != null) alarms.removeIf(a -> {
+            if (!c.alarms.isEmpty() && mc.player != null && c.alarms.removeIf(a -> {
                 if (now < a.at) return false;
                 Alerts.show(a.text.isEmpty() ? t("Lembrete", "Reminder") : a.text, Colors.MOON);
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, 1));
+                mc.getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, 1)));
                 return true;
-            });
+            })) c.save();
             if (++ticks % 5 != 0 || !c.pickupLog || !SkyBlock.active() || mc.player == null || mc.gui.screen() != null) return;
             if (now - arrived < SETTLE) {
                 log.rebase();
@@ -101,7 +100,8 @@ public final class Notices {
             Offer.say(t("Escreva o tempo primeiro. Exemplo: /lembrar 10m pegar minions", "Write the time first. Example: /remind 10m collect minions"), Colors.DANGER);
             return 0;
         }
-        alarms.add(new Alarm(System.currentTimeMillis() + asked.after(), asked.text()));
+        PaivaPack.config().alarms.add(new Alarm(System.currentTimeMillis() + asked.after(), asked.text()));
+        PaivaPack.config().save();
         Offer.say(t("Aviso em ", "Reminder in ") + SkyTime.clock(asked.after()), Colors.READY);
         return 1;
     }

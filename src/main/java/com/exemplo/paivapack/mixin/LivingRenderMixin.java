@@ -3,6 +3,7 @@ package com.exemplo.paivapack.mixin;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.world.SkyBlock;
+import com.exemplo.paivapack.world.StarredMobs;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,5 +21,6 @@ abstract class LivingRenderMixin {
     private void paivapack$noHurt(LivingEntity entity, LivingEntityRenderState state, float delta, CallbackInfo ci) {
         Config c = PaivaPack.config();
         if (c.noHurt && entity.deathTime == 0 && SkyBlock.active()) state.hasRedOverlay = false;
+        if (StarredMobs.reveals(entity)) state.isInvisible = state.isInvisibleToPlayer = false;
     }
 }

@@ -27,6 +27,22 @@ class DungeonChestTest {
     }
 
     @Test
+    void whatIsKeptAfterTheFees() {
+        Prices all = Prices.parse("{\"products\":{\"ESSENCE_WITHER\":{\"quick_status\":{\"sellPrice\":3000,\"buyPrice\":4000}}}}", "{\"NECRON_HANDLE\":400000000,\"SPIRIT_DECOY\":1000}");
+        assertEquals(3000, all.kept(false, false).of("ESSENCE_WITHER"));
+        assertEquals(4000, all.kept(true, false).of("ESSENCE_WITHER"));
+        assertEquals(2962.5, all.kept(false, true).of("ESSENCE_WITHER"), 0.001);
+        assertEquals(386_000_000, all.kept(false, true).of("NECRON_HANDLE"), 0.001);
+        assertEquals(990, all.kept(true, true).of("SPIRIT_DECOY"), 0.001);
+        assertEquals(4000, all.kept(false, true).buy("ESSENCE_WITHER"), "o preço de comprar não muda");
+    }
+
+    @Test
+    void eachItemKnowsItsCode() {
+        assertEquals(List.of("PET-SPIRIT-LEGENDARY", "ESSENCE_WITHER", "COISA_NOVA"), bedrock("LEGENDARY", true).sorted().stream().map(DungeonChest.Item::key).toList());
+    }
+
+    @Test
     void valueAndCost() {
         List<String> lore = List.of("Contents", "Enchanted Book (Rend I)", "Wither Essence x10", "", "Cost", "2,000,000 Coins", "", "Click to open!");
         assertEquals(80_000, DungeonChest.contents(lore, PRICES));
@@ -35,5 +51,34 @@ class DungeonChestTest {
         assertTrue(DungeonChest.is("Bedrock"));
         assertTrue(DungeonChest.is("Wood Chest"));
         assertFalse(DungeonChest.is("Large Chest"));
+    }
+
+    private static final Prices MORE = Prices.parse("""
+            {"products":{"ESSENCE_WITHER":{"quick_status":{"sellPrice":3000}},"DUNGEON_CHEST_KEY":{"quick_status":{"sellPrice":300000}}}}""",
+            "{\"PET-SPIRIT-LEGENDARY\":9000000,\"PET-SPIRIT-EPIC\":1000000}");
+    private static final List<String> BEDROCK = List.of("Contents", "Wither Essence x10", "[Lvl 1] Spirit", "Coisa Nova", "", "Cost", "2,000,000 Coins", "Dungeon Chest Key", "", "Click to open!");
+
+    private static DungeonChest.Chest bedrock(String tier, boolean essence) { return DungeonChest.read("Bedrock Chest", BEDROCK, l -> tier, MORE, essence); }
+
+    @Test
+    void aWholeChestIsAddedUpItemByItem() {
+        DungeonChest.Chest c = bedrock("LEGENDARY", true);
+        assertEquals(List.of("[Lvl 1] Spirit", "Wither Essence x10", "Coisa Nova"), c.sorted().stream().map(DungeonChest.Item::name).toList());
+        assertTrue(c.key());
+        assertEquals(2_300_000, c.cost(), "as moedas e a chave");
+        assertEquals(9_030_000 - 2_300_000, c.profit());
+    }
+
+    @Test
+    void thePetIsPricedByItsRarityAndEssenceCanBeLeftOut() {
+        assertEquals(1_030_000, bedrock("EPIC", true).value());
+        assertEquals(9_000_000, bedrock("LEGENDARY", false).value());
+        assertEquals(2, bedrock("LEGENDARY", false).items().size());
+    }
+
+    @Test
+    void theKeyOnlyCountsWhenItIsPartOfTheCost() {
+        assertFalse(DungeonChest.needsKey(List.of("Contents", "Dungeon Chest Key", "", "Cost", "FREE")));
+        assertTrue(DungeonChest.needsKey(BEDROCK));
     }
 }

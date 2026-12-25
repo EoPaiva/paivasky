@@ -2,19 +2,24 @@ package com.exemplo.paivapack.ui;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Catalog;
 import com.exemplo.paivapack.core.Cofl;
 import com.exemplo.paivapack.core.Cofl.Point;
 import com.exemplo.paivapack.core.Cofl.Span;
 import com.exemplo.paivapack.core.Ease;
 import com.exemplo.paivapack.core.ItemNames;
+import com.exemplo.paivapack.core.PriceWatch;
 import com.exemplo.paivapack.core.Prices;
+import com.exemplo.paivapack.core.RawCost;
 import com.exemplo.paivapack.core.Rarity;
 import com.exemplo.paivapack.inventory.CoflPrices;
 import com.exemplo.paivapack.inventory.CoflPrices.Answer;
 import com.exemplo.paivapack.inventory.CoflPrices.State;
+import com.exemplo.paivapack.inventory.Crafting;
 import com.exemplo.paivapack.inventory.ItemDrawer;
 import com.exemplo.paivapack.inventory.Market;
+import com.exemplo.paivapack.inventory.PriceAlerts;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
@@ -194,6 +199,7 @@ public final class ItemScreen extends InkScreen {
 
     @Override
     protected void typed(String text) {
+        if (key != null) return; // é o campo do aviso de preço
         query = text;
         found = null;
         enter();
@@ -247,6 +253,35 @@ public final class ItemScreen extends InkScreen {
         float wx = margin + small.width(credit) + 28 * s;
         boolean on = spot("wiki", wx - 4 * s, y - 18 * s, small.width(wiki) + 8 * s, 26 * s, () -> link("https://wiki.hypixel.net/" + key));
         ink.text(small, wiki, wx, y, Colors.argb(1, on ? Colors.WHITE : 0x7C7C7C));
+        float end = w - margin;
+        boolean plans = PaivaPack.config().craftGoals && Crafting.crafted(key);
+        String plan = t("Montar", "Plan it");
+        float width = pillWidth(plan);
+        if (PaivaPack.config().priceAlerts) watch(plans ? end - width - 28 * s : end, y);
+        if (!plans) return;
+        pill("plan", plan, w - margin - width, y - 20 * s, width, 30 * s, true, () -> {
+            Crafting.start(key);
+            minecraft.gui.setScreen(parent instanceof CraftScreen ? parent : new CraftScreen(this));
+        });
+    }
+
+    /** O campo do aviso de preço, ou o aviso já marcado, encostado à esquerda de {@code right}. */
+    private void watch(float right, float y) {
+        PriceWatch set = PriceAlerts.of(key);
+        if (set != null) {
+            String text = t("Aviso em ", "Alert at ") + Prices.format(set.price);
+            String off = t("Tirar", "Remove");
+            float width = pillWidth(off);
+            pill("unwatch", off, right - width, y - 20 * s, width, 30 * s, false, () -> PriceAlerts.remove(key));
+            Type small = Style.LABEL.at(s);
+            ink.text(small, text, right - width - 14 * s - small.width(text), y, Colors.argb(1, Colors.READY));
+            return;
+        }
+        float width = 190 * s;
+        field("watch", "", t("Avisar no preço: 450m", "Alert at price: 450m"), right - width, y - 23 * s, width, 14, written -> {
+            Catalog.Entry e = ItemDrawer.catalog().get(key);
+            if (!written.isBlank()) PriceAlerts.add(key, e.name(), written);
+        });
     }
 
     private void facts(float x, float y, float width, float bottom, Prices prices, boolean bazaar, boolean tall) {
@@ -286,6 +321,8 @@ public final class ItemScreen extends InkScreen {
                 y = row(t("Vendas por dia", "Sales per day"), few(sum.perDay()), Colors.WHITE, x, y, width);
             }
         }
+        double usual = prices == null ? 0 : prices.average(key);
+        if (usual > 0) y = row(t("Média 3 dias", "3-day average"), Prices.format(usual), Colors.WHITE, x, y, width);
         if (npc > 0) y = row("NPC", Prices.format(npc), Colors.WHITE, x, y, width);
         if (e != null && e.motes() > 0) y = row("Motes", Prices.format(e.motes()), Rarity.soft("MYTHIC"), x, y, width);
         if (e != null) recipe(x, y + 20 * s, width, bottom, prices);
@@ -317,15 +354,11 @@ public final class ItemScreen extends InkScreen {
             }
         }
         if (prices == null) return;
-        double cost = 0;
-        int missing = 0;
-        for (var part : r.total().entrySet()) {
-            double each = prices.buy(part.getKey());
-            if (each <= 0) missing++;
-            cost += each * part.getValue();
-        }
-        if (cost <= 0) return;
-        double now = prices.of(key);
+        RawCost.Cost craft = Market.costs().of(key); // a mesma conta da descrição do item
+        if (craft == null) return;
+        double cost = craft.coins();
+        int missing = craft.unknown();
+        double now = prices.buy(key);
         float tx = beside ? x + 3 * (cell + gap) + 14 * s : x;
         if (!beside) y += 3 * (cell + gap) - 4 * s;
         ink.text(Style.LABEL.at(s), t("Fabricar custa", "Crafting costs"), tx, y + 16 * s, Colors.argb(1, Colors.DIM));

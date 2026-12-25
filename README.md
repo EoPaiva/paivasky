@@ -32,14 +32,18 @@ is how it works:
 
 ## What the mod does not do
 
-It does not play, aim, or click for you. It does not change or delay what your game sends to the server, and each key press or click sends a single
-action. There are two things to know:
+It does not play or aim for you. It does not change or delay what your game sends to the server. Each key press or click sends a single action, except
+where noted here:
 
 - "Protect items" ignores your own drop key or sell click on an item you chose to protect.
-- "Share by itself" writes an expensive drop in party chat without a press. It is off by default and is the only automatic message.
+- "Share by itself" writes an expensive drop in party chat without a press. It is off by default.
+- "Run requests by itself" sends party commands such as `/p warp` when a party member types `!warp`, without a press from you. It is on by default,
+  is limited to eight requests every 30 seconds, and leader commands run only when you are known to be the leader.
+- "Shift and drag" sends one shift-click for each item you sweep over while holding Shift and the button. It is on by default and works only in chests,
+  storage, and your own inventory.
 
 Hypixel does not approve any mod, and all use is at your own risk. Some features touch items that Hypixel's rules name as not allowed, such as
-markers that stay visible behind walls. They are listed in [LEIA-ME.md](LEIA-ME.md#regras-do-hypixel-leia-antes-de-usar), and each one can be
+markers that stay visible behind walls. "Mobs through walls" and "Bats through walls" most clearly break those rules and are off by default. They are listed in [LEIA-ME.md](LEIA-ME.md#regras-do-hypixel-leia-antes-de-usar), and each one can be
 turned off in the menu.
 
 ## Build
@@ -54,5 +58,6 @@ The mod is written to `build/libs`. In the game, open the menu with `/ps`.
 
 ## License and credits
 
-GPL-3.0, see [LICENSE](LICENSE). PaivaSky builds on the work of other open source projects, including SecretRoutes, Skyblocker, SkyHanni, and
+Copyright (C) 2026 uPaiva and the authors of the projects it builds on. GPL-3.0, with no warranty; see [LICENSE](LICENSE) and the notices in
+[AVISOS.md](AVISOS.md). PaivaSky builds on the work of other open source projects, including SecretRoutes, Skyblocker, SkyHanni, and
 NotEnoughUpdates. The full list, with licenses, is in [LEIA-ME.md](LEIA-ME.md#licença-e-créditos).

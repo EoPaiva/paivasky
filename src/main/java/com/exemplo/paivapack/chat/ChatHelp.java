@@ -39,6 +39,8 @@ public final class ChatHelp {
         creatures = SeaCreatures.load();
         Offer.register();
         PartyChat.register();
+        Manners.register();
+        ChatView.register();
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) ->
                 overlay || !SkyBlock.active() || !hidden(Texts.plain(message)));
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
@@ -47,7 +49,7 @@ public final class ChatHelp {
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
             if (!(screen instanceof ChatScreen)) return;
             ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
-                if (!PaivaPack.config().chatCopy || event.button() != 0 || !Minecraft.getInstance().hasControlDown()) return true;
+                if (ChatView.on() || !PaivaPack.config().chatCopy || event.button() != 0 || !Minecraft.getInstance().hasControlDown()) return true;
                 String text = ((ChatLines) mc.gui.hud.getChat()).paivapack$at(event.x(), event.y());
                 if (text == null) return true;
                 mc.keyboardHandler.setClipboard(text);
@@ -100,7 +102,7 @@ public final class ChatHelp {
     }
 
     static Component stamp(Component message) {
-        if (!PaivaPack.config().timestamps || Texts.plain(message).isBlank()) return message;
+        if (!PaivaPack.config().timestamps || ChatView.on() || Texts.plain(message).isBlank()) return message;
         return Component.empty().append(Component.literal(LocalTime.now().format(CLOCK) + "  ").withColor(0x8A8A8A)).append(message);
     }
 }

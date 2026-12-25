@@ -1,5 +1,7 @@
 package com.exemplo.paivapack.core;
 
+import static com.exemplo.paivapack.core.Words.t;
+
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import java.util.ArrayList;
@@ -11,6 +13,18 @@ import java.util.Map;
 public final class Water {
     public enum Lever {
         COAL(20, 61, 10), GOLD(20, 61, 15), QUARTZ(20, 61, 20), DIAMOND(10, 61, 20), EMERALD(10, 61, 15), TERRACOTTA(10, 61, 10), WATER(15, 60, 5);
+
+        public String label() {
+            return switch (this) {
+                case COAL -> t("Carvão", "Coal");
+                case GOLD -> t("Ouro", "Gold");
+                case QUARTZ -> t("Quartzo", "Quartz");
+                case DIAMOND -> t("Diamante", "Diamond");
+                case EMERALD -> t("Esmeralda", "Emerald");
+                case TERRACOTTA -> t("Terracota", "Terracotta");
+                case WATER -> t("Água", "Water");
+            };
+        }
 
         /** Onde ela fica dentro da sala. */
         public final int x;
@@ -45,11 +59,38 @@ public final class Water {
         return water;
     }
 
+    /**
+     * As três portas que a próxima água deve trocar. Cada água abre as fechadas e fecha as abertas, sempre três; quando não sobraram exatamente
+     * três, são precisas duas ou três águas.
+     *
+     * @param closed as portas fechadas, como "13"
+     * @return nulo se já estão todas abertas
+     */
+    public static String doors(String closed) {
+        int from = 0;
+        for (char c : closed.toCharArray()) from |= 1 << c - '0';
+        if (from == 0) return null;
+        List<Integer> threes = java.util.stream.IntStream.range(0, 32).filter(m -> Integer.bitCount(m) == 3).boxed().toList();
+        int best = 0;
+        int flows = 9;
+        for (int one : threes) {
+            int left = Integer.bitCount(from ^ one);
+            int more = left == 0 ? 0 : left == 3 ? 1 : left % 2 == 0 ? 2 : 3;
+            if (more < flows) {
+                best = one;
+                flows = more;
+            }
+        }
+        StringBuilder three = new StringBuilder();
+        for (int i = 0; i < 5; i++) if ((best >> i & 1) == 1) three.append(i);
+        return three.toString();
+    }
+
     /** Uma alavanca fora do lugar precisa de um puxão a mais antes da água, ou de um a menos. */
     private void flip(Lever lever) {
-        List<Double> t = times.get(lever);
-        if (!t.isEmpty() && t.getFirst() == 0) t.removeFirst();
-        else t.addFirst(0.0);
+        List<Double> at = times.get(lever);
+        if (!at.isEmpty() && at.getFirst() == 0) at.removeFirst();
+        else at.addFirst(0.0);
     }
 
     public void pulled(Lever lever, long now) {

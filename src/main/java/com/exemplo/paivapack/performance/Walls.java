@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.performance;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.Edition;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -46,7 +47,7 @@ final class Walls {
         enter(mc.level);
         if (e == mc.getCameraEntity() || e.isVehicle() || e.distanceToSqr(x, y, z) < NEAR * NEAR) return false;
         // A câmera pode estar dentro da parede, e dali se vê tudo
-        if (PaivaPack.config().freeCamera && mc.gameRenderer.mainCamera().isDetached()) return false;
+        if (Edition.FULL && PaivaPack.config().freeCamera && mc.gameRenderer.mainCamera().isDetached()) return false;
         // Nomes e contornos do próprio jogo aparecem através das paredes
         if (e.isCustomNameVisible() || mc.shouldEntityAppearGlowing(e)) return false;
         int known = until.get(e.getId());

@@ -22,6 +22,19 @@ def step(s):
     return r
 
 
+def kind(s):
+    """A lista chama de alavanca tudo o que abre alguma coisa."""
+    name = s["secretName"]
+    if s["category"].lower() != "lever": return s["category"].lower()
+    return "place" if "Place Skull" in name else "skull" if "Skull" in name else "plate" if "Plate" in name else "lever"
+
+
+def group(name):
+    """"4/5 - Lever" abre os secrets 4 e 5: um bit para cada número."""
+    m = re.match(r"([\d/]+)\s*-", name)
+    return sum({1 << int(n) for n in m[1].split("/") if n}) if m else 0
+
+
 routes = {}
 for name in ("fowroutes", "routes"):  # a segunda só preenche as salas que faltam na primeira
     found = {}
@@ -34,7 +47,7 @@ for name in ("fowroutes", "routes"):  # a segunda só preenche as salas que falt
 secrets = {}
 for room, all_ in load(assets / "secretlocations.json").items():
     if isinstance(all_, list):
-        secrets[room.lower()] = [[s["category"].lower(), s["x"], s["y"], s["z"]] for s in all_ if s["category"].lower() in
+        secrets[room.lower()] = [[kind(s), s["x"], s["y"], s["z"], group(s["secretName"])] for s in all_ if s["category"].lower() in
                                  ("chest", "item", "bat", "wither", "lever", "superboom")]
 rooms = [{"name": r["name"], "cores": r["cores"], "secrets": r.get("secrets", 0)} for r in load(assets / "rooms.json")]
 data = {"credits": "Rotas e salas: SecretRoutes (GPL-3.0) - yourboykyle, wyannnnn, Itplays, FlameOfWar; secrets: Quantizr (GPL-3.0)",
@@ -49,7 +62,7 @@ creatures = [[json.loads(a), json.loads(b), c] for a, b, c in
 # Conferência: as rotas e a lista de secrets vêm de autores diferentes; os baús têm de cair no mesmo bloco
 same = total = 0
 for room, variants in routes.items():
-    chests = {tuple(s[1:]) for s in secrets.get(room, []) if s[0] in ("chest", "wither")}
+    chests = {tuple(s[1:4]) for s in secrets.get(room, []) if s[0] in ("chest", "wither")}
     for s in (s for v in variants for s in v if s["type"] == "interact"):
         total += 1
         same += tuple(s["at"]) in chests

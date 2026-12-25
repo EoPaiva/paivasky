@@ -4,42 +4,83 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.chat.ChatHelp;
 import com.exemplo.paivapack.chat.ChatKey;
+import com.exemplo.paivapack.chat.ChatPeek;
 import com.exemplo.paivapack.core.Aliases;
+import com.exemplo.paivapack.chat.Offer;
+import com.exemplo.paivapack.core.Edition;
+import com.exemplo.paivapack.paint.Colors;
+import com.exemplo.paivapack.core.Carry;
+import com.exemplo.paivapack.core.CarryBook;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.FancyName;
 import com.exemplo.paivapack.hud.Hud;
 import com.exemplo.paivapack.hud.HudEditor;
+import com.exemplo.paivapack.hud.HandScreen;
+import com.exemplo.paivapack.hud.MarksScreen;
+import com.exemplo.paivapack.hud.SoundScreen;
 import com.exemplo.paivapack.inventory.ChestValue;
 import com.exemplo.paivapack.inventory.Gear;
 import com.exemplo.paivapack.inventory.InventoryExtras;
 import com.exemplo.paivapack.inventory.ItemCooldowns;
 import com.exemplo.paivapack.inventory.ItemSearch;
 import com.exemplo.paivapack.inventory.ItemDrawer;
+import com.exemplo.paivapack.inventory.Crafting;
 import com.exemplo.paivapack.inventory.ItemList;
+import com.exemplo.paivapack.inventory.Stash;
 import com.exemplo.paivapack.inventory.MinionMemory;
 import com.exemplo.paivapack.inventory.LeapMenu;
+import com.exemplo.paivapack.inventory.PetWheel;
+import com.exemplo.paivapack.inventory.BazaarKeys;
+import com.exemplo.paivapack.inventory.Flipper;
 import com.exemplo.paivapack.inventory.MenuKeys;
 import com.exemplo.paivapack.inventory.ProfitPanel;
+import com.exemplo.paivapack.inventory.SecretChest;
+import com.exemplo.paivapack.inventory.ReforgeGuard;
 import com.exemplo.paivapack.inventory.ItemHover;
 import com.exemplo.paivapack.inventory.ItemKey;
+import com.exemplo.paivapack.inventory.LobbyFill;
 import com.exemplo.paivapack.inventory.MenuHelp;
 import com.exemplo.paivapack.inventory.MenuNotes;
+import com.exemplo.paivapack.inventory.PriceAlerts;
 import com.exemplo.paivapack.inventory.Mousemat;
 import com.exemplo.paivapack.inventory.MuseumMemory;
 import com.exemplo.paivapack.inventory.OtherChests;
 import com.exemplo.paivapack.inventory.Protect;
+import com.exemplo.paivapack.inventory.ShiftSweep;
 import com.exemplo.paivapack.inventory.SlotBinds;
 import com.exemplo.paivapack.inventory.SlotMarks;
 import com.exemplo.paivapack.inventory.StoragePreview;
+import com.exemplo.paivapack.inventory.ItemNames;
 import com.exemplo.paivapack.inventory.Tooltips;
 import com.exemplo.paivapack.inventory.Wardrobe;
 import com.exemplo.paivapack.ui.ItemScreen;
+import com.exemplo.paivapack.performance.FreezeWatch;
 import com.exemplo.paivapack.performance.Performance;
+import com.exemplo.paivapack.performance.Startup;
 import com.exemplo.paivapack.ui.MenuScreen;
+import com.exemplo.paivapack.ui.DebugScreen;
+import com.exemplo.paivapack.ui.MineEventScreen;
+import com.exemplo.paivapack.ui.FlipScreen;
 import com.exemplo.paivapack.ui.MineScreen;
+import com.exemplo.paivapack.ui.RenameScreen;
+import com.exemplo.paivapack.ui.RoomScreen;
+import com.exemplo.paivapack.ui.RunScreen;
 import com.exemplo.paivapack.ui.StorageScreen;
+import com.exemplo.paivapack.ui.TrainScreen;
+import com.exemplo.paivapack.ui.CarryScreen;
+import com.exemplo.paivapack.ui.ChestScreen;
+import com.exemplo.paivapack.ui.ClockScreen;
+import com.exemplo.paivapack.ui.CraftScreen;
+import com.exemplo.paivapack.ui.DeathScreen;
+import com.exemplo.paivapack.ui.DropScreen;
+import com.exemplo.paivapack.ui.LedgerScreen;
+import com.exemplo.paivapack.ui.MayorScreen;
+import com.exemplo.paivapack.ui.CommandScreen;
+import com.exemplo.paivapack.ui.TravelScreen;
 import com.exemplo.paivapack.ui.WheelScreen;
 import com.exemplo.paivapack.player.PartyArrivals;
 import com.exemplo.paivapack.ui.PlayerScreen;
+import com.exemplo.paivapack.ui.TodayScreen;
 import com.exemplo.paivapack.world.Activity;
 import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.world.ClassKeys;
@@ -54,6 +95,12 @@ import com.exemplo.paivapack.world.Entities;
 import com.exemplo.paivapack.world.Fishing;
 import com.exemplo.paivapack.world.Mining;
 import com.exemplo.paivapack.world.Puzzles;
+import com.exemplo.paivapack.world.RoomGhost;
+import com.exemplo.paivapack.world.RunReplays;
+import com.exemplo.paivapack.world.RoomScan;
+import com.exemplo.paivapack.world.RouteRecorder;
+import com.exemplo.paivapack.world.RunCoach;
+import com.exemplo.paivapack.world.Teammates;
 import com.exemplo.paivapack.world.SkyBlock;
 import com.exemplo.paivapack.world.BlockOverlay;
 import com.exemplo.paivapack.world.SkyChanger;
@@ -62,6 +109,13 @@ import com.exemplo.paivapack.world.StarredMobs;
 import com.exemplo.paivapack.world.Status;
 import com.exemplo.paivapack.world.Waypoints;
 import com.exemplo.paivapack.world.WorldDrawing;
+import com.exemplo.paivapack.world.Carries;
+import com.exemplo.paivapack.world.Clocks;
+import com.exemplo.paivapack.world.Drops;
+import com.exemplo.paivapack.world.FullBag;
+import com.exemplo.paivapack.world.Mayor;
+import com.exemplo.paivapack.world.Purse;
+import com.exemplo.paivapack.world.Traveler;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -92,7 +146,8 @@ public class PaivaPack implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Path folder = FabricLoader.getInstance().getConfigDir();
-        config = Config.load(folder.resolve("paivapack/opcoes.json"), folder.resolve("compactchat.txt"));
+        config = Startup.config();
+        Startup.register();
         Notes.register(folder.resolve("paivapack/anotacoes"));
         Texts.register();
         Profile.register();
@@ -102,21 +157,32 @@ public class PaivaPack implements ClientModInitializer {
         OtherChests.register(folder.resolve("paivapack/baus"));
         ChestValue.register();
         Performance.register();
+        FreezeWatch.register();
         ItemList.register();
+        Stash.register();
+        Crafting.register();
+        PriceAlerts.register();
         ProfitPanel.register();
+        SecretChest.register();
+        ReforgeGuard.register();
         MenuKeys.register();
+        BazaarKeys.register();
         MinionMemory.register(folder.resolve("paivapack/minions"));
         SlotMarks.register();
         Protect.register();
         MenuHelp.register();
+        LobbyFill.register();
         MenuNotes.register();
         ItemDrawer.register(folder.resolve("paivapack"));
         Tooltips.register();
+        ItemNames.register();
+        ShiftSweep.register();
         Mousemat.register();
         MuseumMemory.register(folder.resolve("paivapack/museu"));
         StoragePreview.register(folder.resolve("paivapack/mochilas"));
         Wardrobe.register();
         LeapMenu.register();
+        PetWheel.register();
         ItemCooldowns.register();
         SkyBlock.register();
         Entities.register();
@@ -127,15 +193,34 @@ public class PaivaPack implements ClientModInitializer {
         SlotBinds.register(category);
         ClassKeys.register(category);
         ChatKey.register(category);
+        com.exemplo.paivapack.chat.NpcTalk.register();
+        ChatPeek.register(category);
+        com.exemplo.paivapack.world.MouseLock.register(category);
+        Flipper.register(category, () -> next = FlipScreen::new);
+        com.exemplo.paivapack.inventory.Upgrader.register(() -> next = com.exemplo.paivapack.ui.UpgradeScreen::new);
+        com.exemplo.paivapack.ui.OptionCopy.register(folder.resolve("paivapack/opcoes-antes.txt"));
         KeyMapping wheel = Keys.add("roda", InputConstants.KEY_V, category);
         Waypoints.register();
         Activity.register();
+        Traveler.register();
+        Clocks.register();
+        Carries.register();
+        Purse.register();
+        Drops.register(folder.resolve("paivapack/anotacoes"));
+        Mayor.register();
+        FullBag.register();
         Status.register();
         Combat.register();
         SlayerBoss.register();
         DungeonRooms.register();
         DungeonRoute.register(category);
         Dungeon.register();
+        RunCoach.register(folder.resolve("paivapack/anotacoes"));
+        RoomGhost.register(folder.resolve("paivapack/passagens"));
+        RunReplays.register(folder.resolve("paivapack/replays"));
+        RouteRecorder.register(folder.resolve("paivapack/rotas.json"));
+        RoomScan.register(folder.resolve("paivapack/salas"));
+        Teammates.register(folder.resolve("paivapack/pessoas.json"), screen -> next = () -> screen);
         DungeonBoss.register();
         DungeonMap.register();
         Puzzles.register();
@@ -152,8 +237,14 @@ public class PaivaPack implements ClientModInitializer {
                 config.aliasesOn && KeyCommands.onHypixel() ? Aliases.expand(config.aliases, command) : command);
 
         KeyMapping key = Keys.add("menu", InputConstants.UNKNOWN.getValue(), category);
+        KeyMapping trip = Keys.add("viagem", InputConstants.UNKNOWN.getValue(), category);
+        KeyMapping list = Keys.add("comandos", InputConstants.UNKNOWN.getValue(), category);
+        KeyMapping mines = Keys.add("minas", InputConstants.UNKNOWN.getValue(), category);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (key.consumeClick()) next = MenuScreen::new;
+            while (mines.consumeClick()) if (config.mineEvents && KeyCommands.onHypixel()) next = MineEventScreen::new;
+            while (list.consumeClick()) if (config.commandMenu && KeyCommands.onHypixel()) next = CommandScreen::new;
+            while (trip.consumeClick()) if (config.travelMenu && KeyCommands.onHypixel()) next = TravelScreen::new;
             while (wheel.consumeClick()) if (config.wheel && KeyCommands.onHypixel()) next = () -> new WheelScreen(wheel);
             if (next != null && mc.player != null) mc.gui.setScreen(next.get());
             next = null;
@@ -182,14 +273,168 @@ public class PaivaPack implements ClientModInitializer {
                     return 1;
                 }));
             }
+            for (String name : new String[] {"salas", "rooms"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.roomStudy).executes(c -> {
+                    next = () -> new RoomScreen(null, DungeonRoute.room()); // na dungeon, abre a sala atual
+                    return 1;
+                }).then(ClientCommands.argument("sala", StringArgumentType.greedyString()).executes(c -> {
+                    String room = StringArgumentType.getString(c, "sala");
+                    next = () -> new RoomScreen(null, room);
+                    return 1;
+                })));
+            }
+            for (String name : new String[] {"corrida", "run"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.runReport).executes(c -> {
+                    next = () -> new RunScreen(RunScreen.Page.RUN);
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"runs", "drt"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.runReport).executes(c -> {
+                    next = () -> new RunScreen(RunScreen.Page.HISTORY);
+                    return 1;
+                }));
+            }
+            dispatcher.register(ClientCommands.literal("replay").requires(c -> config.runReplay).executes(c -> {
+                next = RunScreen::replay;
+                return 1;
+            }));
+            for (String name : new String[] {"montar", "craftplan"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.craftGoals).executes(c -> {
+                    next = () -> new CraftScreen(null);
+                    return 1;
+                }));
+            }
+            dispatcher.register(ClientCommands.literal("carry").requires(c -> config.carryCount).executes(c -> {
+                next = CarryScreen::new;
+                return 1;
+            }).then(ClientCommands.argument("quem", StringArgumentType.greedyString()).executes(c -> {
+                Carry fresh = CarryBook.read(StringArgumentType.getString(c, "quem"));
+                if (fresh == null) {
+                    Offer.say(t("Escreva o nome, quantas e o preço. Exemplo: /carry Bia 5 1.2m", "Write the name, how many and the price. Example: /carry Bia 5 1.2m"), Colors.DANGER);
+                    return 0;
+                }
+                Carry now = CarryBook.add(config.carries, fresh);
+                config.save();
+                Offer.say("Carry: " + now.name + " " + now.done + "/" + now.asked, Colors.READY);
+                return 1;
+            })));
+            for (String name : new String[] {"extrato", "ledger"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.coinLedger).executes(c -> {
+                    next = LedgerScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"baus", "chests"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.dungeonChests).executes(c -> {
+                    next = ChestScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"morte", "deathrecap"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.deathRecap).executes(c -> {
+                    next = DeathScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"drops", "drophistory"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.dropLog).executes(c -> {
+                    next = DropScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"prefeito", "mayor"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.mayorNews).executes(c -> {
+                    next = MayorScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"hoje", "today"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.dailyList).executes(c -> {
+                    next = TodayScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"tempos", "clocks"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.clocks).executes(c -> {
+                    next = ClockScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"minas", "mines"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.mineEvents).executes(c -> {
+                    next = MineEventScreen::new;
+                    return 1;
+                }));
+            }
+            dispatcher.register(ClientCommands.literal("f3").requires(c -> config.f3).executes(c -> {
+                next = DebugScreen::new;
+                return 1;
+            }));
+            for (String name : new String[] {"comandos", "cmds"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.commandMenu).executes(c -> {
+                    next = CommandScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"viagem", "travel"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.travelMenu).executes(c -> {
+                    next = TravelScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"treino", "training"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.terminalTraining).executes(c -> {
+                    next = () -> new TrainScreen(null);
+                    return 1;
+                }));
+            }
             for (String name : new String[] {"guardado", "stored"}) {
                 dispatcher.register(ClientCommands.literal(name).requires(c -> config.storagePreview).executes(c -> {
                     next = StorageScreen::new;
                     return 1;
                 }));
             }
+            for (String name : new String[] {"renomear", "renameitem"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.renameItems).executes(c -> {
+                    next = () -> new RenameScreen(c.getSource().getPlayer().getMainHandItem());
+                    return 1;
+                }).then(ClientCommands.argument("nome", StringArgumentType.greedyString())
+                        .executes(c -> renameItem(c.getSource(), StringArgumentType.getString(c, "nome")))));
+            }
             dispatcher.register(ClientCommands.literal("paineis").executes(c -> {
                 next = () -> new HudEditor(null);
+                return 1;
+            }));
+            if (Edition.FULL) dispatcher.register(ClientCommands.literal("esp").executes(c -> {
+                boolean on = config.seeThrough();
+                config.save();
+                Hud.touch();
+                c.getSource().sendFeedback(Component.literal(on
+                        ? t("ESP da dungeon ligado: mobs, morcegos, time, portas e mapa inteiro. É contra as regras do Hypixel e pode dar ban.", "Dungeon ESP on: mobs, bats, team, doors and whole map. It is against Hypixel rules and can get you banned.")
+                        : t("ESP da dungeon desligado.", "Dungeon ESP off.")).withColor(on ? Colors.DANGER : Colors.READY));
+                return 1;
+            }));
+            for (String name : new String[] {"sons", "sounds"}) {
+                dispatcher.register(ClientCommands.literal(name).executes(c -> {
+                    next = SoundScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"mao", "hand"}) {
+                dispatcher.register(ClientCommands.literal(name).executes(c -> {
+                    next = () -> new HandScreen(null);
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"marcas", "marks"}) {
+                dispatcher.register(ClientCommands.literal(name).executes(c -> {
+                    next = () -> new MarksScreen(null);
+                    return 1;
+                }));
+            }
+            dispatcher.register(ClientCommands.literal("mapa").executes(c -> {
+                next = () -> new HudEditor(null, "mapa");
                 return 1;
             }));
             for (String name : new String[] {"mochila", "backpackname"}) {
@@ -216,6 +461,19 @@ public class PaivaPack implements ClientModInitializer {
 
     private static int view(String player) {
         next = () -> new PlayerScreen(player);
+        return 1;
+    }
+
+    /** O nome vale para o item da mão; aceita &6, &l e &#FFAA00. */
+    private static int renameItem(FabricClientCommandSource to, String name) {
+        ItemStack item = to.getPlayer().getMainHandItem();
+        if (ItemNames.id(item).isEmpty()) {
+            to.sendError(Component.literal(t("Segure um item que possa ter nome próprio. Materiais e pilhas não guardam.", "Hold an item that can have its own name. Materials and stacks cannot keep one.")));
+            return 0;
+        }
+        ItemNames.set(item, FancyName.typed(name.strip()));
+        config.save();
+        to.sendFeedback(Component.literal(t("Nome novo, só para você: ", "New name, only for you: ")).append(ItemNames.draw(ItemNames.now(item))));
         return 1;
     }
 

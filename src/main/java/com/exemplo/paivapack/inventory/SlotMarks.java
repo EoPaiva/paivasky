@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.core.Terminal.Cell;
 import com.exemplo.paivapack.paint.Colors;
@@ -99,10 +100,10 @@ public final class SlotMarks {
         if (on != screen || marks.isEmpty()) return;
         List<Slot> slots = on.getMenu().slots;
         int gui = Minecraft.getInstance().getWindow().getGuiScale();
-        float u = Ink.scale();
+        float u = Ink.scale(Size.SLOTS);
         Type type = Style.VALUE.at(u);
         Type small = Style.LABEL.at(u);
-        ink.start();
+        ink.start(Size.SLOTS);
         for (Mark m : marks) {
             if (m.slot >= slots.size()) continue;
             Slot slot = slots.get(m.slot);

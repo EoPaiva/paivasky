@@ -6,6 +6,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 public final class ServerClock {
     private static long now;
     private static boolean pinged;
+    private static int last;
+    private static int same;
 
     private ServerClock() { }
 
@@ -14,7 +16,11 @@ public final class ServerClock {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> { if (!pinged && mc.level != null) now++; });
     }
 
-    public static void ping() {
+    /** @param id o mesmo número duas vezes seguidas é a mesma batida; muitas vezes, é um servidor que não numera */
+    public static void ping(int id) {
+        same = pinged && id == last ? same + 1 : 0;
+        if (same > 0 && same < 4) return;
+        last = id;
         pinged = true;
         now++;
     }

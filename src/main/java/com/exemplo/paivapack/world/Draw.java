@@ -1,38 +1,189 @@
 package com.exemplo.paivapack.world;
 
+import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.Beads;
+import com.exemplo.paivapack.core.BoxShape;
+import com.exemplo.paivapack.core.Edition;
+import com.exemplo.paivapack.core.MarkStyle;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
+import com.exemplo.paivapack.core.MarkStyle.Shape;
 import com.exemplo.paivapack.hud.Labels;
 import com.exemplo.paivapack.paint.Colors;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gizmos.GizmoProperties;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Desenha no mundo com o próprio Minecraft. Só pode ser chamado de dentro de {@link WorldDrawing}. */
+/**
+ * Desenha no mundo com o próprio Minecraft, no visual que o jogador escolheu para cada tipo de marca.
+ * Só pode ser chamado de dentro de {@link WorldDrawing}.
+ */
 final class Draw {
+    /** A grossura das linhas de uma caixa, com o ajuste em 100%. */
+    private static final float THICK = 3;
+    /** Quanto de cada linha os cantos ocupam, e o menor tamanho deles, em blocos. */
+    private static final double CORNER = 0.27;
+    /** Mais longe que isto, contado em tamanhos da caixa, os cantos viram pontos soltos: aparece a linha inteira. */
+    private static final double FAR = 26;
+    /** A cada quantos blocos vem uma luz do caminho, quantos ela anda por segundo e o máximo de luzes. */
+    private static final double GAP = 3;
+    private static final double SPEED = 5;
+    private static final int LIGHTS = 10;
+    private static Vec3 camera = Vec3.ZERO;
+
     private Draw() { }
 
-    /** Marca de um lugar fixo do mapa: aparece mesmo atrás de blocos. Nunca usar para mobs ou jogadores. */
-    static void place(BlockPos pos, int color, String text) {
-        Gizmos.cuboid(new AABB(pos).inflate(0.005), GizmoStyle.strokeAndFill(Colors.argb(1, color), 2.5F, Colors.argb(0.18F, color)))
-                .setAlwaysOnTop();
-        if (text != null) Labels.add(Vec3.atCenterOf(pos).add(0, 0.9, 0), text, color, false);
+    static void from(Vec3 at) { camera = at; }
+
+    static MarkStyle style(Kind kind) { return PaivaPack.config().mark(kind); }
+
+    // ---- lugares fixos do mapa: aparecem mesmo atrás de blocos. Nunca usar para mobs ou jogadores.
+
+    static void place(BlockPos pos, int color, String text) { place(Kind.OTHER, pos, color, text); }
+
+    static void place(Kind kind, BlockPos pos, int color, String text) {
+        MarkStyle m = style(kind);
+        if (!m.on) return;
+        box(m, new AABB(pos).inflate(0.005), color, 1, true);
+        if (text != null) name(m, Vec3.atCenterOf(pos).add(0, 0.9, 0), text, color, false);
     }
 
     /** Um lugar do mapa que ainda não é a vez. */
-    static void faint(BlockPos pos, int color) {
-        Gizmos.cuboid(new AABB(pos).inflate(0.004), GizmoStyle.stroke(Colors.argb(0.35F, color), 1.5F)).setAlwaysOnTop();
+    static void faint(BlockPos pos, int color) { faint(Kind.OTHER, pos, color); }
+
+    static void faint(Kind kind, BlockPos pos, int color) {
+        MarkStyle m = style(kind);
+        if (m.on) box(m, new AABB(pos).inflate(0.004), color, 0.4F, true);
     }
 
-    /** Contorno de algo à vista: respeita as paredes. */
-    static void visible(AABB box, int color) {
-        Gizmos.cuboid(box, GizmoStyle.strokeAndFill(Colors.argb(1, color), 3, Colors.argb(0.12F, color)));
+    /** Uma parte da construção, como uma porta. */
+    static void wall(Kind kind, AABB box, int color) {
+        MarkStyle m = style(kind);
+        if (m.on) box(m, box.inflate(0.01), color, 1, true);
     }
 
-    static void line(Vec3 from, Vec3 to, int color, float width) {
-        Gizmos.line(from, to, Colors.argb(0.9F, color), width).setAlwaysOnTop();
+    /** Um quadro no chão, em um lugar parado. Nunca usar com a posição atual de um mob. */
+    static void floor(Kind kind, Vec3 at, int color, float alpha) {
+        MarkStyle m = style(kind);
+        if (m.on) box(m, new AABB(at.x - 0.45, at.y + 0.02, at.z - 0.45, at.x + 0.45, at.y + 0.06, at.z + 0.45), color, alpha, true);
+    }
+
+    // ---- o que se mexe: respeita as paredes, a não ser que o jogador tenha ligado o contrário
+
+    static void visible(AABB box, int color) { visible(Kind.OTHER, box, color); }
+
+    static void visible(Kind kind, AABB box, int color) {
+        MarkStyle m = style(kind);
+        if (m.on) box(m, box, color, 1, false);
+    }
+
+    /** Aparece mesmo atrás de blocos: só para quem ligou essa opção. */
+    static void through(Kind kind, AABB box, int color) {
+        MarkStyle m = style(kind);
+        if (m.on) box(m, box, color, 1, true);
+    }
+
+    // ---- linhas
+
+    static void line(Vec3 from, Vec3 to, int color, float width) { line(Kind.OTHER_LINE, from, to, color, width); }
+
+    static void line(Kind kind, Vec3 from, Vec3 to, int color, float width) {
+        MarkStyle m = style(kind);
+        if (m.on) line(m, from, to, color, width);
+    }
+
+    private static void line(MarkStyle m, Vec3 from, Vec3 to, int color, float width) {
+        int c = m.color(color);
+        float w = width * 0.75F * (float) m.width;
+        if (Edition.FULL && m.behind > 0) Gizmos.line(from, to, Colors.argb(m.line * m.behind, c), w).setAlwaysOnTop();
+        if (!Edition.FULL || m.behind < 1) Gizmos.line(from, to, Colors.argb(m.line, c), w);
     }
 
     /** Uma linha que os blocos tapam. */
-    static void sight(Vec3 from, Vec3 to, int color, float alpha) { Gizmos.line(from, to, Colors.argb(0.9F * alpha, color), 3); }
+    static void sight(Vec3 from, Vec3 to, int color, float alpha) { sight(Kind.OTHER_LINE, from, to, color, alpha); }
+
+    static void sight(Kind kind, Vec3 from, Vec3 to, int color, float alpha) {
+        MarkStyle m = style(kind);
+        if (m.on) Gizmos.line(from, to, Colors.argb(0.9 * alpha * m.line, m.color(color)), 3 * (float) m.width);
+    }
+
+    /** Um caminho inteiro, com luzes que andam no sentido dele. */
+    static void way(Kind kind, List<Vec3> points, int color, float width) {
+        MarkStyle m = style(kind);
+        if (!m.on || points.size() < 2) return;
+        for (int i = 1; i < points.size(); i++) line(m, points.get(i - 1), points.get(i), color, width);
+        if (!m.lights) return;
+        List<double[]> flat = new ArrayList<>(points.size());
+        for (Vec3 p : points) flat.add(new double[] {p.x, p.y, p.z});
+        double first = System.nanoTime() / 1e9 * SPEED % GAP;
+        for (double[] p : Beads.along(flat, first, GAP, LIGHTS)) {
+            Vec3 at = new Vec3(p[0], p[1], p[2]);
+            // Perto do olho elas cresceriam na frente de tudo
+            float near = (float) Math.clamp(at.distanceTo(camera) / 3 - 0.4, 0, 1);
+            if (near > 0) top(Gizmos.point(at, Colors.argb(m.line * near, Colors.WHITE), 1.6F * width * (float) m.width), true);
+        }
+    }
+
+    /** Um ponto que os blocos tapam. */
+    static void dot(Vec3 at, int color, float alpha, float size) { Gizmos.point(at, Colors.argb(alpha, color), size); }
+
+    // ---- o nome
+
+    static void name(Kind kind, Vec3 at, String text, int color, boolean edge) {
+        MarkStyle m = style(kind);
+        if (m.on) name(m, at, text, color, edge);
+    }
+
+    private static void name(MarkStyle m, Vec3 at, String text, int color, boolean edge) {
+        if (m.name) Labels.add(at, text, m.color(color), edge, (float) m.letters, m.distance);
+    }
+
+    // ---- a caixa
+
+    private static void box(MarkStyle m, AABB b, int color, float strength, boolean through) {
+        int faces = BoxShape.faces(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, camera.x, camera.y, camera.z);
+        int c = m.color(color);
+        if (Edition.FULL && through && m.behind > 0) pass(m, b, faces, c, strength * (float) m.behind, true);
+        if (!Edition.FULL || !through || m.behind < 1) pass(m, b, faces, c, strength, false);
+    }
+
+    private static void pass(MarkStyle m, AABB b, int faces, int color, float strength, boolean top) {
+        if (m.fill > 0) {
+            GizmoStyle fill = GizmoStyle.fill(Colors.argb(m.fill * strength, color));
+            for (int i = 0; i < 6; i++) if ((faces >> i & 1) != 0) side(b, i, fill, top);
+        }
+        if (m.shape == Shape.PLAIN || m.line <= 0) return;
+        int argb = Colors.argb(m.line * strength, color);
+        float width = THICK * (float) m.width;
+        double size = Math.max(b.getXsize(), Math.max(b.getYsize(), b.getZsize()));
+        boolean whole = m.shape == Shape.EDGES || b.getCenter().distanceTo(camera) > size * FAR;
+        for (int[] e : BoxShape.edges(faces)) {
+            Vec3 from = corner(b, e[0]);
+            Vec3 to = corner(b, e[1]);
+            if (whole) {
+                top(Gizmos.line(from, to, argb, width), top);
+                continue;
+            }
+            Vec3 part = to.subtract(from).scale(CORNER);
+            top(Gizmos.line(from, from.add(part), argb, width), top);
+            top(Gizmos.line(to, to.subtract(part), argb, width), top);
+        }
+    }
+
+    private static void top(GizmoProperties drawn, boolean top) { if (Edition.FULL && top) drawn.setAlwaysOnTop(); }
+
+    private static Vec3 corner(AABB b, int bits) { return new Vec3((bits & 1) == 0 ? b.minX : b.maxX, (bits & 2) == 0 ? b.minY : b.maxY, (bits & 4) == 0 ? b.minZ : b.maxZ); }
+
+    /** Uma face: x menor, x maior, y menor, y maior, z menor, z maior. */
+    private static void side(AABB b, int face, GizmoStyle fill, boolean top) {
+        int axis = face / 2;
+        int high = face % 2 << axis;
+        int one = 1 << (axis + 1) % 3;
+        int two = 1 << (axis + 2) % 3;
+        top(Gizmos.rect(corner(b, high), corner(b, high | one), corner(b, high | one | two), corner(b, high | two), fill), top);
+    }
 }

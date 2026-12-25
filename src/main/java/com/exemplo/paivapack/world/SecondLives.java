@@ -85,6 +85,12 @@ final class SecondLives {
         return -1;
     }
 
+    /** O que já salvou da morte há pouco e ainda não voltou: "Bonzo's Mask 1:12". */
+    static List<String> waiting(long now) {
+        return used.entrySet().stream().filter(e -> e.getValue().at + e.getValue().lasts > now)
+                .map(e -> e.getKey() + " " + SkyTime.clock(e.getValue().at + e.getValue().lasts - now)).toList();
+    }
+
     private static List<Row> rows() {
         List<Row> rows = new ArrayList<>();
         long now = System.currentTimeMillis();

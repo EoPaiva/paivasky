@@ -1,23 +1,31 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.Notes;
+import com.exemplo.paivapack.core.FloorMoney;
+import com.exemplo.paivapack.world.Dungeon;
 import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.CroesusRun;
 import com.exemplo.paivapack.core.Digits;
 import com.exemplo.paivapack.core.DungeonChest;
 import com.exemplo.paivapack.core.FarmText;
 import com.exemplo.paivapack.core.Fossil;
 import com.exemplo.paivapack.core.Fossil.Tile;
 import com.exemplo.paivapack.core.Prices;
+import com.exemplo.paivapack.core.Reroll;
 import com.exemplo.paivapack.core.SkyTime;
+import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Row;
 import com.exemplo.paivapack.inventory.SlotMarks.Mark;
 import com.exemplo.paivapack.inventory.SlotMarks.Source;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.world.Counters;
+import com.exemplo.paivapack.world.Kuudra;
+import com.exemplo.paivapack.world.RunCoach;
 import com.exemplo.paivapack.world.SkyBlock;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -53,18 +61,41 @@ public final class MenuNotes {
     private static final Map<String, Map<String, Integer>> visitors = new LinkedHashMap<>();
     private static final Map<Integer, Goal> goals = new LinkedHashMap<>();
     private static String fossil;
+    /** O andar da corrida escolhida no Croesus, e se nenhum baú dela foi aberto ainda. */
+    private static CroesusRun chosen;
+    /** A Kismet Feather usada na corrida de agora, que o próximo baú paga. */
+    private static double feather;
+    static final Reroll REROLL = new Reroll();
+    private static boolean first = true;
+
+    /** O Croesus guarda até 60 corridas; daí em diante as mais antigas somem. */
+    private static final int CROWDED = 55;
+    private static int stored;
 
     private MenuNotes() { }
+
+    /** O andar dos baús que estão na tela, ou nulo se não se sabe. */
+    static String floor() { return SkyBlock.inDungeon() ? Dungeon.run().floor() : Kuudra.floor() != null ? Kuudra.floor() : chosen == null ? null : chosen.floor(); }
 
     public static void register() {
         Config c = PaivaPack.config();
         SlotMarks.add(title -> c.fossil && title.equals("Fossil Excavator") ? new Dig() : null);
         SlotMarks.add(title -> c.visitors && SkyBlock.active() && SkyBlock.area().equals("Garden") ? MenuNotes::visitor : null);
         SlotMarks.add(title -> c.bingo && title.equals("Bingo Card") ? MenuNotes::card : null);
-        SlotMarks.add(title -> c.dungeonRuns && DungeonChest.is(title) ? new Reward() : null);
-        SkyBlock.onLeave(visitors::clear);
+        SlotMarks.add(title -> c.dungeonRuns && DungeonChest.is(title) ? new Reward(title) : null);
+        SlotMarks.add(title -> (c.dungeonRuns || c.rerollAdvice) && MenuHelp.CROESUS.matcher(title).matches() ? new Runs() : null);
+        SkyBlock.onLeave(() -> {
+            visitors.clear();
+            chosen = null;
+            feather = 0;
+            first = true;
+        });
         SkyBlock.onRead(() -> {
             List<String> here = SkyBlock.tab().section("Visitors");
+            String kept = c.croesusFull ? SkyBlock.tab().value("Unclaimed chests") : null;
+            int left = kept == null ? 0 : Digits.whole(kept);
+            if (left >= CROWDED && left > stored) Alerts.show(t("Croesus quase cheio: ", "Croesus almost full: ") + left + t(" de 60", " of 60"), Colors.DANGER);
+            if (kept != null) stored = left;
             if (!here.isEmpty()) visitors.keySet().removeIf(name -> here.stream().noneMatch(l -> l.contains(name)));
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
@@ -208,9 +239,9 @@ public final class MenuNotes {
 
     // ---- baús da dungeon
 
-    private static final class Reward implements Source {
+    /** As corridas guardadas no Croesus: a clicada diz de que andar são os baús. */
+    private static final class Runs implements Source {
         private List<Slot> slots = List.of();
-        private boolean opened;
 
         @Override
         public List<Mark> look(List<Slot> now) {
@@ -220,9 +251,49 @@ public final class MenuNotes {
 
         @Override
         public void clicked(int slot) {
-            if (opened || slot >= slots.size() || !Texts.plain(slots.get(slot).getItem().getHoverName()).equals("Open Reward Chest")) return;
+            if (slot < 0 || slot >= slots.size()) return;
+            ItemStack item = slots.get(slot).getItem();
+            List<String> lore = SkyBlockItem.lore(item);
+            chosen = CroesusRun.read(Texts.plain(item.getHoverName()).strip(), lore, System.currentTimeMillis());
+            first = FloorMoney.unopened(lore);
+            feather = 0;
+        }
+    }
+
+    private static final class Reward implements Source {
+        private final String title;
+        private List<Slot> slots = List.of();
+        private boolean opened;
+        private boolean rerolled;
+
+        private Reward(String title) { this.title = title; }
+
+        @Override
+        public List<Mark> look(List<Slot> now) {
+            slots = now;
+            return List.of();
+        }
+
+        @Override
+        public void clicked(int slot) {
+            if (opened || slot < 0 || slot >= slots.size()) return;
+            String button = Texts.plain(slots.get(slot).getItem().getHoverName()).strip();
+            Prices now = Market.prices();
+            if (button.equals("Reroll Chest") && !rerolled && now != null && SkyBlockItem.lore(slots.get(slot).getItem()).stream().noneMatch(l -> l.contains("already rerolled"))) {
+                rerolled = true;
+                feather = Math.max(0, now.buy("KISMET_FEATHER"));
+            }
+            if (!button.equals("Open Reward Chest")) return;
             opened = true;
-            Counters.chest(ChestValue.profit(slots));
+            DungeonChest.Chest chest = ChestValue.opened(title, slots);
+            double profit = chest.profit();
+            Counters.chest(profit);
+            String from = floor();
+            if (from == null || from.isEmpty() || now == null) return;
+            if (PaivaPack.config().runLoot) RunCoach.loot(SkyBlock.inDungeon() || Kuudra.floor() != null ? null : chosen, from, chest, feather);
+            feather = 0;
+            FloorMoney.add(Notes.book(), from, profit, first);
+            first = false;
         }
     }
 }

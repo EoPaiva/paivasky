@@ -5,6 +5,7 @@ import java.util.Optional;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.event.Event;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -47,6 +48,26 @@ public final class Texts {
             return Optional.empty();
         }, Style.EMPTY);
         return all;
+    }
+
+    /**
+     * O mesmo texto sem nada que mande ou escreva um comando. Uma mensagem guardada de outro servidor não pode agir neste.
+     * Só passam o endereço, que o jogo confirma antes de abrir, e o copiar.
+     */
+    public static Component inert(Component text) {
+        boolean acts = text.visit((style, part) -> safe(style) ? Optional.empty() : Optional.of(true), Style.EMPTY).orElse(false);
+        if (!acts) return text;
+        MutableComponent all = Component.empty();
+        text.visit((style, part) -> {
+            all.append(Component.literal(part).withStyle(safe(style) ? style : style.withClickEvent(null).withInsertion(null)));
+            return Optional.empty();
+        }, Style.EMPTY);
+        return all;
+    }
+
+    private static boolean safe(Style style) {
+        ClickEvent click = style.getClickEvent();
+        return style.getInsertion() == null && (click == null || click instanceof ClickEvent.OpenUrl || click instanceof ClickEvent.CopyToClipboard);
     }
 
     /** Ao contrário: a cor e o negrito viram códigos, que a letra dos painéis entende. Uma cor livre vira a mais parecida. */

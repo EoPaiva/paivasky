@@ -19,6 +19,7 @@ public final class WorldDrawing {
         LevelExtractionEvents.AFTER_BLOCK_OUTLINE_EXTRACTION.register((context, hit) -> {
             if (!SkyBlock.active()) return;
             Vec3 camera = context.camera().position();
+            Draw.from(camera);
             for (Consumer<Vec3> d : drawers) d.accept(camera);
         });
     }

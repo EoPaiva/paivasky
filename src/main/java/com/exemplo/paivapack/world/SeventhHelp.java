@@ -6,6 +6,7 @@ import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.FightText;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Party;
 import com.exemplo.paivapack.core.SeventhFloor;
 import com.exemplo.paivapack.core.Stack;
@@ -28,6 +29,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -61,6 +63,9 @@ final class SeventhHelp {
             new Spot(box(51, 114, 49, 58, 117, 54), 4, SECTIONS[3]::contains),
             new Spot(box(51, 114, 55, 58, 117, 60), 4, CORE::contains),
             new Spot(box(16.5, 3, 38.5, 102.5, 10, 134.5), 4, p -> p.y < 45));
+    /** Um bloco que só existe com o portão de pé, e o portão inteiro. */
+    private static final BlockPos[] GATE_BLOCKS = {new BlockPos(103, 134, 123), new BlockPos(17, 134, 135), new BlockPos(5, 134, 49)};
+    private static final AABB[] GATES = {box(95, 114, 122, 106, 134, 124), box(18, 114, 127, 19, 134, 138), box(14, 114, 51, 1, 134, 49)};
     private static final int HAND = 8;
     private static final String CRYSTAL = "Energy Crystal";
     private static final long REOPEN = 600;
@@ -85,6 +90,7 @@ final class SeventhHelp {
 
     static void register(Config c) {
         ServerClock.register();
+        MelodyHelp.register(c);
         Hud.add(new Panel("setimo", "Tempos do andar 7", "Floor 7 timers", Stack.Side.TOP, () -> c.bossTimers || c.bossTitles || c.leapCounter, SeventhHelp::timerRows,
                 () -> List.of(Row.big("Pad", "0.65", Colors.READY))));
         Hud.add(new Panel("terminais", "Terminais", "Terminals", Stack.Side.LEFT, () -> c.terminalPanel, SeventhHelp::sectionRows, () -> List.of(
@@ -116,8 +122,17 @@ final class SeventhHelp {
             ScreenEvents.remove(screen).register(s -> terminalLeft = System.currentTimeMillis());
         });
         WorldDrawing.add(camera -> {
+            if (c.gateMark) gate();
             if (c.relics && relic != null && Dungeon.boss('7')) Draw.place(relic.cauldron, relic.color, t("Coloque aqui", "Place it here"));
         });
+    }
+
+    /** O portão da seção, enquanto ele está de pé e à vista. */
+    private static void gate() {
+        int section = Dungeon.boss('7') ? floor.section() : 0;
+        if (section < 1 || section > GATES.length) return;
+        var state = Minecraft.getInstance().level.getBlockState(GATE_BLOCKS[section - 1]);
+        if (state.is(Blocks.CRACKED_STONE_BRICKS) || state.is(Blocks.INFESTED_STONE_BRICKS)) Draw.visible(Kind.GATE, GATES[section - 1], 0xFFD58A);
     }
 
     private static boolean me(String name) { return name.equals(Minecraft.getInstance().getUser().getName()); }

@@ -15,7 +15,32 @@ public final class DungeonText {
     private static final Pattern SCORE = Pattern.compile("\\s*Team Score: (\\d+) \\(.+\\).*");
     private static final Pattern TOOK = Pattern.compile("\\s*☠ Defeated .+ in (?:(\\d+)h )?(?:(\\d+)m )?(\\d+)s.*");
 
+    private static final Pattern FALL = Pattern.compile("\\s*☠ (\\S+) (.+?)(?: and became a ghost)?\\.?");
+    private static final Pattern KILLER = Pattern.compile("(?:was|were) killed by (.+)");
+    private static final Pattern FOUND = Pattern.compile("\\s*Secrets Found: (\\d+)\\s*");
+    private static final Pattern XP = Pattern.compile("\\s*\\+([\\d,.]+) Catacombs Experience.*");
+
     private DungeonText() { }
+
+    /** Quem caiu e quem matou, ou nulo se a mensagem não é de uma morte. @param me o nome do jogador, que o jogo chama de "You" */
+    public static RunLog.Fall fall(String message, String me, long at) {
+        Matcher m = FALL.matcher(message);
+        if (!m.matches() || m.group(1).equals("Defeated") || !message.contains("became a ghost")) return null;
+        Matcher killer = KILLER.matcher(m.group(2));
+        return new RunLog.Fall(m.group(1).equals("You") ? me : m.group(1), killer.matches() ? killer.group(1) : "", at);
+    }
+
+    /** Os secrets de quem joga, nos números extras do fim; -1 se a mensagem é outra. */
+    public static int found(String message) {
+        Matcher m = FOUND.matcher(message);
+        return m.matches() ? number(m.group(1)) : -1;
+    }
+
+    /** O XP que a dungeon deu, ou zero. */
+    public static double xp(String message) {
+        Matcher m = XP.matcher(message);
+        return m.matches() ? Digits.real(m.group(1)) : 0;
+    }
 
     /** Um aviso curto para o que muda o que o jogador faz agora, ou nulo. */
     public static String note(String message) {
@@ -51,6 +76,12 @@ public final class DungeonText {
         Matcher m = SECRETS.matcher(bar);
         return m.find() ? m.group(1) : null;
     }
+
+    /** O baú não abriu: falta a alavanca. */
+    public static boolean locked(String chat) { return chat.strip().equals("That chest is locked!"); }
+
+    /** O nome de um mob que já morreu. */
+    public static boolean dead(String name) { return DEAD.matcher(name).find(); }
 
     public static boolean starred(String name) { return name.contains("✯") && !DEAD.matcher(name).find(); }
 }

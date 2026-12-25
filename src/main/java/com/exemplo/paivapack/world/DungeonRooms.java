@@ -20,6 +20,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /** Descobre em que sala da dungeon o jogador está, pelos blocos do teto. */
 public final class DungeonRooms {
@@ -62,6 +63,7 @@ public final class DungeonRooms {
     private static CompletableFuture<DungeonData> loading;
     private static DungeonData data;
     private static Room here;
+    private static Cell last;
     private static int ticks;
 
     private DungeonRooms() { }
@@ -75,9 +77,18 @@ public final class DungeonRooms {
     /** A sala já visitada em um quadrado da grade do mapa, ou nulo. */
     static Room at(int col, int row) { return cells.get(new Cell(RoomPrint.at(col), RoomPrint.at(row))); }
 
+    /** A sala já visitada que tem este lugar, ou nulo. */
+    static Room at(Vec3 pos) { return cells.get(new Cell(RoomPrint.center((int) Math.floor(pos.x)), RoomPrint.center((int) Math.floor(pos.z)))); }
+
+    /** Os quadrados do mapa que esta sala ocupa, pelo centro. */
+    static List<int[]> cells(Room room) { return cells.entrySet().stream().filter(e -> e.getValue() == room).map(e -> new int[] {e.getKey().x, e.getKey().z}).toList(); }
+
     static int count() { return cells.size(); }
 
     static DungeonData data() { return data; }
+
+    /** Para as telas: nulo enquanto carrega. */
+    public static DungeonData ready() { return loaded() ? data : null; }
 
     /** Troca os dados; o teste usa uma sala montada por ele. */
     public static void use(DungeonData next) {
@@ -97,8 +108,16 @@ public final class DungeonRooms {
                 here = null;
                 return;
             }
-            if (++ticks % EVERY != 0 || mc.player == null || !loaded()) return;
+            if (mc.player == null || !loaded()) return;
+            // A arena do boss dos primeiros andares fica em cima do lugar das salas
+            if (Dungeon.run.inBoss()) {
+                here = null;
+                return;
+            }
             Cell cell = new Cell(RoomPrint.center(mc.player.getBlockX()), RoomPrint.center(mc.player.getBlockZ()));
+            boolean moved = !cell.equals(last);
+            last = cell;
+            if (++ticks % EVERY != 0 && !moved) return;
             here = cells.get(cell);
             if (here == null) here = identify(mc.level, cell);
         });
@@ -184,10 +203,19 @@ public final class DungeonRooms {
                 y -> BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos.set(c.x, y, c.z)).getBlock()).toString()));
     }
 
-    private static int roof(ClientLevel level, Cell c) {
+    /** O nome da sala que tem o centro aqui; vazio se não está na lista. */
+    static String nameAt(ClientLevel level, int x, int z) {
+        DungeonData.Room room = roomAt(level, new Cell(x, z));
+        return room == null ? "" : room.name();
+    }
+
+    private static int roof(ClientLevel level, Cell c) { return roof(level, c.x, c.z); }
+
+    /** A altura do teto, ou 0 se não há nada nesta coluna. */
+    static int roof(ClientLevel level, int x, int z) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int y = 160; y >= 12; y--) {
-            BlockState state = level.getBlockState(pos.set(c.x, y, c.z));
+            BlockState state = level.getBlockState(pos.set(x, y, z));
             if (!state.isAir()) return state.is(Blocks.GOLD_BLOCK) ? y - 1 : y;
         }
         return 0;

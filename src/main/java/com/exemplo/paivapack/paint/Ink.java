@@ -1,5 +1,8 @@
 package com.exemplo.paivapack.paint;
 
+import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.Size;
+import com.exemplo.paivapack.core.Tint;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Arrays;
@@ -21,12 +24,20 @@ public final class Ink implements GuiElementRenderState {
     private static final Map<Integer, Atlas.Spot> curves = new HashMap<>();
     private static int curvesGeneration = -1;
 
+    private static final int VEIL = 48;
+    private static Atlas.Spot veil;
+    private static int veilGeneration = -1;
+
     private float[] quads = new float[8 * 256];
     private int[] colors = new int[256];
     private int count;
     private float alpha = 1;
+    private float strength = 1;
+    private Map<Tint, Integer> mine = Map.of();
     private float dx;
     private float dy;
+    private float from;
+    private float to;
     private float clipLeft = Float.NEGATIVE_INFINITY;
     private float clipTop = Float.NEGATIVE_INFINITY;
     private float clipRight = Float.POSITIVE_INFINITY;
@@ -41,8 +52,31 @@ public final class Ink implements GuiElementRenderState {
         return Math.max(0.8F, Math.min(window.getWidth() / 1920F, window.getHeight() / 1080F));
     }
 
+    /** O mesmo, com o tamanho que o jogador escolheu para esta parte. */
+    public static float scale(Size of) { return scale() * (float) PaivaPack.config().size(of); }
+
+    /** Para as telas: maior só até onde o conteúdo ainda cabe, que é a proporção da menor janela. */
+    public static float screens() {
+        var window = Minecraft.getInstance().getWindow();
+        float normal = scale();
+        float most = Math.max(normal, Math.min(window.getWidth() / 1067F, window.getHeight() / 600F));
+        return Math.min(most, scale(Size.MENUS));
+    }
+
+    /** Tudo o que vier fica com a opacidade que o jogador escolheu para esta parte da tela. */
+    public Ink start(Size of) {
+        start();
+        strength = (float) PaivaPack.config().fade(of);
+        return this;
+    }
+
+    /** As próximas cores saem como foram pedidas, sem a troca do jogador: as amostras de cor precisam disso. */
+    public void exact(boolean on) { mine = on ? Map.of() : PaivaPack.config().tints; }
+
     public Ink start() {
-        Atlas.prepare(scale());
+        mine = PaivaPack.config().tints;
+        strength = 1;
+        Atlas.generation();
         count = 0;
         alpha = 1;
         dx = dy = 0;
@@ -71,6 +105,15 @@ public final class Ink implements GuiElementRenderState {
 
     public boolean isEmpty() { return count == 0; }
 
+    /** Onde guardar a próxima peça. */
+    private int room() {
+        if (count == colors.length) {
+            colors = Arrays.copyOf(colors, count * 2);
+            quads = Arrays.copyOf(quads, quads.length * 2);
+        }
+        return count * 8;
+    }
+
     private void quad(float x0, float y0, float x1, float y1, Atlas.Spot s, int argb) { quad(x0, y0, x1, y1, s.u0(), s.v0(), s.u1(), s.v1(), argb); }
 
     private void quad(float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, int argb) {
@@ -79,7 +122,7 @@ public final class Ink implements GuiElementRenderState {
         y0 += dy;
         y1 += dy;
         if (x0 >= clipRight || x1 <= clipLeft || y0 >= clipBottom || y1 <= clipTop) return;
-        int a = Math.round((argb >>> 24) * alpha);
+        int a = Math.round((argb >>> 24) * alpha * strength);
         if (a <= 0) return;
         float du = (u1 - u0) / (x1 - x0);
         float dv = (v1 - v0) / (y1 - y0);
@@ -99,11 +142,7 @@ public final class Ink implements GuiElementRenderState {
             v1 -= (y1 - clipBottom) * dv;
             y1 = clipBottom;
         }
-        if (count == colors.length) {
-            colors = Arrays.copyOf(colors, count * 2);
-            quads = Arrays.copyOf(quads, quads.length * 2);
-        }
-        int i = count * 8;
+        int i = room();
         quads[i] = x0;
         quads[i + 1] = y0;
         quads[i + 2] = x1;
@@ -112,8 +151,10 @@ public final class Ink implements GuiElementRenderState {
         quads[i + 5] = v0;
         quads[i + 6] = u1;
         quads[i + 7] = v1;
-        colors[count++] = a << 24 | argb & 0xFFFFFF;
+        colors[count++] = a << 24 | tinted(argb);
     }
+
+    private int tinted(int argb) { return (mine.isEmpty() ? argb : Tint.apply(mine, argb)) & 0xFFFFFF; }
 
     public void rect(float x, float y, float w, float h, int argb) {
         if (w > 0 && h > 0) quad(x, y, x + w, y + h, Atlas.white(), argb);
@@ -179,14 +220,81 @@ public final class Ink implements GuiElementRenderState {
     }
 
     /** Um segmento em qualquer direção, com as pontas retas. */
+    /** Um escuro sem borda: some para a direita e para cima. */
+    public void veil(float x, float y, float w, float h, float soft, int argb) {
+        if (veilGeneration != Atlas.generation()) {
+            veilGeneration = Atlas.generation();
+            byte[] alpha = new byte[VEIL * VEIL];
+            for (int row = 0; row < VEIL; row++) {
+                for (int col = 0; col < VEIL; col++) alpha[row * VEIL + col] = (byte) Math.round(255 * soft(1 - col / (VEIL - 1F)) * soft(row / (VEIL - 1F)));
+            }
+            veil = Atlas.put(alpha, VEIL, VEIL);
+        }
+        float half = (veil.u1() - veil.u0()) / VEIL / 2; // do meio do primeiro ponto ao meio do último: os vizinhos na imagem não vazam
+        float u0 = veil.u0() + half;
+        float v0 = veil.v0() + half;
+        float u1 = veil.u1() - half;
+        float v1 = veil.v1() - half;
+        float right = x + w - soft;
+        quad(x, y + soft, right, y + h, Atlas.white(), argb);
+        quad(right, y + soft, x + w, y + h, u0, v1, u1, v1, argb);
+        quad(x, y, right, y + soft, u0, v0, u0, v1, argb);
+        quad(right, y, x + w, y + soft, u0, v0, u1, v1, argb);
+    }
+
+    private static float soft(float t) { return t * t * (3 - 2 * t); }
+
+    /** Um traço em qualquer direção, com a borda suave. É uma peça só, qualquer que seja o tamanho. */
     public void line(float x0, float y0, float x1, float y1, float thick, int argb) {
-        float length = (float) Math.hypot(x1 - x0, y1 - y0);
-        int dots = Math.max(1, Math.round(length * 2));
-        for (int i = 0; i <= dots; i++) { // linhas curtas de ícone: um rastro de pontos é mais simples que girar um retângulo
-            float t = (float) i / dots;
-            float x = x0 + (x1 - x0) * t;
-            float y = y0 + (y1 - y0) * t;
-            rect(x - thick / 2, y - thick / 2, thick, thick, argb);
+        int a = Math.round((argb >>> 24) * alpha * strength);
+        if (a <= 0) return;
+        x0 += dx;
+        x1 += dx;
+        y0 += dy;
+        y1 += dy;
+        float lx = x1 - x0;
+        float ly = y1 - y0;
+        // O pedaço do traço que cai dentro do recorte, de 0 a 1
+        from = 0;
+        to = 1;
+        if (!cut(-lx, x0 - clipLeft) || !cut(lx, clipRight - x0) || !cut(-ly, y0 - clipTop) || !cut(ly, clipBottom - y0)) return;
+        int i = room();
+        quads[i] = x0 + lx * from;
+        quads[i + 1] = y0 + ly * from;
+        quads[i + 2] = x0 + lx * to;
+        quads[i + 3] = y0 + ly * to;
+        quads[i + 4] = Float.NaN; // marca que é um traço, e não um retângulo
+        quads[i + 5] = thick;
+        colors[count++] = a << 24 | tinted(argb);
+    }
+
+    private boolean cut(float step, float space) {
+        if (step == 0) return space >= 0;
+        float at = space / step;
+        if (step < 0) from = Math.max(from, at);
+        else to = Math.min(to, at);
+        return from < to;
+    }
+
+    private static void stroke(VertexConsumer out, Matrix3x2f pose, float x0, float y0, float x1, float y1, float thick, int color) {
+        float length = Math.max(0.001F, (float) Math.hypot(x1 - x0, y1 - y0));
+        float nx = -(y1 - y0) / length;
+        float ny = (x1 - x0) / length;
+        float in = Math.max(0, thick / 2 - 0.5F);
+        float edge = thick / 2 + 0.5F;
+        int clear = color & 0xFFFFFF;
+        Atlas.Spot s = Atlas.white();
+        float u = (s.u0() + s.u1()) / 2;
+        float v = (s.v0() + s.v1()) / 2;
+        float[] side = {-edge, -in, in, edge};
+        for (int i = 0; i < 3; i++) {
+            if (side[i] == side[i + 1]) continue;
+            int c0 = i == 0 ? clear : color;
+            int c1 = i == 2 ? clear : color;
+            out.addVertexWith2DPose(pose, x0 + nx * side[i], y0 + ny * side[i]).setUv(u, v).setColor(c0);
+            out.addVertexWith2DPose(pose, x0 + nx * side[i + 1], y0 + ny * side[i + 1]).setUv(u, v).setColor(c1);
+            out.addVertexWith2DPose(pose, x1 + nx * side[i + 1], y1 + ny * side[i + 1]).setUv(u, v).setColor(c1);
+            out.addVertexWith2DPose(pose, x1 + nx * side[i], y1 + ny * side[i]).setUv(u, v).setColor(c0);
         }
     }
 
@@ -197,6 +305,7 @@ public final class Ink implements GuiElementRenderState {
 
     /** Entende os códigos de cor e negrito do jogo no meio do texto. @return onde o texto termina */
     public float text(Type first, String text, float x, float baseline, int color) {
+        Atlas.check(first.madeWith());
         float at = x;
         int bottom = Math.round(baseline);
         Type type = first;
@@ -208,7 +317,8 @@ public final class Ink implements GuiElementRenderState {
                 argb = paint(mark, argb, color);
                 continue;
             }
-            int code = text.charAt(i);
+            int code = text.codePointAt(i);
+            if (code > 0xFFFF) i++;
             Type.Glyph whole = type.glyph(code, 0);
             float exact = at + type.inset(code, whole);
             int left = (int) Math.floor(exact);
@@ -223,16 +333,19 @@ public final class Ink implements GuiElementRenderState {
 
     /** Texto por cima do jogo: primeiro as sombras de todas as letras, depois as letras. */
     public float shaded(Type first, String text, float x, float baseline, int argb) {
+        Atlas.check(first.madeWith());
         float at = x;
         int bottom = Math.round(baseline);
-        int shade = argb & 0xFF000000;
+        int shade = Math.round((argb >>> 24) * (float) PaivaPack.config().textShadow) << 24;
+        if (shade == 0) return text(first, text, x, baseline, argb);
         Type type = first;
         for (int i = 0; i < text.length(); i++) {
             if (Type.code(text, i)) {
                 type = first.after(text.charAt(++i), type);
                 continue;
             }
-            int code = text.charAt(i);
+            int code = text.codePointAt(i);
+            if (code > 0xFFFF) i++;
             Type.Glyph g = type.shadow(code);
             int left = Math.round(at + type.inset(code, g));
             if (g.w() > 0) quad(left + g.left(), bottom - g.top(), left + g.left() + g.w(), bottom - g.top() + g.h(), g.spot(), shade);
@@ -244,12 +357,15 @@ public final class Ink implements GuiElementRenderState {
     public void dot(float x, float y, float size, int argb) { quad(x, y, x + size, y + size, Atlas.white(), argb); }
 
     /** Mostra neste quadro. Pode ser repetido enquanto o desenho servir. */
-    public void show(GuiGraphicsExtractor g) {
+    public void show(GuiGraphicsExtractor g) { show(g, null); }
+
+    /** @param inside o que fica fora deste quadro não aparece, mesmo com o desenho girado; em pontos da interface do jogo, ou nulo */
+    public void show(GuiGraphicsExtractor g, ScreenRectangle inside) {
         if (count == 0) return;
         float unit = 1F / Minecraft.getInstance().getWindow().getGuiScale();
         g.pose().get(pose).scale(unit);
         bounds = new ScreenRectangle(0, 0, g.guiWidth(), g.guiHeight());
-        scissor = null;
+        scissor = inside;
         g.guiRenderState.addGuiElement(this);
     }
 
@@ -258,6 +374,10 @@ public final class Ink implements GuiElementRenderState {
         for (int q = 0; q < count; q++) {
             int i = q * 8;
             int c = colors[q];
+            if (Float.isNaN(quads[i + 4])) {
+                stroke(out, pose, quads[i], quads[i + 1], quads[i + 2], quads[i + 3], quads[i + 5], c);
+                continue;
+            }
             out.addVertexWith2DPose(pose, quads[i], quads[i + 1]).setUv(quads[i + 4], quads[i + 5]).setColor(c);
             out.addVertexWith2DPose(pose, quads[i], quads[i + 3]).setUv(quads[i + 4], quads[i + 7]).setColor(c);
             out.addVertexWith2DPose(pose, quads[i + 2], quads[i + 3]).setUv(quads[i + 6], quads[i + 7]).setColor(c);

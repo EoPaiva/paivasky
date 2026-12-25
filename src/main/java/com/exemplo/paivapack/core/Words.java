@@ -1,5 +1,7 @@
 package com.exemplo.paivapack.core;
 
+import java.util.List;
+
 /** Os dois idiomas do pacote. Cada texto traz as duas versões no mesmo lugar, então nenhuma pode faltar. */
 public final class Words {
     private static boolean english;
@@ -15,6 +17,12 @@ public final class Words {
     }
 
     public static boolean english() { return english; }
+
+    /** "Ana, Bia e Caio". */
+    public static String and(List<String> names) {
+        int last = names.size() - 1;
+        return last < 1 ? String.join("", names) : String.join(", ", names.subList(0, last)) + t(" e ", " and ") + names.get(last);
+    }
 
     public static String t(String portuguese, String englishText) { return english ? englishText : portuguese; }
 }

@@ -5,6 +5,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.network.chat.Component;
 
@@ -25,7 +26,12 @@ public final class CompactChat {
     /** Da mais antiga para a mais nova: cada mensagem volta para o fim quando se repete. */
     private static final Map<Key, Entry> recent = new LinkedHashMap<>();
 
+    private static final Pattern ADDED = Pattern.compile("^\\d\\d:\\d\\d  | \\[\\d+x]$");
+
     private CompactChat() { }
+
+    /** O texto como chegou, sem a hora e sem o contador que o mod põe. */
+    public static String bare(String shown) { return ADDED.matcher(shown).replaceAll("").strip(); }
 
     /** @param removeOld tira do chat a mensagem mostrada antes; false se ela não está mais lá */
     public static Component compact(Component content, GuiMessageSource source, Predicate<Component> removeOld) {

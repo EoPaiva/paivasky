@@ -20,8 +20,8 @@ public final class Cofl {
     public record Listing(String name, String tier, double coins, long ends) { }
     /** Quantos pedidos e quanto se move por semana no Bazar. */
     public record Bazaar(double buy, double sell, double buyWeek, double sellWeek, int buyOrders, int sellOrders) { }
-    /** @param cells nove lugares da bancada; nulo é vazio */
-    public record Recipe(List<Part> cells) {
+    /** @param cells nove lugares da bancada; nulo é vazio; @param makes quantos saem de uma vez */
+    public record Recipe(List<Part> cells, int makes) {
         public Map<String, Integer> total() {
             Map<String, Integer> all = new LinkedHashMap<>();
             for (Part p : cells) if (p != null) all.merge(p.id, p.count, Integer::sum);
@@ -60,7 +60,7 @@ public final class Cofl {
     }
 
     /** Só códigos de item normais viram endereço. Um pet precisa do tipo e da raridade. */
-    public static boolean known(String key) { return key != null && key.matches("PET-[A-Z0-9_]{1,60}-[A-Z_]{1,20}|(?!PET-)[A-Z0-9_:-]{2,80}"); }
+    public static boolean known(String key) { return key != null && key.matches("PET-[A-Z0-9_]{1,60}-[A-Z_]{1,20}|(?!(?:PET|RUNE|POTION|NEW_YEAR_CAKE)-)[A-Z0-9_:-]{2,80}"); }
 
     public static String page(String key) { return url(SITE + "/item/", key, ""); }
 
@@ -135,7 +135,7 @@ public final class Cofl {
                 cells.add(part);
             }
         }
-        return any ? new Recipe(cells) : null;
+        return any ? new Recipe(cells, Math.clamp((long) t.number("count"), 1, 64)) : null;
     }
 
     private static long time(String text) {

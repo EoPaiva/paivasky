@@ -29,6 +29,7 @@ public final class Attributes {
     private static final Pattern NAMED = Pattern.compile("(.+?)(?: ([IVX]+))?(?: \\(\\w+\\))?");
     private static Map<String, Shard> names;
     private static Map<String, Shard> abilities;
+    private static Map<String, Shard> codes;
     private static final Map<String, int[]> levels = new HashMap<>();
 
     private Attributes() { }
@@ -38,6 +39,14 @@ public final class Attributes {
         load();
         return names.get(name.replaceFirst("^(?:BUY|SELL) ", "").replaceFirst(" Shards?(?: x\\d+)?$", "").strip());
     }
+
+    /** O shard do atributo guardado no item, como "hunters_fang"; nulo se não é conhecido. */
+    public static Shard ability(String id) {
+        load();
+        return codes.get(letters(id));
+    }
+
+    private static String letters(String name) { return name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z]", ""); }
 
     /** Lê um item dos menus de shards; nulo se não for um. */
     public static Held held(String title, List<String> lore) {
@@ -74,15 +83,22 @@ public final class Attributes {
 
     private static void load() {
         if (names != null) return;
-        try (var in = new InputStreamReader(Attributes.class.getResourceAsStream("/assets/paivapack/dados/atributos.json"), StandardCharsets.UTF_8)) {
+        var data = Attributes.class.getResourceAsStream("/assets/paivapack/dados/atributos.json");
+        if (data == null) { // o servidor de perfis usa esta classe sem os dados do mod
+            names = abilities = codes = Map.of();
+            return;
+        }
+        try (var in = new InputStreamReader(data, StandardCharsets.UTF_8)) {
             JsonObject all = JsonParser.parseReader(in).getAsJsonObject();
             Map<String, Shard> byName = new HashMap<>();
             abilities = new HashMap<>();
+            codes = new HashMap<>();
             all.getAsJsonArray("shards").forEach(e -> {
                 JsonArray a = e.getAsJsonArray();
                 Shard s = new Shard(a.get(0).getAsString(), a.get(1).getAsString(), a.get(2).getAsString(), a.get(3).getAsString());
                 byName.put(s.name, s);
                 abilities.put(s.ability, s);
+                codes.put(letters(s.ability), s);
             });
             all.getAsJsonObject("niveis").entrySet().forEach(e -> {
                 JsonArray a = e.getValue().getAsJsonArray();

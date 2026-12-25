@@ -1,8 +1,12 @@
 package com.exemplo.paivapack.inventory;
 
+import static com.exemplo.paivapack.core.Words.t;
+
 import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.Calculator;
 import com.exemplo.paivapack.core.Search;
+import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.mixin.ContainerScreenAccessor;
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -29,6 +33,8 @@ public final class ItemSearch {
 
     /** Continua valendo ao trocar de baú, para procurar o mesmo item em vários. */
     private static String query = "";
+    /** O que está escrito na caixa. Uma conta fica nela, mas não procura nada. */
+    private static String written = "";
     /** Comparar nomes a cada quadro pesaria à toa; o resultado vale por um tick. */
     private static final Map<ItemStack, Boolean> matches = new IdentityHashMap<>();
 
@@ -47,9 +53,10 @@ public final class ItemSearch {
 
     private static void attach(Minecraft mc, AbstractContainerScreen<?> screen) {
         SearchBox box = new SearchBox(WIDTH - 2 * SearchBox.PAD_X);
-        box.setValue(query);
+        box.setValue(written);
         box.setResponder(text -> {
-            query = text;
+            written = text;
+            query = PaivaPack.config().searchSum && Calculator.started(text) ? "" : text;
             matches.clear();
         });
         place(screen, box);
@@ -74,7 +81,13 @@ public final class ItemSearch {
         });
         ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {
             if (!box.isFocused() || event.key() == GLFW.GLFW_KEY_ESCAPE) return true;
-            if (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) screen.setFocused(null);
+            if (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) {
+                String sum = box.sum();
+                if (sum != null) {
+                    mc.keyboardHandler.setClipboard(sum.replace(",", ""));
+                    Alerts.quiet(t("Copiado: ", "Copied: ") + sum);
+                } else screen.setFocused(null);
+            }
             else box.keyPressed(event);
             return false; // senão E fecharia o baú e Q jogaria o item fora
         });
@@ -127,6 +140,6 @@ public final class ItemSearch {
     }
 
     public static boolean found(ItemStack item) {
-        return matches.computeIfAbsent(item, i -> Search.matches(Texts.plain(i.getHoverName()), query));
+        return matches.computeIfAbsent(item, i -> Search.matches(ItemNames.words(i), query));
     }
 }

@@ -8,6 +8,7 @@ import com.exemplo.paivapack.core.CombatText;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.KuudraRun;
 import com.exemplo.paivapack.core.KuudraRun.Spot;
+import com.exemplo.paivapack.core.RunLog;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.hud.Alerts;
@@ -35,7 +36,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** A luta do Kuudra: suprimentos à vista, onde entregar, pérolas, balista, chão perigoso e veneno de flecha. */
-final class Kuudra {
+public final class Kuudra {
     private static final int POISON = 32;
     private static final int LAVA = 67;
 
@@ -45,9 +46,18 @@ final class Kuudra {
     private static int danger;
     private static final double PEARL_RANGE = 12;
     private static final KuudraRun run = new KuudraRun();
+    private static String last;
     private static final Set<Spot> delivered = EnumSet.noneOf(Spot.class);
 
     private Kuudra() { }
+
+    /** O tier da luta em que o jogador está, como "K5"; nulo fora dela. */
+    public static String floor() {
+        if (!here()) return null;
+        int tier = KuudraRun.tier(SkyBlock.board());
+        if (tier > 0) last = "K" + tier;
+        return last;
+    }
 
     static boolean here() { return SkyBlock.active() && SkyBlock.area().startsWith("Kuudra"); }
 
@@ -58,6 +68,7 @@ final class Kuudra {
             builds.clear();
             danger = 0;
             run.leave();
+            last = null;
             delivered.clear();
         });
         Config c = PaivaPack.config();
@@ -114,7 +125,11 @@ final class Kuudra {
     private static void hear(Config c, String text) {
         Minecraft mc = Minecraft.getInstance();
         Spot before = run.missing();
+        boolean over = run.phase() == KuudraRun.Phase.DOWN;
         KuudraRun.Supply one = run.hear(text, mc.getUser().getName(), mc.player.getX(), mc.player.getZ(), System.currentTimeMillis());
+        String floor = floor();
+        RunLog.Run done = over || floor == null ? null : run.finished(floor);
+        if (done != null && c.kuudraRuns) RunCoach.kuudra(done);
         if (c.kuudraBuild && one != null && one.took() > 0) Offer.say(one.name() + t(" entregou em ", " delivered in ") + SkyTime.clock(one.took()) + "  " + one.done() + "/" + one.all(), Colors.DIM);
         if (!c.kuudraMissing) return;
         if (KuudraRun.boxes(text)) {

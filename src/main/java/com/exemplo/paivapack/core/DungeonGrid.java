@@ -3,7 +3,9 @@ package com.exemplo.paivapack.core;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * As salas e portas que o mapa da dungeon já mostra, lidas das cores dele.
@@ -38,7 +40,20 @@ public record DungeonGrid(int left, int top, int room, List<Room> rooms, List<Do
     }
 
     /** @param down a porta fica embaixo do quadrado; senão, à direita */
-    public record Door(Cell from, boolean down, byte color) { }
+    public record Door(Cell from, boolean down, byte color) {
+        /** Precisa de chave. */
+        public boolean locked() { return color == WITHER || color == BLOOD; }
+
+        /** O quadrado do outro lado. */
+        public Cell to() { return down ? new Cell(from.col, from.row + 1) : new Cell(from.col + 1, from.row); }
+
+        /** O menor x e o menor z dos três blocos por três que ela ocupa no mundo. */
+        public int[] corner() {
+            int side = 14;
+            int edge = 30;
+            return new int[] {WORLD_START + from.col * RoomPrint.SIZE + (down ? side : edge), WORLD_START + from.row * RoomPrint.SIZE + (down ? edge : side)};
+        }
+    }
 
     public static final byte ENTRANCE = 30;
     public static final byte BLOOD = 18;
@@ -52,6 +67,34 @@ public record DungeonGrid(int left, int top, int room, List<Room> rooms, List<Do
     /** A dungeon começa sempre neste bloco, e cada sala tem 32. */
     private static final int WORLD_START = -200;
 
+    /** O quadrado do lado de lá da porta, visto da entrada; nulo se o mapa ainda não diz qual é. */
+    public Cell beyond(Door door) {
+        Set<Cell> near = new HashSet<>();
+        for (Room r : rooms) if (r.color == ENTRANCE) near.addAll(r.cells);
+        return beyond(door, near);
+    }
+
+    /** O mesmo, visto de onde o jogador está, para quando o mapa ainda não liga a entrada até a porta. */
+    public Cell beyond(Door door, Cell me) {
+        Cell there = beyond(door);
+        if (there == null) there = beyond(door, new HashSet<>(Set.of(me)));
+        if (there != null) return there;
+        // Há outro caminho até lá: o lado de cá é a sala do jogador
+        return together(me, door.from) ? door.to() : together(me, door.to()) ? door.from : null;
+    }
+
+    private boolean together(Cell a, Cell b) { return a.equals(b) || rooms.stream().anyMatch(r -> r.cells.contains(a) && r.cells.contains(b)); }
+
+    private Cell beyond(Door door, Set<Cell> near) {
+        for (boolean grew = !near.isEmpty(); grew;) {
+            grew = false;
+            for (Room r : rooms) if (r.cells.stream().anyMatch(near::contains)) grew |= near.addAll(r.cells);
+            for (Door d : doors) if (!d.equals(door) && (near.contains(d.from) || near.contains(d.to()))) grew |= near.add(d.from) | near.add(d.to());
+        }
+        boolean from = near.contains(door.from);
+        return from == near.contains(door.to()) ? null : from ? door.to() : door.from;
+    }
+
     /** O quadrado da grade em que está uma posição do mundo. */
     public static Cell cell(double x, double z) {
         return new Cell((int) Math.floor((x - WORLD_START) / RoomPrint.SIZE), (int) Math.floor((z - WORLD_START) / RoomPrint.SIZE));
@@ -59,6 +102,9 @@ public record DungeonGrid(int left, int top, int room, List<Room> rooms, List<Do
 
     /** De um quadrado para o outro, em pontos do mapa. */
     public int step() { return room + GAP; }
+
+    /** O quadrado em que cai um ponto do mapa. */
+    public Cell at(double px, double py) { return new Cell((int) Math.floor((px - left) / step()), (int) Math.floor((py - top) / step())); }
 
     /** Onde fica no mapa uma posição do mundo. */
     public float x(double world) { return left + (float) (world - WORLD_START) / RoomPrint.SIZE * step(); }

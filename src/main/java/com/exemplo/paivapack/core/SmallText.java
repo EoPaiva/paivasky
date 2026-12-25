@@ -12,6 +12,7 @@ public final class SmallText {
 
     private static final Pattern DAMAGE = Pattern.compile("Your Damage: ([\\d,]+) \\((?:NEW RECORD!\\) \\()?Position #(\\d+)\\)?");
     private static final Pattern ZEALOTS = Pattern.compile("Zealots Contributed: (\\d+)/\\d+");
+    private static final List<String> PHASES = List.of("Resting", "Dormant", "Agitated", "Disturbed", "Awakening", "Summoned");
     private static final Pattern WAIT = Pattern.compile("SPLIT! You need to wait (?:(\\d+)h ?)?(?:(\\d+)m ?)?(?:(\\d+)s)? ?before you can play again\\.");
     private static final Pattern HINT = Pattern.compile("The target is around (\\d{1,3}) blocks (above|below),? at an? (?:\\w+ )?(\\d{1,2}(?:\\.\\d+)?) degrees? angle.*");
     private static final Pattern PRICE = Pattern.compile("(?:Item price|Price|Buy it now|Cost): ([\\d,]+) coins.*", Pattern.CASE_INSENSITIVE);
@@ -33,6 +34,11 @@ public final class SmallText {
     public static int zealots(String text) {
         Matcher m = ZEALOTS.matcher(text.strip());
         return m.matches() ? Digits.whole(m.group(1)) : -1;
+    }
+
+    /** A fase do Protector no tab, de 0 a 5, ou -1 se o nome não é nenhum dos conhecidos. */
+    public static int protector(String text) {
+        return text == null ? -1 : PHASES.indexOf(text.strip().replaceFirst("\\W.*", ""));
     }
 
     /** Quanto falta para jogar com o cubo do Ubik outra vez, ou zero. */

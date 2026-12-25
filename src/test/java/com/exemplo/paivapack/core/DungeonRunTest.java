@@ -2,6 +2,7 @@ package com.exemplo.paivapack.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
@@ -60,6 +61,23 @@ class DungeonRunTest {
         run.read(tab, List.of("The Catacombs (F7)", "Cleared: 100% (300)"), 0, 120_000);
         assertEquals(307, run.score());
         assertEquals("S+", DungeonRun.grade(run.score()));
+        run.ezpz(true);
+        run.read(tab, List.of("The Catacombs (F7)", "Cleared: 100% (300)"), 0, 120_000);
+        assertEquals(317, run.score());
+    }
+
+    @Test
+    void planCountsTheRoomsStillToClear() {
+        begin("F7");
+        TabInfo tab = TabInfo.parse(List.of(" Completed Rooms: 9", " Secrets Found: 10", " Secrets Found: 20.0%", " Crypts: 2", " Quiz: [✦]", " Boulder: [✖]"));
+        run.read(tab, List.of("The Catacombs (F7)", "Cleared: 25% (90)"), 0, 60_000);
+        // 90 de habilidade, 60 das salas, 100 do tempo e 2 de criptas: 252. Com o Mimic e 3 criptas, 257; não há 43 pontos de secrets
+        assertEquals(270, run.plan().goal());
+        assertEquals("7 secrets, 3 criptas, Mimic", run.plan().text());
+        assertEquals(840_000 - 59_000, run.spare(60_000));
+        assertEquals("Terminais", DungeonRun.partName("F7", "terminals"));
+        run.message("  ☠ Defeated Necron in 05m 01s", 500_000, bests);
+        assertNull(run.plan());
     }
 
     @Test

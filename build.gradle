@@ -14,7 +14,11 @@ repositories {
 configurations { testMods { transitive = false } }
 
 // O servidor de perfis (pasta servidor/) usa as contas do mod, mas não entra no .jar
+// -Pedicao=modrinth monta a edição sem o que o Modrinth não aceita; sem isso, sai a Completa
+def modrinth = project.findProperty('edicao') == 'modrinth'
+
 sourceSets {
+	main { java.srcDir(modrinth ? 'src/modrinth/java' : 'src/completa/java') }
 	servidor {
 		java.srcDirs = ['servidor/src']
 		compileClasspath += sourceSets.main.output
@@ -31,13 +35,15 @@ dependencies {
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// Vão dentro do .jar: quem instala só precisa do Fabric Loader. Se a pasta mods já tiver um deles, vale o mais novo.
-	include "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	include "maven.modrinth:sodium:mc26.2-0.9.4-fabric"
-	include "maven.modrinth:lithium:mc26.2-0.25.3-fabric"
-	include "maven.modrinth:ferrite-core:9.0.0-fabric"
-	include "maven.modrinth:immediatelyfast:1.16.6+26.2-fabric"
-	include "maven.modrinth:badoptimizations:3.0.2"
+	// Vão dentro do .jar: quem instala só precisa do Fabric Loader. Se a pasta mods já tiver um deles, vale o mais novo. No Modrinth cada um tem a sua página.
+	if (!modrinth) {
+		include "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+		include "maven.modrinth:sodium:mc26.2-0.9.4-fabric"
+		include "maven.modrinth:lithium:mc26.2-0.25.3-fabric"
+		include "maven.modrinth:ferrite-core:9.0.0-fabric"
+		include "maven.modrinth:immediatelyfast:1.16.6+26.2-fabric"
+		include "maven.modrinth:badoptimizations:3.0.2"
+	}
 
 	testMods fabricApi.module('fabric-client-gametest-api-v1', project.fabric_api_version)
 
@@ -47,7 +53,7 @@ dependencies {
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-base { archivesName = 'paivapack' }
+base { archivesName = modrinth ? 'paivapack-modrinth' : 'paivapack' }
 
 processResources {
 	def version = project.version
@@ -56,7 +62,15 @@ processResources {
 }
 
 // A licença e os créditos acompanham o .jar
-jar { from(['LICENSE', 'LEIA-ME.md']) { into 'META-INF/licencas' } }
+// Na edição do Modrinth o guia falaria de funções que ela não tem: vão só os créditos
+def creditos = tasks.register('creditos') {
+	def from = file('LEIA-ME.md')
+	def to = layout.buildDirectory.file('creditos/CREDITOS.md')
+	inputs.file from
+	outputs.file to
+	doLast { to.get().asFile.setText(from.getText('UTF-8').split('(?m)^## Licença e créditos')[1].with { '# Licença e créditos' + it }, 'UTF-8') }
+}
+jar { from(modrinth ? ['LICENSE', 'AVISOS.md', creditos] : ['LICENSE', 'AVISOS.md', 'LEIA-ME.md']) { into 'META-INF/licencas' } }
 
 tasks.withType(JavaCompile).configureEach {
 	options.release = 25
@@ -87,7 +101,7 @@ def testJar = tasks.register('jogoJar', Jar) {
 	from sourceSets.gametest.output
 }
 
-['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '1', '2', '3', '4', '5', '6', '7'].each { part ->
+['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '_', '-', '@', '#', '+', '=', '~', '%', 'c', 'd', 'f', 'mao', 'sons', 'sete', 'reis', 'extra', 'flip', 'up', 'abrir'].each { part ->
 	tasks.register("jogo$part", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 		mods.from(tasks.named('jar'), testJar, configurations.testMods)
 		if (project.hasProperty('outroMod')) mods.from(project.property('outroMod').split(';'))

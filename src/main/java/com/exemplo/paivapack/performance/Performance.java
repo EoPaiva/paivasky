@@ -2,8 +2,11 @@ package com.exemplo.paivapack.performance;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.inventory.Figure;
+import com.exemplo.paivapack.inventory.LeapMenu;
 import com.exemplo.paivapack.world.Clutter;
 import com.exemplo.paivapack.world.Forest;
+import com.exemplo.paivapack.world.Glow;
 import com.exemplo.paivapack.world.Hotspots;
 import com.exemplo.paivapack.world.MageBeam;
 import com.exemplo.paivapack.world.PetTags;
@@ -39,10 +42,11 @@ import net.minecraft.world.phys.Vec3;
 
 /** O que o modo desempenho deixa de desenhar. Nada disso muda o jogo no servidor. */
 public final class Performance {
+    /** Em blocos. */
+    private static final double FADE = 4;
     private static final double PLAYER_RANGE = 24;
     private static final double SMALL_RANGE = 20;
     private static final double BLOCK_RANGE = 32;
-    private static final int BACKGROUND_FPS = 15;
     private static final double NAME_RANGE = 20;
     /** Ticks até um suporte novo receber tudo o que o servidor manda sobre ele. */
     private static final int SETTLED = 20;
@@ -60,7 +64,10 @@ public final class Performance {
 
     private Performance() { }
 
-    public static void register() { ClientTickEvents.END_CLIENT_TICK.register(Walls::tick); }
+    public static void register() {
+        ClientTickEvents.END_CLIENT_TICK.register(Walls::tick);
+        Background.register();
+    }
 
     public static boolean hides(ParticleType<?> type) {
         Config c = PaivaPack.config();
@@ -78,9 +85,10 @@ public final class Performance {
         Config c = PaivaPack.config();
         if (c.hideHooks && e instanceof FishingHook hook) return hook.getPlayerOwner() != Minecraft.getInstance().player;
         if (c.petNames && PetTags.hides(e)) return true;
+        if (LeapMenu.hides(e)) return true;
         if (Hotspots.hides(e) || Clutter.hides(e)) return true;
         if (c.cleanTrees && Forest.flying(e)) return true;
-        if (c.skipBehindWalls && Walls.hide(e, x, y, z)) return true;
+        if (c.skipBehindWalls && Glow.of(e) == null && Walls.hide(e, x, y, z)) return true;
         if (!c.hidePlayers && !c.hideEntities) return false;
         if (e instanceof AbstractClientPlayer) {
             // NPCs do Hypixel também são jogadores, mas o id deles não é da versão 4
@@ -94,6 +102,13 @@ public final class Performance {
         return small && far(e, x, y, z, SMALL_RANGE);
     }
 
+    /** Um jogador de verdade em cima de mim, que taparia a tela. */
+    public static boolean fades(Entity e) {
+        var me = Minecraft.getInstance().player;
+        return PaivaPack.config().fadePlayers && me != null && e != me && e instanceof AbstractClientPlayer && e.getUUID().version() == 4
+                && SkyBlock.active() && e.distanceToSqr(me) < FADE * FADE;
+    }
+
     private static boolean far(Entity e, double x, double y, double z, double range) {
         return e.distanceToSqr(x, y, z) > range * range;
     }
@@ -103,11 +118,6 @@ public final class Performance {
         if (!PaivaPack.config().hideBlocks || block instanceof BeaconBlockEntity) return false;
         Vec3 camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
         return block.getBlockPos().distToCenterSqr(camera) > BLOCK_RANGE * BLOCK_RANGE;
-    }
-
-    public static int limitFps(int limit) {
-        return PaivaPack.config().saveInBackground && !Minecraft.getInstance().isWindowActive()
-                ? Math.min(limit, BACKGROUND_FPS) : limit;
     }
 
     /** Suportes de armadura parados são centenas em cada ilha. Sem nada para fazer, o jogo não precisa passar por eles 20 vezes por segundo. */
@@ -122,8 +132,9 @@ public final class Performance {
         return PaivaPack.config().hideNames && distance > NAME_RANGE * NAME_RANGE && !SkyBlock.inDungeon();
     }
 
+    /** Os outros jogadores, sem armadura nem enfeites. Os bonecos das nossas telas existem para mostrar a armadura. */
     public static boolean plain(Entity e) {
-        return PaivaPack.config().plainPlayers && e != Minecraft.getInstance().player && e.getUUID().version() == 4;
+        return PaivaPack.config().plainPlayers && !(e instanceof Figure) && e != Minecraft.getInstance().player && e.getUUID().version() == 4;
     }
 
     /** Troca as opções de vídeo por valores leves; ao desligar, devolve as de antes. */

@@ -7,13 +7,24 @@ import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Coords;
 import com.exemplo.paivapack.core.PartyCommands;
+import com.exemplo.paivapack.core.PartyRoster;
+import com.exemplo.paivapack.core.Reparty;
+import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.hud.Alerts;
+import com.exemplo.paivapack.hud.Hud;
+import com.exemplo.paivapack.hud.Panel;
+import com.exemplo.paivapack.hud.Row;
 import com.exemplo.paivapack.hud.ScreenExtras;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.world.SkyBlock;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -25,6 +36,12 @@ import net.minecraft.core.BlockPos;
 public final class PartyChat {
     private static final long REPEAT = 3000;
     private static final PartyCommands party = new PartyCommands();
+    /** Quantos cabem no painel. */
+    private static final int SHOWN = 10;
+    private static final int GOLD = 0xFFD58A;
+    private static final PartyRoster roster = new PartyRoster();
+    private static final Reparty again = new Reparty();
+    private static final PartyCommands.Pace pace = new PartyCommands.Pace();
     private static PartyCommands.Ask last;
     private static long at;
     private static String told;
@@ -32,19 +49,76 @@ public final class PartyChat {
 
     private PartyChat() { }
 
+    static boolean inParty() { return party.inParty(); }
+
     static void register() {
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay || !KeyCommands.onHypixel()) return;
             String text = Texts.plain(message);
-            party.message(text);
+            // Antes de party.message: o fim do grupo apaga a lista de quem é de confiança
+            again.hear(text, System.currentTimeMillis(), who -> !party.stranger(who, Minecraft.getInstance().getUser().getName()));
+            learn(text);
+            String back = PaivaPack.config().partyBack ? again.back(text, System.currentTimeMillis()) : null;
+            if (back != null) KeyCommands.send("p accept " + back);
             PartyCommands.Ask ask = PaivaPack.config().partyCommands ? PartyCommands.read(text) : null;
             if (ask != null) asked(ask);
         });
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> { if (again.busy()) remake(); });
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
+            for (String name : new String[] {"reparty", "rp"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> KeyCommands.onHypixel()).executes(c -> {
+                    if (again.busy()) return 0;
+                    again.ask(System.currentTimeMillis());
+                    KeyCommands.send("p list");
+                    return 1;
+                }));
+            }
+        });
         PartyReply.register();
+        Hud.add(new Panel("grupo", "Grupo", "Party", Stack.Side.LEFT, () -> PaivaPack.config().partyPanel && !SkyBlock.inDungeon(), PartyChat::rows, () -> List.of(
+                Row.of(t("Pessoas", "People"), "3"), Row.of("Ana", t("líder", "leader"), GOLD), Row.text("Beto"), Row.of("Caio", t("caiu", "offline"), Colors.DANGER))));
+    }
+
+    /** Um passo do /reparty: a lista, desfazer e um convite de cada vez. */
+    private static void remake() {
+        String command = again.next(Minecraft.getInstance().getUser().getName(), System.currentTimeMillis());
+        if (command != null) KeyCommands.send(command);
+        if ("p disband".equals(command)) Offer.say(t("Refazendo o grupo com " + again.people() + (again.people() == 1 ? " pessoa." : " pessoas."), "Remaking the party with " + again.people() + (again.people() == 1 ? " person." : " people.")), Colors.READY);
+        switch (again.end()) {
+            case ALONE -> Offer.say(t("Você não tem um grupo para refazer.", "You have no party to remake."), Colors.DANGER);
+            case NOT_LEADER -> Offer.say(t("Só o líder pode refazer o grupo.", "Only the leader can remake the party."), Colors.DANGER);
+            case SILENCE -> Offer.say(t("O servidor não mostrou o grupo. Tente de novo.", "The server did not show the party. Try again."), Colors.DANGER);
+            case NONE -> { }
+        }
     }
 
     /** Uma mensagem que outra parte do chat escondeu. */
-    static void heard(String text) { party.message(text); }
+    static void heard(String text) { learn(text); }
+
+    private static void learn(String text) {
+        party.message(text);
+        roster.message(text, Minecraft.getInstance().getUser().getName(), System.currentTimeMillis());
+    }
+
+    private static List<Row> rows() {
+        List<Row> rows = new ArrayList<>();
+        List<PartyRoster.Member> all = roster.list(System.currentTimeMillis());
+        if (all.isEmpty()) return rows;
+        rows.add(Row.of(t("Pessoas", "People"), "" + roster.size()));
+        for (PartyRoster.Member m : all.subList(0, Math.min(SHOWN, all.size()))) rows.add(row(m));
+        if (all.size() > SHOWN) rows.add(Row.text(t("mais ", "") + (all.size() - SHOWN) + t("", " more"), Colors.DIM));
+        return rows;
+    }
+
+    private static Row row(PartyRoster.Member m) {
+        if (m.role() == PartyRoster.Role.INVITED) return Row.of(m.name(), t("convite", "invited"), Colors.DIM);
+        if (!m.online()) return Row.of(m.name(), t("caiu", "offline"), Colors.DANGER);
+        return switch (m.role()) {
+            case LEADER -> Row.of(m.name(), t("líder", "leader"), GOLD);
+            case MODERATOR -> Row.of(m.name(), t("moderador", "moderator"));
+            default -> Row.text(m.name());
+        };
+    }
 
     /** Sou o líder, ou ainda não se sabe quem é. */
     public static boolean mayLead() { return party.mayLead(Minecraft.getInstance().getUser().getName()); }
@@ -71,7 +145,15 @@ public final class PartyChat {
         last = ask;
         at = now;
         if (answer.command() == null) Alerts.show(ask.who() + " " + answer.button(), Colors.MOON);
-        else Offer.line(ask.who() + ": !" + ask.what() + " ", answer.button(), answer.command(), !PartyCommands.careful(answer.command()));
+        else if (alone(answer.command(), party.leads(me), party.stranger(ask.who(), me), now)) {
+            KeyCommands.send(answer.command());
+            Offer.say(ask.who() + ": !" + ask.what() + " " + ask.arg(), Colors.DIM);
+        } else Offer.line(ask.who() + ": !" + ask.what() + " ", answer.button(), answer.command(), !PartyCommands.careful(answer.command()));
+    }
+
+    private static boolean alone(String command, boolean leads, boolean stranger, long now) {
+        var c = PaivaPack.config();
+        return c.partyAuto && (!stranger || c.partyAutoStrangers || !PartyCommands.careful(command)) && PartyCommands.alone(command, leads) && pace.take(now);
     }
 
     private static String fact(String what) {

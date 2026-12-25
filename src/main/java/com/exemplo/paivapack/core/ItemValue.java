@@ -36,6 +36,7 @@ public final class ItemValue {
      * @param extras pergaminhos, gemas e outras peças, já com o nome da lista de preços
      */
     public static List<Part> parts(String base, ToIntFunction<String> counts, Map<String, Integer> enchants, List<String> extras, Prices prices) {
+        if (base == null) return List.of(); // um botão de menu, ou um pet com os dados quebrados
         List<Part> parts = new ArrayList<>();
         parts.add(new Part(base, prices.buy(base)));
         COUNTED.forEach((name, key) -> {

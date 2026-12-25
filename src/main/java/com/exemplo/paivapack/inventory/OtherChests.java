@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
@@ -131,7 +132,7 @@ public final class OtherChests {
             }
             ContainerScreenAccessor at = (ContainerScreenAccessor) chest;
             int gui = Minecraft.getInstance().getWindow().getGuiScale();
-            float s = Ink.scale();
+            float s = Ink.scale(Size.BOARDS);
             x = (at.paivapack$left() + at.paivapack$width()) * gui + 14 * s;
             y = at.paivapack$top() * gui;
             width = Math.min(MAX_WIDTH * s, chest.width * gui - x - 10 * s);
@@ -147,7 +148,7 @@ public final class OtherChests {
             Type small = Style.LABEL.at(s);
             float inside = x + 16 * s;
             float right = x + width - 16 * s;
-            ink.start();
+            ink.start(Size.BOARDS);
             ink.round(x, y, width, (HEAD + (lines + (more > 0 ? 1 : 0)) * LINE + 10) * s, 16 * s, Colors.argb(0.72, Colors.BLACK));
             ink.text(small, t("Também está em", "Also found in"), inside, y + 26 * s, Colors.argb(1, 0xB4B4B4));
             int hovered = lineAt(mx, my);
@@ -170,15 +171,15 @@ public final class OtherChests {
             return line >= 0;
         }
 
-        private boolean hidden() { return hits.isEmpty() || ProfitPanel.showing() || width < MIN_WIDTH * Ink.scale() || !PaivaPack.config().search; }
+        private boolean hidden() { return hits.isEmpty() || ProfitPanel.showing() || width < MIN_WIDTH * Ink.scale(Size.BOARDS) || !PaivaPack.config().search; }
 
         /** @param guiX em pontos da interface do jogo */
         private int lineAt(double guiX, double guiY) {
             int gui = Minecraft.getInstance().getWindow().getGuiScale();
             double mx = guiX * gui;
-            double my = guiY * gui - y - HEAD * Ink.scale();
+            double my = guiY * gui - y - HEAD * Ink.scale(Size.BOARDS);
             if (hidden() || mx < x || mx >= x + width || my < 0) return -1;
-            int line = (int) (my / (LINE * Ink.scale()));
+            int line = (int) (my / (LINE * Ink.scale(Size.BOARDS)));
             return line < Math.min(MAX_LINES, hits.size()) ? line : -1;
         }
     }

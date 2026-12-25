@@ -2,11 +2,14 @@ package com.exemplo.paivapack.ui;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.Edition;
 import com.exemplo.paivapack.core.Search;
 import com.exemplo.paivapack.core.Words;
 import com.exemplo.paivapack.performance.Performance;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -48,11 +51,32 @@ record Feature(Category category, String option, String portuguese, String engli
             try {
                 Config.class.getField(option).setBoolean(PaivaPack.config(), value);
                 // O desenho do mapa fica pronto de antemão; a troca da lava só aparece refazendo
+                // O chat do jogo guarda as linhas já quebradas; desligado o novo, ele precisa das antigas
+                if (option.equals("newChat") || option.equals("chatHistory")) Minecraft.getInstance().gui.hud.getChat().rescaleChat();
                 if (option.equals("lavaAsWater")) Minecraft.getInstance().levelExtractor.allChanged();
             } catch (ReflectiveOperationException e) {
                 throw new IllegalStateException(option, e);
             }
         }
+    }
+
+    static boolean anyOn() { return ALL.stream().anyMatch(f -> !f.option.isEmpty() && f.on()); }
+
+    /** Desliga o mod inteiro e guarda o que estava ligado. Desligar de novo, sem ter voltado, só acrescenta ao que já estava guardado. */
+    static void allOff(Config c) {
+        Set<String> were = new LinkedHashSet<>(c.turnedOff);
+        for (Feature f : ALL) {
+            if (f.option.isEmpty() || !f.on()) continue;
+            were.add(f.option);
+            f.set(false);
+        }
+        c.turnedOff = new ArrayList<>(were);
+    }
+
+    /** Religa o que estava ligado antes. O que o jogador ligou nesse meio-tempo continua ligado. */
+    static void allBack(Config c) {
+        for (Feature f : ALL) if (c.turnedOff.contains(f.option) && !f.on()) f.set(true);
+        c.turnedOff = new ArrayList<>();
     }
 
     private boolean sibling(Feature f) { return f != this && f.category == category; }
@@ -66,14 +90,32 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "keys", "Teclas de comando", "Command keys", "Uma tecla manda um comando, só no Hypixel.", "One key sends one command, only on Hypixel.");
         add(c, "aliasesOn", "Comandos curtos", "Short commands", "Você digita /g e o jogo envia /warp garden.", "You type /g and the game sends /warp garden.");
         add(c, "wheel", "Roda de atalhos", "Shortcut wheel", "Segure V, aponte para um atalho e solte.", "Hold V, point at a shortcut and let go.");
+        add(c, "commandMenu", "Menu de comandos", "Command menu", "/comandos: todos os do Hypixel por assunto, com busca.", "/cmds: every Hypixel command by subject, with search.");
+        add(c, "travelMenu", "Menu de viagem", "Travel menu", "/viagem: digite o lugar e Enter. Guarda os mais usados.", "/travel: type the place and Enter. Remembers the most used.");
         add(c, "loadoutKeys", "Teclas do loadout", "Loadout keys", "No menu de loadouts, 1, 2, 3... escolhe cada um.", "In the loadouts menu, 1, 2, 3... picks each one.");
         add(c, "petKeys", "Teclas dos pets", "Pet keys", "No menu de pets, 1 a 9 chamam cada um.", "In the pets menu, 1 to 9 summon each one.");
+        add(c, "petWheel", "Pets em roda", "Pet wheel", "O menu de pets em volta do mouse. Clique ou aperte 1 a 9.", "The pets menu around the mouse. Click or press 1 to 9.");
         add(c, "slotBinds", "Ligar espaços", "Slot binding", "B em dois espaços liga; shift e clique troca os itens.", "B on two slots binds them; shift-click swaps them.");
 
         c = Category.CHAT;
+        add(c, "newChat", "Chat novo", "New chat", "Letra bonita, abas, busca, cores por canal. Sem fundo.", "Clean type, tabs, search, a color per channel. No box.");
+        add(c, "chatFaces", "Rosto no chat", "Faces in chat", "O rosto de quem falou, ao lado do nome.", "The face of who spoke, next to the name.");
+        add(c, "chatRanks", "Rank no chat", "Ranks in chat", "Mostra o nível e o rank antes do nome.", "Shows the level and the rank before the name.");
+        add(c, "chatMention", "Quando falam de você", "When you are mentioned", "Marca a mensagem com o seu nome e toca um som baixo.", "Marks the message with your name and plays a soft sound.");
+        add(c, "chatHistory", "Histórico longo", "Long history", "10 mil mensagens, que ficam ao trocar de servidor.", "10,000 messages, kept when you change servers.");
+        add(c, "translate", "Tradutor", "Translator", "Botão Traduzir ao escrever e em cada mensagem do chat novo.", "A Translate button as you type and on each new-chat message.");
+        add(c, "translateAll", "Traduzir os outros sozinho", "Translate others by itself", "Party, guild, co-op e privadas. Vão para o site MyMemory.", "Party, guild, co-op and private. Sent to the MyMemory site.");
         add(c, "compactChat", "Chat compacto", "Compact chat", "Mensagem repetida vira uma só, com [2x].", "A repeated message becomes one, with [2x].");
         add(c, "coords", "Coordenadas", "Coordinates", "Clique para marcar. /coords manda a sua.", "Click to mark them. /coords sends yours.");
-        add(c, "partyCommands", "Pedidos do grupo", "Party commands", "Alguém escreve !warp, !pt ou !coords e aparece o botão.", "Someone types !warp, !pt or !coords and a button shows up.");
+        add(c, "partyCommands", "Pedidos do grupo", "Party commands", "Alguém do grupo escreve !warp, !pt, !coords, !f7...", "Someone in the party types !warp, !pt, !coords, !f7...");
+        add(c, "npcTalk", "Conversa automática com NPC", "Auto NPC dialogue", "Responde sozinho. Contra as regras: você assume o risco.", "Answers by itself. Against the rules: at your own risk.");
+        add(c, "autoGg", "gg automático", "Auto GG", "Escreve gg no fim da dungeon, do Kuudra e dos jogos.", "Says gg when a dungeon, Kuudra or a game ends.");
+        add(c, "autoTip", "Gorjeta automática", "Autotip", "Manda /tipall a cada 15 min. Sai sozinho: o risco é seu.", "Sends /tipall every 15 min by itself: at your own risk.");
+        add(c, "dailyReward", "Recompensa diária", "Daily reward", "Avisa quando ela chega e abre a página com uma tecla.", "Tells you when it is ready and opens the page with one key.");
+        add(c, "lobbySeen", "Lobby repetido", "Lobby seen before", "Avisa quando você volta a um servidor em que já esteve.", "Tells you when you return to a server you were in.");
+        add(c, "partyBack", "Voltar ao grupo refeito", "Rejoin a remade party", "Aceita sozinho o líder que desfez e chamou de novo em 1 min.", "Auto-accepts a leader who disbands and invites again in 1 min.");
+        add(c, "partyAuto", "Cumprir pedidos sozinho", "Run requests by itself", "Sem clicar: !warp, !f7, !coords... Desligado, vira botão.", "No click: !warp, !f7, !coords... When off, a button shows up.");
+        add(c, "partyAutoStrangers", "Obedecer desconhecidos", "Obey strangers", "Quem veio do Party Finder também usa !pt, !kick e !inv.", "People from the Party Finder can also use !pt, !kick and !inv.");
         add(c, "chatFilter", "Filtro do chat", "Chat filter", "Esconde lobby, teleporte e avisos do bazar.", "Hides lobby, warp and bazaar notices.");
         add(c, "hideCombat", "Esconder combate", "Hide combat", "Dano de habilidade, cura, recarga e autopet.", "Ability damage, healing, cooldown and autopet.");
         add(c, "hideAds", "Esconder vendas", "Hide selling", "Quem anuncia compra, venda ou mostra item.", "People advertising trades or showing items.");
@@ -89,12 +131,18 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "dropShareAuto", "Contar sozinho", "Share by itself", "Manda sem você apertar nada. O risco é seu.", "Sends without a press. The risk is yours.");
         add(c, "scamNotice", "Alerta de golpe", "Scam warning", "Avisa quando a mensagem parece golpe.", "Warns when a message looks like a scam.");
         add(c, "spookHelp", "Perguntas do Great Spook", "Great Spook questions", "Mostra a resposta da conta e um botão.", "Shows the math answer and a button.");
+        add(c, "chatPeek", "Espiar o chat", "Peek at chat", "Segure Z com um menu aberto para ler o chat.", "Hold Z with a menu open to read chat.");
         add(c, "chatKey", "Tecla do botão", "Chat button key", "Y aperta o último botão que veio no chat.", "Y presses the last button that came in chat.");
 
         c = Category.INVENTORY;
         add(c, "search", "Barra de pesquisa", "Search bar", "Destaca o item no baú e no inventário.", "Highlights the item in chests and your inventory.");
         add(c, "storageSearch", "Achar em outros baús", "Find in other chests", "Diz em qual mochila está o item pesquisado.", "Tells which backpack holds the item you search.");
         add(c, "coflPrices", "Preços do SkyCofl", "SkyCofl prices", "Mediana, volume e o que o item já custou.", "Median, volume and what the item sold for.");
+        add(c, "tradeGuard", "Troca protegida", "Trade guard", "Quanto vale cada lado e o que o outro tirou.", "What each side is worth and what they took out.");
+        add(c, "reforgeHelp", "Reforge certa", "Right reforge", "Escolha uma no ferreiro. O clique para quando ela sai.", "Pick one at the blacksmith. Clicks stop when it comes.");
+        add(c, "auctionAlerts", "Avisos do leilão", "Auction alerts", "Quando cobrem seu lance e quando seu item vende.", "When you are outbid and when your item sells.");
+        add(c, "priceAlerts", "Aviso de preço", "Price alert", "/avisarpreco 450m valkyrie, ou na tela do item (H).", "/pricealert 450m valkyrie, or on the item screen (H).");
+        add(c, "craftGoals", "Montar um item", "Craft planner", "/montar: o que falta, onde está e quanto custa.", "/craftplan: what is missing, where it is and what it costs.");
         add(c, "coflHistory", "Itens, receitas e preços", "Items, recipes and prices", "Aperte H sobre um item, ou use /itens.", "Press H over an item, or use /items.");
         add(c, "chestValue", "Valor do baú", "Chest value", "Soma o preço de tudo o que está ali.", "Adds up the price of everything inside.");
         add(c, "itemList", "Todos os itens ao lado", "All items beside", "Em páginas, com a pesquisa logo embaixo.", "In pages, with the search right below.");
@@ -106,67 +154,172 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "minionPanel", "Painel dos minions", "Minions panel", "Na ilha, a soma dos minions que você já abriu.", "On your island, the sum of the minions you opened.");
         add(c, "cooldowns", "Tempo das habilidades", "Ability cooldowns", "Mostra no item quanto falta para voltar.", "Shows on the item how long until it is back.");
         add(c, "protectItems", "Proteger itens", "Protect items", "/protectitem: o item da mão não é jogado fora nem vendido.", "/protectitem: the held item is not dropped or sold.");
+        add(c, "protectStars", "Proteger estrelas", "Protect starred", "Item com estrela não é jogado, vendido nem desmontado.", "Starred items are not dropped, sold or salvaged.");
+        add(c, "protectRecomb", "Proteger recombobulados", "Protect recombobulated", "O mesmo para item com a raridade aumentada.", "The same for items with upgraded rarity.");
         add(c, "rarity", "Cor da raridade", "Rarity color", "Pinta o fundo do item pela raridade.", "Tints the item background by rarity.");
         add(c, "experiments", "Mesa de experimentos", "Experimentation table", "Lembra a sequência, os números e as cartas.", "Remembers the sequence, the numbers and the cards.");
         add(c, "sellHelp", "O que vender", "What to sell", "Marca o que o bazar vai vender e o que desmontar.", "Marks what the bazaar will sell and what to salvage.");
         add(c, "itemPrice", "Preço do item", "Item price", "Bazar, leilão, NPC e o valor do que foi posto.", "Bazaar, auction, NPC and the value of what was applied.");
+        add(c, "averagePrice", "Média de 3 dias", "3-day average", "Ao lado do preço de agora, para saber se está caro.", "Next to the current price, to tell if it is high.");
+        add(c, "craftCost", "Custo de craft", "Raw craft cost", "Peça por peça, comprando ou fabricando o mais barato.", "Part by part, bought or crafted, whichever is cheaper.");
+        add(c, "starCost", "Custo das estrelas", "Star cost", "Quanto custa a próxima estrela e quanto falta para todas.", "The cost of the next star, and of all that are left.");
+        add(c, "salvageValue", "Vender ou desmanchar", "Sell or salvage", "Quanta essência o item vira. Verde quando vale mais que vender.", "How much essence it gives. Green when it beats selling.");
         add(c, "itemInfo", "Detalhes do item", "Item details", "Qualidade de dungeon, contadores e data.", "Dungeon quality, counters and date.");
-        add(c, "enchantColors", "Encantamento no máximo", "Maxed enchantments", "O que já está no maior nível fica dourado.", "What is already at the top level turns gold.");
+        add(c, "enchantColors", "Cor dos encantamentos", "Enchantment colours", "Arco-íris no máximo e dourado a um nível dele.", "Rainbow at the top level, gold one level below.");
+        add(c, "enchantMotion", "Arco-íris em movimento", "Moving rainbow", "O encantamento no máximo muda de cor o tempo todo.", "Maxed enchantments keep changing colour.");
         add(c, "levels", "Níveis nos itens", "Levels on items", "Pet, skill, coleção, minion, livro e bolo.", "Pet, skill, collection, minion, book and cake.");
         add(c, "duplicates", "Acessório repetido", "Duplicate accessory", "Marca os iguais na bolsa e no inventário.", "Marks equal ones in the bag and inventory.");
+        add(c, "shiftSweep", "Shift arrastando", "Shift and drag", "Segure Shift e o clique e passe pelos itens: todos vão.", "Hold Shift and click, and sweep over items: they all move.");
+        add(c, "renameItems", "Renomear itens", "Rename items", "/renomear: nome, cores e degradê. Só você vê.", "/renameitem: name, colors and gradient. Only you see it.");
         add(c, "storagePreview", "Ver dentro da mochila", "Look inside backpacks", "No /storage, passe o mouse. /mochila 3 Nome.", "Hover them in /storage. /backpackname 3 Name.");
-        add(c, "wardrobe", "Guarda-roupa", "Wardrobe", "Você vestindo cada conjunto. Teclas 1 a 9.", "You wearing each set. Keys 1 to 9.");
+        add(c, "wardrobe", "Guarda-roupa", "Wardrobe", "Você com cada conjunto. Teclas 1 a 9. Editar abre o normal.", "You in each set. Keys 1 to 9. Edit opens the normal menu.");
         add(c, "museum", "Museu", "Museum", "Diz no item se ainda falta doar.", "Tells on the item if it is not donated yet.");
         add(c, "equipment", "Equipamentos e pet", "Equipment and pet", "Abra /equipment e /pets uma vez.", "Open /equipment and /pets once.");
         add(c, "buttons", "Botões no inventário", "Inventory buttons", "Até 14 atalhos em volta do inventário.", "Up to 14 shortcuts around the inventory.");
         add(c, "itemCompare", "Comparar itens", "Compare items", "K em um item; os outros mostram a diferença.", "K on an item; the others show the difference.");
-        add(c, "missingEnchants", "Encantamentos que faltam", "Missing enchantments", "Na descrição, o que ainda cabe no item.", "In the tooltip, what still fits on the item.");
+        add(c, "missingEnchants", "Encantamentos que faltam", "Missing enchantments", "Shift mostra o que falta e o que sobe, com o preço.", "Shift shows what is missing or can go up, with prices.");
         add(c, "tooltipScroll", "Rolar descrições", "Scroll tooltips", "Roda: sobe e desce. Shift: para os lados. Ctrl: tamanho.", "Wheel: up and down. Shift: sideways. Ctrl: size.");
         add(c, "keepCursor", "Mouse no lugar", "Keep the cursor", "Entre um menu e outro, ele não volta ao meio.", "Between menus it does not jump to the middle.");
+        add(c, "askPrice", "Quanto pedir no leilão", "What to ask", "Preço, taxas e quanto sobra ao criar um BIN.", "Price, fees and what is left when you create a BIN.");
         add(c, "priceWarning", "Leilão fora do preço", "Auction price warning", "Avisa se está caro ou se você vende barato.", "Tells you if it is overpriced or you sell too low.");
         add(c, "shopDeals", "Melhor compra das lojas", "Best shop deals", "O que mais rende por Copper, Bits, medalha ou cupom.", "What pays most per Copper, Bits, medal or coupon.");
+        add(c, "searchSum", "Conta na pesquisa", "Sums in the search", "10x10 ou 64*1.2m na pesquisa. Enter copia o resultado.", "10x10 or 64*1.2m in the search. Enter copies the result.");
+        add(c, "signFind", "Sugestões na pesquisa da AH", "AH search suggestions", "Itens enquanto você digita na AH e no Bazar. Clique ou Tab.", "Items as you type in the AH and Bazaar. Click or Tab.");
+        add(c, "signAmounts", "Quantidades prontas", "Quick amounts", "64, 1.024, 71.680 e o que faltou, na placa do Bazar.", "64, 1,024, 71,680 and what was missing, on the Bazaar sign.");
+        add(c, "signAuction", "Preço do leilão pronto", "Quick auction price", "Na placa do preço: 1 a menos que o menor, igual e a média.", "On the price sign: 1 below the lowest, equal, and average.");
         add(c, "signSum", "Conta na placa", "Sums on signs", "Mostra o resultado de 64*12; Tab escreve no lugar.", "Shows the result of 64*12; Tab writes it in.");
         add(c, "bazaarOrders", "Ordens do bazar", "Bazaar orders", "Verde para pegar, dourado se passaram a sua.", "Green is ready, gold means you were beaten.");
         add(c, "auctionMarks", "Meus leilões", "My auctions", "Verde vendeu, vermelho venceu, dourado há mais barato.", "Green sold, red expired, gold has a cheaper one.");
+        add(c, "bazaarFlip", "Flipper do Bazar", "Bazaar flipper", "/flip: o que comprar para revender, por lucro por hora.", "/flip: what to buy and resell, by profit per hour.");
+        add(c, "upgrades", "Próximo upgrade", "Next upgrade", "/upgrade: o que comprar para dar mais dano ou ter mais vida.", "/upgrade: what to buy for more damage or more health.");
+        add(c, "flipSteady", "Só preço estável no flipper", "Steady prices in the flipper", "Esconde o item com preço longe da média de 3 dias.", "Hides an item priced far from its 3-day average.");
+        add(c, "flipFast", "Flipper compra na hora", "Flipper buys instantly", "Conta a compra na hora, mais cara, em vez da ordem.", "Counts buying at once, which costs more, not an order.");
+        add(c, "orderWatch", "Vigiar minhas ordens", "Watch my orders", "Painel e aviso quando completa ou passam a sua.", "Panel and alert when one fills or gets beaten.");
+        add(c, "bazaarKeys", "Teclas no Bazar", "Bazaar keys", "1 a 4 escolhem, Enter confirma, Backspace volta.", "1 to 4 pick, Enter confirms, Backspace goes back.");
+        add(c, "sellingTotal", "Total à venda", "Total on sale", "Soma suas ofertas no Bazar e seus leilões, nesses menus.", "Adds up your Bazaar offers and auctions, in those menus.");
         add(c, "guideMarks", "O que falta nos guias", "Missing in guides", "Marca o que falta no guia, nas pedras de poder e no RNG.", "Marks what is left in the guide, power stones and RNG.");
         add(c, "harp", "Harpa", "Harp", "Marca a nota que chegou e a que vem depois.", "Marks the note that arrived and the next one.");
         add(c, "anvilHelp", "Livros na bigorna", "Books in the anvil", "Vermelho se não juntam; verde nos que juntam.", "Red when they do not combine; green when they do.");
-        add(c, "accessories", "Acessórios que faltam", "Missing accessories", "Na bolsa, do poder mágico mais barato ao mais caro.", "In the bag, from cheapest magical power up.");
+        add(c, "accessories", "Acessórios que faltam", "Missing accessories", "Clique abre a AH ou a receita. Vermelho: falta o requisito.", "Click opens the AH or recipe. Red: you lack the requirement.");
         add(c, "fullSacks", "Sacks cheios", "Full sacks", "Marca no sack o que não cabe mais.", "Marks what no longer fits in the sack.");
 
         c = Category.DUNGEON;
         add(c, "secretRoute", "Rota de secrets", "Secret route", "Mostra o caminho, um secret por vez.", "Shows the way, one secret at a time.");
+        add(c, "routeAfterClear", "Rota só com a sala limpa", "Route after clearing", "Os secrets e a rota aparecem quando os mobs acabam.", "Secrets and the route show up once the mobs are gone.");
+        add(c, "routeBest", "Melhor rota a partir de você", "Best route from you", "Ordena os secrets e acha o caminho de onde você está.", "Orders the secrets and finds the way from where you are.");
         add(c, "allSecrets", "Todos os secrets da sala", "All secrets in the room", "Marca de uma vez os que faltam, com ou sem rota.", "Marks the ones left at once, with or without a route.");
         add(c, "dungeonKeys", "Chave da dungeon", "Dungeon keys", "Contorno e aviso quando a chave está à vista.", "Outline and alert once the key is in sight.");
+        add(c, "dungeonDoors", "Portas da dungeon", "Dungeon doors", "Wither e sangue marcadas através da parede; verdes com a chave.", "Wither and blood doors marked through walls; green with the key.");
+        if (Edition.FULL) add(c, "doorRooms", "Sala atrás da porta", "Room behind the door", "Contra as regras do Hypixel: pode dar ban. Você assume o risco.", "Against Hypixel rules: it can get you banned. At your own risk.");
+        if (Edition.FULL) add(c, "glassDoors", "Portas de vidro", "Glass doors", "Contra as regras do Hypixel: pode dar ban. Você assume o risco.", "Against Hypixel rules: it can get you banned. At your own risk.");
+        add(c, "doorRoute", "Caminho até a porta", "Route to the door", "Com a chave na mão, uma linha no mundo e no mapa leva até ela.", "With the key picked up, a line in the world and map leads there.");
+        add(c, "bloodRusher", "Blood rusher", "Blood rusher", "Só a rota da porta e os mobs com estrela, até o sangue abrir.", "Only the way to the door and starred mobs, until blood opens.");
         add(c, "starredMobs", "Mobs com estrela", "Starred mobs", "Contorna os que você vê, e morcegos.", "Outlines the ones you can see, and bats.");
+        if (Edition.FULL) add(c, "mobsThroughWalls", "Mobs através da parede", "Mobs through walls", "Contra as regras do Hypixel: pode dar ban. Você assume o risco.", "Against Hypixel rules: it can get you banned. At your own risk.");
+        if (Edition.FULL) add(c, "hiddenMobs", "Revelar invisíveis", "Reveal invisible mobs", "Contra as regras do Hypixel: pode dar ban. Você assume o risco.", "Against Hypixel rules: it can get you banned. At your own risk.");
+        if (Edition.FULL) add(c, "batsThroughWalls", "Morcegos através da parede", "Bats through walls", "Contra as regras do Hypixel: pode dar ban. Você assume o risco.", "Against Hypixel rules: it can get you banned. At your own risk.");
+        if (Edition.FULL) add(c, "dungeonAhead", "Mapa inteiro antes de abrir", "Whole map before opening", "Contra as regras do Hypixel: pode dar ban. Você assume o risco.", "Against Hypixel rules: it can get you banned. At your own risk.");
+        if (Edition.FULL) add(c, "doorsAhead", "Portas não descobertas", "Undiscovered doors", "Contra as regras do Hypixel: pode dar ban. Você assume o risco.", "Against Hypixel rules: it can get you banned. At your own risk.");
+        if (Edition.FULL) add(c, "matesThroughWalls", "Companheiros na parede", "Teammates through walls", "Contra as regras do Hypixel: pode dar ban. Você assume o risco.", "Against Hypixel rules: it can get you banned. At your own risk.");
+        add(c, "mimicChest", "Baú do Mimic", "Mimic chest", "Marca o baú do Mimic nos andares 6 e 7, assim que você o vê.", "Marks the Mimic chest on floors 6 and 7 once you see it.");
+        add(c, "bloodWay", "Caminho até o sangue", "Path to blood", "No mapa, com quantas chaves faltam até lá.", "On the map, with how many keys are left on the way.");
+        add(c, "batLines", "Linha até os morcegos", "Lines to bats", "Da mira até o morcego que está perto, na mesma sala.", "From your crosshair to a bat nearby, in the same room.");
+        add(c, "strongOutline", "Cor viva nos mobs", "Vivid mob colors", "Marca os mobs da dungeon com a cor mais forte.", "Marks dungeon mobs in their strongest color.");
+        add(c, "lastSeen", "Última posição vista", "Last seen spot", "Onde o mob com estrela estava quando sumiu. Dura 8 s.", "Where a starred mob was when you lost it. Lasts 8 s.");
+        add(c, "lastSeenArrow", "Seta para a última posição", "Arrow to the last spot", "Na borda da tela, quando você olha para outro lado.", "At the edge of the screen when you look away.");
         add(c, "dungeonPanel", "Painel da dungeon", "Dungeon panel", "Sala, rota, secrets, tempo e mortes.", "Room, route, secrets, time and deaths.");
 
         add(c, "dungeonScore", "Pontuação", "Score", "Estimativa ao vivo, com aviso em 270 e 300.", "Live estimate, with a notice at 270 and 300.");
+        add(c, "scoreTell", "Contar 270 e 300 ao grupo", "Tell the party 270 and 300", "Escreve no chat do grupo sozinho, uma vez cada.", "Writes in party chat by itself, once each.");
+        add(c, "mimicTell", "Contar o Mimic ao grupo", "Tell the party about the Mimic", "Escreve no chat do grupo sozinho quando ele morre.", "Writes in party chat by itself when it dies.");
         add(c, "dungeonRuns", "Dungeons feitas", "Dungeon runs", "Quantas, tempo médio e lucro dos baús.", "How many, average time and chest profit.");
+        add(c, "runReplay", "Replay da corrida", "Run replay", "/replay: assista no mapa por onde cada um andou.", "/replay: watch on the map where everyone went.");
+        add(c, "roomPace", "Salas contra a melhor", "Rooms against your best", "Quantas salas prontas agora e nesta hora da sua melhor.", "Rooms done now and at this time of your best run.");
+        add(c, "nextRoom", "Próxima sala", "Next room", "Sala limpa: o mapa aponta a mais perto em que ninguém está.", "Room done: the map points to the nearest one nobody is in.");
+        add(c, "roomGhost", "Fantasma da sala", "Room ghost", "Corra contra a sua melhor passagem por cada sala.", "Race your own best pass through each room.");
+        add(c, "routeRecorder", "Gravar a sua rota", "Record your route", "/rota: grava como você faz a sala e manda para amigos.", "/route: records how you do a room, to share with friends.");
+        add(c, "roomStudy", "Estudo de sala", "Room study", "/salas: a rota de cada sala em 3D, um passo por vez.", "/rooms: each room's route in 3D, one step at a time.");
+        add(c, "sessionStory", "Resumo da sessão", "Session summary", "Quando você para: quantas dungeons, média, melhor e XP.", "When you stop: how many dungeons, average, best and XP.");
+        add(c, "lagLost", "Tempo perdido por lentidão", "Time lost to lag", "No fim da corrida: quanto o servidor atrasou.", "After a run: how much the server slowed it down.");
+        add(c, "runLoot", "Baús no histórico", "Chests in the history", "/runs: o que saiu de cada baú, custo e lucro da corrida.", "/runs: what each chest gave, its cost and the run's profit.");
+        add(c, "kuudraRuns", "Histórico do Kuudra", "Kuudra history", "Guarda tempo, partes e baús de cada Kuudra.", "Saves the time, parts and chests of each Kuudra.");
+        add(c, "runPanel", "Sessão de runs", "Run session", "Entre uma e outra: média, melhor, lucro e lucro por hora.", "Between runs: average, best, profit and profit per hour.");
+        add(c, "runReport", "Raio-X da corrida", "Run report", "/corrida: onde foi embora o tempo, pontos, salas e mortes.", "/run: where time went, points, rooms and deaths.");
+        add(c, "runPace", "Ritmo ao vivo", "Live pace", "Quanto você está na frente ou atrás do seu recorde.", "How far ahead or behind your best run you are.");
+        add(c, "scorePlan", "O que falta para o S+", "What is left for S+", "O caminho mais curto: secrets, criptas e Mimic.", "The shortest way: secrets, crypts and Mimic.");
+        add(c, "secretHunt", "Onde buscar os secrets", "Where to get the secrets", "Faltam 3 para o S+? Diz em quais salas é mais rápido.", "Need 3 for S+? Tells you which rooms are quickest.");
+        add(c, "runTeam", "O que cada um fez", "What each one did", "No fim da run: salas e secrets de cada pessoa do time.", "At the end of the run: rooms and secrets of each teammate.");
+        add(c, "closeSecretChest", "Fechar o baú de secret", "Close secret chests", "Com o baú aberto, qualquer tecla ou clique já o fecha.", "With the chest open, any key or click closes it.");
+        add(c, "roomMemory", "Memória das salas", "Room memory", "Seu tempo em cada sala e o secret que você costuma esquecer.", "Your time in each room and the secret you often miss.");
+        add(c, "roomNotesOn", "Notas nas salas", "Room notes", "/nota texto prende um recado no bloco que você mira.", "/roomnote text pins a note to the block you look at.");
+        add(c, "kitCheck", "Faltou no inventário", "Missing from inventory", "Ao entrar: avisa o que você sempre leva e não está lá.", "On entry: tells you what you always bring and is not there.");
+        add(c, "outfitCheck", "Roupa errada", "Wrong outfit", "Ao entrar: avisa armadura ou pet que você nunca usa ali.", "On entry: warns of armor or a pet you never use there.");
+        add(c, "teammates", "Memória de jogadores", "Player memory", "/gente: como foi com quem você já jogou, e as suas notas.", "/people: how it went with past teammates, and your notes.");
+        add(c, "classCheck", "Classes do grupo", "Party classes", "Antes de começar: quem é o quê, classe repetida e a que falta.", "Before it starts: who plays what, doubles and what is missing.");
+        add(c, "deathRecap", "Como você morreu", "How you died", "/morte: sua vida nos últimos 10 s, os golpes e as recargas.", "/morte: your health in the last 10 s, hits and cooldowns.");
+        add(c, "dungeonMeter", "Medidor da dungeon", "Dungeon RNG meter", "No fim da corrida: quantas faltam para o item garantido.", "After a run: how many more until the item is guaranteed.");
+        add(c, "rareRooms", "Salas raras", "Rare rooms", "Avisa ao entrar em Trinity, Tomioka ou Duncan.", "Tells you when you enter Trinity, Tomioka or Duncan.");
+        add(c, "terminalTraining", "Treino de terminais", "Terminal training", "/treino: os seis terminais, com o seu ping e recordes.", "/training: all six terminals, with your ping and records.");
+        add(c, "quietSecrets", "Baús e alavancas sem som", "Quiet chests and levers", "Na dungeon. O som do secret continua.", "In dungeons. The secret chime stays.");
+        add(c, "hideDrops", "Esconder itens do chão", "Hide floor drops", "Bênçãos, Superboom, Revive Stone, crânios e diários.", "Blessings, Superboom, Revive Stone, skulls and journals.");
         add(c, "dungeonAlerts", "Avisos da dungeon", "Dungeon notices", "Chave pega e quem errou o enigma.", "Key picked up and who failed the puzzle.");
         add(c, "dungeonTimes", "Tempos", "Splits", "Quanto durou cada parte e o seu recorde.", "How long each part took and your record.");
         add(c, "puzzles", "Enigmas", "Puzzles", "Mostra a resposta dos dez enigmas.", "Shows the answer to all ten puzzles.");
+        add(c, "wrongPuzzle", "Travar erro no enigma", "Block puzzle mistakes", "Pode ferir as regras. Agachado, o clique passa.", "May break the rules. Sneak to click anyway.");
+        add(c, "waterCount", "Contagem do quadro de água", "Water board countdown", "Alavanca e tempo grandes no meio da tela, com som.", "Lever and time big on screen, with a sound.");
         add(c, "terminals", "Terminais", "Terminals", "Marca o próximo clique. Você é quem clica.", "Marks the next click. You do the clicking.");
+        add(c, "wrongTerminal", "Travar erro no terminal", "Block terminal mistakes", "Pode ferir as regras. Com Shift, o clique passa.", "May break the rules. Hold Shift to click anyway.");
+        add(c, "melodyShow", "Melody dos outros", "Others' Melody", "Quanto falta no Melody de quem contou no chat do grupo.", "How far along the party member doing Melody is.");
+        add(c, "melodyTell", "Contar o meu Melody", "Tell my Melody", "Escreve no chat do grupo sozinho a cada linha pronta.", "Writes in party chat by itself after each row.");
         add(c, "devices", "Aparelhos do andar 7", "Floor 7 devices", "Simon Says, setas, alvos e onde ficam os terminais.", "Simon Says, arrows, targets and where terminals are.");
+        add(c, "targetGuess", "Próximo alvo", "Next target", "No quarto aparelho, onde um tiro pega dois que faltam.", "On the fourth device, where one shot covers two left.");
+        add(c, "simonAlert", "Simon Says quebrou", "Simon Says broke", "Aviso na tela quando ele para no meio.", "On-screen alert when it stops halfway.");
+        add(c, "simonTell", "Contar que o Simon quebrou", "Tell that Simon broke", "Escreve no chat do grupo sozinho.", "Writes in party chat by itself.");
+        add(c, "wrongDevice", "Travar erro no aparelho", "Block device mistakes", "Pode ferir as regras. Agachado, o clique passa.", "May break the rules. Sneak to click anyway.");
         add(c, "breakerRoute", "Rota da Dungeonbreaker", "Dungeonbreaker route", "Com ela na mão: o que quebrar, em ordem, e as cargas.", "While holding it: what to break, in order, and charges.");
-        add(c, "bloodCamp", "Sala do sangue", "Blood camp", "Onde e quando nasce cada mob do Watcher.", "Where and when each Watcher mob spawns.");
+        add(c, "bloodCamp", "Sala do sangue", "Blood camp", "Onde e quando bater em cada mob do Watcher, contando o ping.", "Where and when to hit each Watcher mob, ping included.");
         add(c, "fireFreeze", "Tempo do Fire Freeze", "Fire Freeze timer", "Hora de usar, quando congela e quanto dura.", "When to use it, when it freezes and for how long.");
-        add(c, "bossHelp", "Ajuda nos bosses", "Boss help", "Livid certo, Spirit Bear e vida dos guardiões e dragões.", "Right Livid, Spirit Bear, guardian and dragon health.");
+        add(c, "bossHelp", "Ajuda nos bosses", "Boss help", "Livid certo e quando bater, Spirit Bear, guardiões e dragões.", "Right Livid and when to hit, Spirit Bear, guardians, dragons.");
+        add(c, "bossBarHealth", "Vida na barra do boss", "Health on the boss bar", "O número ao lado do nome: Watcher, Thorn e os Withers.", "The number by the name: Watcher, Thorn and Withers.");
+        add(c, "spiritMarks", "Thorn, urso e arco", "Thorn, bear and bow", "No andar 4, marca os três quando você os vê.", "On floor 4, marks all three when you can see them.");
+        add(c, "lividHealth", "Vida do Livid", "Livid health", "O número em cima do Livid certo.", "The number above the right Livid.");
+        add(c, "lividSpray", "Hora do Ice Spray", "Ice Spray time", "Aviso quando o Livid passa a tomar dano.", "Alert when Livid can be hit.");
+        add(c, "hideLivids", "Esconder Livids falsos", "Hide wrong Livids", "Some com os falsos assim que o certo é achado.", "Hides the fakes as soon as the right one is found.");
         add(c, "dungeonMap", "Mapa da dungeon", "Dungeon map", "O mapa que você já carrega, no canto da tela.", "The map you already carry, in the corner.");
+        add(c, "rerollAdvice", "Vale usar a Kismet?", "Worth a Kismet?", "Compara o baú aberto com os que você já viu nesse andar.", "Compares the open chest with the ones you saw on that floor.");
+        add(c, "secondChest", "Segundo baú com chave", "Second chest with a key", "Marca o baú que paga a Dungeon Chest Key.", "Marks the chest that pays for a Dungeon Chest Key.");
         add(c, "dungeonChests", "Lucro dos baús", "Chest profit", "Quanto vale cada baú, já sem o preço dele.", "What each chest is worth, minus its cost.");
+        add(c, "chestItems", "Calculadora dos baús", "Chest calculator", "O preço de cada item, o custo, a sobra e qual baú abrir.", "The price of each item, the cost, what is left and what to open.");
+        add(c, "chestFees", "Descontar as taxas", "Take fees off", "O lucro dos baús já sem a taxa do bazar e do leilão.", "Chest profit after the bazaar and auction fees.");
+        add(c, "chestOrders", "Baús por ordem de venda", "Chests by sell offer", "O preço de quem espera no bazar, não o de vender na hora.", "The bazaar price if you wait, not the instant sell one.");
+        add(c, "chestEssence", "Contar as essências", "Count essence", "Somar o preço das essências no lucro do baú.", "Adds the price of essence to the chest profit.");
+        add(c, "runChests", "Baús desta corrida", "This run's chests", "Painel que compara os baús que você já olhou no fim.", "Panel comparing the chests you looked at in the end.");
+        add(c, "rerollGuard", "Não gastar Kismet sem querer", "Kismet guard", "Em um baú que já é bom, pede um segundo clique.", "On a chest that is already good, asks for a second click.");
+        add(c, "croesusFull", "Croesus quase cheio", "Croesus almost full", "Avisa antes de as corridas antigas começarem a sumir.", "Warns you before old runs start to disappear.");
         add(c, "partyFinder", "Procurar grupo", "Party finder", "Marca os grupos em que você pode entrar.", "Marks the parties you can join.");
         add(c, "partyFinderStats", "Quem está em cada grupo", "Who is in each party", "Pare o mouse em um grupo: Cata, recorde e itens de cada um.", "Hover a party: Cata, record and items of each player.");
-        add(c, "partyStats", "Quem entrou no grupo", "Who joined the party", "Recorde, secrets, armas, armadura e pet de quem chegou.", "Record, secrets, weapons, armor and pet of who came.");
+        add(c, "partyStats", "Quem entrou no grupo", "Who joined the party", "Um cartão no chat: recorde, secrets, armas e o que falta.", "A card in chat: record, secrets, weapons, what is missing.");
         add(c, "partyButtons", "Botões no /pl", "Buttons in /pl", "Levar, liberar convites, passar a liderança e expulsar.", "Warp, allow invites, transfer the lead and kick.");
         add(c, "dungeonMore", "Marcos e bênçãos", "Milestones and blessings", "O marco da run, as bênçãos e quantos terminais faltam.", "Your milestone, the blessings and terminals left.");
         add(c, "shadowAssassin", "Shadow Assassin", "Shadow Assassin", "Avisa quando a borda vermelha mostra que ele vai pular.", "Warns when the red border shows it is about to jump.");
         add(c, "springBoots", "Spring Boots", "Spring Boots", "Avisa quando estão carregadas para subir no chefe.", "Tells you when they are charged for the boss.");
         add(c, "secretChime", "Som do secret", "Secret chime", "Um toque quando a sala conta mais um secret.", "A chime when the room counts one more secret.");
         add(c, "dragonTimers", "Dragões do M7", "M7 dragons", "Quanto falta para cada dragão nascer.", "How long until each dragon spawns.");
+        add(c, "dragonTarget", "Para qual dragão ir", "Which dragon to go to", "Nascem dois: Healer e Tank ficam com o segundo.", "Two at once: Healer and Tank take the second.");
+        add(c, "dragonLine", "Linha até o dragão", "Line to the dragon", "Da mira até onde o seu vai nascer.", "From your aim to where yours will spawn.");
+        add(c, "dragonHealth", "Vida em cada dragão", "Health on each dragon", "O número em cima dele, enquanto você o vê.", "The number above it, while you can see it.");
+        add(c, "dragonAreas", "Área de cada dragão", "Dragon areas", "O lugar em que ele precisa morrer.", "Where each one has to die.");
+        add(c, "dragonReport", "Como foi cada dragão", "How each dragon went", "No chat: tempo, flechas suas e quando levou o gelo.", "In chat: time, your arrows and when it was sprayed.");
         add(c, "bossTimers", "Tempos do andar 7", "Floor 7 timers", "Pad, pilar, raio, Goldor, cristais e relíquias.", "Pad, pillar, lightning, Goldor, crystals and relics.");
         add(c, "bossTitles", "Avisos do andar 7", "Floor 7 alerts", "Boss parado, seção pronta, portão e cristal na mão.", "Boss stunned, section done, gate and crystal in hand.");
+        add(c, "gateMark", "Marcar o portão", "Mark the gate", "O contorno some quando ele cai.", "The outline goes away when it falls.");
+        if (Edition.FULL) add(c, "glassPillars", "Pilares de vidro", "Glass pillars", "Contra as regras do Hypixel: pode dar ban. Você assume o risco.", "Against Hypixel rules: it can get you banned. At your own risk.");
         add(c, "terminalPanel", "Placar dos terminais", "Terminal board", "O que falta na seção, seu tempo e quem fez cada parte.", "What is left, your times and who did each part.");
         add(c, "leapCounter", "Quem já pulou", "Leap counter", "Quantos do grupo já estão com você, no andar 7.", "How many of the party are with you, on floor 7.");
+        add(c, "leapAdvice", "Para quem pular", "Who to leap to", "O menu de pulo marca quem está perto de uma sala livre.", "The leap menu marks who is near a free room.");
+        add(c, "leapDoor", "Quem abriu a porta", "Who opened the door", "No menu de pulo, quem abriu a última porta.", "In the leap menu, who opened the last door.");
+        add(c, "leapTell", "Contar para quem pulei", "Tell who I leap to", "Escreve no chat do grupo quando você escolhe.", "Writes in party chat when you pick.");
+        add(c, "leapHide", "Sumir com o grupo ao pular", "Hide the party after a leap", "Por 3 segundos, para ninguém tapar a sua frente.", "For 3 seconds, so nobody blocks your view.");
         add(c, "leapMenu", "Menu de pulo", "Leap menu", "Spirit Leap em cartões grandes. Clique ou aperte 1 a 4.", "Spirit Leap as big cards. Click or press 1 to 4.");
         add(c, "relics", "Relíquias do M7", "M7 relics", "Mostra o caldeirão certo e conta o seu tempo.", "Shows the right cauldron and times you.");
         add(c, "clickedSecrets", "Secret já clicado", "Clicked secret", "Contorna por 5 segundos o que você abriu.", "Outlines what you opened for 5 seconds.");
@@ -181,12 +334,15 @@ record Feature(Category category, String option, String portuguese, String engli
         c = Category.COMBAT;
         add(c, "slayerPanel", "Painel de slayer", "Slayer panel", "Bosses por hora e tempo de cada um.", "Bosses per hour and the time of each one.");
         add(c, "bossCoords", "Avisar boss de slayer", "Share slayer boss", "Seu boss nasceu: um clique manda o lugar.", "Your boss spawned: one click sends the place.");
+        add(c, "slayerTimers", "Casulo e Vengeance", "Cocoon and Vengeance", "Quanto falta para o casulo abrir e a Vengeance bater.", "Time until the cocoon opens and Vengeance hits.");
         add(c, "slayerHelp", "Ajuda na luta de slayer", "Slayer fight help", "Beacon, laser, sintonia, pilar, estaca e gelo.", "Beacon, laser, attunement, pillar, stake and ice.");
         add(c, "minibosses", "Marcar minibosses", "Mark minibosses", "Contorna os minibosses de slayer à vista.", "Outlines the slayer minibosses you can see.");
         add(c, "slayerAlerts", "Avisos de slayer", "Slayer alerts", "Boss chegando, missão perdida e recorde.", "Boss coming, quest failed and new best.");
         add(c, "maddox", "Chamar o Maddox", "Call Maddox", "Um botão no chat quando o boss morre.", "A chat button when the boss dies.");
         add(c, "bossHealth", "Vida do boss", "Boss health", "Barra do boss mais perto, sem a placa.", "Bar of the nearest boss, off its name tag.");
         add(c, "endPanel", "Painel do End", "End panel", "Zealots, olhos e o Protector.", "Zealots, eyes and the Protector.");
+        add(c, "zealotCount", "Contador de zealots", "Zealot counter", "Conta espada, arco e habilidade, e a sua parte no Protector.", "Counts sword, bow and ability, and your Protector share.");
+        add(c, "protectorPhase", "Fase do Protector", "Protector phase", "Avisa a fase quando você entra no lobby e quando ela muda.", "Tells the phase when you join a lobby and when it changes.");
         add(c, "enderNodes", "Ender Nodes", "Ender Nodes", "Contorna os que estão à vista.", "Outlines the ones you can see.");
         add(c, "crimson", "Tempos da Crimson Isle", "Crimson Isle timers", "Quando cada miniboss volta e o Ashfang.", "When each miniboss is back, and Ashfang.");
         add(c, "kuudra", "Kuudra", "Kuudra", "Suprimentos, vida, perigo e veneno.", "Supplies, health, danger and poison.");
@@ -195,7 +351,11 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "kuudraBuild", "Montagem da balista", "Ballista build", "Quanto falta, quantos montam e o Fresh Tools.", "Progress, how many build and Fresh Tools.");
         add(c, "kuudraPerks", "Perks do Kuudra", "Kuudra perks", "Apaga no menu os que quase ninguém usa.", "Dims the ones hardly anyone uses.");
         add(c, "dojo", "Dojo", "Dojo", "Tempos e alvos de cada teste.", "Timers and targets of each test.");
-        add(c, "diana", "Diana", "Diana", "Marca os buracos e calcula o próximo.", "Marks the burrows and works out the next one.");
+        add(c, "diana", "Diana", "Diana", "Marca os buracos e calcula o próximo de cada corrente.", "Marks burrows and works out the next one of each chain.");
+        add(c, "dianaWarp", "Diana: viagem mais perto", "Diana: closest warp", "A tecla do botão (Y) leva para perto do próximo buraco.", "The button key (Y) takes you close to the next burrow.");
+        add(c, "dianaProfit", "Diana: lucro", "Diana: profit", "Moedas da sessão e por hora, no painel.", "Coins this session and per hour, on the panel.");
+        add(c, "sphinxHelp", "Diana: Esfinge", "Diana: Sphinx", "Mostra a resposta certa com um botão.", "Shows the right answer with a button.");
+        add(c, "dianaMusic", "Diana: sem música presa", "Diana: no stuck music", "Cala a música que o servidor solta com a pá na mão.", "Mutes the music the server plays with the spade.");
         add(c, "roomAlerts", "Aviso de sala", "Room alerts", "Avisa sala limpa e segredos completos.", "Tells when the room is cleared and the secrets are done.");
         add(c, "maskTimers", "Máscaras e Phoenix", "Masks and Phoenix", "Quando Bonzo, Spirit e Phoenix salvam de novo.", "When Bonzo, Spirit and Phoenix can save again.");
         add(c, "gyro", "Gyrokinetic Wand", "Gyrokinetic Wand", "O círculo que ela puxa e a recarga.", "The circle it pulls and the cooldown.");
@@ -217,6 +377,7 @@ record Feature(Category category, String option, String portuguese, String engli
 
         c = Category.MINING;
         add(c, "commissions", "Comissões", "Commissions", "O progresso de cada uma, com barra.", "The progress of each one, with a bar.");
+        add(c, "mineRoute", "Rota das minas", "Mines route", "Linha a pé até a melhor comissão, e o /warp que encurta.", "Walking line to the best commission, and the /warp that helps.");
         add(c, "commissionPlaces", "Lugar das comissões", "Commission places", "Marca aonde ir e onde entregar.", "Marks where to go and where to hand in.");
         add(c, "powder", "Pó", "Powder", "Quanto você tem e quanto ganha por hora.", "How much you have and earn per hour.");
         add(c, "forge", "Forja", "Forge", "O que falta, e avisa quando termina.", "What is left, and a notice when it is done.");
@@ -225,6 +386,9 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "mineSolvers", "Fetchur e Puzzler", "Fetchur and Puzzler", "Diz o item e marca o bloco certo.", "Tells the item and marks the right block.");
         add(c, "mineshaft", "Mineshaft", "Mineshaft", "Frio, calor e os corpos que você já viu.", "Cold, heat and the corpses you have seen.");
         add(c, "miningAlerts", "Avisos de mineração", "Mining notices", "Goblin, portal, habilidade pronta e frio.", "Goblin, portal, ability ready and cold.");
+        add(c, "mineEvents", "Eventos das minas", "Mines events", "Qual é, onde, até quando e o que fazer. O guia é o /minas.", "What, where, how long and what to do. The guide is /mines.");
+        add(c, "mineEventRoute", "Rota até o evento", "Route to the event", "Linha a pé, ou pelo Garry, que teleporta até lá.", "Walking line, or through Garry, who teleports you there.");
+        add(c, "mineEventItems", "Bilhetes, caixa e Ghast", "Tickets, box and Ghast", "Contorna na Raffle e no Powder Ghast, só o que você vê.", "Outlined in the Raffle and Powder Ghast, only what you see.");
         add(c, "toolPanel", "Combustível da broca", "Drill fuel", "E o que resta da Pickonimbus.", "And what is left of the Pickonimbus.");
         add(c, "titanium", "Titânio à vista", "Titanium in sight", "Avisa e contorna o titânio que nasce perto.", "Tells and outlines titanium that appears nearby.");
         add(c, "fossil", "Escavação de fósseis", "Fossil excavation", "Mostra o melhor lugar para cavar.", "Shows the best spot to dig.");
@@ -232,6 +396,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "chestLoot", "O que veio dos baús", "Chest loot", "Soma o que os baús deram na sessão.", "Adds up what the chests gave this session.");
         add(c, "compass", "Wishing Compass", "Wishing Compass", "Dois usos e o lugar fica marcado.", "Two uses and the place is marked.");
         add(c, "robotParts", "Peças do robô", "Robot parts", "Na cidade dos robôs, o que falta juntar.", "In the robot city, what is left to collect.");
+        add(c, "lobbyClose", "Crystal Hollows fechando", "Crystal Hollows closing", "Avisa 10 min antes de o lobby trancar e de fechar.", "Tells you 10 min before the lobby locks and closes.");
         add(c, "hollowsMarks", "Marcas nas Crystal Hollows", "Crystal Hollows marks", "Os lugares já vistos, no mundo.", "The places you have seen, in the world.");
         add(c, "breadcrumbs", "Caminho feito", "Your trail", "Uma linha por onde você andou nas Hollows.", "A line where you walked in the Hollows.");
         add(c, "dwarvenMap", "Mapa das Dwarven Mines", "Dwarven Mines map", "Você e os lugares das comissões.", "You and the commission places.");
@@ -336,7 +501,7 @@ record Feature(Category category, String option, String portuguese, String engli
         c = Category.PETS;
         add(c, "petMarks", "Marcas no menu de pets", "Marks in the pets menu", "O pet em uso e os seus favoritos.", "The pet in use and your favorites.");
         add(c, "petNames", "Esconder nomes de pets", "Hide pet names", "E a linha dos candies na descrição.", "And the candy line in the description.");
-        add(c, "petPanel", "Painel do pet", "Pet panel", "O pet e o XP dele, tirados do Tab.", "The pet and its XP, taken from the tab list.");
+        add(c, "petPanel", "Painel do pet", "Pet panel", "O pet, com o desenho dele, e o XP, tirados do Tab.", "The pet, with its icon, and its XP, from the tab list.");
 
         c = Category.SCREEN;
         add(c, "profileViewer", "Visualizador de perfil", "Profile viewer", "Use /pv e o nome do jogador.", "Use /pv and the player name.");
@@ -359,34 +524,68 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "noHypixelTextures", "Sem texturas do Hypixel", "No Hypixel textures", "Os itens ficam com o desenho normal do Minecraft.", "Items keep their normal Minecraft look.");
         add(c, "noMobFire", "Sem fogo nos mobs", "No fire on mobs", "Quem está queimando não fica coberto de fogo.", "Burning mobs and players are not covered in fire.");
         add(c, "noFrontCamera", "F5 sem a frente", "F5 without front view", "O F5 vai das costas direto para o normal.", "F5 goes from the back view straight to normal.");
-        add(c, "freeCamera", "F5 atravessa parede", "F5 through walls", "A câmera não gruda em você. Pode ferir a regra do Hypixel.", "The camera keeps its distance. May break a Hypixel rule.");
+        if (Edition.FULL) add(c, "freeCamera", "F5 atravessa parede", "F5 through walls", "A câmera não gruda em você. Pode ferir a regra do Hypixel.", "The camera keeps its distance. May break a Hypixel rule.");
         add(c, "hideDamage", "Sem números de dano", "No damage numbers", "Esconde todos os números que saltam ao bater.", "Hides every number that pops up when you hit.");
         add(c, "compactDamage", "Dano curto", "Short damage", "1.234.567 vira 1.2M.", "1,234,567 becomes 1.2M.");
         add(c, "hideNormalHits", "Só dano crítico", "Critical damage only", "Esconde o número dos golpes normais.", "Hides the number of normal hits.");
         add(c, "noHurt", "Mobs sem vermelho", "No red mobs", "O mob não pisca ao levar dano.", "Mobs do not flash when hit.");
         add(c, "hideArmor", "Esconder minha armadura", "Hide my armor", "Você vê a sua skin inteira.", "You see your whole skin.");
+        add(c, "f3", "F3 bonito", "Clean F3", "Tudo do F3 em partes, em português. /f3 ajusta.", "All of F3 in parts, easy to read. /f3 to adjust.");
+        add(c, "f3Alone", "F3 sem o resto", "F3 alone", "Com o F3 aberto, some placar, barra do topo e painéis.", "With F3 open, hides scoreboard, top bar and panels.");
+        add(c, "f3Move", "F3 com movimento", "F3 motion", "O F3 entra e sai deslizando.", "F3 slides in and out.");
+        add(c, "f3Always", "F3 sempre aberto", "F3 always open", "Abre o F3 sozinho ao entrar em um mundo ou servidor.", "Opens F3 by itself when you join a world or server.");
         add(c, "hideBossBar", "Esconder a barra do topo", "Hide the top bar", "A barra de boss do Minecraft, no SkyBlock.", "The Minecraft boss bar, in SkyBlock.");
         add(c, "smallHand", "Item menor na mão", "Smaller held item", "O item na mão tapa menos a tela.", "The held item covers less of the screen.");
+        add(c, "handLook", "Mão do seu jeito", "Your own hand", "Tamanho, lugar, giro e golpe do item. /mao ajusta.", "Size, place, turn and swing of the item. /hand to adjust.");
+        add(c, "noBowPull", "Arco curto sem puxar", "No shortbow pull", "O arco que atira na hora fica parado na mão.", "Bows that shoot instantly stay still in your hand.");
+        add(c, "noWater", "Sem água na tela", "No water overlay", "Tira o azul que cobre a tela embaixo da água.", "Removes the blue layer over the screen under water.");
+        if (Edition.FULL) add(c, "cameraLook", "Câmera do seu jeito", "Your own camera", "Distância e campo de visão. Pode ferir as regras do Hypixel.", "Distance and field of view. May break Hypixel rules.");
+        add(c, "arrowSound", "Som da flecha", "Arrow hit sound", "Troca o som de acertar uma flecha. Escolha em /sons.", "Changes the arrow hit sound. Pick it in /sounds.");
+        add(c, "etherSound", "Som do Etherwarp", "Etherwarp sound", "Troca o som do Etherwarp. Escolha em /sons.", "Changes the Etherwarp sound. Pick it in /sounds.");
+        add(c, "etherEarly", "Etherwarp sem atraso", "Etherwarp without delay", "O som escolhido toca no clique, sem esperar o servidor.", "The sound you picked plays on the click, with no wait.");
+        add(c, "secretSound", "Som de secret", "Secret sound", "Toca quando um secret da sala é pego. Escolha em /sons.", "Plays when a secret in the room is taken. Pick in /sounds.");
+        add(c, "monoSound", "Som igual nos dois ouvidos", "Same sound in both ears", "Para quem joga com um lado do fone.", "For playing with one side of the headphones.");
         add(c, "bigItems", "Drops maiores", "Bigger drops", "Os itens no chão aparecem maiores.", "Items on the ground look bigger.");
         add(c, "bigHeads", "Cabeças maiores", "Bigger heads", "Nos baús, itens que são cabeças crescem.", "In chests, items that are heads grow.");
         add(c, "masterStars", "Estrelas mestre em vermelho", "Red master stars", "Como eram antes, no nome do item.", "As they used to be, in the item name.");
         add(c, "lavaAsWater", "Lava com cara de água", "Lava looks like water", "Só a aparência. Ela continua queimando.", "Only the looks. It still burns.");
         add(c, "smallTimers", "Tempos soltos", "Small timers", "Cubo do Ubik e queijo do Rat.", "Ubik's cube and the Rat's cheese.");
         add(c, "sessionPanel", "Moedas da sessão", "Session coins", "Quanto a bolsa mudou, no total e por hora.", "How much your purse changed, total and per hour.");
+        add(c, "lobbyDay", "Dia do lobby", "Lobby day", "Há quantos dias o servidor está aberto. Cada dia são 20 min.", "How many days the server has been open. A day is 20 min.");
         add(c, "serverPanel", "Servidor", "Server", "TPS, ping, FPS e se ele travou.", "TPS, ping, FPS and whether it stopped.");
+        add(c, "partyPanel", "Painel do grupo", "Party panel", "Quem está no grupo, quem lidera e quem caiu. /pl atualiza.", "Who is in the party, who leads, who is offline. /pl updates.");
+        add(c, "hourPanel", "Relógio", "Clock", "A hora do seu computador na tela.", "Your computer's time on screen.");
+        add(c, "hourSeconds", "Relógio com segundos", "Clock with seconds", "Mostra também os segundos.", "Shows the seconds too.");
+        add(c, "hourTwelve", "Relógio de 12 horas", "12-hour clock", "21:30 vira 9:30 PM.", "21:30 becomes 9:30 PM.");
+        add(c, "clicksPanel", "Cliques por segundo", "Clicks per second", "Botão esquerdo e direito do mouse, só conta.", "Left and right mouse buttons, it only counts.");
         add(c, "placeTitle", "Nome do lugar", "Place name", "Aparece ao chegar em uma área nova.", "Shows when you reach a new area.");
         add(c, "lowHealth", "Bordas com pouca vida", "Low health edges", "Ficam vermelhas abaixo de 30%.", "They turn red below 30%.");
+        add(c, "npcGuide", "Achar um NPC", "Find an NPC", "/ir Kat desenha o caminho a pé até ele.", "/goto Kat draws the walking path to it.");
+        add(c, "spiderRelics", "Relíquias da aranha", "Spider's Den relics", "Marca as que faltam das 28 e lembra as que você já pegou.", "Marks the ones left of the 28 and remembers yours.");
+        add(c, "enigmaSouls", "Enigma Souls", "Enigma Souls", "As do Rift que faltam, e quantas você já tem.", "The ones left in the Rift, and your count.");
+        add(c, "mouseLock", "Travar o mouse", "Lock the mouse", "/travarmouse ou uma tecla: a câmera fica parada na fazenda.", "/lockmouse or a key: the camera stays still while farming.");
+        add(c, "lobbyFill", "Lotação dos lobbies", "Lobby fullness", "Quantas pessoas há em cada Hub, no menu de escolher.", "How many players each Hub has, in the selector menu.");
         add(c, "fairySouls", "Fairy Souls", "Fairy Souls", "As mais perto que faltam nesta ilha, e quantas você já tem.", "The closest ones left on this island, and your count.");
-        add(c, "boardSoulflow", "Soulflow no placar", "Soulflow on the scoreboard", "Embaixo das moedas. Ligue o Soulflow no /tablist.", "Under the coins. Turn Soulflow on in /tablist.");
+        add(c, "boardSoulflow", "Soulflow no placar", "Soulflow on the scoreboard", "Embaixo das moedas. Sem ele no Tab, vem do seu perfil.", "Under the coins. Not in Tab? It comes from your profile.");
         add(c, "cleanTab", "Tab limpo", "Clean Tab list", "A lista do Tab em colunas, com a letra do mod.", "The Tab list in columns, in the mod style.");
         add(c, "pickupLog", "Entrou e saiu", "Pickup log", "Mostra o que entra e sai do inventário e dos sacks.", "Shows what enters and leaves your inventory and sacks.");
         add(c, "statsPanel", "Meus números", "My stats", "Speed, Ferocity e as pilhas da armadura.", "Speed, Ferocity and armor stacks.");
         add(c, "restartAlert", "Servidor fechando", "Server closing", "Avisa quando o servidor vai reiniciar.", "Warns when the server is about to restart.");
         add(c, "rejoinTimer", "Expulso do SkyBlock", "Kicked from SkyBlock", "Avisa quando dá para entrar de novo.", "Tells you when you can join again.");
+        add(c, "dropLog", "Histórico de drops", "Drop history", "/drops: cada drop raro, com valor, lugar e Magic Find.", "/drops: every rare drop, with value, place and Magic Find.");
+        add(c, "mayorNews", "Prefeito e eleição", "Mayor and election", "/prefeito: bônus de agora e votos. Avisa quando ele muda.", "/mayor: current perks and votes. Tells you when it changes.");
+        add(c, "fullBag", "Inventário cheio", "Inventory full", "Avisa quando não cabe mais nada. Fora da dungeon.", "Tells you when nothing else fits. Outside dungeons.");
+        add(c, "coinLedger", "Extrato de moedas", "Coin ledger", "/extrato: de onde veio e para onde foi cada moeda, por dia.", "/ledger: where each coin came from and went, by day.");
+        add(c, "carryCount", "Contador de carry", "Carry counter", "/carry Bia 5 1.2m. Conta e soma os pagamentos sozinho.", "/carry Bia 5 1.2m. Counts and adds up payments by itself.");
+        add(c, "dailyList", "O que falta hoje", "Left for today", "/hoje: Fetchur, comissões, experimentos e as suas tarefas.", "/today: Fetchur, commissions, experiments and your tasks.");
+        add(c, "katReminder", "Pet na Kat", "Pet at Kat", "Avisa em qualquer ilha quando o pet fica pronto.", "Alerts on any island when the pet is ready.");
+        add(c, "clocks", "Central de tempos", "Time center", "/tempos: tudo o que você espera. A forja avisa em qualquer ilha.", "/clocks: all you wait for. The forge alerts on any island.");
+        add(c, "clockPanel", "Painel dos tempos", "Time panel", "As cinco esperas mais próximas, na tela.", "The five closest waits, on screen.");
         add(c, "reminders", "Lembretes", "Reminders", "/lembrar 10m pegar minions", "/remind 10m collect minions");
 
         c = Category.PERFORMANCE;
         add(c, "", "Ligar tudo", "Turn everything on", "O máximo de FPS, com o visual mais simples.", "The most FPS, with the simplest look.");
+        add(c, "fastStart", "Abertura rápida", "Fast start", "Pula esperas ao abrir o jogo e ao trocar texturas.", "Skips waits when the game opens and when textures change.");
         add(c, "lightVideo", "Vídeo leve", "Light video", "Ajusta as opções de vídeo. Desligar devolve.", "Adjusts the video options. Turning it off restores them.");
         add(c, "minVideo", "Vídeo no mínimo", "Least video", "4 chunks e nenhum efeito. Desligar devolve.", "4 chunks and no effects. Turning it off restores them.");
         add(c, "lowWorld", "Mundo em 70%", "World at 70%", "Resolução menor só no mundo. Os menus seguem nítidos.", "Lower resolution for the world only. Menus stay sharp.");
@@ -397,17 +596,20 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "noParticles", "Nenhuma partícula", "No particles at all", "Tira todas, até as que marcam algo no jogo.", "Removes all of them, even the ones that mark something.");
         add(c, "hideJerryRune", "Esconder a Jerry Rune", "Hide the Jerry Rune", "Tira os ovos de aldeão que ela espalha.", "Removes the villager eggs it scatters.");
         add(c, "noAmbient", "Sem efeitos do cenário", "No scenery effects", "Fumaça de tocha, gotas e som de água e lava.", "Torch smoke, drips, and water and lava sounds.");
+        add(c, "freezeReport", "Anotar congelamentos", "Freeze report", "Se a tela congelar, grava no log onde o jogo parou.", "If the screen freezes, logs where the game stopped.");
         add(c, "stillTextures", "Texturas paradas", "Still textures", "Água, lava, fogo e portais não se mexem.", "Water, lava, fire and portals do not move.");
         add(c, "noSky", "Sem céu", "No sky", "Sem sol, lua e estrelas. Fica uma cor só.", "No sun, moon or stars. Just one color.");
         add(c, "hideNames", "Sem nomes longe", "No far names", "A mais de 20 blocos. Na dungeon eles ficam.", "Over 20 blocks away. They stay in dungeons.");
         add(c, "plainPlayers", "Jogadores simples", "Plain players", "Os outros sem armadura, capa e enfeites.", "Others without armor, cape or extras.");
+        add(c, "fadePlayers", "Jogadores transparentes", "See-through players", "Quem está a menos de 4 blocos não tapa a sua visão.", "Players less than 4 blocks away do not block your view.");
         add(c, "hidePlayers", "Esconder jogadores longe", "Hide far players", "A mais de 24 blocos. NPCs continuam.", "More than 24 blocks away. NPCs stay.");
-        add(c, "hideDying", "Mobs mortos somem na hora", "Hide dying mobs", "Sem a animação de cair no chão.", "Without the falling animation.");
+        add(c, "hideDying", "Mobs mortos somem na hora", "Hide dying mobs", "Sem a queda e sem o nome com 0 de vida, até nos de forma humana.", "No fall and no 0 health name, humanoid mobs included.");
         add(c, "hideClutter", "Sem enfeites das classes", "Hide class clutter", "Na dungeon: fadas, Soul Weaver, tentáculos e farinha.", "In dungeons: fairies, Soul Weaver, tentacles and bone meal.");
         add(c, "hideEntities", "Esconder enfeites longe", "Hide far decorations", "Itens, quadros e suportes. Tira os raios.", "Items, frames and stands. Removes lightning.");
         add(c, "hideBlocks", "Esconder blocos especiais", "Hide special blocks", "Cabeças, baús e placas a mais de 32 blocos.", "Heads, chests and signs over 32 blocks away.");
         add(c, "noWeather", "Sem chuva", "No rain", "Não desenha chuva nem neve.", "Does not draw rain or snow.");
         add(c, "noGlint", "Sem brilho nos itens", "No item glint", "Tira o brilho roxo de encantamento.", "Removes the purple enchantment glow.");
-        add(c, "saveInBackground", "Economizar fora do jogo", "Save in background", "15 FPS enquanto você usa outra janela.", "15 FPS while you use another window.");
+        add(c, "saveInBackground", "Economizar fora do jogo", "Save in background", "15 FPS em outra janela e 4 minimizado. /fpsfundo 4 a 60.", "15 FPS in another window, 4 when minimized. /bgfps 4-60.");
+        add(c, "quietBackground", "Som baixo fora do jogo", "Quieter in background", "20% do volume. Os avisos do PaivaSky continuam normais.", "20% volume. PaivaSky alerts stay as loud as ever.");
     }
 }
