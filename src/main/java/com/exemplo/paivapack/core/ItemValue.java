@@ -12,7 +12,7 @@ public final class ItemValue {
     /** @param key o nome na lista de preços */
     public record Part(String key, double coins) { }
 
-    private static final String[] STARS = {"FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH"};
+    static final String[] STARS = {"FIRST", "SECOND", "THIRD", "FOURTH", "FIFTH"};
     /** Quantas vezes o número guardado no item vale o produto. */
     private static final Map<String, String> COUNTED = Map.of("rarity_upgrades", "RECOMBOBULATOR_3000", "art_of_war_count", "THE_ART_OF_WAR",
             "artOfPeaceApplied", "THE_ART_OF_PEACE", "farming_for_dummies_count", "FARMING_FOR_DUMMIES", "ethermerge", "ETHERWARP_CONDUIT",
@@ -59,7 +59,7 @@ public final class ItemValue {
     }
 
     /** Dois livros iguais viram um do nível seguinte, então o que falta à venda se monta com os de baixo. */
-    private static double enchant(String name, int level, Prices prices) {
+    static double enchant(String name, int level, Prices prices) {
         if (level > HIGHEST) return 0; // só em itens de administrador
         String key = "ENCHANTMENT_" + name.toUpperCase(java.util.Locale.ROOT) + "_";
         for (int from = GROWN.contains(name) ? 1 : level; from >= 1; from--) {

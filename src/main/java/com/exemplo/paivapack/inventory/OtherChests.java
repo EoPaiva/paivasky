@@ -171,7 +171,7 @@ public final class OtherChests {
             return line >= 0;
         }
 
-        private boolean hidden() { return hits.isEmpty() || ProfitPanel.showing() || width < MIN_WIDTH * Ink.scale(Size.BOARDS) || !PaivaPack.config().search; }
+        private boolean hidden() { return hits.isEmpty() || ProfitPanel.showing() || EstimatePanel.showing() || width < MIN_WIDTH * Ink.scale(Size.BOARDS) || !PaivaPack.config().search; }
 
         /** @param guiX em pontos da interface do jogo */
         private int lineAt(double guiX, double guiY) {

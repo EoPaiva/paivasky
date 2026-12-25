@@ -2,7 +2,6 @@ package com.exemplo.paivapack.inventory;
 
 import com.exemplo.paivapack.core.Attributes;
 import com.exemplo.paivapack.core.ItemTag;
-import com.exemplo.paivapack.core.ItemValue;
 import com.exemplo.paivapack.core.PriceKey;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.world.Texts;
@@ -55,9 +54,6 @@ public final class SkyBlockItem {
         return PriceKey.named(name, item.is(Items.ENCHANTED_BOOK), ItemDrawer::id, now);
     }
 
-    /** O item limpo e tudo o que foi posto nele, com o preço de cada coisa. */
-    static List<ItemValue.Part> parts(ItemStack item, Prices prices) { return ItemTag.of(new Stored(tag(item))).parts(prices); }
-
     /** O que o jogo guarda no item, para quem precisa de mais do que o preço. */
     static ItemTag.Source source(ItemStack item) { return new Stored(tag(item)); }
 
@@ -94,6 +90,12 @@ public final class SkyBlockItem {
             }
             return slots;
         }
+
+        @Override
+        public List<String> open() { return tag.getCompoundOrEmpty("gems").getListOrEmpty("unlocked_slots").stream().map(s -> s.asString().orElse("")).toList(); }
+
+        @Override
+        public String inside(String group, String name) { return tag.getCompoundOrEmpty(group).getStringOr(name, ""); }
     }
 
     /** A raridade de um texto da descrição, pela última cor dele; vazio se não é cor de raridade. */

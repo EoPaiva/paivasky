@@ -209,6 +209,19 @@ public final class Upgrades {
         }
     }
 
+    /** O que cada estrela deste item pede, da primeira à última; vazio se ele não aceita. */
+    static List<Map<String, Integer>> stars(String id) {
+        Stars cost = table().stars.get(id);
+        List<Map<String, Integer>> all = new ArrayList<>();
+        for (int i = 0; cost != null && i < cost.amounts.length; i++) {
+            Map<String, Integer> star = new LinkedHashMap<>();
+            star.put(cost.essence, cost.amounts[i]);
+            cost.items.getOrDefault(i + 1, Map.of()).forEach((k, n) -> star.merge(k, n, Integer::sum));
+            all.add(star);
+        }
+        return all;
+    }
+
     private static Stat code(String text) { return Stat.valueOf(text.toUpperCase(Locale.ROOT)); }
 
     private static double[] numbers(String text) {
