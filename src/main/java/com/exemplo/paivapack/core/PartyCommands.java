@@ -2,6 +2,10 @@ package com.exemplo.paivapack.core;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.UnaryOperator;
@@ -25,33 +29,95 @@ public final class PartyCommands {
             + "|The party was disbanded because .+|You are not (?:currently )?in a party.*");
     private static final String[] FLOORS = {"ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN"};
     private static final String[] TIERS = {"NORMAL", "HOT", "BURNING", "FIERY", "INFERNAL"};
-    public static final String ALL = "!warp !pt !allinv !inv !promote !demote !kick !f1-7 !m1-7 !t1-5 !coords !ping !tps !fps !area !item !time !cf !dice !8ball !dt";
+    public static final String ALL = "!warp !pt !allinv !inv !promote !demote !kick !f0-7 !m1-7 !t1-5 !coords !ping !tps !fps !area !item !time !cf !dice !8ball !dt";
 
     private static final Pattern INSIDE = Pattern.compile("Party > .+|Party Members \\(\\d+\\)|" + NAME + " joined the party\\.|You'll be partying with: .+|Party Finder > " + NAME + " joined the .+");
 
+    private static final Pattern JOINED = Pattern.compile(NAME + " joined the party\\.");
+    private static final Pattern HOST = Pattern.compile("You have joined " + NAME + "'s? party!");
+    private static final Pattern FOUND = Pattern.compile("Party Finder > " + NAME + " joined the .+");
+    /** Só o líder põe o grupo na lista. */
+    private static final Pattern MINE = Pattern.compile("Party Finder > Your party has been queued .+");
+    private static final Pattern NOT_MINE = Pattern.compile("You are not this party's leader!|You are not the party leader.*|(?:Only the|You must be the) party leader .+");
+
     private String leader;
     private boolean inside;
+    /** Se sou o líder, quando o nome dele não apareceu; nulo se nada disse ainda. */
+    private Boolean mine;
+    /** Quem o mod viu entrar por convite, em letras minúsculas. Só estes mandam no grupo. */
+    private final Set<String> invited = new HashSet<>();
+    /** Quem veio do Party Finder: nunca conta como convidado. */
+    private final Set<String> found = new HashSet<>();
 
     /** Aprende pelo chat quem é o líder. */
     public void message(String text) {
         String line = text.strip();
+        remember(FOUND, line, found);
+        remember(JOINED, line, invited);
+        remember(HOST, line, invited);
         if (OVER.matcher(line).matches()) {
             leader = null;
+            mine = null;
             inside = false;
+            invited.clear();
+            found.clear();
+        } else if (NOT_MINE.matcher(line).matches()) {
+            leader = null;
+            mine = false;
+        } else if (MINE.matcher(line).matches() || !inside && JOINED.matcher(line).matches()) {
+            leader = null;
+            mine = true; // alguém entrou quando eu estava sozinho: o grupo é meu
+            inside = true;
         } else if (INSIDE.matcher(line).matches()) inside = true;
         for (Pattern p : LEADER) {
             Matcher m = p.matcher(line);
             if (!m.matches()) continue;
             leader = m.group(1);
+            mine = null;
             inside = true;
         }
     }
+
+    /** O grupo acabou para mim. */
+    static boolean over(String line) { return OVER.matcher(line).matches(); }
 
     /** O chat já mostrou que há um grupo, e ele não acabou. */
     public boolean inParty() { return inside; }
 
     /** Enquanto não se sabe quem é o líder, vale perguntar. */
-    public boolean mayLead(String me) { return leader == null || leader.equalsIgnoreCase(me); }
+    public boolean mayLead(String me) { return leader == null ? mine == null || mine : leader.equalsIgnoreCase(me); }
+
+    private static void remember(Pattern pattern, String line, Set<String> to) {
+        Matcher m = pattern.matcher(line);
+        if (m.matches()) to.add(m.group(1).toLowerCase(Locale.ROOT));
+    }
+
+    /** O mod não viu esta pessoa entrar por convite; ou fui eu que entrei em um grupo de desconhecidos. */
+    public boolean stranger(String who, String me) {
+        String name = who.toLowerCase(Locale.ROOT);
+        return !invited.contains(name) || found.contains(name) || found.contains(me.toLowerCase(Locale.ROOT));
+    }
+
+    /** Com certeza sou o líder. */
+    public boolean leads(String me) { return leader == null ? mine != null && mine : leader.equalsIgnoreCase(me); }
+
+    /** Se este comando pode sair sem ninguém clicar: o que é do líder, só quando é certo que sou eu. */
+    public static boolean alone(String command, boolean leads) { return leads || command.startsWith("pc ") || command.startsWith("p invite "); }
+
+    /** Quem pede sem parar não faz o jogo escrever sem parar. */
+    public static final class Pace {
+        private static final long GAP = 1000;
+        private static final long SPAN = 30_000;
+        private static final int MOST = 8;
+        private final Deque<Long> ran = new ArrayDeque<>();
+
+        public boolean take(long now) {
+            while (!ran.isEmpty() && now - ran.peekFirst() >= SPAN) ran.pollFirst();
+            if (ran.size() >= MOST || !ran.isEmpty() && now - ran.peekLast() < GAP) return false;
+            ran.addLast(now);
+            return true;
+        }
+    }
 
     public static Ask read(String message) {
         Matcher m = ASK.matcher(message.strip());
@@ -64,7 +130,7 @@ public final class PartyCommands {
      * @param facts o que só o jogo sabe: coords, ping, tps, fps, area, item, time e sorte; nulo se não há
      */
     public static Answer answer(Ask ask, String me, boolean leader, UnaryOperator<String> facts) {
-        if (ask.who.equalsIgnoreCase(me)) return null;
+        boolean mine = ask.who.equalsIgnoreCase(me);
         String target = ask.arg.matches("\\w{1,16}") ? ask.arg : "";
         String someone = target.isEmpty() ? ask.who : target;
         Answer lead = switch (ask.what) {
@@ -76,7 +142,9 @@ public final class PartyCommands {
             case "kick" -> target.isEmpty() || target.equalsIgnoreCase(me) ? null : new Answer(t("[Expulsar ", "[Kick ") + target + "]", "p kick " + target);
             default -> instance(ask.what);
         };
-        if (lead != null) return leader ? lead : null;
+        // O líder também pode escrever "/pc !f7"; o resto do que eu pergunto é para os outros
+        if (lead != null) return leader && !(mine && someone.equalsIgnoreCase(me) && lead.command().endsWith(" " + someone)) ? lead : null;
+        if (mine) return null;
         String fact = switch (ask.what) {
             case "coords", "cords", "c", "xyz" -> "coords";
             case "ping", "tps", "fps" -> ask.what;
@@ -103,9 +171,10 @@ public final class PartyCommands {
     }
 
     /** Muda quem está no grupo ou quem manda nele: a tecla pede um segundo aperto. */
-    public static boolean careful(String command) { return command.matches("p (?:(?:kick|transfer|promote|demote) .+|settings allinvite)"); }
+    public static boolean careful(String command) { return command.matches("p (?:(?:kick|transfer|promote|demote|invite) .+|settings allinvite)"); }
 
     private static Answer instance(String what) {
+        if (what.equals("f0")) return new Answer(t("[Entrar na Entrada]", "[Join the Entrance]"), "joininstance CATACOMBS_ENTRANCE");
         if (!what.matches("[fm][1-7]|t[1-5]")) return null;
         int n = what.charAt(1) - '1';
         String where = switch (what.charAt(0)) {

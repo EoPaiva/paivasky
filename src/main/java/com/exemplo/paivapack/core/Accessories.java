@@ -49,7 +49,7 @@ public final class Accessories {
 
     private Accessories() { }
 
-    static int power(String tier) {
+    public static int power(String tier) {
         return switch (tier) {
             case "UNCOMMON" -> 5;
             case "RARE" -> 8;
@@ -81,6 +81,22 @@ public final class Accessories {
         return best;
     }
 
+    /** Os que faltam, não se vendem e vêm de uma receita: de cada família, o próximo passo. @param priced os que já estão na lista de compras */
+    public static List<Missing> crafts(Set<String> owned, Collection<Catalog.Entry> all, ToDoubleFunction<String> price, List<Missing> priced) {
+        List<Missing> found = new ArrayList<>();
+        for (Catalog.Entry e : all) {
+            if (!e.crafted() || !e.category().equals("ACCESSORY") || IGNORED.contains(e.id()) || owned.contains(e.id()) || price.applyAsDouble(e.id()) > 0) continue;
+            if (owned.stream().anyMatch(o -> above(e.id(), o)) || priced.stream().anyMatch(p -> family(p.id, e.id()))) continue;
+            int before = 0;
+            for (String o : owned) if (above(o, e.id())) before = Math.max(before, tier(o, all));
+            if (power(e.tier()) > before) found.add(new Missing(e.id(), e.name(), 0, power(e.tier()) - before));
+        }
+        found.sort(Comparator.comparingInt(Missing::power).thenComparing(Missing::name));
+        List<Missing> next = new ArrayList<>();
+        for (Missing m : found) if (next.stream().noneMatch(n -> family(n.id, m.id))) next.add(m);
+        return next;
+    }
+
     private static int tier(String id, Collection<Catalog.Entry> all) {
         for (Catalog.Entry e : all) if (e.id().equals(id)) return power(e.tier());
         return 0;
@@ -101,6 +117,7 @@ public final class Accessories {
 
     /** Quanto XP o medidor pede para garantir o item, ou 0. @param key o código de preço */
     public static long goal(String slayer, String key) {
+        if (key == null) return 0;
         for (var e : METERS.getOrDefault(slayer, Map.of()).entrySet()) {
             String id = e.getKey();
             int level = id.indexOf(';');

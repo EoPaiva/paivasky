@@ -8,8 +8,13 @@ import com.exemplo.paivapack.core.BossOwners;
 import com.exemplo.paivapack.core.CombatText;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.SkyTime;
+import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.hud.Alerts;
+import com.exemplo.paivapack.hud.Hud;
 import com.exemplo.paivapack.hud.Labels;
+import com.exemplo.paivapack.hud.Panel;
+import com.exemplo.paivapack.hud.Row;
+import com.exemplo.paivapack.inventory.SkyBlockItem;
 import com.exemplo.paivapack.paint.Colors;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -51,6 +56,11 @@ public final class SlayerHelp {
     private static double most;
     private static boolean pits;
     private static boolean soon;
+    /** Quando o casulo abre e quando a Vengeance bate; zero se não há. Tempos do Athen (BSD-3). */
+    private static long cocoonAt;
+    private static long vengeanceAt;
+    private static final long WAIT = 6000;
+    private static final Set<String> DAGGERS = Set.of("HEARTFIRE_DAGGER", "BURSTFIRE_DAGGER", "FIREDUST_DAGGER");
     /** Para um aviso não repetir a cada leitura. */
     private static final Map<String, Long> quiet = new HashMap<>();
 
@@ -61,6 +71,8 @@ public final class SlayerHelp {
     public static void register() {
         Config c = PaivaPack.config();
         SkyBlock.onLeave(SlayerHelp::clear);
+        Hud.add(new Panel("slayertempos", "Tempos do slayer", "Slayer timers", Stack.Side.RIGHT, () -> c.slayerTimers, SlayerHelp::timers,
+                () -> List.of(Row.of(t("Casulo", "Cocoon"), "4.2"), Row.of("Vengeance", "3.1", Colors.DANGER))));
         SkyBlock.onRead(() -> {
             double progress = CombatText.progress(SkyBlock.board());
             boolean close = progress >= SOON && progress < 1;
@@ -72,7 +84,7 @@ public final class SlayerHelp {
             if (state.is(Blocks.BEACON)) beacons.put(pos, System.currentTimeMillis());
             else beacons.remove(pos);
         });
-        Entities.watch(() -> c.slayerHelp && Activity.slayer.fighting(), () -> {
+        Entities.watch(() -> (c.slayerHelp || c.slayerTimers) && Activity.slayer.fighting(), () -> {
             signs.clear();
             skulls.clear();
         }, e -> {
@@ -106,12 +118,16 @@ public final class SlayerHelp {
         attunement = null;
         carried = riding = pits = false;
         most = 0;
-        laserAt = thrownAt = 0;
+        laserAt = thrownAt = cocoonAt = vengeanceAt = 0;
         beacons.clear();
     }
 
     private static void chat(String text) {
         Config c = PaivaPack.config();
+        if (c.slayerTimers && text.equals("YOU COCOONED YOUR SLAYER BOSS")) {
+            cocoonAt = System.currentTimeMillis() + WAIT;
+            Alerts.show(t("Boss no casulo", "Boss cocooned"), Colors.READY);
+        }
         switch (text) {
             case "NICE! SLAYER BOSS SLAIN!" -> {
                 over();
@@ -153,8 +169,10 @@ public final class SlayerHelp {
         for (ArmorStand s : signs) {
             String text = Texts.plain(s.getCustomName());
             int pillar = CombatText.pillar(text);
-            if (pillar >= 0 && pillar <= 5 && mc.player.distanceToSqr(s) < 22 * 22) tell("pilar" + pillar, t("Pilar em ", "Pillar in ") + pillar, Colors.DANGER, 1500);
+            if (PaivaPack.config().slayerHelp && pillar >= 0 && pillar <= 5 && mc.player.distanceToSqr(s) < 22 * 22) tell("pilar" + pillar, t("Pilar em ", "Pillar in ") + pillar, Colors.DANGER, 1500);
             if (boss == null || s.distanceToSqr(boss) > 16) continue;
+            if (PaivaPack.config().slayerTimers && now >= vengeanceAt && text.contains("ASHEN ♨7") && DAGGERS.contains(SkyBlockItem.id(mc.player.getMainHandItem()))) vengeanceAt = now + WAIT;
+            if (!PaivaPack.config().slayerHelp) continue;
             if (attunement == null) attunement = CombatText.attunement(text);
             if (text.contains("TWINCLAWS")) tell("gelo", t("Gelo sagrado agora", "Holy Ice now"), 0x5FD0E6, 3000);
             if (text.contains("MANIA")) tell("mania", t("Mania: pise no verde", "Mania: stand on green"), Colors.DANGER, 4000);
@@ -171,7 +189,7 @@ public final class SlayerHelp {
             }
         }
         beacons.values().removeIf(at -> now - at > BEACON);
-        if (!(boss instanceof EnderMan ender)) return;
+        if (!PaivaPack.config().slayerHelp || !(boss instanceof EnderMan ender)) return;
         boolean holds = ender.getCarriedBlock() != null && ender.getCarriedBlock().is(Blocks.BEACON);
         if (carried && !holds) {
             thrownAt = now;
@@ -208,6 +226,14 @@ public final class SlayerHelp {
         if (riding && now - laserAt < LASER) {
             Labels.add(mob.position().add(0, mob.getBbHeight() + 0.8, 0), "Laser " + seconds(LASER - (now - laserAt)), 0x5FD0E6, false);
         }
+    }
+
+    private static List<Row> timers() {
+        long now = System.currentTimeMillis();
+        List<Row> rows = new ArrayList<>();
+        if (cocoonAt > now) rows.add(Row.of(t("Casulo", "Cocoon"), seconds(cocoonAt - now)));
+        if (vengeanceAt > now) rows.add(Row.of("Vengeance", seconds(vengeanceAt - now), vengeanceAt - now < 1000 ? Colors.DANGER : Colors.WHITE));
+        return rows;
     }
 
     static String seconds(long millis) { return Math.max(0, millis) / 1000 + "." + Math.max(0, millis) % 1000 / 100; }

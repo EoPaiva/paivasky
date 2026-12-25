@@ -53,6 +53,9 @@ public final class Gear {
 
     public static ItemStack pet() { return pet; }
 
+    /** O desenho de um pet já visto no menu, pelo nome; vazio se nunca foi visto. */
+    public static ItemStack pet(String name) { return pets.getOrDefault(name, ItemStack.EMPTY); }
+
     public static void register(Path saveFolder) {
         folder = saveFolder;
         Profile.onChange(Gear::load);

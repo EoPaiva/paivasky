@@ -11,6 +11,11 @@ class SmallThingsTest {
         assertEquals(new SmallText.Damage(1_234_567, 3), SmallText.damage("Your Damage: 1,234,567 (Position #3)"));
         assertEquals(1, SmallText.damage("Your Damage: 9,000 (NEW RECORD!) (Position #1)").position());
         assertEquals(42, SmallText.zealots("Zealots Contributed: 42/100"));
+        assertEquals(0, SmallText.protector("Resting"));
+        assertEquals(3, SmallText.protector(" Disturbed "));
+        assertEquals(5, SmallText.protector("Summoned!"));
+        assertEquals(-1, SmallText.protector("Sleeping"));
+        assertEquals(-1, SmallText.protector(null));
         assertEquals(7_200_000, SmallText.ubik("You earned 1,500 Motes in this match!"));
         assertEquals(5_025_000, SmallText.ubik("SPLIT! You need to wait 1h 23m 45s before you can play again."));
         assertEquals(0, SmallText.ubik("SPLIT! hello"));

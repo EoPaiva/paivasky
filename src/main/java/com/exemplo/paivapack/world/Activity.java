@@ -4,8 +4,8 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.PartyChat;
-import com.exemplo.paivapack.core.ChatText;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.DropText;
 import com.exemplo.paivapack.core.DungeonText;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.SkillLog;
@@ -19,9 +19,11 @@ import com.exemplo.paivapack.hud.Panel;
 import com.exemplo.paivapack.hud.Row;
 import com.exemplo.paivapack.inventory.ItemDrawer;
 import com.exemplo.paivapack.inventory.Market;
+import com.exemplo.paivapack.inventory.PetPanel;
 import com.exemplo.paivapack.inventory.MenuNotes;
 import com.exemplo.paivapack.paint.Colors;
 import java.util.ArrayList;
+import net.minecraft.client.Minecraft;
 import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -48,8 +50,7 @@ public final class Activity {
         Hud.add(new Panel("slayer", "Slayer", "Slayer", Stack.Side.LEFT, () -> c.slayerPanel, Activity::slayerRows, () -> List.of(
                 Row.big("bosses", "12", Colors.WHITE), Row.of(t("Por hora", "Per hour"), "34"), Row.of(t("Último", "Last"), "0:21"),
                 Row.of(t("Média", "Average"), "0:24"))));
-        Hud.add(new Panel("pet", "Pet", "Pet", Stack.Side.CORNER, () -> c.petPanel, () -> SkyBlock.tab().section("Pet").stream().limit(2)
-                .map(Row::text).toList(), () -> List.of(Row.text("[Lvl 87] Mole"))));
+        Hud.add(new PetPanel());
         Hud.add(new Panel("skill", "Skill", "Skill", Stack.Side.CORNER, () -> c.skillPanel, Activity::skillRows, () -> List.of(
                 Row.big("Farming", "1.2M/h", Colors.WHITE), Row.of(t("Próximo nível", "Next level"), "1h 12m"))));
         Hud.add(new Panel("eventos", "Eventos", "Events", Stack.Side.RIGHT, () -> c.eventPanel, Activity::eventRows, () -> List.of(
@@ -67,16 +68,16 @@ public final class Activity {
                 return;
             }
             slayer.message(text, now);
-            ChatText.Loot loot = c.dropAlert || c.dropShare ? ChatText.loot(text) : null;
-            if (loot != null) dropped(c, loot);
+            if (!c.dropAlert && !c.dropShare && !c.dropLog || !text.contains("DROP!") && !text.contains("REWARD!") && !text.startsWith("WOW!")) return;
+            DropText drop = DropText.read(text, Texts.coded(message), Minecraft.getInstance().getUser().getName());
+            if (drop != null) dropped(c, drop, now);
         });
     }
 
     /** Os mais raros avisam sempre; os outros, só quando valem a pena. */
-    private static void dropped(Config c, ChatText.Loot loot) {
-        Prices prices = Market.prices();
-        double worth = prices == null ? 0 : loot.worth(prices);
-        if (worth == 0) worth = loot.count() * MenuNotes.worth(ItemDrawer.id(loot.name()));
+    private static void dropped(Config c, DropText loot, long now) {
+        double worth = Drops.worth(loot);
+        Drops.note(loot, worth, now);
         if (!loot.rarest() && worth < WORTH_TELLING) return;
         String name = loot.count() > 1 ? loot.count() + "x " + loot.name() : loot.name();
         String value = worth > 0 ? " [+" + Prices.format(worth).toLowerCase(Locale.ROOT) + "]" : "";
@@ -90,12 +91,16 @@ public final class Activity {
         if (!roomSecrets.isEmpty()) rows.add(Row.big(t("secrets na sala", "secrets in room"), roomSecrets,
                 full(roomSecrets) ? Colors.READY : Colors.WHITE));
         if (DungeonRoute.room() != null) rows.add(Row.of(t("Sala", "Room"), DungeonRoute.room()));
-        if (DungeonRoute.finished()) rows.add(Row.of(t("Rota", "Route"), t("terminada", "done"), Colors.READY));
+        if (DungeonMap.nextRoom() != null) rows.add(Row.of(t("Próxima sala", "Next room"), DungeonMap.nextRoom()));
+        if (RoomGhost.row() != null) rows.add(RoomGhost.row());
+        if (RouteRecorder.recorded() >= 0) rows.add(Row.of(t("Gravando rota", "Recording route"), RouteRecorder.recorded() + (RouteRecorder.recorded() == 1 ? " secret" : " secrets"), Colors.MYTHIC));
+        else if (DungeonRoute.finished()) rows.add(Row.of(t("Rota", "Route"), t("terminada", "done"), Colors.READY));
         else if (DungeonRoute.progress() != null) rows.add(Row.of(t("Rota", "Route"), DungeonRoute.progress()));
         TabInfo tab = SkyBlock.tab();
         add(rows, t("Tempo", "Time"), tab.value("Time Elapsed") != null ? tab.value("Time Elapsed") : tab.value("Time"));
         add(rows, "Secrets", tab.value("Secrets Found"));
-        add(rows, t("Salas", "Rooms"), tab.value("Completed Rooms"));
+        if (DungeonMap.pace() != null) rows.add(DungeonMap.pace());
+        else add(rows, t("Salas", "Rooms"), tab.value("Completed Rooms"));
         add(rows, t("Criptas", "Crypts"), tab.value("Crypts"));
         add(rows, t("Mortes", "Deaths"), tab.value("Team Deaths"));
         for (String line : SkyBlock.board()) {

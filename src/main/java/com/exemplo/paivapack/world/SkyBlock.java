@@ -51,7 +51,7 @@ public final class SkyBlock {
 
     /** As linhas que o jogo vai desenhar no placar, com o Soulflow embaixo das moedas. O nome vazio vem antes da linha de mesmo número. */
     public static Collection<PlayerScoreEntry> sidebar(Collection<PlayerScoreEntry> lines) {
-        String soulflow = active && soulflowAt >= 0 && PaivaPack.config().boardSoulflow ? tab.value("Soulflow") : null;
+        String soulflow = active && soulflowAt >= 0 && PaivaPack.config().boardSoulflow ? Soulflow.now() : null;
         if (soulflow == null) return lines;
         List<PlayerScoreEntry> more = new ArrayList<>(lines);
         more.add(new PlayerScoreEntry("", soulflowAt, Component.literal("Soulflow: ").append(Component.literal(soulflow).withStyle(ChatFormatting.DARK_AQUA)), BlankFormat.INSTANCE));

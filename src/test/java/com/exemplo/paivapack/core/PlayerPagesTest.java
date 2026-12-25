@@ -161,7 +161,7 @@ class PlayerPagesTest {
         assertEquals(java.util.Set.of("14x Hot Potato Book", "15x Fuming Potato Book", "3x Recombobulator 3000"), worn.stream().map(Line::label).collect(java.util.stream.Collectors.toSet()));
         assertTrue(worn.stream().anyMatch(l -> l.tip().contains("Molten Necklace: 6M")), "no equipamento só cabe o Recombobulator");
         // Só o artefato ainda não foi recombobulado: de RARE para EPIC são 4 pontos
-        assertEquals("1 accessory, +4 MP", all.get(2).lines().getFirst().label());
+        assertEquals("1 accessory, +4 AP", all.get(2).lines().getFirst().label());
         List<Line> gifts = Improve.donations(member, PRICES, catalog, 9);
         assertEquals("Melon, 4 pieces", gifts.getFirst().label());
         assertEquals("10k", gifts.getFirst().value(), "o conjunto soma as quatro peças");
@@ -186,20 +186,20 @@ class PlayerPagesTest {
     @Test void whoJoinedTheParty() {
         PartyMember who = PartyMember.joined("Party Finder > Fulano joined the dungeon group! (Mage Level 42)");
         assertEquals(new PartyMember("Fulano", "Mage"), who);
-        PartyCard card = PartyCard.of(who, member, true);
-        assertEquals(List.of("Fulano  Mage 45  Cata 44  1412 MP", "21.4k secrets  18.3 per run  1.2k runs  M7 S+ 6:29  F7 S+ 4:48", "Pet  Golden Dragon 200  Power  Bloody"),
-                card.plain().subList(0, 3));
-        assertEquals("Weapon  Heroic Hyperion  Bow  Spiritual Terminator", card.plain().get(3));
-        assertTrue(card.plain().get(4).startsWith("Armor  ") && card.plain().get(4).endsWith("Ancient Storm's Boots"), card.plain().get(4));
-        assertTrue(card.plain().get(5).startsWith("✔ Hyperion  ✔ Terminator  ✖ Gyro"), card.plain().get(5));
-        assertEquals("[See profile]  [Kick]", card.plain().getLast());
-        assertEquals("[See profile]", PartyCard.of(who, member, false).plain().getLast());
-        assertEquals(java.util.Set.of("inventory", "armor"), card.places());
-        assertEquals("pv Fulano", card.lines().getFirst().getFirst().command());
+        PartyCard card = PartyCard.of(who, member, true, "5 dungeons com você.");
+        assertEquals(List.of("Fulano  Mage 45  Cata 44", "Record  M7 S+ 6:29  1.2k runs", "Secrets  18.3 per run", "Power  1412 AP",
+                "Has  Hyperion  Terminator", "Lacks  Gyro, Ragnarock, Spirit Pet", "You two  5 dungeons com você.", "[Profile]  [Kick]"), card.plain());
+        assertEquals("[Profile]", PartyCard.of(who, member, false, "").plain().getLast());
+        assertEquals(java.util.Set.of("inventory"), card.places());
+        PartyCard.Bit name = card.lines().getFirst().getFirst();
+        assertEquals("pv Fulano", name.command());
+        assertTrue(name.tip().contains("Pet: Golden Dragon 200") && name.tip().contains("Weapon: Heroic Hyperion") && name.tip().contains("Bonzo Mask: no"), "" + name.tip());
+        assertEquals("Ancient Storm's Boots", name.tip().getLast());
+        assertTrue(card.lines().get(1).get(1).tip().stream().anyMatch(l -> l.startsWith("F7  S+ 4:48")), "o recorde mostra os outros andares");
         PartyMember kuudra = PartyMember.joined("Party Finder > Fulano joined the group! (Combat Level 50)");
         assertEquals("", kuudra.role());
-        assertEquals("Fulano  Combat 57  Kuudra 335  1412 MP", PartyCard.of(kuudra, member, false).plain().getFirst());
-        assertEquals(List.of("Fulano  Mage 0  Cata 0", "No dungeons", "Inventory hidden in the player's API", "[See profile]"), PartyCard.of(who, Tree.parse("{}"), false).plain());
+        assertEquals(List.of("Fulano  Combat 57", "Kuudra  335 runs", "Power  1412 AP"), PartyCard.of(kuudra, member, false, "").plain().subList(0, 3));
+        assertEquals(List.of("Fulano  Mage 0  Cata 0", "Dungeons  none", "Items  hidden in the player's API", "[Profile]"), PartyCard.of(who, Tree.parse("{}"), false, "").plain());
         assertNull(PartyMember.joined("Party > Fulano: Party Finder > X joined the dungeon group! (Mage Level 42)"));
     }
 

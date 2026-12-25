@@ -5,6 +5,7 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.Edition;
 import com.exemplo.paivapack.core.Rarity;
 import com.exemplo.paivapack.core.Safari;
 import com.exemplo.paivapack.core.SkyTime;
@@ -95,7 +96,8 @@ final class SmallThings {
                 return;
             }
             Vec3 center = hintAt.add(0, hint.height(), 0);
-            Gizmos.circle(center, (float) hint.away(), GizmoStyle.stroke(Colors.argb(0.9, Colors.READY), 3)).setAlwaysOnTop();
+            var ring = Gizmos.circle(center, (float) hint.away(), GizmoStyle.stroke(Colors.argb(0.9, Colors.READY), 3));
+            if (Edition.FULL) ring.setAlwaysOnTop();
             Vec3 ahead = new Vec3(Minecraft.getInstance().gameRenderer.mainCamera().forwardVector()).multiply(1, 0, 1).normalize();
             Labels.add(center.add(ahead.scale(hint.away())), t("na altura ", "at height ") + Math.round(center.y), Colors.READY, false);
         });

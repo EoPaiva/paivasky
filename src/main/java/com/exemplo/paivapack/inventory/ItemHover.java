@@ -41,6 +41,11 @@ public final class ItemHover {
     private static Slot scrolled;
     private static float down;
     private static float side;
+    /** Passa da largura da tela: só aí Shift e a roda andam para os lados. */
+    private static boolean wide;
+    /** As listas do Shift estão à vista, e onde a descrição estava antes delas. */
+    private static boolean listing;
+    private static float before;
 
     /** Onde e de que tamanho a descrição sai, em medidas da interface. */
     public record Place(float x, float y, float scale, float width, float height) { }
@@ -58,7 +63,7 @@ public final class ItemHover {
                 if (!PaivaPack.config().tooltipScroll || slot == null || !slot.hasItem()) return used;
                 over(slot);
                 if (mc.hasControlDown()) resize((int) Math.signum(turn));
-                else if (mc.hasShiftDown()) side -= (float) (across + turn) * STEP;
+                else if (mc.hasShiftDown() && wide) side -= (float) (across + turn) * STEP;
                 else {
                     side -= (float) across * STEP;
                     down -= (float) turn * STEP;
@@ -92,7 +97,8 @@ public final class ItemHover {
     private static void over(Slot slot) {
         if (slot != null && slot == scrolled) return;
         scrolled = slot;
-        down = side = 0;
+        down = side = before = 0;
+        listing = false;
     }
 
     private static int gui() { return Minecraft.getInstance().getWindow().getGuiScale(); }
@@ -107,6 +113,12 @@ public final class ItemHover {
         float scale = TooltipFit.scale(gui(), PaivaPack.config().tooltipSize);
         float w = width * scale;
         float h = height * scale;
+        wide = TooltipFit.over(w, screen.width);
+        if (listing != Tooltips.listing(slot.getItem())) {
+            listing = !listing;
+            if (listing) before = down;
+            down = listing ? h - Tooltips.footTall() * scale : before;
+        }
         side = Math.clamp(side, 0, TooltipFit.limit(w, screen.width));
         down = Math.clamp(down, 0, TooltipFit.limit(h, screen.height));
         if (scale == 1 && !TooltipFit.over(w, screen.width) && !TooltipFit.over(h, screen.height)) return null;

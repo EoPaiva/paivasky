@@ -3,7 +3,6 @@ package com.exemplo.paivapack.world;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
-import com.exemplo.paivapack.core.Commissions;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.MetalDetector;
 import com.exemplo.paivapack.core.MiningText;
@@ -44,7 +43,6 @@ public final class Mining {
     private static final MetalDetector detector = new MetalDetector();
     /** Corpos que o jogador já viu; eles não saem do lugar. */
     private static final Map<BlockPos, String> corpses = new LinkedHashMap<>();
-    private static Set<String> cooking = new HashSet<>();
     private static BlockPos puzzle;
     private static Vec3 lastPosition = Vec3.ZERO;
     private static double lastDistance;
@@ -68,11 +66,11 @@ public final class Mining {
                 Row.bar(t("Frio", "Cold"), "42", Colors.WHITE, 0.42), Row.of("Lapis", t("falta", "left")),
                 Row.of("Umber", t("saqueado", "looted"), Colors.READY))));
         HollowsMap.register();
+        Lobby.register();
 
         SkyBlock.onLeave(() -> {
             detector.leave();
             corpses.clear();
-            cooking = new HashSet<>();
             puzzle = null;
         });
         SkyBlock.onRead(Mining::read);
@@ -83,6 +81,8 @@ public final class Mining {
         });
         Entities.watch(() -> c.metalDetector && !detector.ready() && inHollows() || c.mineshaft && inMineshaft(), () -> { }, Mining::look);
         WorldDrawing.add(Mining::draw);
+        MineEventWatch.register();
+        MineRoute.register();
     }
 
     static boolean inHollows() { return SkyBlock.area().equals("Crystal Hollows"); }
@@ -133,14 +133,6 @@ public final class Mining {
 
     private static void read() {
         Config c = PaivaPack.config();
-        if (c.forge) {
-            Set<String> now = new HashSet<>();
-            for (TabInfo.Forge f : SkyBlock.tab().forges()) {
-                if (!f.left().isEmpty()) now.add(f.item());
-                else if (cooking.contains(f.item())) Alerts.show(t("Forja pronta: ", "Forge ready: ") + f.item(), Colors.READY);
-            }
-            cooking = now;
-        }
         if (c.miningAlerts) {
             boolean danger = MiningText.cold(SkyBlock.board()) >= COLD_LIMIT || MiningText.heat(SkyBlock.board()) >= HEAT_LIMIT;
             if (danger && !freezing) Alerts.show(MiningText.cold(SkyBlock.board()) >= COLD_LIMIT ? t("Muito frio!", "Too cold!") : t("Muito calor!", "Too hot!"), Colors.DANGER);
@@ -213,16 +205,5 @@ public final class Mining {
         }
         if (c.mineSolvers && puzzle != null) Draw.place(puzzle, Colors.READY, t("minere este", "mine this one"));
         if (c.mineshaft) corpses.forEach((pos, name) -> Draw.place(pos, Colors.MOON, name));
-        if (!c.commissionPlaces || !SkyBlock.area().equals("Dwarven Mines")) return;
-        boolean done = false;
-        for (TabInfo.Commission commission : SkyBlock.tab().commissions()) {
-            done |= commission.done();
-            int[] at = commission.done() ? null : Commissions.place(commission.name());
-            if (at != null) Draw.place(new BlockPos(at[0], at[1], at[2]), Colors.MOON, commission.name());
-        }
-        if (done) {
-            int[] at = Commissions.emissary(camera.x, camera.y, camera.z);
-            Draw.place(new BlockPos(at[0], at[1], at[2]), Colors.READY, t("entregar comissão", "hand in commission"));
-        }
     }
 }

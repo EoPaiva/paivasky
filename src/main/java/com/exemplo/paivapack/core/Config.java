@@ -8,8 +8,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.Map;
 import java.util.Objects;
 import org.slf4j.Logger;
@@ -61,17 +64,63 @@ public final class Config {
 
     // Dungeon
     public boolean secretRoute = true;
+    /** Enquanto a sala tem mobs, a rota só atrapalha. */
+    public boolean routeAfterClear = true;
+    public boolean routeBest = true;
     public boolean allSecrets = true;
     public boolean starredMobs = true;
+    /** Contra as regras do Hypixel: só liga quem quiser assumir o risco. */
+    public boolean mobsThroughWalls = false;
+    /** O mesmo, só para os morcegos. */
+    public boolean batsThroughWalls = false;
+    /** As salas que ninguém abriu ainda, no mapa. */
+    public boolean dungeonAhead = false;
+    /** As portas que o mapa ainda não mostra. */
+    public boolean doorsAhead = false;
+    public boolean batLines = true;
+    public boolean strongOutline = true;
+    public boolean lastSeen = true;
+    public boolean lastSeenArrow = true;
     public boolean dungeonPanel = true;
     public boolean dungeonScore = true;
     public boolean dungeonTimes = true;
     public boolean puzzles = true;
+    public boolean waterCount = true;
     public boolean terminals = true;
     public boolean devices = true;
+    public boolean targetGuess = true;
+    public boolean simonAlert = true;
+    public boolean simonTell;
+    public boolean wrongTerminal;
+    public boolean wrongDevice;
+    public boolean wrongPuzzle;
+    public boolean melodyShow = true;
+    public boolean melodyTell;
+    public boolean gateMark = true;
+    public boolean glassPillars;
+    public boolean glassDoors;
+    public boolean doorRooms;
+    public boolean bossBarHealth = true;
+    public boolean spiritMarks = true;
+    public boolean hiddenMobs;
+    public boolean leapDoor = true;
+    public boolean leapTell;
+    public boolean leapHide;
+    public boolean lividHealth = true;
+    public boolean lividSpray = true;
+    public boolean scoreTell;
+    public boolean mimicTell;
+    public boolean dragonTarget = true;
+    public boolean dragonLine = true;
+    public boolean dragonHealth = true;
+    public boolean dragonAreas;
+    public boolean dragonReport = true;
     public boolean bossHelp = true;
+    public boolean hideLivids = false;
     public boolean bloodCamp = true;
     public boolean fireFreeze = true;
+    /** Segundos entre a fala do Professor e a hora de usar: assim ele congela ao sair. */
+    public double fireFreezeWait = 3;
     public boolean breakerRoute = true;
     public boolean dungeonMap = true;
     public boolean roomAlerts = true;
@@ -103,18 +152,59 @@ public final class Config {
     public boolean gyro = true;
     public boolean terracottaTimer = true;
     public boolean dungeonChests = true;
+    public boolean rerollAdvice = true;
+    public boolean secondChest = true;
     public boolean partyFinder = true;
     public boolean partyStats = true;
     public boolean partyFinderStats = true;
     public boolean partyButtons = true;
     public boolean loadoutKeys = true;
+    public boolean travelMenu = true;
+    public boolean commandMenu = true;
+    public boolean coinLedger = true;
+    public boolean dropLog = true;
+    public boolean mayorNews = true;
+    public boolean fullBag = true;
+    public boolean tradeGuard = true;
+    public boolean reforgeHelp = true;
+    public boolean auctionAlerts = true;
+    public boolean carryCount = true;
+    public List<Carry> carries = new ArrayList<>();
+    public boolean clocks = true;
+    public boolean katReminder = true;
+    public boolean dailyList = true;
+    /** As tarefas que o jogador criou no /hoje. */
+    public List<String> dailyTasks = new ArrayList<>();
+    public boolean clockPanel = false;
+    public boolean partyPanel = true;
+    public boolean petWheel;
+    public boolean protectStars;
+    public boolean protectRecomb;
+    public boolean signAuction = true;
+    public boolean hourPanel;
+    public boolean hourSeconds;
+    public boolean hourTwelve;
+    public boolean clicksPanel;
+    public boolean fadePlayers;
+    public List<Alarm> alarms = new ArrayList<>();
+    public boolean priceAlerts = true;
+    public List<PriceWatch> priceWatches = new ArrayList<>();
+    public boolean craftGoals = true;
+    public List<CraftGoal> crafts = new ArrayList<>();
     public boolean experiments = true;
     public boolean sellHelp = true;
 
     // Itens e menus
     public boolean itemPrice = true;
     public boolean itemInfo = true;
+    public boolean salvageValue = true;
+    public boolean starCost = true;
+    /** A média de três dias ao lado do preço de agora. */
+    public boolean averagePrice = true;
+    public boolean craftCost = true;
     public boolean enchantColors = true;
+    /** Sem isto, o encantamento no máximo fica com um arco-íris parado. */
+    public boolean enchantMotion = true;
     public boolean levels = true;
     public boolean duplicates = true;
     public boolean storagePreview = true;
@@ -124,6 +214,10 @@ public final class Config {
     public boolean chocolate = true;
     /** O nome que o jogador deu a cada mochila, como "Backpack 3". */
     public Map<String, String> pageNames = new LinkedHashMap<>();
+    public boolean renameItems = true;
+    public boolean shiftSweep = true;
+    /** O nome que a pessoa deu a cada item, pelo código dele. */
+    public Map<String, String> itemNames = new LinkedHashMap<>();
 
     // Pesca, segunda parte
     public boolean hotspots = true;
@@ -154,12 +248,15 @@ public final class Config {
     public int tooltipSize;
     public boolean keepCursor = true;
     public boolean priceWarning = true;
+    public boolean askPrice = true;
     public boolean protectorSummary = true;
     public boolean safari = true;
     public boolean scatha = true;
     public boolean smallTimers = true;
     public boolean sessionPanel;
     public boolean serverPanel;
+    public boolean lobbyDay = true;
+    public boolean lobbyClose = true;
     public boolean placeTitle = true;
     public boolean lowHealth = true;
 
@@ -243,6 +340,8 @@ public final class Config {
     public boolean signSum = true;
     public boolean bazaarOrders = true;
     public boolean auctionMarks = true;
+    public boolean sellingTotal = true;
+    public boolean mineRoute = true;
     public boolean guideMarks = true;
     public boolean harp = true;
     public boolean anvilHelp = true;
@@ -270,6 +369,9 @@ public final class Config {
     public boolean mineSolvers = true;
     public boolean mineshaft = true;
     public boolean miningAlerts = true;
+    public boolean mineEvents = true;
+    public boolean mineEventRoute = true;
+    public boolean mineEventItems = true;
     public boolean toolPanel = true;
     public boolean chestLock = true;
     public boolean chestLoot = true;
@@ -289,6 +391,53 @@ public final class Config {
     public boolean wandPreview = true;
     public boolean bestiaryPanel;
     public boolean dungeonRuns = true;
+    public boolean runReport = true;
+    /** Cada baú aberto fica guardado com a corrida dele. */
+    public boolean runLoot = true;
+    public boolean kuudraRuns = true;
+    public boolean runPanel = true;
+    public boolean lagLost = true;
+    public boolean sessionStory = true;
+    public boolean roomStudy = true;
+    public boolean routeRecorder = true;
+    public boolean roomGhost = true;
+    public boolean nextRoom = true;
+    public boolean secretHunt = true;
+    public boolean runTeam = true;
+    /** A conta, item por item, ao lado do baú de recompensa. */
+    public boolean chestItems = true;
+    public boolean chestEssence = true;
+    public boolean chestFees = true;
+    public boolean chestOrders;
+    public boolean matesThroughWalls;
+    public boolean mimicChest = true;
+    public boolean bloodWay = true;
+    /** Troca a rota dos secrets pela da próxima porta, até o sangue abrir. */
+    public boolean bloodRusher;
+    public boolean partyBack = true;
+    public boolean runChests = true;
+    public boolean rerollGuard = true;
+    public boolean croesusFull = true;
+    public boolean closeSecretChest = true;
+    public boolean roomPace = true;
+    public boolean leapAdvice = true;
+    public boolean runReplay = true;
+    public boolean runPace = true;
+    public boolean scorePlan = true;
+    public boolean roomMemory = true;
+    public boolean roomNotesOn = true;
+    public boolean kitCheck = true;
+    public boolean outfitCheck = true;
+    public boolean classCheck = true;
+    public boolean teammates = true;
+    public boolean deathRecap = true;
+    public boolean dungeonMeter = true;
+    public boolean rareRooms = true;
+    public boolean terminalTraining = true;
+    public boolean quietSecrets = false;
+    public boolean hideDrops = false;
+    /** Recados por sala da dungeon. */
+    public Map<String, List<RoomNote>> roomNotes = new LinkedHashMap<>();
     public boolean dungeonAlerts = true;
     public boolean deployables = true;
     public boolean nearCreatures = true;
@@ -312,11 +461,14 @@ public final class Config {
     public boolean slayerPanel = true;
     public boolean diana = true;
     public boolean slayerHelp = true;
+    public boolean slayerTimers = true;
     public boolean minibosses = true;
     public boolean slayerAlerts = true;
     public boolean maddox;
     public boolean bossHealth = true;
     public boolean endPanel = true;
+    public boolean zealotCount = true;
+    public boolean protectorPhase = true;
     public boolean enderNodes = true;
     public boolean crimson = true;
     public boolean kuudra = true;
@@ -347,11 +499,58 @@ public final class Config {
     public boolean vitalBars = true;
     public boolean compactDamage = true;
     public boolean partyCommands = true;
+    /** Responde aos NPCs sem clique: vem desligada, porque as regras não permitem automação. */
+    public boolean npcTalk;
+    /** O pedido é cumprido na hora, sem clique. */
+    public boolean partyAuto = true;
+    /** Também os que mudam o grupo, quando quem pede veio do Party Finder. */
+    public boolean partyAutoStrangers;
     public boolean fullBright = true;
     public boolean noNausea = true;
     public boolean noBlindness = true;
     public boolean dungeonKeys = true;
+    public boolean dungeonDoors = true;
+    public boolean doorRoute = true;
     public boolean skyClock;
+    public boolean searchSum = true;
+    public boolean spiderRelics = true;
+    public boolean enigmaSouls = true;
+    public boolean npcGuide = true;
+    public boolean mouseLock = true;
+    public boolean lobbyFill = true;
+    public boolean dianaWarp = true;
+    public boolean dianaProfit = true;
+    public boolean sphinxHelp = true;
+    public boolean dianaMusic = true;
+    public boolean signFind = true;
+    public boolean signAmounts = true;
+    /** O flipper do Bazar, o painel e os avisos das ordens, e as teclas nos menus dele. */
+    public boolean bazaarFlip = true;
+    /** /upgrade: o que comprar para ficar mais forte. */
+    public boolean upgrades = true;
+    /** 0 dano, 1 magia, 2 vida. */
+    public int upgradeGoal;
+    /** 0 fora, 1 dungeon, 2 Master Mode. */
+    public int upgradeMode;
+    /** Zero usa a bolsa. */
+    public double upgradeBudget;
+    public boolean orderWatch = true;
+    public boolean bazaarKeys = true;
+    /** Quanto usar em um flip; zero usa o que há na bolsa. */
+    public double flipBudget;
+    /** 0 dez minutos, 1 uma hora, 2 oito horas. */
+    public int flipTurn = 1;
+    public boolean flipFast;
+    public boolean flipSteady = true;
+    public Set<String> flipStars = new LinkedHashSet<>();
+    /** A taxa que o jogo mostrou por último nos menus de venda. */
+    public double bazaarTax = 0.0125;
+    /** As últimas pesquisas na AH e no Bazar, da mais nova para a mais velha. */
+    public List<String> signHistory = new ArrayList<>();
+    public boolean autoGg;
+    public boolean autoTip;
+    public boolean dailyReward = true;
+    public boolean lobbySeen = true;
     public boolean darkMode;
     /** De 1 a 80, em porcentagem. */
     public int darkness = 25;
@@ -367,6 +566,26 @@ public final class Config {
     public boolean noHurt;
     public boolean hideArmor;
     public boolean smallHand;
+    /** O item na mão do jeito que está em {@link #hand}. */
+    public boolean handLook;
+    public HandLook hand = new HandLook();
+    public boolean noBowPull;
+    public boolean noWater;
+    /** Desligado de fábrica: muda o que a câmera alcança, e a regra do Hypixel fala de perspectiva. */
+    public boolean cameraLook;
+    /** Em blocos, no F5. O normal do jogo é 4. */
+    public double cameraDistance = 4;
+    /** Em graus; zero é o que está nas opções do jogo, que vai de 30 a 110. */
+    public int cameraFov;
+    public boolean arrowSound;
+    public boolean etherSound;
+    /** O som do Etherwarp toca no clique, sem esperar o servidor. */
+    public boolean etherEarly = true;
+    public boolean secretSound;
+    public boolean monoSound;
+    public Map<OwnSound, OwnSound.Pick> ownSounds = new EnumMap<>(OwnSound.class);
+    /** Só os sons fora do volume normal: 0 é mudo, 2 é o dobro. */
+    public Map<String, Double> soundVolumes = new LinkedHashMap<>();
     public boolean chatFilter;
     public boolean hideCombat;
     public boolean hideAds;
@@ -375,6 +594,22 @@ public final class Config {
     public boolean hideCreatures;
     public boolean scamNotice = true;
     public boolean chatCopy = true;
+    /** Do menor ao maior, em pontos de uma tela de 1080p. */
+    public static final int[] CHAT_WIDE = {340, 1300};
+    public static final int[] CHAT_TALL = {160, 860};
+    public boolean newChat = true;
+    public boolean chatPeek = true;
+    public boolean chatFaces = true;
+    public boolean chatRanks;
+    public boolean chatMention = true;
+    /** Dez mil mensagens em vez de cem, e elas continuam depois de trocar de servidor. */
+    public boolean chatHistory = true;
+    public boolean translate = true;
+    public boolean translateAll;
+    /** O tamanho da letra do chat novo. */
+    public double chatSize = 1.1;
+    public int chatWide = 620;
+    public int chatTall = 460;
     public boolean timestamps;
     public boolean dropShare = true;
     public boolean dropShareAuto;
@@ -394,6 +629,58 @@ public final class Config {
 
     /** Onde o jogador pôs cada painel. Quem não está aqui fica no lugar de fábrica. */
     public Map<String, Place> panels = new LinkedHashMap<>();
+    /** Só os painéis que o jogador ajustou. */
+    public Map<String, PanelLook> looks = new LinkedHashMap<>();
+    public MapLook map = new MapLook();
+    /** O F3 do pacote. */
+    public boolean f3 = true;
+    public boolean f3Always;
+    public boolean f3Alone = true;
+    public boolean f3Move = true;
+    public DebugLook debug = new DebugLook().fix();
+    /** Só as marcas do mundo que o jogador ajustou. */
+    public Map<String, MarkStyle> marks = new LinkedHashMap<>();
+    public Map<Size, Double> sizes = new EnumMap<>(Size.class);
+    /** Quanto cada parte da tela aparece, de 0,2 a 1; sem nada, inteira. */
+    public Map<Size, Double> fades = new EnumMap<>(Size.class);
+    /** As cores do mod que o jogador trocou. */
+    public Map<Tint, Integer> tints = new EnumMap<>(Tint.class);
+    /** O escuro atrás das telas do mod. */
+    public double menuDark = MENU_DARK;
+    /** A sombra das letras por cima do jogo. */
+    public double textShadow = 1;
+    /** Quanto tempo os avisos ficam; 1 é o normal. */
+    public double alertTime = 1;
+    /** Onde os avisos começam, em relação à altura da tela. */
+    public double alertHeight = ALERT_HEIGHT;
+    public static final double ALERT_HEIGHT = 0.235;
+    private static final PanelLook PLAIN = new PanelLook();
+    private static final double MENU_DARK = 0.87;
+
+    /** Para mudar; para só olhar, {@link #seen}. */
+    public PanelLook look(String panel) { return looks.computeIfAbsent(panel, k -> new PanelLook()); }
+
+    /** Tudo o que mostra o que está escondido na dungeon. @return como ficou */
+    public boolean seeThrough() {
+        boolean on = !(mobsThroughWalls && batsThroughWalls && matesThroughWalls && dungeonAhead && doorsAhead);
+        mobsThroughWalls = batsThroughWalls = matesThroughWalls = dungeonAhead = doorsAhead = on;
+        if (on) starredMobs = dungeonDoors = dungeonMap = dungeonKeys = true;
+        return on;
+    }
+
+    public OwnSound.Pick own(OwnSound sound) { return ownSounds.computeIfAbsent(sound, k -> new OwnSound.Pick().fix(k)); }
+
+    /** Para só olhar. */
+    public MarkStyle mark(MarkStyle.Kind kind) { return marks.isEmpty() ? kind.normal : marks.getOrDefault(kind.name(), kind.normal); }
+
+    /** Para mudar. */
+    public MarkStyle markToChange(MarkStyle.Kind kind) { return marks.computeIfAbsent(kind.name(), k -> kind.normal.copy()); }
+
+    public PanelLook seen(String panel) { return looks.getOrDefault(panel, PLAIN); }
+
+    public double fade(Size of) { return fades.isEmpty() ? 1 : fades.getOrDefault(of, 1.0); }
+
+    public double size(Size of) { return sizes.getOrDefault(of, 1.0); }
 
     // Modo desempenho
     public boolean lightVideo;
@@ -406,21 +693,29 @@ public final class Config {
     public boolean noWeather;
     public boolean noGlint;
     public boolean saveInBackground;
+    /** Quadros por segundo com outra janela na frente. */
+    public int backgroundFps = 15;
+    public boolean quietBackground;
     /** Sem mudança no visual: já vêm ligados. */
     public boolean skipBehindWalls = true;
     public boolean stillStands = true;
+    public boolean fastStart = true;
     public boolean lowWorld;
     public boolean tinyWorld;
     public boolean minVideo;
     public boolean noParticles;
     public boolean hideJerryRune = true;
     public boolean noAmbient;
+    public boolean freezeReport = true;
     public boolean stillTextures;
     public boolean noSky;
     public boolean hideNames;
     public boolean plainPlayers;
     /** Opções de vídeo de antes do modo leve, para devolver ao desligar. */
     public Map<String, JsonElement> videoBackup = new LinkedHashMap<>();
+
+    /** O que estava ligado quando o jogador desligou o mod inteiro, para poder voltar. */
+    public List<String> turnedOff = new ArrayList<>();
 
     private transient Path file;
     /** Falso se o arquivo existe mas não pôde ser lido: gravar apagaria as teclas do jogador. */
@@ -480,11 +775,13 @@ public final class Config {
         return list;
     }
 
-    private void fill() {
+    void fill() {
         if (shortcuts == null) shortcuts = new ArrayList<>();
         shortcuts.removeIf(Objects::isNull);
         if (profileServer == null) profileServer = "";
         if (recentPlayers == null) recentPlayers = new ArrayList<>();
+        if (turnedOff == null) turnedOff = new ArrayList<>();
+        turnedOff.removeIf(Objects::isNull);
         recentPlayers.removeIf(Objects::isNull);
         for (Shortcut s : shortcuts) {
             if (s.key == null) s.key = "";
@@ -495,15 +792,67 @@ public final class Config {
         chatHidden = clean(chatHidden);
         chatWords = clean(chatWords);
         if (language == null) language = "";
+        fireFreezeWait = Double.isFinite(fireFreezeWait) ? Math.clamp(fireFreezeWait, 0.5, 8) : 3;
+        chatSize = Double.isFinite(chatSize) ? Math.clamp(chatSize, 0.8, 2) : 1.1;
+        chatWide = Math.clamp(chatWide, CHAT_WIDE[0], CHAT_WIDE[1]);
+        chatTall = Math.clamp(chatTall, CHAT_TALL[0], CHAT_TALL[1]);
         panelBackground = Double.isFinite(panelBackground) ? Math.clamp(panelBackground, 0, 0.8) : 0;
+        if (carries == null) carries = new ArrayList<>();
+        carries.removeIf(k -> k == null || !k.fix());
+        if (signHistory == null) signHistory = new ArrayList<>();
+        signHistory.removeIf(k -> k == null || k.isBlank());
+        if (alarms == null) alarms = new ArrayList<>();
+        alarms.removeIf(a -> a == null || a.text == null);
+        if (priceWatches == null) priceWatches = new ArrayList<>();
+        priceWatches.removeIf(w -> w == null || w.id == null || w.name == null || !(w.price > 0));
+        if (dailyTasks == null) dailyTasks = new ArrayList<>();
+        dailyTasks.removeIf(k -> k == null || k.isBlank());
+        if (crafts == null) crafts = new ArrayList<>();
+        crafts.removeIf(g -> g == null || !g.fix());
         if (panels == null) panels = new LinkedHashMap<>();
         panels.values().removeIf(p -> p == null || !(p.scale >= 0.5 && p.scale <= 2)); // arquivo editado à mão
+        if (looks == null) looks = new LinkedHashMap<>();
+        looks.values().removeIf(Objects::isNull);
+        panels.forEach((id, p) -> { // antes, o tamanho era guardado junto do lugar
+            if (p.scale != 1) look(id).size = p.scale;
+            p.scale = 1;
+        });
+        looks.values().forEach(PanelLook::fix);
+        map = (map == null ? new MapLook() : map).fix();
+        debug = (debug == null ? new DebugLook() : debug).fix();
+        hand = (hand == null ? new HandLook() : hand).fix();
+        cameraDistance = HandLook.within(cameraDistance, 1, 12, 4);
+        if (cameraFov != 0) cameraFov = Math.clamp(cameraFov, 30, 150);
+        if (ownSounds == null) ownSounds = new EnumMap<>(OwnSound.class);
+        for (OwnSound o : OwnSound.values()) own(o).fix(o);
+        if (soundVolumes == null) soundVolumes = new LinkedHashMap<>();
+        OwnSound.fixVolumes(soundVolumes);
+        if (marks == null) marks = new LinkedHashMap<>();
+        marks.values().removeIf(Objects::isNull);
+        for (MarkStyle.Kind k : MarkStyle.Kind.values()) if (marks.containsKey(k.name())) marks.get(k.name()).fix(k);
+        if (sizes == null) sizes = new EnumMap<>(Size.class);
+        sizes.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || !Double.isFinite(e.getValue()));
+        sizes.replaceAll((k, v) -> Math.clamp(v, Size.LEAST, Size.MOST));
+        if (fades == null) fades = new EnumMap<>(Size.class);
+        fades.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || !Double.isFinite(e.getValue()));
+        fades.replaceAll((k, v) -> Math.clamp(v, 0.2, 1));
+        if (tints == null) tints = new EnumMap<>(Tint.class);
+        tints.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || e.getValue() < 0);
+        tints.replaceAll((k, v) -> v & 0xFFFFFF);
+        backgroundFps = Math.clamp(backgroundFps, 4, 60);
+        menuDark = Double.isFinite(menuDark) ? Math.clamp(menuDark, 0.3, 1) : MENU_DARK;
+        textShadow = PanelLook.within(textShadow, 0, 1);
+        alertTime = PanelLook.within(alertTime, 0.4, 3);
+        alertHeight = Double.isFinite(alertHeight) ? Math.clamp(alertHeight, 0.02, 0.85) : ALERT_HEIGHT;
         if (pageNames == null) pageNames = new LinkedHashMap<>();
+        if (itemNames == null) itemNames = new LinkedHashMap<>();
         pageNames.values().removeIf(n -> n == null || n.isBlank());
         if (slotPairs == null) slotPairs = new LinkedHashMap<>();
         slotPairs.entrySet().removeIf(e -> e.getKey() < 5 || e.getKey() > 35 || e.getValue() == null || e.getValue() < 36 || e.getValue() > 44);
         if (dungeonBests == null) dungeonBests = new LinkedHashMap<>();
         dungeonBests.values().removeIf(b -> b == null || b <= 0);
+        if (roomNotes == null) roomNotes = new LinkedHashMap<>();
+        roomNotes.values().removeIf(l -> l == null || l.stream().anyMatch(n -> n == null || !n.valid()));
         if (videoBackup == null) videoBackup = new LinkedHashMap<>();
         List<InventoryButton> defaults = defaultButtons();
         List<InventoryButton> mine = inventory == null ? List.of() : inventory;

@@ -51,13 +51,14 @@ public final class MenuText {
 
     /** O estado de um leilão seu, ou nulo se o item não é um leilão. */
     public static Auction auction(List<String> lore) {
-        for (String raw : lore) {
+        Auction state = null;
+        for (String raw : lore) { // o preço vem antes do estado
             String line = raw.strip();
             if (line.equals("Status: Sold!") || line.equals("Status: Ended!")) return Auction.SOLD;
             if (line.equals("Status: Expired!")) return Auction.EXPIRED;
-            if (line.startsWith("Buy it now: ") || line.startsWith("Starting bid: ") || line.startsWith("Top bid: ")) return Auction.ACTIVE;
+            if (line.startsWith("Buy it now: ") || line.startsWith("Starting bid: ") || line.startsWith("Top bid: ")) state = Auction.ACTIVE;
         }
-        return null;
+        return state;
     }
 
     /** O preço fixo de um leilão, ou 0. */

@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-1.7.0.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-0.2.0-alpha.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -15,10 +15,16 @@ Se a pasta já tiver algum deles, o Fabric usa o mais novo.
 ## Usar
 
 - `/ps` ou `/paiva` abre o menu. Cada linha liga e desliga uma função, e o idioma (português ou inglês) também muda ali.
+- No alto do menu, "Desligar tudo" apaga o mod inteiro para você montar do seu jeito. "Voltar como estava" religa o que você tinha antes.
 - `/teclas` abre direto nos atalhos.
-- `/paineis` abre a tela para arrastar os painéis e escolher o tamanho e o fundo. De fábrica, os painéis não têm fundo.
+- `/paineis` abre a tela para arrastar os painéis. Um clique em um painel muda tudo dele: tamanho, letras, título, cores, fundo, cantos,
+  linha em volta e quais linhas aparecem. De fábrica, os painéis não têm fundo.
+- Em `/paineis`, "Visual do mod" muda as cores do mod inteiro, a sombra das letras, a opacidade e o tamanho de cada parte da tela, e quanto
+  tempo os avisos ficam.
+- `/marcas` muda como aparece cada marca do mundo: mobs, portas, chaves, rota, secrets e enigmas. Cor, forma, grossura das linhas, opacidade,
+  preenchimento, força atrás da parede e tamanho do nome, com uma prévia ao lado.
 - Os painéis só aparecem no lugar certo do SkyBlock e somem quando não há o que mostrar.
-- Descrição de item que não cabe na tela abre pelo começo. A roda do mouse sobe e desce, Shift e a roda andam para os lados, e Ctrl e a roda
+- Descrição de item que não cabe na tela abre pelo começo. A roda do mouse sobe e desce, Shift e a roda andam para os lados quando ela é larga demais, e Ctrl e a roda
   mudam o tamanho, que fica guardado.
 - Na rota de secrets, as setas → e ← do teclado pulam e voltam um secret.
 
@@ -42,12 +48,66 @@ dungeon; de fábrica elas vêm sem tecla.
 | `/guardado` | Ender Chest e mochilas em uma tela só, com busca. |
 | `/pv nome` | O perfil de um jogador: skills, dungeon, itens, patrimônio e mais. |
 | `/lucro` | Quanto a sua mineração rendeu: total, por hora e item a item. |
+| `/marcas` ou `/marks` | O visual de cada marca do mundo, com prévia. |
+| `/esp` | Liga ou desliga de uma vez mobs, morcegos, companheiros, portas e mapa inteiro da dungeon. Leia antes a parte das regras. |
+| `/rp` ou `/reparty` | Desfaz o grupo e convida todo mundo de novo, um por um. Só para o líder. |
+| `/baus` ou `/chests` | Quanto os baús da dungeon rendem para você em cada andar, por corrida e por hora, e quando vale a Kismet. |
+| `/corrida` ou `/run` | O raio-x da sua dungeon: onde perdeu tempo, histórico, salas e quanto falta para o próximo nível. |
+| `/runs` ou `/drt` | Todas as suas runs de dungeon e de Kuudra, com baús, lucro e filtros. |
+| `/flip` | O flipper do Bazar: o que comprar e revender agora, por lucro por hora. |
+| `/upgrade` | Próximo upgrade: o que comprar para dar mais dano ou ter mais vida, com o seu dinheiro. |
+| `/replay` | A sua última dungeon de novo, no mapa: por onde cada um andou, quem limpou cada sala e quanto tempo foi perdido em sala já pronta. |
+| `/salas` ou `/rooms` | A rota de cada sala da dungeon em 3D, um passo por vez. Arraste para girar. O chão aparece depois da sua primeira visita. |
+| `/rota` | Grava como você faz a sala, salva no lugar da rota do mod e copia para um amigo (`gravar`, `salvar`, `copiar`, `colar`, `apagar`) |
+| `/fantasma` ou `/ghost` | A sua melhor passagem por esta sala, que corre com você na próxima vez. Também aparece em 3D no `/salas`. `/fantasma apagar` recomeça. |
+| `/gente` ou `/people` | Com quem você já fez dungeon, como foi e as suas notas. `/gente Ana joga bem` anota direto. Fica só no seu computador. |
+| `/morte` ou `/deathrecap` | Como foi a sua última morte na dungeon. |
+| `/hoje` ou `/today` | O que falta fazer hoje, com as suas tarefas junto. |
+| `/avisarpreco 450m valkyrie` ou `/pricealert` | Avisa quando o item chegar nesse preço. |
+| `/bloodrush` | Liga e desliga o Blood rusher. |
+| `/carry` | Seus clientes de carry. `/carry Bia 5 1.2m` anota o nome, quantas e o preço de cada. |
+| `/drops` | Cada drop raro que já caiu para você, com valor, lugar, Magic Find e de quanto em quanto tempo ele vem. |
+| `/prefeito` ou `/mayor` | Os bônus do prefeito e do ministro, quando ele sai e os votos da próxima eleição. |
+| `/extrato` ou `/ledger` | De onde vieram e para onde foram suas moedas: hoje, em 7 dias e em 30 dias. |
+| `/tempos` ou `/clocks` | Tudo o que você está esperando: forjas, estufa, sprays, ovos, lembretes e os próximos eventos. A forja avisa em qualquer ilha. |
+| `/mao` ou `/hand` | O item na mão do seu jeito: tamanho, lugar, giro e golpe, mudando na hora. Na edição Completa, também a distância do F5 e o campo de visão. |
+| `/sons` ou `/sounds` | O volume de cada som do jogo, com os últimos que tocaram no alto, e os sons que você troca: flecha, Etherwarp e secret. |
+| `/f3` | Os ajustes do F3: lado, ordem e cor de cada parte, tamanho, opacidade e fundo, com prévia. |
+| `/minas` ou `/mines` | Os eventos das minas: o que fazer, o que rende e onde é, com as minas vistas de cima. Clicar em um lugar traça a linha até ele. |
+| `/comandos` ou `/cmds` | Os comandos do Hypixel e do PaivaSky por assunto, com busca. Um clique usa; o que pede um nome abre o chat já começado, e o que não tem volta espera o seu Enter. |
+| `/viagem` ou `/travel` | Digite o lugar e aperte Enter para viajar. Os números vão para os lugares que você mais usa. |
+| `/montar` ou `/craftplan` | O que falta para fabricar um item: desconta o que você já tem, diz onde está e quanto custa o resto. |
+| `/treino` ou `/training` | Treina os terminais do F7 com a demora de conexão que você escolher. |
+| `/nota texto` ou `/roomnote` | Prende um recado no bloco que você mira na dungeon. Ele volta sempre que a sala aparecer. |
 | `/pl` | A lista do grupo com botões: levar, liberar convites, passar a liderança e expulsar. |
 | `/protectitem` ou `/proteger` | O item da mão não é mais jogado no chão nem vendido por engano. |
 | `/ceu` ou `/skytime` | Escolhe a hora do céu, só para você. |
 | `/escuro 1 a 80` ou `/darkmode` | Escurece o mundo atrás dos painéis. |
 | `/lembrar 10m pegar minions` | Um aviso daqui a dez minutos. |
 | `/mochila 3 Nome` | Dá nome a uma mochila. |
+| `/renomear` ou `/renameitem` | Troca o nome de um item, com cores e degradê. Só você vê. Direto: `/renomear &6Espada &lBoa` com o item na mão. |
+
+**Chat novo:** fechado, é só a letra, sem fundo. Aberto (T), ele tem:
+
+- Abas de party, guild, co-op, privadas e drops, com o número do que você não leu. Na aba da party, o que você escreve já vai para a party; o
+  lugar para onde vai aparece ao lado do campo. Ctrl+Tab troca de aba.
+- Busca com Ctrl+F.
+- Com o mouse em uma mensagem: a hora, copiar, traduzir e responder em privado.
+- **Histórico longo:** 10 mil mensagens em vez de 100, e elas ficam quando você troca de servidor. Arraste a barra da direita para voltar rápido.
+  F3 + D limpa o chat, como sempre. Ao fechar o jogo, o histórico acaba.
+  Os botões das mensagens antigas param de funcionar quando você sai do servidor: o de um servidor não pode mandar comando em outro.
+- **Tradutor:** escreva em português e clique em Traduzir (ou Ctrl+T); o texto vira inglês ali mesmo, para você ler antes de mandar. O mesmo botão desfaz.
+  Embaixo do campo aparece, em português, o que os outros vão entender. Se a tradução perdeu um "não", uma pergunta, um número ou um item, a linha fica vermelha.
+  Em uma mensagem dos outros, clique nela e depois em Traduzir: a tradução aparece logo abaixo. O mod conhece as gírias do SkyBlock (`lf`, `lbin`, `pb`, `leap`...)
+  e mantém os nomes do jogo. As frases curtas mais comuns não usam a internet. Nenhum tradutor acerta sempre: na dúvida, escreva frases curtas e completas.
+  "Traduzir os outros sozinho", que vem desligada, faz isso na party, na guild, no co-op e nas privadas.
+- O canto de cima, à direita, muda o tamanho quando você arrasta. Ctrl e a roda do mouse mudam o tamanho da letra.
+
+Para voltar ao chat do jogo, desligue "Chat novo" no menu, em Chat.
+
+**Zealots:** o contador vale para espada, arco e habilidade. Ele confere o XP de Combat que aparece acima da barra de itens; se essa mensagem
+estiver desligada no SkyBlock, ele se guia pelos seus cliques e pode errar por pouco. Ao entrar no End, um aviso mostra a fase do Endstone
+Protector, que vem do Tab. Se ela não aparecer, ligue essa parte em `/tab`.
 
 **Lista de itens:** aparece ao lado do inventário, com páginas e a busca embaixo. Um clique no item abre ele na AH ou no bazar.
 
@@ -57,19 +117,89 @@ ilha rende por dia, mês e ano, abra cada minion uma vez.
 **Party Finder:** quem entra no grupo aparece no chat com armadura, armas, pet, secrets e recordes. Passe o mouse na armadura para ver tudo dela,
 e clique no nick para abrir o perfil. O menu do Party Finder também ganha um painel com o grupo.
 
-**Pedidos do grupo:** quando alguém escreve `!warp`, `!pt`, `!coords` e outros, aparece um botão no chat. Você clica ou aperta Y; nada é enviado
-sozinho.
+**Pedidos do grupo:** quando alguém escreve `!warp`, `!pt`, `!coords` e outros, o seu jogo cumpre na hora. O que é do líder
+(`!warp`, `!pt`, `!allinv`, `!kick`, `!promote`, `!f7`...) só sai se o mod tem certeza de que o líder é você; na dúvida, aparece o botão, e um
+`/pl` resolve. Você, como líder, também pode escrever: `/pc !f7`, `/pc !m5`, `/pc !warp`. Saem no máximo oito pedidos em 30 segundos. De quem o mod não viu entrar por convite, `!pt`, `!kick`, `!promote`, `!allinv` e `!inv` só viram
+um botão, para um desconhecido não tomar o seu grupo; "Obedecer desconhecidos" tira essa proteção. Se você fechar e abrir o jogo no meio do grupo, os amigos também viram botão até entrarem de novo. Com "Cumprir pedidos sozinho" desligado, tudo volta a ser botão.
+
+**Mapa da dungeon:** um clique nele em `/paineis` abre todas as opções: cores de cada tipo de sala, portas, nomes, rostos, aproximação, girar com
+você e mais. "Mapa inteiro antes de abrir", que vem desligada, mostra as salas assim que o servidor manda os blocos delas.
+
+**Secrets:** o que você ou um companheiro pega sai da lista na hora: baú aberto, item recolhido, morcego morto, essência levada. A rota some quando
+você sai da sala. Baús trancados entram na conta: antes deles, a rota passa pela alavanca, pela caveira ou pela placa que os abre. O lugar do
+morcego só aparece quando você está perto dele.
+
+**Rota até a porta:** segue pelos blocos de verdade das salas, com pulos, escadas e desvios. Ela nunca corta uma parede. Onde não dá para ir a
+pé, mostra um quadro no chão, de onde dar o Etherwarp, e o bloco em que mirar. Com o Etherwarp na barra, ele também aparece quando poupa uma volta
+grande. As salas longe demais ainda não chegaram ao seu jogo: a linha vai até onde ele conhece e continua conforme você anda.
+
+**Blood rusher:** vem desligado. Ligado, troca a rota de secrets pelo caminho mais curto até a porta que leva ao sangue, passando antes pelos mobs
+com estrela da sala, na melhor ordem. Quando o sangue abre, a rota de secrets volta.
+
+**Enigmas:** no labirinto de teleportes, cada teleporte é uma pista. A saída aparece em verde com a chance ao lado, e sem porcentagem quando já é
+certeza. No quadro de água, a alavanca da vez, o tempo até puxar e a próxima aparecem grandes no meio da tela, com um som na hora certa.
+Se a água acabar com alguma porta fechada, o mod faz a conta de novo a partir de como o quadro ficou.
+
+**Conversa automática com NPC:** ligada, o mod escolhe a opção que continua a conversa, meio segundo depois de ela aparecer. Ele deixa com você o que gasta,
+troca, dá itens ou teleporta, as perguntas de sim ou não, os números, e o NPC que volta ao começo. Segure Shift, ou abra o chat, para responder você
+mesmo. Com ela desligada, a tecla Y responde a primeira opção: o primeiro aperto mostra qual é, o segundo manda.
+
+**Shift arrastando:** no baú, no Ender Chest, nas mochilas e no seu inventário, segure Shift e o clique e passe por cima dos itens: todos vão para o
+outro lado. Em lojas e menus do SkyBlock não funciona, para você não comprar nem vender sem querer.
 
 **Drops para o grupo:** quando cai algo caro, um botão manda a mensagem no chat do grupo. "Contar sozinho" manda sem você apertar: vem desligado,
 e o risco é seu.
+
+**Rota das minas:** nas Dwarven Mines e nos túneis de gelo, uma linha no chão leva até a comissão mais perto a pé, por escadas e passagens de verdade.
+Com uma comissão pronta, leva ao emissário, a não ser que você tenha o Royal Pigeon. Quando um `/warp` encurta bastante o caminho, ele aparece escrito.
+A lista de comissões precisa estar ligada no `/tab`.
+
+**Eventos das minas:** Goblin Raid, Raffle, Mithril Gourmand, 2x Powder, Better Together, Fallen Star e Powder Ghast, com o tempo que falta, o lugar, o seu progresso e o
+que fazer agora. A linha leva até o evento (ou até o Garry, quando ele encurta) e, no Gourmand, avisa a hora de entregar ao Don Expresso. `/minas` abre os guias.
+
+**Dia do lobby:** há quantos dias do Minecraft (20 minutos cada) o servidor está aberto, o mesmo número do F3. Nas Crystal Hollows o painel também conta
+quanto falta para o lobby trancar (dia 19) e fechar (dia 35), e avisa 10 minutos antes. Os dias vêm da
+[wiki](https://hypixelskyblock.minecraft.wiki/w/Crystal_Hollows).
+
+**Pets em roda:** vem desligado. Ligado, o menu de pets vira uma roda em volta do mouse, com até 9 por volta. Clique, aperte 1 a 9 ou gire a roda do
+mouse para ver os outros. "Menu normal" mostra o menu do Hypixel daquela vez.
+
+**Mais proteção:** "Proteger estrelas" e "Proteger recombobulados" fazem o mesmo que o `/protectitem` com todos os itens assim: não dá para jogar no
+chão, vender para NPC nem desmontar. Vender na AH e trocar com um amigo continua normal.
+
+**Preço do leilão:** ao pôr um item à venda na AH, a placa mostra três preços prontos: 1 moeda a menos que o menor, igual ao menor e a média de 3 dias.
+
+**Painel do grupo:** quem está no grupo, quem lidera, quem foi convidado e quem caiu. Dentro da dungeon ele some, porque lá já existe o outro.
+
+**Andar 7:** as travas de erro (terminal, aparelho e enigma) vêm desligadas e só seguram o clique que é erro com certeza. Também dá para contar ao
+grupo, sozinho, o seu Melody, o Simon Says que quebrou, os 270 e 300 pontos e o Mimic. No M7, o mod diz para qual dragão ir pela sua classe, mostra a
+vida e a área de cada um e conta como foi depois que ele morre.
 
 **Kuudra:** se a sua caixa não aparecer, o mod mostra o botão "Avisar o grupo" e diz para onde ir.
 
 Alguns dados o mod só aprende depois que você abre a tela uma vez: `/equipment`, `/pets`, a cartela de bingo, o museu, o Ender Chest e as
 mochilas, a bolsa de acessórios e o medidor de sorte do slayer. Painéis como o do pet, do Garden e do bestiário leem o Tab do SkyBlock: se faltar
-algo, ligue essa parte em `/tab`. O Soulflow embaixo das moedas também precisa estar ligado em `/tablist`.
+algo, ligue essa parte em `/tab`. O Soulflow embaixo das moedas vem do Tab; se ele não estiver lá, vem do
+seu perfil, com um `~` na frente porque o perfil demora alguns minutos a mudar.
 
-**Editor de painéis:** ele mostra um grupo por vez (dungeon, mineração, pesca...), com os painéis gerais apagados ao fundo.
+**Bolsa de acessórios (`/abag`):** ao lado dela fica a lista do que falta. O clique abre a receita do que se fabrica e a AH do resto; no que se
+fabrica e também se vende, o botão direito procura na AH. Em vermelho está o que você ainda não pode usar, com o requisito escrito. Os seus níveis
+vêm do mesmo servidor do `/pv`: sem resposta dele, nada fica vermelho.
+
+**Preços do item:** embaixo da descrição aparecem, lado a lado, o preço de agora, a média de 3 dias e o custo de craft. O craft soma peça por peça:
+cada uma comprada ou fabricada, o que sair mais barato, e o Bazar é pago oferta por oferta, na quantidade que a receita pede. Um `+` no fim quer dizer
+que alguma peça não tem preço. Segure Shift para ver os materiais e os encantamentos que faltam, do mais barato ao mais caro. Os preços se renovam a cada 5 minutos.
+
+Os ícones do Bazar e dos outros menus, os shards, as runas, as poções e os livros também mostram o preço. "Ninguém vendendo agora" quer dizer que o
+item pode ser vendido, mas não há nenhum à venda.
+
+**Total à venda:** nas suas ordens do Bazar e em Manage Auctions, uma lista ao lado soma o que você tem à venda, o que já dá para pegar e quanto sobra
+sem as taxas.
+
+**Cor dos encantamentos:** arco-íris no nível máximo, dourado a um nível dele, e a cor do jogo no resto.
+
+**Editor de painéis:** ele mostra um grupo por vez (dungeon, mineração, pesca...), com os painéis gerais apagados ao fundo. Os
+painéis que você não moveu desviam do placar, do chat e uns dos outros; se a tela for pequena demais para todos, eles diminuem juntos.
 
 **Perfil dos jogadores:** além das páginas do NEU antigo, a tela tem quatro novas:
 
@@ -79,17 +209,59 @@ algo, ligue essa parte em `/tab`. O Soulflow embaixo das moedas também precisa 
 - **Comparar:** dois jogadores lado a lado.
 - **Museu:** o que falta doar, do mais barato ao mais caro.
 
-Quando alguém entra pelo Party Finder, uma linha no chat, só para você, mostra Catacombs, classe, secrets, Magical Power e os itens principais.
+Quando alguém entra pelo Party Finder, uma linha no chat, só para você, mostra Catacombs, classe, secrets, Accessory Power e os itens principais.
 
 Os perfis vêm de um servidor nosso (o código está na pasta `servidor`), e ninguém precisa de chave. Ele descansa depois de 5 minutos sem uso, e
 a primeira busca demora um pouco mais. O que o jogador esconde nas opções do SkyBlock aparece como escondido. `/pv exemplo` mostra a tela com um
 jogador inventado.
 
+**Conta na pesquisa:** escreva `10x10=?`, `64*1.2m` ou `10*1=` na barra de pesquisa e o resultado aparece ao lado. Enter copia.
+
+**Fora do jogo (Dynamic FPS):** em outra janela o jogo roda a 15 FPS e toca a 20% do volume; minimizado, a 4 FPS. Os avisos do mod continuam no
+volume normal. `/fpsfundo 30` muda o número.
+
+**Auto GG, Autotip e recompensa diária:** os dois primeiros começam desligados, porque mandam mensagem ou comando por você. A recompensa diária só
+avisa e mostra o botão com o link; `/recompensa` repete o link.
+
+**Diana:** cada uso da pá mostra os lugares possíveis e uma linha até o mais perto. A tecla Y usa o melhor warp do Hub. O painel soma o lucro por hora e há
+quantos mobs não vem um raro, e a resposta da esfinge aparece em um botão.
+
+**`/ir nome`:** uma linha até qualquer NPC. Se ele fica em outra ilha, aparece o botão para ir até lá.
+
+**Placas da AH e do Bazar:** itens enquanto você digita, as últimas pesquisas e quantidades prontas.
+
+**Próximo upgrade (`/upgrade`):** diz o que comprar para ficar mais forte e monta um plano com o dinheiro que você tem.
+Segure sua arma e clique em **Ler agora**: o mod abre o `/stats`, lê seus atributos, a armadura e o equipamento, e volta para a tela.
+Depois abra a bolsa de acessórios, passe por todas as páginas e volte para *Your Bags*, para ele conhecer os acessórios e o seu poder do Maxwell.
+Escolha **Dano**, **Magia** ou **Vida** e onde você joga: fora, na dungeon ou no Master Mode. Não precisa de chave do Hypixel.
+Ele compara livros de batata, estrelas, gemas, Critical, Growth, Protection, pedras de reforge, Recombobulator, acessórios e os poderes de pedra do Maxwell, e mostra o ganho, o preço e quanto custa cada 1%.
+É uma estimativa pelas fórmulas do jogo: os poderes iniciais do Maxwell, bônus de conjunto, habilidades, pets, trocar de armadura e encantamentos de dano em porcentagem ficam de fora.
+
+**Flipper do Bazar (`/flip`):** compara cinco jeitos de lucrar (ordem de compra e venda, fabricar, juntar livros, vender para NPC e comprar de loja),
+já sem a taxa. A lista vem em lucro por hora, com o dinheiro que você tem, e avisa quando o preço está fora do normal ou quase ninguém compra. Enter abre o
+item no Bazar e C copia o preço. No Bazar, 1 a 4 escolhem o botão, Enter confirma, Backspace volta, e a placa já sugere a quantidade e o preço (setas e Enter). Cada
+tecla faz um clique só: nada é comprado sozinho. O lucro é uma conta com os preços de agora, e o preço pode mudar antes de vender.
+
+**Minhas ordens:** o painel mostra as ordens abertas e avisa quando uma completa ou quando alguém passa a sua.
+
+**Histórico de runs (`/runs`):** cada dungeon e cada Kuudra, com tempo, pontos, baús abertos, custo e lucro. Dá para filtrar por andar e por dias, ordenar e
+procurar um item em todos os baús. O baú aberto no Croesus entra na corrida certa quando o mod viu essa corrida. "Salvar em planilha" cria um arquivo para o
+Excel. Se você usava o Dungeon Run Tracker, um botão traz o histórico dele. Tudo fica só no seu computador.
+
+**Pet na Kat:** quando você deixa um pet com ela, o tempo entra em `/tempos` e no painel "Esperando", e um aviso aparece em qualquer ilha quando ele
+fica pronto. A Kat Flower e o Kat Bouquet também contam.
+
+**Suas opções para um amigo:** `/copiaropcoes` copia um código; seu amigo copia esse código e usa `/colaropcoes`. As opções com risco de ban não vão
+junto. `/colaropcoes desfazer` volta como era.
+
+**A tela congelou?** O jogo não faz relatório nesse caso. O PaivaSky anota onde ele ficou preso, no log do launcher e em `logs/paivasky-travou.txt`.
+Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não guarda chat nem o seu nome. A opção é "Anotar congelamentos", em Desempenho.
+
 **PC muito fraco:** no menu, abra Desempenho e use "Ligar tudo".
 
 ## Funções
 
-São 319, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
+São 497, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 ### Atalhos
 
@@ -98,17 +270,35 @@ São 319, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Teclas de comando | Uma tecla manda um comando, só no Hypixel. |
 | Comandos curtos | Você digita /g e o jogo envia /warp garden. |
 | Roda de atalhos | Segure V, aponte para um atalho e solte. |
+| Menu de comandos | /comandos: todos os do Hypixel por assunto, com busca. |
+| Menu de viagem | /viagem: digite o lugar e Enter. Guarda os mais usados. |
 | Teclas do loadout | No menu de loadouts, 1, 2, 3... escolhe cada um. |
 | Teclas dos pets | No menu de pets, 1 a 9 chamam cada um. |
+| Pets em roda * | O menu de pets em volta do mouse. Clique ou aperte 1 a 9. |
 | Ligar espaços | B em dois espaços liga; shift e clique troca os itens. |
 
 ### Chat
 
 | Função | O que faz |
 |---|---|
+| Chat novo | Letra bonita, abas, busca, cores por canal. Sem fundo. |
+| Rosto no chat | O rosto de quem falou, ao lado do nome. |
+| Rank no chat * | Mostra o nível e o rank antes do nome. |
+| Quando falam de você | Marca a mensagem com o seu nome e toca um som baixo. |
+| Histórico longo | 10 mil mensagens, que ficam ao trocar de servidor. |
+| Tradutor | Botão Traduzir ao escrever e em cada mensagem do chat novo. |
+| Traduzir os outros sozinho * | Party, guild, co-op e privadas. Vão para o site MyMemory. |
 | Chat compacto | Mensagem repetida vira uma só, com [2x]. |
 | Coordenadas | Clique para marcar. /coords manda a sua. |
-| Pedidos do grupo | Alguém escreve !warp, !pt ou !coords e aparece o botão. |
+| Pedidos do grupo | Alguém do grupo escreve !warp, !pt, !coords, !f7... |
+| Conversa automática com NPC * | Responde sozinho. Contra as regras: você assume o risco. |
+| gg automático * | Escreve gg no fim da dungeon, do Kuudra e dos jogos. |
+| Gorjeta automática * | Manda /tipall a cada 15 min. Sai sozinho: o risco é seu. |
+| Recompensa diária | Avisa quando ela chega e abre a página com uma tecla. |
+| Lobby repetido | Avisa quando você volta a um servidor em que já esteve. |
+| Voltar ao grupo refeito | Aceita sozinho o líder que desfez e chamou de novo em 1 min. |
+| Cumprir pedidos sozinho | Sem clicar: !warp, !f7, !coords... Desligado, vira botão. |
+| Obedecer desconhecidos * | Quem veio do Party Finder também usa !pt, !kick e !inv. |
 | Filtro do chat * | Esconde lobby, teleporte e avisos do bazar. |
 | Esconder combate * | Dano de habilidade, cura, recarga e autopet. |
 | Esconder vendas * | Quem anuncia compra, venda ou mostra item. |
@@ -124,6 +314,7 @@ São 319, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Contar sozinho * | Manda sem você apertar nada. O risco é seu. |
 | Alerta de golpe | Avisa quando a mensagem parece golpe. |
 | Perguntas do Great Spook | Mostra a resposta da conta e um botão. |
+| Espiar o chat | Segure Z com um menu aberto para ler o chat. |
 | Tecla do botão | Y aperta o último botão que veio no chat. |
 
 ### Inventário
@@ -133,6 +324,11 @@ São 319, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Barra de pesquisa | Destaca o item no baú e no inventário. |
 | Achar em outros baús | Diz em qual mochila está o item pesquisado. |
 | Preços do SkyCofl | Mediana, volume e o que o item já custou. |
+| Troca protegida | Quanto vale cada lado e o que o outro tirou. |
+| Reforge certa | Escolha uma no ferreiro. O clique para quando ela sai. |
+| Avisos do leilão | Quando cobrem seu lance e quando seu item vende. |
+| Aviso de preço | /avisarpreco 450m valkyrie, ou na tela do item (H). |
+| Montar um item | /montar: o que falta, onde está e quanto custa. |
 | Itens, receitas e preços | Aperte H sobre um item, ou use /itens. |
 | Valor do baú | Soma o preço de tudo o que está ali. |
 | Todos os itens ao lado | Em páginas, com a pesquisa logo embaixo. |
@@ -144,32 +340,53 @@ São 319, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Painel dos minions | Na ilha, a soma dos minions que você já abriu. |
 | Tempo das habilidades | Mostra no item quanto falta para voltar. |
 | Proteger itens | /protectitem: o item da mão não é jogado fora nem vendido. |
+| Proteger estrelas * | Item com estrela não é jogado, vendido nem desmontado. |
+| Proteger recombobulados * | O mesmo para item com a raridade aumentada. |
 | Cor da raridade | Pinta o fundo do item pela raridade. |
 | Mesa de experimentos | Lembra a sequência, os números e as cartas. |
 | O que vender | Marca o que o bazar vai vender e o que desmontar. |
 | Preço do item | Bazar, leilão, NPC e o valor do que foi posto. |
+| Média de 3 dias | Ao lado do preço de agora, para saber se está caro. |
+| Custo de craft | Peça por peça, comprando ou fabricando o mais barato. |
+| Custo das estrelas | Quanto custa a próxima estrela e quanto falta para todas. |
+| Vender ou desmanchar | Quanta essência o item vira. Verde quando vale mais que vender. |
 | Detalhes do item | Qualidade de dungeon, contadores e data. |
-| Encantamento no máximo | O que já está no maior nível fica dourado. |
+| Cor dos encantamentos | Arco-íris no máximo e dourado a um nível dele. |
+| Arco-íris em movimento | O encantamento no máximo muda de cor o tempo todo. |
 | Níveis nos itens | Pet, skill, coleção, minion, livro e bolo. |
 | Acessório repetido | Marca os iguais na bolsa e no inventário. |
+| Shift arrastando | Segure Shift e o clique e passe pelos itens: todos vão. |
+| Renomear itens | /renomear: nome, cores e degradê. Só você vê. |
 | Ver dentro da mochila | No /storage, passe o mouse. /mochila 3 Nome. |
-| Guarda-roupa | Você vestindo cada conjunto. Teclas 1 a 9. |
+| Guarda-roupa | Você com cada conjunto. Teclas 1 a 9. Editar abre o normal. |
 | Museu | Diz no item se ainda falta doar. |
 | Equipamentos e pet | Abra /equipment e /pets uma vez. |
 | Botões no inventário | Até 14 atalhos em volta do inventário. |
 | Comparar itens | K em um item; os outros mostram a diferença. |
-| Encantamentos que faltam | Na descrição, o que ainda cabe no item. |
+| Encantamentos que faltam | Shift mostra o que falta e o que sobe, com o preço. |
 | Rolar descrições | Roda: sobe e desce. Shift: para os lados. Ctrl: tamanho. |
 | Mouse no lugar | Entre um menu e outro, ele não volta ao meio. |
+| Quanto pedir no leilão | Preço, taxas e quanto sobra ao criar um BIN. |
 | Leilão fora do preço | Avisa se está caro ou se você vende barato. |
 | Melhor compra das lojas | O que mais rende por Copper, Bits, medalha ou cupom. |
+| Conta na pesquisa | 10x10 ou 64*1.2m na pesquisa. Enter copia o resultado. |
+| Sugestões na pesquisa da AH | Itens enquanto você digita na AH e no Bazar. Clique ou Tab. |
+| Quantidades prontas | 64, 1.024, 71.680 e o que faltou, na placa do Bazar. |
+| Preço do leilão pronto | Na placa do preço: 1 a menos que o menor, igual e a média. |
 | Conta na placa | Mostra o resultado de 64*12; Tab escreve no lugar. |
 | Ordens do bazar | Verde para pegar, dourado se passaram a sua. |
 | Meus leilões | Verde vendeu, vermelho venceu, dourado há mais barato. |
+| Flipper do Bazar | /flip: o que comprar para revender, por lucro por hora. |
+| Próximo upgrade | /upgrade: o que comprar para dar mais dano ou ter mais vida. |
+| Só preço estável no flipper | Esconde o item com preço longe da média de 3 dias. |
+| Flipper compra na hora * | Conta a compra na hora, mais cara, em vez da ordem. |
+| Vigiar minhas ordens | Painel e aviso quando completa ou passam a sua. |
+| Teclas no Bazar | 1 a 4 escolhem, Enter confirma, Backspace volta. |
+| Total à venda | Soma suas ofertas no Bazar e seus leilões, nesses menus. |
 | O que falta nos guias | Marca o que falta no guia, nas pedras de poder e no RNG. |
 | Harpa | Marca a nota que chegou e a que vem depois. |
 | Livros na bigorna | Vermelho se não juntam; verde nos que juntam. |
-| Acessórios que faltam | Na bolsa, do poder mágico mais barato ao mais caro. |
+| Acessórios que faltam | Clique abre a AH ou a receita. Vermelho: falta o requisito. |
 | Sacks cheios | Marca no sack o que não cabe mais. |
 
 ### Dungeon
@@ -177,36 +394,120 @@ São 319, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Função | O que faz |
 |---|---|
 | Rota de secrets | Mostra o caminho, um secret por vez. |
+| Rota só com a sala limpa | Os secrets e a rota aparecem quando os mobs acabam. |
+| Melhor rota a partir de você | Ordena os secrets e acha o caminho de onde você está. |
 | Todos os secrets da sala | Marca de uma vez os que faltam, com ou sem rota. |
 | Chave da dungeon | Contorno e aviso quando a chave está à vista. |
+| Portas da dungeon | Wither e sangue marcadas através da parede; verdes com a chave. |
+| Sala atrás da porta * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
+| Portas de vidro * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
+| Caminho até a porta | Com a chave na mão, uma linha no mundo e no mapa leva até ela. |
+| Blood rusher * | Só a rota da porta e os mobs com estrela, até o sangue abrir. |
 | Mobs com estrela | Contorna os que você vê, e morcegos. |
+| Mobs através da parede * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
+| Revelar invisíveis * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
+| Morcegos através da parede * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
+| Mapa inteiro antes de abrir * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
+| Portas não descobertas * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
+| Companheiros na parede * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
+| Baú do Mimic | Marca o baú do Mimic nos andares 6 e 7, assim que você o vê. |
+| Caminho até o sangue | No mapa, com quantas chaves faltam até lá. |
+| Linha até os morcegos | Da mira até o morcego que está perto, na mesma sala. |
+| Cor viva nos mobs | Marca os mobs da dungeon com a cor mais forte. |
+| Última posição vista | Onde o mob com estrela estava quando sumiu. Dura 8 s. |
+| Seta para a última posição | Na borda da tela, quando você olha para outro lado. |
 | Painel da dungeon | Sala, rota, secrets, tempo e mortes. |
 | Pontuação | Estimativa ao vivo, com aviso em 270 e 300. |
+| Contar 270 e 300 ao grupo * | Escreve no chat do grupo sozinho, uma vez cada. |
+| Contar o Mimic ao grupo * | Escreve no chat do grupo sozinho quando ele morre. |
 | Dungeons feitas | Quantas, tempo médio e lucro dos baús. |
+| Replay da corrida | /replay: assista no mapa por onde cada um andou. |
+| Salas contra a melhor | Quantas salas prontas agora e nesta hora da sua melhor. |
+| Próxima sala | Sala limpa: o mapa aponta a mais perto em que ninguém está. |
+| Fantasma da sala | Corra contra a sua melhor passagem por cada sala. |
+| Gravar a sua rota | /rota: grava como você faz a sala e manda para amigos. |
+| Estudo de sala | /salas: a rota de cada sala em 3D, um passo por vez. |
+| Resumo da sessão | Quando você para: quantas dungeons, média, melhor e XP. |
+| Tempo perdido por lentidão | No fim da corrida: quanto o servidor atrasou. |
+| Baús no histórico | /runs: o que saiu de cada baú, custo e lucro da corrida. |
+| Histórico do Kuudra | Guarda tempo, partes e baús de cada Kuudra. |
+| Sessão de runs | Entre uma e outra: média, melhor, lucro e lucro por hora. |
+| Raio-X da corrida | /corrida: onde foi embora o tempo, pontos, salas e mortes. |
+| Ritmo ao vivo | Quanto você está na frente ou atrás do seu recorde. |
+| O que falta para o S+ | O caminho mais curto: secrets, criptas e Mimic. |
+| Onde buscar os secrets | Faltam 3 para o S+? Diz em quais salas é mais rápido. |
+| O que cada um fez | No fim da run: salas e secrets de cada pessoa do time. |
+| Fechar o baú de secret | Com o baú aberto, qualquer tecla ou clique já o fecha. |
+| Memória das salas | Seu tempo em cada sala e o secret que você costuma esquecer. |
+| Notas nas salas | /nota texto prende um recado no bloco que você mira. |
+| Faltou no inventário | Ao entrar: avisa o que você sempre leva e não está lá. |
+| Roupa errada | Ao entrar: avisa armadura ou pet que você nunca usa ali. |
+| Memória de jogadores | /gente: como foi com quem você já jogou, e as suas notas. |
+| Classes do grupo | Antes de começar: quem é o quê, classe repetida e a que falta. |
+| Como você morreu | /morte: sua vida nos últimos 10 s, os golpes e as recargas. |
+| Medidor da dungeon | No fim da corrida: quantas faltam para o item garantido. |
+| Salas raras | Avisa ao entrar em Trinity, Tomioka ou Duncan. |
+| Treino de terminais | /treino: os seis terminais, com o seu ping e recordes. |
+| Baús e alavancas sem som * | Na dungeon. O som do secret continua. |
+| Esconder itens do chão * | Bênçãos, Superboom, Revive Stone, crânios e diários. |
 | Avisos da dungeon | Chave pega e quem errou o enigma. |
 | Tempos | Quanto durou cada parte e o seu recorde. |
 | Enigmas | Mostra a resposta dos dez enigmas. |
+| Travar erro no enigma * | Pode ferir as regras. Agachado, o clique passa. |
+| Contagem do quadro de água | Alavanca e tempo grandes no meio da tela, com som. |
 | Terminais | Marca o próximo clique. Você é quem clica. |
+| Travar erro no terminal * | Pode ferir as regras. Com Shift, o clique passa. |
+| Melody dos outros | Quanto falta no Melody de quem contou no chat do grupo. |
+| Contar o meu Melody * | Escreve no chat do grupo sozinho a cada linha pronta. |
 | Aparelhos do andar 7 | Simon Says, setas, alvos e onde ficam os terminais. |
+| Próximo alvo | No quarto aparelho, onde um tiro pega dois que faltam. |
+| Simon Says quebrou | Aviso na tela quando ele para no meio. |
+| Contar que o Simon quebrou * | Escreve no chat do grupo sozinho. |
+| Travar erro no aparelho * | Pode ferir as regras. Agachado, o clique passa. |
 | Rota da Dungeonbreaker | Com ela na mão: o que quebrar, em ordem, e as cargas. |
-| Sala do sangue | Onde e quando nasce cada mob do Watcher. |
+| Sala do sangue | Onde e quando bater em cada mob do Watcher, contando o ping. |
 | Tempo do Fire Freeze | Hora de usar, quando congela e quanto dura. |
-| Ajuda nos bosses | Livid certo, Spirit Bear e vida dos guardiões e dragões. |
+| Ajuda nos bosses | Livid certo e quando bater, Spirit Bear, guardiões e dragões. |
+| Vida na barra do boss | O número ao lado do nome: Watcher, Thorn e os Withers. |
+| Thorn, urso e arco | No andar 4, marca os três quando você os vê. |
+| Vida do Livid | O número em cima do Livid certo. |
+| Hora do Ice Spray | Aviso quando o Livid passa a tomar dano. |
+| Esconder Livids falsos * | Some com os falsos assim que o certo é achado. |
 | Mapa da dungeon | O mapa que você já carrega, no canto da tela. |
+| Vale usar a Kismet? | Compara o baú aberto com os que você já viu nesse andar. |
+| Segundo baú com chave | Marca o baú que paga a Dungeon Chest Key. |
 | Lucro dos baús | Quanto vale cada baú, já sem o preço dele. |
+| Calculadora dos baús | O preço de cada item, o custo, a sobra e qual baú abrir. |
+| Descontar as taxas | O lucro dos baús já sem a taxa do bazar e do leilão. |
+| Baús por ordem de venda * | O preço de quem espera no bazar, não o de vender na hora. |
+| Contar as essências | Somar o preço das essências no lucro do baú. |
+| Baús desta corrida | Painel que compara os baús que você já olhou no fim. |
+| Não gastar Kismet sem querer | Em um baú que já é bom, pede um segundo clique. |
+| Croesus quase cheio | Avisa antes de as corridas antigas começarem a sumir. |
 | Procurar grupo | Marca os grupos em que você pode entrar. |
 | Quem está em cada grupo | Pare o mouse em um grupo: Cata, recorde e itens de cada um. |
-| Quem entrou no grupo | Recorde, secrets, armas, armadura e pet de quem chegou. |
+| Quem entrou no grupo | Um cartão no chat: recorde, secrets, armas e o que falta. |
 | Botões no /pl | Levar, liberar convites, passar a liderança e expulsar. |
 | Marcos e bênçãos | O marco da run, as bênçãos e quantos terminais faltam. |
 | Shadow Assassin | Avisa quando a borda vermelha mostra que ele vai pular. |
 | Spring Boots | Avisa quando estão carregadas para subir no chefe. |
 | Som do secret | Um toque quando a sala conta mais um secret. |
 | Dragões do M7 | Quanto falta para cada dragão nascer. |
+| Para qual dragão ir | Nascem dois: Healer e Tank ficam com o segundo. |
+| Linha até o dragão | Da mira até onde o seu vai nascer. |
+| Vida em cada dragão | O número em cima dele, enquanto você o vê. |
+| Área de cada dragão * | O lugar em que ele precisa morrer. |
+| Como foi cada dragão | No chat: tempo, flechas suas e quando levou o gelo. |
 | Tempos do andar 7 | Pad, pilar, raio, Goldor, cristais e relíquias. |
 | Avisos do andar 7 | Boss parado, seção pronta, portão e cristal na mão. |
+| Marcar o portão | O contorno some quando ele cai. |
+| Pilares de vidro * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
 | Placar dos terminais | O que falta na seção, seu tempo e quem fez cada parte. |
 | Quem já pulou | Quantos do grupo já estão com você, no andar 7. |
+| Para quem pular | O menu de pulo marca quem está perto de uma sala livre. |
+| Quem abriu a porta | No menu de pulo, quem abriu a última porta. |
+| Contar para quem pulei * | Escreve no chat do grupo quando você escolhe. |
+| Sumir com o grupo ao pular * | Por 3 segundos, para ninguém tapar a sua frente. |
 | Menu de pulo | Spirit Leap em cartões grandes. Clique ou aperte 1 a 4. |
 | Relíquias do M7 | Mostra o caldeirão certo e conta o seu tempo. |
 | Secret já clicado | Contorna por 5 segundos o que você abriu. |
@@ -224,12 +525,15 @@ São 319, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 |---|---|
 | Painel de slayer | Bosses por hora e tempo de cada um. |
 | Avisar boss de slayer | Seu boss nasceu: um clique manda o lugar. |
+| Casulo e Vengeance | Quanto falta para o casulo abrir e a Vengeance bater. |
 | Ajuda na luta de slayer | Beacon, laser, sintonia, pilar, estaca e gelo. |
 | Marcar minibosses | Contorna os minibosses de slayer à vista. |
 | Avisos de slayer | Boss chegando, missão perdida e recorde. |
 | Chamar o Maddox * | Um botão no chat quando o boss morre. |
 | Vida do boss | Barra do boss mais perto, sem a placa. |
 | Painel do End | Zealots, olhos e o Protector. |
+| Contador de zealots | Conta espada, arco e habilidade, e a sua parte no Protector. |
+| Fase do Protector | Avisa a fase quando você entra no lobby e quando ela muda. |
 | Ender Nodes | Contorna os que estão à vista. |
 | Tempos da Crimson Isle | Quando cada miniboss volta e o Ashfang. |
 | Kuudra | Suprimentos, vida, perigo e veneno. |
@@ -238,7 +542,11 @@ São 319, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Montagem da balista | Quanto falta, quantos montam e o Fresh Tools. |
 | Perks do Kuudra | Apaga no menu os que quase ninguém usa. |
 | Dojo | Tempos e alvos de cada teste. |
-| Diana | Marca os buracos e calcula o próximo. |
+| Diana | Marca os buracos e calcula o próximo de cada corrente. |
+| Diana: viagem mais perto | A tecla do botão (Y) leva para perto do próximo buraco. |
+| Diana: lucro | Moedas da sessão e por hora, no painel. |
+| Diana: Esfinge | Mostra a resposta certa com um botão. |
+| Diana: sem música presa | Cala a música que o servidor solta com a pá na mão. |
 | Aviso de sala | Avisa sala limpa e segredos completos. |
 | Máscaras e Phoenix | Quando Bonzo, Spirit e Phoenix salvam de novo. |
 | Gyrokinetic Wand | O círculo que ela puxa e a recarga. |
@@ -263,6 +571,7 @@ São 319, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Função | O que faz |
 |---|---|
 | Comissões | O progresso de cada uma, com barra. |
+| Rota das minas | Linha a pé até a melhor comissão, e o /warp que encurta. |
 | Lugar das comissões | Marca aonde ir e onde entregar. |
 | Pó | Quanto você tem e quanto ganha por hora. |
 | Forja | O que falta, e avisa quando termina. |
@@ -271,6 +580,9 @@ São 319, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Fetchur e Puzzler | Diz o item e marca o bloco certo. |
 | Mineshaft | Frio, calor e os corpos que você já viu. |
 | Avisos de mineração | Goblin, portal, habilidade pronta e frio. |
+| Eventos das minas | Qual é, onde, até quando e o que fazer. O guia é o /minas. |
+| Rota até o evento | Linha a pé, ou pelo Garry, que teleporta até lá. |
+| Bilhetes, caixa e Ghast | Contorna na Raffle e no Powder Ghast, só o que você vê. |
 | Combustível da broca | E o que resta da Pickonimbus. |
 | Titânio à vista | Avisa e contorna o titânio que nasce perto. |
 | Escavação de fósseis | Mostra o melhor lugar para cavar. |
@@ -278,6 +590,7 @@ São 319, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | O que veio dos baús | Soma o que os baús deram na sessão. |
 | Wishing Compass | Dois usos e o lugar fica marcado. |
 | Peças do robô | Na cidade dos robôs, o que falta juntar. |
+| Crystal Hollows fechando | Avisa 10 min antes de o lobby trancar e de fechar. |
 | Marcas nas Crystal Hollows | Os lugares já vistos, no mundo. |
 | Caminho feito * | Uma linha por onde você andou nas Hollows. |
 | Mapa das Dwarven Mines * | Você e os lugares das comissões. |
@@ -402,7 +715,7 @@ São 319, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 |---|---|
 | Marcas no menu de pets | O pet em uso e os seus favoritos. |
 | Esconder nomes de pets * | E a linha dos candies na descrição. |
-| Painel do pet * | O pet e o XP dele, tirados do Tab. |
+| Painel do pet * | O pet, com o desenho dele, e o XP, tirados do Tab. |
 
 ### Tela
 
@@ -433,30 +746,64 @@ São 319, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Só dano crítico * | Esconde o número dos golpes normais. |
 | Mobs sem vermelho * | O mob não pisca ao levar dano. |
 | Esconder minha armadura * | Você vê a sua skin inteira. |
+| F3 bonito | Tudo do F3 em partes, em português. /f3 ajusta. |
+| F3 sem o resto | Com o F3 aberto, some placar, barra do topo e painéis. |
+| F3 com movimento | O F3 entra e sai deslizando. |
+| F3 sempre aberto * | Abre o F3 sozinho ao entrar em um mundo ou servidor. |
 | Esconder a barra do topo * | A barra de boss do Minecraft, no SkyBlock. |
 | Item menor na mão * | O item na mão tapa menos a tela. |
+| Mão do seu jeito * | Tamanho, lugar, giro e golpe do item. /mao ajusta. |
+| Arco curto sem puxar * | O arco que atira na hora fica parado na mão. |
+| Sem água na tela * | Tira o azul que cobre a tela embaixo da água. |
+| Câmera do seu jeito * | Distância e campo de visão. Pode ferir as regras do Hypixel. |
+| Som da flecha * | Troca o som de acertar uma flecha. Escolha em /sons. |
+| Som do Etherwarp * | Troca o som do Etherwarp. Escolha em /sons. |
+| Etherwarp sem atraso | O som escolhido toca no clique, sem esperar o servidor. |
+| Som de secret * | Toca quando um secret da sala é pego. Escolha em /sons. |
+| Som igual nos dois ouvidos * | Para quem joga com um lado do fone. |
 | Drops maiores * | Os itens no chão aparecem maiores. |
 | Cabeças maiores * | Nos baús, itens que são cabeças crescem. |
 | Estrelas mestre em vermelho * | Como eram antes, no nome do item. |
 | Lava com cara de água * | Só a aparência. Ela continua queimando. |
 | Tempos soltos | Cubo do Ubik e queijo do Rat. |
 | Moedas da sessão * | Quanto a bolsa mudou, no total e por hora. |
+| Dia do lobby | Há quantos dias o servidor está aberto. Cada dia são 20 min. |
 | Servidor * | TPS, ping, FPS e se ele travou. |
+| Painel do grupo | Quem está no grupo, quem lidera e quem caiu. /pl atualiza. |
+| Relógio * | A hora do seu computador na tela. |
+| Relógio com segundos * | Mostra também os segundos. |
+| Relógio de 12 horas * | 21:30 vira 9:30 PM. |
+| Cliques por segundo * | Botão esquerdo e direito do mouse, só conta. |
 | Nome do lugar | Aparece ao chegar em uma área nova. |
 | Bordas com pouca vida | Ficam vermelhas abaixo de 30%. |
+| Achar um NPC | /ir Kat desenha o caminho a pé até ele. |
+| Relíquias da aranha | Marca as que faltam das 28 e lembra as que você já pegou. |
+| Enigma Souls | As do Rift que faltam, e quantas você já tem. |
+| Travar o mouse | /travarmouse ou uma tecla: a câmera fica parada na fazenda. |
+| Lotação dos lobbies | Quantas pessoas há em cada Hub, no menu de escolher. |
 | Fairy Souls * | As mais perto que faltam nesta ilha, e quantas você já tem. |
-| Soulflow no placar | Embaixo das moedas. Ligue o Soulflow no /tablist. |
+| Soulflow no placar | Embaixo das moedas. Sem ele no Tab, vem do seu perfil. |
 | Tab limpo | A lista do Tab em colunas, com a letra do mod. |
 | Entrou e saiu | Mostra o que entra e sai do inventário e dos sacks. |
 | Meus números * | Speed, Ferocity e as pilhas da armadura. |
 | Servidor fechando | Avisa quando o servidor vai reiniciar. |
 | Expulso do SkyBlock | Avisa quando dá para entrar de novo. |
+| Histórico de drops | /drops: cada drop raro, com valor, lugar e Magic Find. |
+| Prefeito e eleição | /prefeito: bônus de agora e votos. Avisa quando ele muda. |
+| Inventário cheio | Avisa quando não cabe mais nada. Fora da dungeon. |
+| Extrato de moedas | /extrato: de onde veio e para onde foi cada moeda, por dia. |
+| Contador de carry | /carry Bia 5 1.2m. Conta e soma os pagamentos sozinho. |
+| O que falta hoje | /hoje: Fetchur, comissões, experimentos e as suas tarefas. |
+| Pet na Kat | Avisa em qualquer ilha quando o pet fica pronto. |
+| Central de tempos | /tempos: tudo o que você espera. A forja avisa em qualquer ilha. |
+| Painel dos tempos * | As cinco esperas mais próximas, na tela. |
 | Lembretes | /lembrar 10m pegar minions |
 
 ### Desempenho
 
 | Função | O que faz |
 |---|---|
+| Abertura rápida | Pula esperas ao abrir o jogo e ao trocar texturas. |
 | Vídeo leve * | Ajusta as opções de vídeo. Desligar devolve. |
 | Vídeo no mínimo * | 4 chunks e nenhum efeito. Desligar devolve. |
 | Mundo em 70% * | Resolução menor só no mundo. Os menus seguem nítidos. |
@@ -467,38 +814,52 @@ São 319, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Nenhuma partícula * | Tira todas, até as que marcam algo no jogo. |
 | Esconder a Jerry Rune | Tira os ovos de aldeão que ela espalha. |
 | Sem efeitos do cenário * | Fumaça de tocha, gotas e som de água e lava. |
+| Anotar congelamentos | Se a tela congelar, grava no log onde o jogo parou. |
 | Texturas paradas * | Água, lava, fogo e portais não se mexem. |
 | Sem céu * | Sem sol, lua e estrelas. Fica uma cor só. |
 | Sem nomes longe * | A mais de 20 blocos. Na dungeon eles ficam. |
 | Jogadores simples * | Os outros sem armadura, capa e enfeites. |
+| Jogadores transparentes * | Quem está a menos de 4 blocos não tapa a sua visão. |
 | Esconder jogadores longe * | A mais de 24 blocos. NPCs continuam. |
-| Mobs mortos somem na hora | Sem a animação de cair no chão. |
+| Mobs mortos somem na hora | Sem a queda e sem o nome com 0 de vida, até nos de forma humana. |
 | Sem enfeites das classes | Na dungeon: fadas, Soul Weaver, tentáculos e farinha. |
 | Esconder enfeites longe * | Itens, quadros e suportes. Tira os raios. |
 | Esconder blocos especiais * | Cabeças, baús e placas a mais de 32 blocos. |
 | Sem chuva * | Não desenha chuva nem neve. |
 | Sem brilho nos itens * | Tira o brilho roxo de encantamento. |
-| Economizar fora do jogo * | 15 FPS enquanto você usa outra janela. |
+| Economizar fora do jogo * | 15 FPS em outra janela e 4 minimizado. /fpsfundo 4 a 60. |
+| Som baixo fora do jogo * | 20% do volume. Os avisos do PaivaSky continuam normais. |
 
 ## Regras do Hypixel: leia antes de usar
 
 Nenhum mod é garantido pelo Hypixel; quem usa assume o risco. Este não joga, não mira e não clica sozinho, não altera o que vai para o
-servidor, e cada aperto ou clique manda uma ação só. Há uma exceção, que vem desligada: "Contar sozinho" escreve no chat do grupo sem você apertar
-nada. "Proteger itens" segura só o seu próprio engano: o aperto de largar ou o clique de vender aquele item não acontece.
+servidor, e cada aperto ou clique manda uma ação só, com oito exceções. "Cumprir pedidos sozinho", que vem ligada, manda comandos de grupo quando
+alguém do seu grupo pede. "Shift arrastando", que vem ligada, manda um clique para cada item por onde o mouse passa. "Contar sozinho", que vem
+desligada, escreve no chat do grupo sem você apertar nada. "Voltar ao grupo refeito", que vem ligada, aceita sozinho o convite do líder que
+acabou de desfazer o grupo, se foi ele quem convidou você antes; de grupo do Party Finder, nunca. "Conversa automática com NPC", que vem desligada, escolhe a opção que continua a conversa. E o `/rp` manda um comando por pessoa, um a cada 0,6 segundo. "Proteger itens" segura só o seu próprio engano: o aperto de largar ou o clique de vender aquele item não acontece. "Travar erro" no terminal, no
+aparelho e no enigma, que vêm desligadas, fazem o mesmo com um clique errado. E as opções "Contar..." da dungeon (Melody, Simon, pontuação e Mimic), que vêm
+desligadas, escrevem no chat do grupo sem você apertar nada.
 
 Algumas funções tocam em itens que as regras citam como não permitidos. Para correr menos risco, desligue-as no menu:
 
 | Função | O que as regras citam |
 |---|---|
-| Rota de secrets, Enigmas e Aparelhos do andar 7 | Ver através de blocos: a marca aparece atrás da parede. |
-| Lugar das comissões, Detector de metal, Fetchur e Puzzler, Mineshaft, Wishing Compass e Marcas nas Crystal Hollows | Ver através de blocos: a marca aparece atrás da parede. |
+| Rota de secrets, Baú do Mimic (depois de visto), Enigmas e Aparelhos do andar 7 | Ver através de blocos: a marca aparece atrás da parede. |
+| Lugar das comissões, Rota das minas, Rota até o evento, Detector de metal, Fetchur e Puzzler, Mineshaft, Wishing Compass e Marcas nas Crystal Hollows | Ver através de blocos: a marca aparece atrás da parede. |
 | Diana, Kuudra (caixas, entregas e pérolas), Relíquias do M7, Dicas do celeiro, Ajuda na luta de slayer (beacon) e Painel do End (Protector) | Ver através de blocos: a marca do lugar aparece atrás da parede. |
 | Pesca (hotspots e lugares), Rift, Fairy Souls, Estufa, Floresta, Arachne e Dragões do M7 | Ver através de blocos: a marca do lugar aparece atrás da parede. |
 | Mapas das Crystal Hollows, das Dwarven Mines e da dungeon | Minimapa. |
-| F5 atravessa parede (vem desligada) | Câmera mudada. |
+| Cumprir pedidos sozinho e Voltar ao grupo refeito | Automação: o comando sai sem você apertar nada. |
+| **Conversa automática com NPC** (vem desligada) | Automação: a resposta sai sem você apertar nada. |
+| **Mobs através da parede, Companheiros na parede** e **Morcegos através da parede** (vêm desligadas) | Ver através de blocos, e com o lugar exato de cada mob: é a função do mod que mais claramente fere as regras. Marca mobs com estrela, minibosses, morcegos, Fels, chaves e os Withers do F7. |
+| **Mapa inteiro antes de abrir** e **Portas não descobertas** (vêm desligadas) | Ver através de blocos: mostra salas e portas que ninguém do grupo abriu ainda. |
+| **Portas de vidro, Pilares de vidro, Sala atrás da porta** e **Revelar invisíveis** (vêm desligadas) | Ver através de blocos, ou ver o que o jogo esconde. |
+| Travar erro no terminal, no aparelho e no enigma (vêm desligadas) | O mod segura um clique seu. |
+| Contar o meu Melody, que o Simon quebrou, 270 e 300 e o Mimic ao grupo (vêm desligadas) | Automação: a mensagem sai sem você apertar nada. |
+| F5 atravessa parede e Câmera do seu jeito (vêm desligadas) | Câmera mudada. |
 | Marcar boss dos outros | Distância: a marca mostra quantos metros faltam até o boss. |
 
-O contorno de mobs, corpos e bosses só aparece quando você está vendo: atrás da parede, não.
+Sem as duas opções de "através da parede" ligadas, o contorno de mobs, chaves e bosses só aparece quando você está vendo. O de corpos é sempre assim.
 
 Para preços e a lista de itens, o mod busca listas públicas em `api.hypixel.net` e `lb.tricked.dev`. Ao abrir a página de um item, ou parar o
 mouse em cima dele, ele pergunta o histórico ao SkyCofl (`sky.coflnet.com`). Vai o código do item e, nos itens únicos, o número de identificação
@@ -508,6 +869,10 @@ O nome de quem você procura no `/pv` e o de quem entra no seu grupo vão para o
 resposta na memória por alguns minutos e nada em disco. Para não buscar quem entra no grupo, desligue "Quem entrou no grupo". Para não buscar
 ninguém, feche o jogo e ponha `"profileServer": "off"` em `config/paivapack/opcoes.json`.
 
+O tradutor usa o MyMemory (`api.mymemory.translated.net`), um serviço grátis de fora. Nada é enviado até você clicar em Traduzir ou ligar
+"Traduzir os outros sozinho". Vai só o texto da mensagem, sem o nome de quem escreveu, e o serviço pode guardar o que recebe: não traduza senhas nem dados
+pessoais. São cerca de 5 mil letras por dia para cada internet, e a conferência em português do que você escreveu também conta; quando acaba, o mod avisa e tenta de novo depois.
+
 Se outro mod já tiver calculadora na placa ou rolagem de descrição, desligue uma das duas para não aparecer em dobro.
 
 ## O que ficou de fora, e por quê
@@ -515,16 +880,15 @@ Se outro mod já tiver calculadora na placa ou rolagem de descrição, desligue 
 | Função de outros mods | Motivo |
 |---|---|
 | Clicar com o botão do meio em menus e terminais; impedir reroll ou colocar orbe | Muda ou bloqueia o clique que vai para o servidor. |
-| Refazer o grupo, entrar, confirmar denúncia ou renovar passe sozinho; comandos automáticos no chat do grupo | O jogo agiria sem você. |
+| Refazer o grupo, entrar, confirmar denúncia ou renovar passe sozinho | O jogo agiria sem você. |
 | Alinhamento do Dojo e pérolas da Matriarch com compensação de ping | Precisa mandar pacotes extras. |
 | Legion e Dolphin | Mede a distância de outros jogadores. |
-| Relíquias da Spider's Den, Enigma Souls, rotas de corrida e percursos do Gunther | Não achei uma lista com licença que permita incluir. |
+| Rotas de corrida e percursos do Gunther | Não achei uma lista com licença que permita incluir. |
 | Ajudas que dependem do desenho exato das cabeças, como as pérolas da Matriarch e parte da caça | Mesmo motivo. |
 | Partículas, capas e armaduras especiais do SBE | Dependiam do servidor do SBE. |
 | Lançar a vara, puxar o peixe e mandar mensagens de pesca sozinho | O jogo agiria sem você. |
 | Contador de shards com importação, ficha de caça, Starlyn, cor da água e da lava por skin, chapéus | Pouco uso para o peso que teriam. |
 | Autoclicker, abrir terminais sozinho, Etherwarp com o botão esquerdo | O mod clicaria por você. |
-| Contorno de mobs através da parede | Mostra o que você não deveria ver. |
 | Alavancas e botões com área de clique maior | Muda o que você consegue clicar. |
 | Ilhas Infinite e Sand | São mapas para jogar sozinho, sem ligação com o Hypixel. |
 
@@ -535,8 +899,9 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 
 ## Licença e créditos
 
-O PaivaSky Pack usa a licença GPL-3.0 (arquivo `LICENSE`). Quem repassar o `.jar` precisa repassar também o código, que vai em
-`paivapack-1.7.0-sources.jar`.
+PaivaSky Pack, Copyright (C) 2026 uPaiva e os autores dos projetos abaixo. A licença é a GPL-3.0 (arquivo `LICENSE`), sem nenhuma garantia. Quem
+repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.2.0-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
+e desde quando.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,
   wyannnnn, Itplays e FlameOfWar, com a lista de secrets de Quantizr. Convertidos para um arquivo menor.
@@ -544,18 +909,29 @@ O PaivaSky Pack usa a licença GPL-3.0 (arquivo `LICENSE`). Quem repassar o `.ja
   formas dos fósseis, conta da Wishing Compass, dicas do celeiro, fábrica de chocolate, farol e machados da floresta, caminhos da Mirrorverse
   (de TylertheTurtled) e textos do chat e dos combates.
 - **[SkyHanni](https://github.com/hannibal002/SkyHanni) (LGPL-2.1):** contas da pá e da seta da Diana, do DNA, das frutas do carnaval, da
-  Arachne e do peso do dragão, e textos de slayer, Crimson Isle, Garden, Rift, menus e eventos.
+  Arachne, do peso do dragão e da hora de matar os mobs do Watcher, e textos de slayer, Crimson Isle, Garden, Rift, menus e eventos.
+  **SkyHanni-REPO (MIT):** o nível máximo de cada encantamento, os caminhos das Dwarven Mines e dos túneis de gelo, e os lugares das relíquias do
+  Spider's Den e das Enigma Souls.
 - **[NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) (LGPL-3.0):** páginas do visualizador de perfil e a fórmula do peso
-  de Senither. **NotEnoughUpdates-REPO (MIT):** encantamentos, atributos, acessórios, custos do Heart of the Mountain, medidor de slayer e
-  lugares das Fairy Souls, e as tabelas do servidor de perfis.
+  de Senither. **NotEnoughUpdates-REPO (MIT):** receitas, encantamentos, atributos, acessórios, desenhos dos pets, custos do Heart of the Mountain, medidor de slayer e
+  lugares das Fairy Souls e dos NPCs, reforges do ferreiro, pedras de poder, estrelas e gemas, e as tabelas do servidor de perfis.
 - **[Riccio Fishing Utils](https://github.com/Ricciow/RiccioFishingUtils-Modern) (GPL-3.0) e feesh (Apache-2.0):** funções e textos de pesca.
-- **[NoammAddons](https://github.com/Noamm9/NoammAddons) (GPL-3.0):** mapa da dungeon, tempos do andar 7 e do Watcher, falas dos bosses e lugares
+- **[NoammAddons](https://github.com/Noamm9/NoammAddons) (GPL-3.0):** mapa da dungeon, tempos do andar 7 e do Watcher, falas dos bosses, vida dos bosses na barra, portões e pilares do andar 7, dragões do M7, portas de vidro, mobs através da parede e invisíveis, mão, câmera e sons do seu jeito, pets em roda, painel do grupo, exceções da conversa com NPC (de quoi, GPL-3.0) e lugares
   das relíquias, dos cristais e das lanternas.
-- **[Odin](https://github.com/odtheking/Odin) (BSD-3-Clause):** lugares e regras do Kuudra, textos da dungeon e ideias de desempenho. O texto da
+- **[Odin](https://github.com/odtheking/Odin) (BSD-3-Clause):** lugares e regras do Kuudra, textos da dungeon, respostas dos enigmas (caixas,
+  lanternas do Creeper e perguntas), regras do Livid, voo dos mobs do Watcher e ideias de desempenho. O texto da
   licença vai dentro do `.jar`.
+- **[Wiki do Hypixel SkyBlock](https://hypixelskyblock.minecraft.wiki/):** consultada para regras, fórmulas, números soltos e nomes de comandos do jogo. Nenhum texto
+  e nenhuma tabela dela vão no mod, porque a licença dela (CC BY-NC-SA 3.0) não combina com a GPL-3.0.
 - **Minion_Calculator, de Herodirk (GPL-3.0):** os números de cada minion.
+- **BetterF3 (MIT), de cominixo e TreyRuffy:** a ideia do F3 em partes, com lado, ordem e cor. Nenhum código foi copiado.
+- **[Dungeon Run Tracker](https://github.com/vyriv/drt) (MIT):** a ideia do histórico com baús, o formato das linhas do Croesus e do Kuudra, e o arquivo
+  dele, que dá para trazer. Nenhum código foi copiado.
+- **BtrBz (LGPL-3.0), Bazaar Utils e CaribouStonks:** ideias do flipper e dos avisos de ordem. Nenhum código foi copiado.
+- **[Athen](https://github.com/skies-starred/Athen) (BSD-3-Clause):** os tempos do casulo e da Vengeance. Nenhum código foi copiado.
 - **CritterMod (MIT):** lista de criaturas do Safari. **Divine-Golem (MIT) e GanKura (LGPL-3.0):** textos do End.
-- **[SkyCofl](https://sky.coflnet.com):** histórico de preços. **Hypixel:** bazar e lista de itens.
+- **[SkyCofl](https://sky.coflnet.com):** histórico de preços. **Hypixel:** bazar e lista de itens, com as essências e a força da magia de cada arma. **[MyMemory](https://mymemory.translated.net):** traduções.
 - **Fonte Inter** (SIL Open Font License 1.1), de The Inter Project Authors. O texto da licença vai dentro do `.jar`.
-- O texto das licenças MIT vai dentro do `.jar`, em `META-INF/licencas/Dados-MIT.txt`.
-- **Ideias de função, sem código copiado:** SkyblockExtras, SkyBlock Overhaul, Adrift, Enhanced Storage e outros mods do Modrinth.
+- Os textos das licenças vão dentro do `.jar`, em `META-INF/licencas`.
+- **SkyBlock Overhaul (Apache-2.0):** regras da Diana e as respostas da esfinge.
+- **Ideias de função, sem código copiado:** SkyblockExtras, Adrift, Enhanced Storage e outros mods do Modrinth.

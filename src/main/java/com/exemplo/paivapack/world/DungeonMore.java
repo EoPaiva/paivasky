@@ -31,25 +31,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 
 /** Marcos, bênçãos, terminais e os dragões do M7. */
 final class DungeonMore {
-    private enum Statue {
-        POWER("Power", 27, 14, 59, 0xFF8A8A), FLAME("Flame", 85, 14, 56, 0xFFC08A), APEX("Apex", 27, 14, 94, 0x9BE8BF),
-        ICE("Ice", 84, 14, 94, 0xA6D8FF), SOUL("Soul", 56, 14, 125, 0xC9B8FF);
-
-        private final String name;
-        private final BlockPos at;
-        private final int color;
-
-        Statue(String name, int x, int y, int z, int color) {
-            this.name = name;
-            this.at = new BlockPos(x, y, z);
-            this.color = color;
-        }
-    }
-
     private static final int JUMP = 10_000;
     private static final int PLINGS = 5;
-    private static final long DRAGON_IN = 5000;
-    private static final Map<Statue, Long> dragons = new EnumMap<>(Statue.class);
     private static final Map<String, String> blessings = new LinkedHashMap<>();
     private static int milestone;
     private static boolean jumping;
@@ -62,10 +45,8 @@ final class DungeonMore {
     static void register(Config c) {
         Hud.add(new Panel("marcos", "Minha run", "My run", Stack.Side.LEFT, () -> c.dungeonMore, DungeonMore::rows, () -> List.of(
                 Row.of(t("Marco", "Milestone"), "3", Colors.READY), Row.of(t("Bênçãos", "Blessings"), "Power 12  Time 5"))));
-        Hud.add(new Panel("dragoes", "Dragões", "Dragons", Stack.Side.TOP, () -> c.dragonTimers, DungeonMore::dragonRows, () -> List.of(
-                Row.big("Power", "4.2", Statue.POWER.color))));
+        Dragons.register(c);
         SkyBlock.onLeave(() -> {
-            dragons.clear();
             blessings.clear();
             milestone = plings = 0;
             jumping = false;
@@ -79,7 +60,6 @@ final class DungeonMore {
             if (c.shadowAssassin && now && !jumping) Alerts.show(t("Shadow Assassin pulando!", "Shadow Assassin jumping!"), Colors.DANGER);
             jumping = now;
             if (mc.player != null && !mc.player.isShiftKeyDown()) plings = 0;
-            dragons.values().removeIf(at -> System.currentTimeMillis() > at);
         });
         Sounds.listen(p -> {
             if (!c.springBoots || !Dungeon.boss('7')) return;
@@ -88,19 +68,15 @@ final class DungeonMore {
             if (!name.equals("block.note_block.pling") || Minecraft.getInstance().player == null || !Minecraft.getInstance().player.isShiftKeyDown() || !wearing()) return;
             if (++plings == PLINGS) Alerts.show(t("Spring Boots prontas!", "Spring Boots ready!"), Colors.READY);
         });
-        Particles.listen(p -> {
-            if (!c.dragonTimers || p.getParticle().getType() != ParticleTypes.FLAME || !Dungeon.boss('7') || p.getY() < 14 || p.getY() > 19) return;
-            for (Statue s : Statue.values()) {
-                if (Math.abs(p.getX() - s.at.getX()) > 3 || Math.abs(p.getZ() - s.at.getZ()) > 3 || dragons.containsKey(s)) continue;
-                dragons.put(s, System.currentTimeMillis() + DRAGON_IN);
-            }
-        });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!SkyBlock.inDungeon()) return;
             String text = Texts.plain(message);
             if (overlay) {
                 String now = DungeonText.secrets(text);
-                if (c.secretChime && now != null && more(found, now)) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F));
+                if (now != null) RoomGhost.counted(now);
+                boolean one = now != null && more(found, now);
+                if (one) RouteRecorder.counted();
+                if (c.secretChime && one) Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.2F));
                 found = now == null ? "" : now;
                 return;
             }
@@ -112,11 +88,6 @@ final class DungeonMore {
             }
             FightText.Step step = FightText.step(text);
             if (step != null) last = step.done() == step.all() ? null : step;
-        });
-        WorldDrawing.add(camera -> {
-            if (!c.dragonTimers) return;
-            long now = System.currentTimeMillis();
-            dragons.forEach((s, at) -> { if (at > now) Draw.place(s.at, s.color, s.name + " " + SlayerHelp.seconds(at - now)); });
         });
     }
 
@@ -150,13 +121,6 @@ final class DungeonMore {
             case "lever" -> t("Alavancas", "Levers");
             default -> t("Terminais", "Terminals");
         }, last.done() + "/" + last.all()));
-        return rows;
-    }
-
-    private static List<Row> dragonRows() {
-        long now = System.currentTimeMillis();
-        List<Row> rows = new ArrayList<>();
-        dragons.forEach((s, at) -> { if (at > now) rows.add(Row.big(s.name, SlayerHelp.seconds(at - now), s.color)); });
         return rows;
     }
 }

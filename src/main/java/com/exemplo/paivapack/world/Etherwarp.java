@@ -14,6 +14,9 @@ import net.minecraft.world.phys.Vec3;
 
 /** Com a espada certa e agachado, mostra em que bloco o Etherwarp vai parar. */
 final class Etherwarp {
+    /** @param free se cabe alguém em cima do bloco */
+    record Aim(BlockPos block, boolean free) { }
+
     private static final int RANGE = 57;
     private static ItemStack held = ItemStack.EMPTY;
     private static int range;
@@ -23,21 +26,27 @@ final class Etherwarp {
     static void register() {
         WorldDrawing.add(camera -> {
             Minecraft mc = Minecraft.getInstance();
-            if (!PaivaPack.config().etherwarp || mc.player == null || !mc.player.isShiftKeyDown() || !SkyBlock.active()) return;
-            ItemStack now = mc.player.getMainHandItem();
-            if (now != held) {
-                held = now;
-                range = range(now);
-            }
-            if (range == 0) return;
-            float delta = mc.getDeltaTracker().getGameTimeDeltaPartialTick(true);
-            Vec3 eye = mc.player.getEyePosition(delta);
-            BlockHitResult hit = mc.level.clip(new ClipContext(eye, eye.add(mc.player.getViewVector(delta).scale(range)),
-                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player));
-            if (hit.getType() != HitResult.Type.BLOCK) return;
-            BlockPos pos = hit.getBlockPos();
-            Draw.visible(new AABB(pos).inflate(0.005), free(mc, pos.above()) && free(mc, pos.above(2)) ? Colors.READY : Colors.DANGER);
+            if (!PaivaPack.config().etherwarp || !SkyBlock.active()) return;
+            Aim aim = aim(mc, mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+            if (aim != null) Draw.visible(new AABB(aim.block).inflate(0.005), aim.free ? Colors.READY : Colors.DANGER);
         });
+    }
+
+    /** O bloco na mira, ou nulo se o jogador não está agachado com o item certo ou não há bloco ao alcance. */
+    static Aim aim(Minecraft mc, float delta) {
+        if (mc.player == null || !mc.player.isShiftKeyDown()) return null;
+        ItemStack now = mc.player.getMainHandItem();
+        if (now != held) {
+            held = now;
+            range = range(now);
+        }
+        if (range == 0) return null;
+        Vec3 eye = mc.player.getEyePosition(delta);
+        BlockHitResult hit = mc.level.clip(new ClipContext(eye, eye.add(mc.player.getViewVector(delta).scale(range)),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player));
+        if (hit.getType() != HitResult.Type.BLOCK) return null;
+        BlockPos pos = hit.getBlockPos();
+        return new Aim(pos, free(mc, pos.above()) && free(mc, pos.above(2)));
     }
 
     /** O alcance em blocos, ou zero se o item não faz Etherwarp. */

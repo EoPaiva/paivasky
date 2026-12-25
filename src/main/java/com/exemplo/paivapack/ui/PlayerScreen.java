@@ -135,7 +135,7 @@ public final class PlayerScreen extends InkScreen {
             remember();
         }
         float bottom = h - (tall ? 72 : 44) * s;
-        person(g, margin, top + (tall ? 44 : 24) * s, left, bottom, ready, tall);
+        person(g, margin, top + (tall ? 58 : 14) * s, left, bottom, ready, tall);
         credit(margin, h - (tall ? 40 : 18) * s);
         float tabs = margin + left + (wide ? 64 : 30) * s;
         if (!ready) {
@@ -144,7 +144,7 @@ public final class PlayerScreen extends InkScreen {
             return;
         }
         float content = tabs + (wide ? 178 : 128) * s;
-        pages(tabs, top + (tall ? 52 : 26) * s, tall);
+        pages(tabs, top + (tall ? 74 : 30) * s, tall);
         Style big = tall ? Style.TITLE : Style.TITLE_SMALL;
         float base = top + (tall ? 88 : 44) * s;
         title(big, page.label(), content, base, Colors.WHITE);

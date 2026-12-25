@@ -116,5 +116,15 @@ class MenusAndMoreTest {
         assertFalse(MenuText.full("Stored: 12/20k"));
     }
 
-    private static Catalog.Entry item(String id, String tier) { return new Catalog.Entry(id, id, "SKULL_ITEM", 3, "", -1, false, tier, "ACCESSORY", 0, 0, ""); }
+    @Test void craftedOnlyAccessories() {
+        List<Catalog.Entry> all = List.of(crafted("SPIKED_TALISMAN", "COMMON"), crafted("SPIKED_RING", "UNCOMMON"), crafted("WOLF_RING", "UNCOMMON"), item("QUEST_TALISMAN", "COMMON"));
+        java.util.function.ToDoubleFunction<String> price = id -> id.equals("WOLF_RING") ? 5 : 0;
+        var priced = Accessories.missing(Set.of(), all, price);
+        assertEquals(List.of("SPIKED_TALISMAN"), Accessories.crafts(Set.of(), all, price, priced).stream().map(Accessories.Missing::id).toList());
+        assertEquals(List.of("SPIKED_RING"), Accessories.crafts(Set.of("SPIKED_TALISMAN"), all, price, priced).stream().map(Accessories.Missing::id).toList());
+    }
+
+    private static Catalog.Entry crafted(String id, String tier) { return new Catalog.Entry(id, id, "SKULL_ITEM", 3, "", -1, false, tier, "ACCESSORY", 0, 0, "", "", true, ""); }
+
+    private static Catalog.Entry item(String id, String tier) { return new Catalog.Entry(id, id, "SKULL_ITEM", 3, "", -1, false, tier, "ACCESSORY", 0, 0, "", "", false, ""); }
 }

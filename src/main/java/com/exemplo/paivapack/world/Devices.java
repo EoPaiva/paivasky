@@ -2,8 +2,14 @@ package com.exemplo.paivapack.world;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Boards;
+import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
+import com.exemplo.paivapack.core.NextTarget;
+import com.exemplo.paivapack.core.SimonWatch;
+import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Labels;
 import com.exemplo.paivapack.paint.Colors;
 import com.google.gson.JsonArray;
@@ -23,7 +29,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
@@ -62,6 +70,9 @@ public final class Devices {
     private static List<ItemFrame> frames = List.of();
     private static int[][] turns;
     private static int ticks;
+    private static final SimonWatch watch = new SimonWatch();
+    private static final long AGAIN = 1500;
+    private static long stopped;
 
     private Devices() { }
 
@@ -78,18 +89,44 @@ public final class Devices {
         });
         UseBlockCallback.EVENT.register((player, level, hand, at) -> {
             if (level.isClientSide() && on()) {
+                if (wrong(at.getBlockPos(), player)) return stop();
                 if (at.getBlockPos().equals(SIMON_START)) simon.clear();
                 else if (level.getBlockState(at.getBlockPos()).is(Blocks.STONE_BUTTON)) simon.remove(at.getBlockPos().east());
             }
             return InteractionResult.PASS; // só olha; o clique segue igual
         });
+        AttackBlockCallback.EVENT.register((player, level, hand, pos, side) -> level.isClientSide() && on() && wrong(pos, player) ? stop() : InteractionResult.PASS);
+        UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> level.isClientSide() && on() && PaivaPack.config().wrongDevice && !player.isShiftKeyDown()
+                && entity instanceof ItemFrame f && frames.contains(f) && turned(f) ? stop() : InteractionResult.PASS);
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!overlay && on()) message(Texts.plain(message).strip());
         });
         WorldDrawing.add(camera -> { if (on()) draw(); });
     }
 
+    /** O clique não sai, e o jogador fica sabendo por quê. */
+    static InteractionResult stop() {
+        long now = System.currentTimeMillis();
+        if (now - stopped > AGAIN) Alerts.quiet(t("Clique errado segurado. Agache para clicar mesmo assim.", "Wrong click stopped. Sneak to click anyway."));
+        stopped = now;
+        return InteractionResult.FAIL;
+    }
+
+    /** Um botão do Simon Says que não é o da vez. */
+    private static boolean wrong(BlockPos pos, Player player) {
+        if (!PaivaPack.config().wrongDevice || player.isShiftKeyDown() || simon.isEmpty() || pos.getX() != SIMON_START.getX() || pos.equals(SIMON_START)) return false;
+        return player.level().getBlockState(pos).is(Blocks.STONE_BUTTON) && !simon.iterator().next().equals(pos.east());
+    }
+
+    /** A seta que já está no lugar certo. */
+    private static boolean turned(ItemFrame f) {
+        int row = row(f);
+        int column = column(f);
+        return turns != null && row >= 0 && row <= 4 && column >= 0 && column <= 4 && turns[row][column] >= 0 && turns[row][column] == f.getRotation();
+    }
+
     private static void reset() {
+        watch.done();
         simon.clear();
         lit.clear();
         hit.clear();
@@ -118,7 +155,15 @@ public final class Devices {
                 }
             }
         }
-        if (mc.level.getBlockState(new BlockPos(110, 120, 92)).is(Blocks.STONE_BUTTON)) pressed = true;
+        boolean buttons = mc.level.getBlockState(new BlockPos(110, 120, 92)).is(Blocks.STONE_BUTTON);
+        if (buttons) pressed = true;
+        Config c = PaivaPack.config();
+        SimonWatch.News news = phase == 0 ? watch.look(!lit.isEmpty(), buttons, ServerClock.now()) : SimonWatch.News.NONE;
+        if (news == SimonWatch.News.NONE || !c.simonAlert && !c.simonTell) return;
+        boolean broke = news == SimonWatch.News.BROKE;
+        String text = broke ? t("Simon Says quebrou", "Simon Says broke") : t("Simon Says de novo", "Simon Says again");
+        if (c.simonAlert) Alerts.show(text, broke ? Colors.DANGER : Colors.READY);
+        if (c.simonTell) KeyCommands.send("pc " + text);
     }
 
     // ---- alvos: o bloco de esmeralda que voltou a azul já foi
@@ -138,6 +183,24 @@ public final class Devices {
             }
         }
     }
+
+    /** Onde mirar depois do que está aceso. */
+    private static void guess() {
+        if (!PaivaPack.config().targetGuess || green.size() != 1) return;
+        Set<Integer> done = new HashSet<>();
+        for (BlockPos p : hit) done.add(number(p));
+        AABB aim = null;
+        for (int i : NextTarget.after(number(green.iterator().next()), done)) {
+            AABB one = new AABB(new BlockPos(68 - 2 * (i % 3), 130 - 2 * (i / 3), 50));
+            aim = aim == null ? one : aim.minmax(one);
+        }
+        if (aim == null) return;
+        Draw.visible(Kind.SOON, aim.inflate(0.02), 0xFFD58A);
+        Draw.name(Kind.SOON, aim.getCenter().add(0, 0.9, 0), t("depois", "next"), 0xFFD58A, false);
+    }
+
+    /** De 0 a 8, linha por linha, como o jogador vê. */
+    private static int number(BlockPos p) { return (130 - p.getY()) / 2 * 3 + (68 - p.getX()) / 2; }
 
     // ---- setas
 
@@ -173,6 +236,7 @@ public final class Devices {
             return;
         }
         String kind = m.group(2) != null ? m.group(2) : m.group(3);
+        if (kind.equals("device") && phase == 0) watch.done();
         for (Player p : Minecraft.getInstance().level.players()) {
             if (!p.getGameProfile().name().equals(m.group(1))) continue;
             left.stream().filter(s -> s.kind.equals(kind)).min((a, b) -> Double.compare(p.blockPosition().distSqr(a.pos), p.blockPosition().distSqr(b.pos)))
@@ -212,6 +276,7 @@ public final class Devices {
             Draw.place(button, i == 0 ? Colors.READY : Colors.WHITE, i == 0 ? t("agora", "now") : null);
             if (++i == 2) break;
         }
+        guess();
         for (BlockPos p : hit) Draw.visible(new AABB(p).inflate(0.01), Colors.DANGER);
         for (BlockPos p : LEVERS) {
             BlockState state = level.getBlockState(p);

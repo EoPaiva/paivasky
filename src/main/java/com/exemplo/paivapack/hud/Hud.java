@@ -22,7 +22,9 @@ public final class Hud {
     private static final int EVERY = 5;
     private static final float EDGE = 8;
     private static final float GAP = 2;
-    private static final Stack.Side[] SIDES = {Stack.Side.LEFT, Stack.Side.TOP, Stack.Side.CORNER, Stack.Side.RIGHT}; // o canto vem antes da direita
+    private static final float[] SIZES = {1, 0.9F, 0.8F};
+    private static final float[] SMALLER = {0.8F, 0.7F, 0.6F, 0.5F};
+    private static final Stack.Side[] SIDES = {Stack.Side.TOP, Stack.Side.LEFT, Stack.Side.CORNER, Stack.Side.RIGHT}; // cada lado foge dos que vêm antes
     private static final List<Panel> panels = new ArrayList<>();
     private static final Ink ink = new Ink();
     private static List<Panel> shown = List.of();
@@ -53,16 +55,36 @@ public final class Hud {
         return on;
     }
 
-    /** Põe cada painel no seu lugar. A ordem em que foram criados é a ordem na pilha. */
+    /** Põe cada painel no seu lugar. Se não couberem todos, em uma tela pequena, eles diminuem juntos até caber. */
     static void layout(List<Panel> list, int width, int height) {
+        Occupied.follow(width, height);
+        for (float size : SIZES) if (arrange(list, width, height, size, true)) return;
+        for (float size : SMALLER) if (arrange(list, width, height, size, false)) return; // o chat some sozinho: em último caso, ficam por cima dele
+    }
+
+    /** A ordem em que foram criados é a ordem na pilha. @return se todos couberam */
+    private static boolean arrange(List<Panel> list, int width, int height, float size, boolean chat) {
+        Panel.fit(size);
         float s = Ink.scale();
-        int corner = height;
+        boolean fits = true;
+        int[] board = Occupied.board();
+        int[] talk = chat ? Occupied.chat() : null;
+        List<Panel> done = new ArrayList<>();
         for (Stack.Side side : SIDES) {
             Stack stack = new Stack(side, width, height, Math.round(EDGE * s), Math.round(GAP * s));
-            if (side == Stack.Side.RIGHT) stack.until(corner);
-            for (Panel p : list) if (p.side == side) p.settle(stack, width, height);
-            if (side == Stack.Side.CORNER) corner = stack.highest();
+            if (board != null) stack.avoid(width - board[2], board[0], width, board[1], true);
+            if (talk != null) stack.avoid(0, talk[0], talk[2], talk[1], true);
+            for (Panel p : done) stack.avoid(p.left(), p.top(), p.left() + p.width(), p.top() + p.height(), p.side != Stack.Side.TOP || side == Stack.Side.CORNER);
+            int shared = 0;
+            for (Panel p : list) if (p.side == side) shared = Math.max(shared, p.asks());
+            for (Panel p : list) {
+                if (p.side != side) continue;
+                p.settle(stack, shared, width, height);
+                if (p.stacked()) done.add(p);
+            }
+            fits &= !stack.crowded();
         }
+        return fits;
     }
 
     /** Até onde os painéis ocupam o meio do topo da tela. */
@@ -72,6 +94,15 @@ public final class Hud {
     public static List<Row> rows(String id) {
         return panels.stream().filter(p -> p.id.equals(id)).findFirst().orElseThrow().rows();
     }
+
+    /** Para os testes: esquerda, alto, largura e altura de um painel na tela, em pontos reais. */
+    public static int[] bounds(String id) {
+        Panel p = panels.stream().filter(k -> k.id.equals(id)).findFirst().orElseThrow();
+        return new int[] {p.left(), p.top(), p.width(), p.height()};
+    }
+
+    /** Para os testes: o placar do jogo, como {@link Occupied#board()}. */
+    public static int[] board() { return Occupied.board(); }
 
     private static void draw(GuiGraphicsExtractor g) {
         var window = Minecraft.getInstance().getWindow();
@@ -85,17 +116,17 @@ public final class Hud {
             busy = 0;
             for (Panel p : shown) {
                 if (p.left() + p.width() > covered) continue;
-                p.draw(ink, PaivaPack.config().panelBackground);
+                p.draw(ink, 1);
                 busy = Math.max(busy, p.centerEnd(drawnWidth, drawnHeight));
             }
         }
         ink.show(g);
-        for (Panel p : shown) if (!p.rows().isEmpty() && p.left() + p.width() <= covered) p.over(g);
+        for (Panel p : shown) if (!p.empty() && p.left() + p.width() <= covered) p.over(g);
     }
 
     /** Verdadeiro se a interface está à vista: o F1 esconde a do jogo e a nossa. */
     static boolean visible() {
-        return !Minecraft.getInstance().gui.hud.isHidden() && !(Minecraft.getInstance().gui.screen() instanceof Curtain c && c.closed());
+        return !Minecraft.getInstance().gui.hud.isHidden() && !(Minecraft.getInstance().gui.screen() instanceof Curtain c && c.closed()) && !DebugPanel.alone();
     }
 
     /** Tudo que o Minecraft desenha por cima do mundo. */
@@ -113,6 +144,7 @@ public final class Hud {
             List<Panel> now = enabled();
             changed |= !now.equals(shown);
             shown = now;
+            changed |= Occupied.update();
             boolean editing = mc.gui.screen() instanceof HudEditor;
             for (Panel p : now) {
                 changed |= p.update();
@@ -127,6 +159,7 @@ public final class Hud {
         for (Identifier id : VANILLA) {
             HudElementRegistry.replaceElement(id, before -> (g, delta) -> {
                 if (Minecraft.getInstance().gui.screen() instanceof Curtain) return;
+                if ((id == VanillaHudElements.BOSS_BAR || id == VanillaHudElements.SCOREBOARD || id == VanillaHudElements.MOB_EFFECTS) && DebugPanel.alone()) return;
                 if (id == VanillaHudElements.BOSS_BAR && PaivaPack.config().hideBossBar && SkyBlock.active()) return;
                 if ((id == VanillaHudElements.HEALTH_BAR || id == VanillaHudElements.FOOD_BAR || id == VanillaHudElements.ARMOR_BAR)
                         && VitalBars.showing()) return;
@@ -134,8 +167,10 @@ public final class Hud {
             });
         }
         DarkMode.register();
+        DebugPanel.register();
         Labels.register();
         Alerts.register();
+        Countdown.register();
         ScreenExtras.register();
         VitalBars.register();
         TabPanel.register();

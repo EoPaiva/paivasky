@@ -2,7 +2,21 @@ package com.exemplo.paivapack.world;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.chat.ChatKey;
+import com.exemplo.paivapack.core.Digits;
+import com.exemplo.paivapack.core.DropText;
+import com.exemplo.paivapack.core.HubWarps;
+import com.exemplo.paivapack.core.Prices;
+import com.exemplo.paivapack.core.Rate;
+import com.exemplo.paivapack.core.Sphinx;
+import com.exemplo.paivapack.inventory.ItemDrawer;
+import com.exemplo.paivapack.inventory.MenuNotes;
+import java.util.Comparator;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Burrows;
 import com.exemplo.paivapack.core.Burrows.Kind;
@@ -41,6 +55,8 @@ public final class Diana {
     private static final Set<String> SPADES = Set.of("ANCESTRAL_SPADE", "ARCHAIC_SPADE", "DEIFIC_SPADE");
     private static final long CURVE = 3000;
     private static final double NEAR = 16;
+    private static final double CHECKED = 7;
+    private static final long AFTER = 1500;
     private static final int GUESS = 0xFFD58A;
 
     private static final Burrows burrows = new Burrows();
@@ -52,6 +68,17 @@ public final class Diana {
     private static long spadeAt;
     private static BlockPos touched;
     private static boolean holding;
+    private static final Sphinx sphinx = new Sphinx();
+    private static final Pattern COINS = Pattern.compile("Wow! You dug out ([\\d,]+) coins!");
+    private static final Pattern LOOT = Pattern.compile("RARE DROP! You dug out an? (.+?)!");
+    private static final String SINCE = "diana.desde";
+    private static final long IDLE = 120_000;
+    private static final Rate pace = new Rate(IDLE);
+    private static final Rate coins = new Rate(IDLE);
+    /** Quando a corrente acabou sem apontar outro buraco; zero se não há o que avisar. */
+    private static long ended;
+    /** Para onde a viagem do Hub levaria agora, ou nulo. */
+    private static String warp;
 
     private Diana() { }
 
@@ -64,14 +91,27 @@ public final class Diana {
             burrows.reset();
             touched = null;
             holding = false;
+            warp = null;
+            ended = 0;
         });
         SkyBlock.onRead(() -> {
             holding = PaivaPack.config().diana && SkyBlock.area().equals("Hub") && spade();
             if (!holding) return;
             Vec3 me = Minecraft.getInstance().player.position();
-            burrows.forget(System.currentTimeMillis(), s -> me.distanceToSqr(s.x(), s.y(), s.z()) < NEAR * NEAR);
+            long now = System.currentTimeMillis();
+            burrows.forget(now, s -> me.distanceToSqr(s.x(), s.y(), s.z()) < NEAR * NEAR);
+            boolean ready = SPADES.contains(SkyBlockItem.id(Minecraft.getInstance().player.getMainHandItem()));
+            burrows.doubt(now, s -> ready && me.distanceToSqr(s.x(), s.y(), s.z()) < CHECKED * CHECKED);
+            Spot next = next(me);
+            warp = next == null || !PaivaPack.config().dianaWarp ? null
+                    : HubWarps.best(me.x, me.y, me.z, next.x(), next.y(), next.z(), id -> Traveler.travel().places().stream().anyMatch(p -> p.id().equals(id) && Traveler.travel().locked(p)));
+            if (ended > 0 && now - ended > AFTER) {
+                ended = 0;
+                if (next == null) Alerts.show(t("Corrente completa: use a pá", "Chain done: use the spade"), GUESS);
+            }
         });
         Particles.listen(Diana::particle);
+        ChatKey.otherwise(() -> holding && warp != null ? command() : null);
         AttackBlockCallback.EVENT.register((player, level, hand, pos, side) -> touch(pos));
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> touch(hit.getBlockPos()));
         UseItemCallback.EVENT.register((player, level, hand) -> {
@@ -85,11 +125,29 @@ public final class Diana {
         WorldDrawing.add(camera -> {
             if (!holding) return;
             burrows.seen().forEach((spot, kind) -> Draw.place(pos(spot), color(kind), name(kind)));
-            Spot guess = burrows.guess();
-            if (guess == null || burrows.seen().containsKey(guess)) return;
-            Draw.place(pos(guess), GUESS, null);
-            Labels.add(Vec3.atCenterOf(pos(guess)).add(0, 1.2, 0), t("Próximo buraco", "Next burrow"), GUESS, true);
+            Spot next = next(Lead.player());
+            for (Spot guess : burrows.guesses()) {
+                boolean first = guess.equals(next);
+                Draw.place(pos(guess), GUESS, null);
+                String trip = first && warp != null && PaivaPack.config().chatKey ? "  /" + command() + t(" na tecla do botão", " on the button key") : "";
+                Labels.add(Vec3.atCenterOf(pos(guess)).add(0, 1.2, 0), first ? t("Próximo buraco", "Next burrow") + trip : t("Buraco", "Burrow"), GUESS, first);
+            }
+            if (next != null) Draw.sight(Lead.player(), Vec3.atCenterOf(pos(next)), GUESS, 0.7F);
         });
+    }
+
+    /** O buraco mais perto, à vista ou calculado. */
+    private static Spot next(Vec3 me) {
+        List<Spot> all = new ArrayList<>(burrows.seen().keySet());
+        all.addAll(burrows.guesses());
+        return all.stream().min(Comparator.comparingDouble(s -> me.distanceToSqr(s.x() + 0.5, s.y() + 0.5, s.z() + 0.5))).orElse(null);
+    }
+
+    private static String command() { return warp.equals("hub") ? "hub" : "warp " + warp; }
+
+    /** A música que o servidor deixa tocando sozinha com a pá na mão. A do próprio jogo não tem lugar no mundo e continua. */
+    public static boolean stray(SoundInstance sound) {
+        return holding && PaivaPack.config().dianaMusic && !sound.isRelative() && sound.getIdentifier().getPath().startsWith("music");
     }
 
     private static boolean spade() {
@@ -152,28 +210,52 @@ public final class Diana {
     }
 
     private static void chat(String text) {
+        long now = System.currentTimeMillis();
         int[] step = CombatText.burrow(text);
         if (step != null) {
             chain = step[0] + "/" + step[1];
             dug++;
+            pace.add(1, now);
             if (touched != null) burrows.dug(spot(touched));
+            ended = step[0] == step[1] ? now : 0;
             return;
         }
+        Matcher m;
+        if ((m = COINS.matcher(text.strip())).matches()) coins.add(Digits.large(m.group(1)), now);
+        else if ((m = LOOT.matcher(text.strip())).matches()) coins.add(MenuNotes.worth(ItemDrawer.id(m.group(1))), now);
+        else if (dug > 0 && !pace.idle(now)) {
+            DropText drop = DropText.read(text, text, Minecraft.getInstance().getUser().getName());
+            if (drop != null) coins.add(Drops.worth(drop), now);
+        }
+        Sphinx.Answer answer = PaivaPack.config().sphinxHelp ? sphinx.hear(text, now) : null;
+        if (answer != null) Offer.line(t("Esfinge: ", "Sphinx: ") + answer.text() + " ", t("[Responder ", "[Answer ") + (char) ('A' + answer.letter()) + "]", "sphinxanswer " + answer.letter());
         String creature = CombatText.creature(text);
         if (creature == null) return;
         creatures.merge(creature, 1, Integer::sum);
-        if (CombatText.rareCreature(creature) == null) return;
+        if (CombatText.rareCreature(creature) == null) {
+            Notes.book().add(SINCE, 1);
+            return;
+        }
+        long since = Notes.book().get(SINCE) + 1;
+        Notes.book().set(SINCE, 0);
         Alerts.show(creature + "!", Colors.MYTHIC);
         BlockPos me = Minecraft.getInstance().player.blockPosition();
-        Offer.line(creature + " ", t("[Chamar o grupo]", "[Call the party]"), "pc " + Coords.format(me.getX(), me.getY(), me.getZ()) + " | " + creature);
+        Offer.line(creature + t(" depois de ", " after ") + since + " mobs ", t("[Chamar o grupo]", "[Call the party]"), "pc " + Coords.format(me.getX(), me.getY(), me.getZ()) + " | " + creature);
     }
 
     private static List<Row> rows() {
         if (!holding || dug == 0) return List.of();
+        long now = System.currentTimeMillis();
         List<Row> rows = new ArrayList<>();
-        rows.add(Row.of(t("Buracos", "Burrows"), "" + dug));
+        double hour = pace.steady(now);
+        rows.add(Row.of(t("Buracos", "Burrows"), dug + (hour > 0 ? "  " + Math.round(hour) + "/h" : "")));
         if (!chain.isEmpty()) rows.add(Row.of(t("Corrente", "Chain"), chain));
-        creatures.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed()).limit(5)
+        if (PaivaPack.config().dianaProfit && coins.total() > 0) {
+            double earned = coins.total() * 3_600_000 / Math.max(60_000, pace.time(now));
+            rows.add(Row.of(t("Lucro", "Profit"), Prices.format(coins.total()) + (hour > 0 ? "  " + Prices.format(earned) + "/h" : ""), Colors.READY));
+        }
+        if (Notes.book().get(SINCE) > 0) rows.add(Row.of(t("Sem mob raro", "Since a rare mob"), Notes.book().get(SINCE) + " mobs"));
+        creatures.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed()).limit(4)
                 .forEach(e -> rows.add(Row.of(e.getKey(), "" + e.getValue())));
         return rows;
     }

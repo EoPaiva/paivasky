@@ -2,6 +2,7 @@ package com.exemplo.paivapack.inventory;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Catalog;
@@ -57,25 +58,33 @@ public final class ItemList {
     private static int columns;
     private static int rows;
 
+    /** Quanto o fundo passa dos itens; a barra de pesquisa tem as mesmas bordas. */
+    private static final int PAD = 3;
+
+    /** Quanto a lista está maior que o normal: as medidas daqui são as dela, e não as da tela. */
+    private static float size = 1;
+
     private ItemList() { }
 
     public static void register() {
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
             columns = 0;
             if (!(screen instanceof AbstractContainerScreen<?> container) || screen instanceof CreativeModeInventoryScreen) return;
-            ScreenEvents.afterForeground(screen).register((s, g, mx, my, delta) -> draw(g, container, mx, my));
+            ScreenEvents.afterForeground(screen).register((s, g, mx, my, delta) -> draw(g, container, mx / size, my / size));
             ScreenEvents.remove(screen).register(s -> {
                 columns = 0;
                 Hud.cover(Integer.MAX_VALUE);
             });
             Clicks.handle(screen, event -> {
-                if (!inside(event.x(), event.y())) return false;
-                int turn = arrow(event.x(), event.y());
+                double ex = event.x() / size;
+                double ey = event.y() / size;
+                if (!inside(ex, ey)) return false;
+                int turn = arrow(ex, ey);
                 if (turn != 0) {
                     if (turn(turn)) click(mc);
                     return true;
                 }
-                Catalog.Entry e = at(event.x(), event.y());
+                Catalog.Entry e = at(ex, ey);
                 // Com um item na mão, o clique não faz nada, e também não joga o item fora
                 if (e == null || !container.getMenu().getCarried().isEmpty()) return true;
                 String command = event.button() == 0 ? market(e) : null;
@@ -89,7 +98,7 @@ public final class ItemList {
                 return true;
             });
             ScreenMouseEvents.allowMouseScroll(screen).register((s, mx, my, across, turn) -> {
-                if (!inside(mx, my)) return true;
+                if (!inside(mx / size, my / size)) return true;
                 turn(-(int) Math.signum(turn));
                 return false;
             });
@@ -116,12 +125,12 @@ public final class ItemList {
     public static boolean showing() { return columns > 0; }
 
     /** Para os testes: quantos itens há na lista e o meio do primeiro, em medidas da interface. */
-    public static int[] first() { return new int[] {found.size(), x + CELL / 2, y + CELL / 2}; }
+    public static int[] first() { return new int[] {found.size(), Math.round((x + CELL / 2F) * size), Math.round((y + CELL / 2F) * size)}; }
 
     /** Para os testes: a página à vista, a contar do zero, e o meio da seta de avançar. */
     public static int page() { return page; }
 
-    public static int[] next() { return new int[] {x + columns * CELL - ARROW / 2, y - HEAD + ARROW / 2}; }
+    public static int[] next() { return new int[] {Math.round((x + columns * CELL - ARROW / 2F) * size), Math.round((y - HEAD + ARROW / 2F) * size)}; }
 
     /** A última página, a contar do zero. */
     private static int last() { return columns == 0 ? 0 : Math.max(0, (found.size() - 1) / (columns * rows)); }
@@ -149,20 +158,24 @@ public final class ItemList {
     /** Do baú até a beirada direita da tela, acima da barra de pesquisa quando ela está nesse canto. */
     private static void place(AbstractContainerScreen<?> screen) {
         ContainerScreenAccessor at = (ContainerScreenAccessor) screen;
-        int from = at.paivapack$left() + at.paivapack$width() + EDGE;
-        int wide = Math.min(MOST, (screen.width - from - 2 * EDGE) / CELL);
+        size = (float) PaivaPack.config().size(Size.ITEMS);
+        int free = screen.width - at.paivapack$left() - at.paivapack$width();
+        size = Math.min(size, Math.max(1, free / (float) (LEAST * CELL + 3 * EDGE))); // não some por ser grande demais
+        int screenW = Math.round(screen.width / size);
+        int screenH = Math.round(screen.height / size);
+        int wide = Math.min(MOST, ((int) (free / size) - 3 * EDGE) / CELL);
         columns = PaivaPack.config().itemList && SkyBlock.active() && wide >= LEAST ? wide : 0;
         if (columns == 0) return;
-        x = screen.width - EDGE - columns * CELL;
+        x = screenW - EDGE - columns * CELL;
         y = EDGE + HEAD - 2;
-        rows = Math.max(1, (screen.height - y - EDGE - (PaivaPack.config().search ? ItemSearch.HEIGHT + ItemSearch.GAP : 0)) / CELL);
+        rows = Math.max(1, (screenH - y - EDGE - (PaivaPack.config().search ? Math.round((ItemSearch.HEIGHT + ItemSearch.GAP) / size) + PAD : 0)) / CELL);
     }
 
     /** Onde a barra de pesquisa cabe, logo embaixo da lista: esquerda, alto e largura; nulo sem a lista na tela. */
     static int[] below(AbstractContainerScreen<?> screen) {
         if (screen instanceof CreativeModeInventoryScreen) return null;
         place(screen);
-        return columns == 0 ? null : new int[] {x - 2, y + rows * CELL + ItemSearch.GAP, columns * CELL + 4};
+        return columns == 0 ? null : new int[] {Math.round((x - PAD) * size), Math.round((y + rows * CELL + PAD) * size) + ItemSearch.GAP, Math.round((columns * CELL + 2 * PAD) * size)};
     }
 
     private static void look(Catalog all) {
@@ -176,22 +189,22 @@ public final class ItemList {
         found = next;
     }
 
-    private static void draw(GuiGraphicsExtractor g, AbstractContainerScreen<?> screen, int mx, int my) {
+    private static void draw(GuiGraphicsExtractor g, AbstractContainerScreen<?> screen, float mx, float my) {
         place(screen);
-        int gui = Minecraft.getInstance().getWindow().getGuiScale();
-        Hud.cover(columns == 0 ? Integer.MAX_VALUE : (x - EDGE) * gui);
+        float gui = Minecraft.getInstance().getWindow().getGuiScale() * size;
+        Hud.cover(columns == 0 ? Integer.MAX_VALUE : Math.round((x - EDGE) * gui));
         Catalog all = columns == 0 ? null : ItemDrawer.catalog();
         if (all == null) return;
         look(all);
         page = Math.min(page, last());
         Catalog.Entry over = at(mx, my);
-        float s = Ink.scale();
+        float s = Ink.scale(Size.ITEMS);
         back.start();
         head(gui, s, arrow(mx, my));
         int i = page * rows * columns;
         int end = Math.min(found.size(), i + rows * columns);
         int lines = (end - i + columns - 1) / columns;
-        if (lines > 0) back.round((x - 3) * gui, (y - 3) * gui, (columns * CELL + 6) * gui, (lines * CELL + 6) * gui, 7 * gui, Colors.argb(0.55, Colors.BLACK));
+        if (lines > 0) back.round((x - PAD) * gui, (y - PAD) * gui, (columns * CELL + 2 * PAD) * gui, (lines * CELL + 2 * PAD) * gui, 7 * gui, Colors.argb(0.55, Colors.BLACK));
         for (int k = i; k < end; k++) {
             Catalog.Entry e = found.get(k);
             float left = (x + (k - i) % columns * CELL + 0.5F) * gui;
@@ -201,18 +214,23 @@ public final class ItemList {
             if (e == over) back.ring(left, top, (CELL - 1) * gui, (CELL - 1) * gui, 4 * gui, Math.max(1, Math.round(s)), Colors.argb(0.9, tint));
         }
         back.show(g);
+        g.pose().pushMatrix();
+        g.pose().scale(size);
         for (int k = i; k < end; k++) g.item(ItemDrawer.of(found.get(k).id()), x + (k - i) % columns * CELL + 1, y + (k - i) / columns * CELL + 1);
-        if (over != null) describe(g, over, mx * gui, my * gui, gui);
+        g.pose().popMatrix();
+        if (over != null) describe(g, over, mx * gui, my * gui);
     }
 
     /** Quantos itens há e, à direita, as setas com a página no meio. */
-    private static void head(int gui, float s, int over) {
+    private static void head(float gui, float s, int over) {
         Type small = Style.LABEL.at(Math.max(s, gui * 0.42F));
         float base = (y - HEAD + ARROW / 2F) * gui + small.width("0") * 0.6F;
         String many = found.isEmpty() ? t("Nada encontrado", "Nothing found") : found.size() == 1 ? t("1 item", "1 item") : thousands(found.size()) + t(" itens", " items");
-        back.shaded(small, many, x * gui + gui, base, Colors.argb(1, 0xBDBDBD));
-        if (last() == 0) return;
         float right = (x + columns * CELL) * gui;
+        float room = right - (last() == 0 ? 0 : (2 * ARROW + wide() + 2) * gui) - (x + 0.5F) * gui;
+        if (small.width(many) > room) many = thousands(found.size()); // com a lista grande em tela pequena, só o número, ou nada
+        if (small.width(many) <= room) back.shaded(small, many, (x + 0.5F) * gui, base, Colors.argb(1, 0xBDBDBD));
+        if (last() == 0) return;
         String at = page + 1 + " / " + (last() + 1);
         back.shaded(small, at, right - (ARROW + wide() / 2F) * gui - small.width(at) / 2, base, 0xFFFFFFFF);
         Type sign = Style.VALUE.at(Math.max(s, gui * 0.42F) * 1.25F);
@@ -228,7 +246,7 @@ public final class ItemList {
     private static String thousands(int n) { return String.format(java.util.Locale.ROOT, "%,d", n).replace(',', t(".", ",").charAt(0)); }
 
     /** O nome, o tipo e quanto custa, ao lado do mouse. */
-    private static void describe(GuiGraphicsExtractor g, Catalog.Entry e, float mx, float my, int gui) {
+    private static void describe(GuiGraphicsExtractor g, Catalog.Entry e, float mx, float my) {
         List<Row> lines = new ArrayList<>();
         Prices prices = Market.prices();
         double sell = prices == null ? 0 : prices.of(e.id());

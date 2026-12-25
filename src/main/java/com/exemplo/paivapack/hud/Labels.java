@@ -1,10 +1,13 @@
 package com.exemplo.paivapack.hud;
 
+import com.exemplo.paivapack.core.Size;
+import com.exemplo.paivapack.core.Spread;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
@@ -16,15 +19,26 @@ import net.minecraft.world.phys.Vec3;
 
 /** Nomes de lugares do mundo, escritos na tela por cima do lugar, sempre do mesmo tamanho. */
 public final class Labels {
-    private record Label(Vec3 at, String name, int color, boolean edge, boolean plain) { }
+    private record Label(Vec3 at, String name, int color, boolean edge, boolean plain, float size, boolean far) {
+        /** De lado: os nomes empilhados no mesmo lugar ficam na ordem em que vieram. */
+        double away(Vec3 eye) { return (at.x - eye.x) * (at.x - eye.x) + (at.z - eye.z) * (at.z - eye.z); }
+    }
+
+    private record Arrow(Vec3 at, int color, float alpha) { }
 
     /** De perto a distância não ajuda. */
     private static final double NEAR = 6;
     private static final int MARGIN = 40;
+    /** Sobre o mundo a letra precisa ser maior do que em um painel. */
+    private static final float LETTERS = 1.25F;
 
     private static final List<Label> labels = new ArrayList<>();
+    private static final List<Arrow> arrows = new ArrayList<>();
     private static final List<Runnable> sources = new ArrayList<>();
     private static final Ink ink = new Ink();
+    private static final Spread spread = new Spread();
+    private static int arrowsShown;
+    private static int shown;
 
     private Labels() { }
 
@@ -32,18 +46,32 @@ public final class Labels {
     public static void source(Runnable adder) { sources.add(adder); }
 
     /** Vale para este quadro. @param edge se fora da vista o nome fica na borda da tela, do lado certo */
-    public static void add(Vec3 at, String name, int color, boolean edge) { labels.add(new Label(at, name, color, edge, false)); }
+    public static void add(Vec3 at, String name, int color, boolean edge) { add(at, name, color, edge, 1, true); }
+
+    /** @param size vezes o tamanho normal da letra @param far se a distância vem junto */
+    public static void add(Vec3 at, String name, int color, boolean edge, float size, boolean far) { labels.add(new Label(at, name, color, edge, false, size, far)); }
 
     /** Só o texto, na própria cor, sem ponto nem distância: um tempo ou uma porcentagem em cima de algo. */
-    public static void note(Vec3 at, String text, int color) { labels.add(new Label(at, text, color, false, true)); }
+    public static void note(Vec3 at, String text, int color) { labels.add(new Label(at, text, color, false, true, 1, false)); }
+
+    /** Uma seta na borda da tela, só enquanto o lugar está fora da vista. */
+    public static void arrow(Vec3 at, int color, float alpha) { arrows.add(new Arrow(at, color, alpha)); }
+
+    /** Quantas setas apareceram no último quadro, para o teste. */
+    public static int arrowsShown() { return arrowsShown; }
+
+    /** Quantos nomes apareceram no último quadro, para o teste. */
+    public static int shown() { return shown; }
 
     static void register() {
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("paivapack", "labels"),
                 (g, delta) -> {
                     for (Runnable s : sources) s.run();
-                    if (labels.isEmpty()) return;
+                    arrowsShown = shown = 0;
+                    if (labels.isEmpty() && arrows.isEmpty()) return;
                     if (Hud.visible()) draw(g);
                     labels.clear();
+                    arrows.clear();
                 });
     }
 
@@ -53,17 +81,20 @@ public final class Labels {
         var look = camera.forwardVector();
         int screenW = mc.getWindow().getWidth();
         int screenH = mc.getWindow().getHeight();
-        float s = Ink.scale();
-        ink.start();
-        Type name = Style.VALUE.at(s);
-        Type far = Style.DETAIL.at(s);
+        float base = Ink.scale(Size.LABELS);
+        ink.start(Size.LABELS);
+        spread.clear();
+        labels.sort(Comparator.comparingDouble(l -> l.away(camera.position()))); // o mais perto escolhe o lugar primeiro
         for (Label l : labels) {
+            float s = base * LETTERS * l.size;
+            Type name = Style.VALUE.at(s);
+            Type far = Style.DETAIL.at(s);
             Vec3 to = l.at.subtract(camera.position());
             boolean ahead = to.x * look.x() + to.y * look.y() + to.z * look.z() > 0;
             Vec3 p = mc.gameRenderer.projectPointToScreen(l.at);
             boolean seen = ahead && Math.abs(p.x) < 1 && Math.abs(p.y) < 1;
             if (!seen && !l.edge) continue;
-            String distance = l.plain || to.length() < NEAR ? "" : Math.round(to.length()) + " m";
+            String distance = l.plain || !l.far || to.length() < NEAR ? "" : Math.round(to.length()) + " m";
             float gap = distance.isEmpty() ? 0 : 8 * s;
             float dot = l.plain ? 0 : 7 * s;
             float space = l.plain ? 0 : 8 * s;
@@ -72,6 +103,9 @@ public final class Labels {
             float room = Math.max(MARGIN * s, width / 2 + 12 * s);
             float x = (float) Math.clamp((side + 1) / 2 * screenW, room, Math.max(room, screenW - room)) - width / 2;
             float y = (float) Math.clamp((1 - (ahead ? p.y : -p.y)) / 2 * screenH, MARGIN * s, screenH - 180 * s);
+            y = spread.place(x - 3 * s, y - 14 * s, width + 6 * s, 19 * s) + 14 * s;
+            if (Float.isNaN(y) || y < 14 * s) continue; // amontoados não se lê nenhum
+            shown++;
             if (!l.plain) {
                 ink.round(x - 1, y - 9 * s - 1, dot + 2, dot + 2, dot, 0x80000000);
                 ink.round(x, y - 9 * s, dot, dot, dot, Colors.argb(1, l.color));
@@ -79,6 +113,36 @@ public final class Labels {
             float end = ink.shaded(name, l.name, x + dot + space, y, Colors.argb(1, l.plain ? l.color : Colors.WHITE));
             ink.shaded(far, distance, end + gap, y, Colors.argb(0.75, Colors.WHITE));
         }
+        for (Arrow a : arrows) point(mc, camera, a, screenW, screenH, base);
         ink.show(g);
+    }
+
+    private static void point(Minecraft mc, Camera camera, Arrow a, int screenW, int screenH, float s) {
+        Vec3 to = a.at.subtract(camera.position());
+        var look = camera.forwardVector();
+        Vec3 p = mc.gameRenderer.projectPointToScreen(a.at);
+        if (to.x * look.x() + to.y * look.y() + to.z * look.z() > 0 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1) return;
+        var left = camera.leftVector();
+        var up = camera.upVector();
+        double dx = -(to.x * left.x() + to.y * left.y() + to.z * left.z());
+        double dy = -(to.x * up.x() + to.y * up.y() + to.z * up.z());
+        double length = Math.hypot(dx, dy);
+        if (length < 1e-4) {
+            dx = length = 1;
+            dy = 0;
+        }
+        float x = (float) (dx / length);
+        float y = (float) (dy / length);
+        // Uma curva por dentro da borda, acima da barra de itens
+        float tipX = screenW / 2F + x * screenW * 0.44F;
+        float tipY = screenH / 2F + y * screenH * 0.36F;
+        chevron(tipX, tipY, x, y, 24 * s, 9 * s, Colors.argb(0.5 * a.alpha, Colors.BLACK));
+        chevron(tipX, tipY, x, y, 24 * s, 5 * s, Colors.argb(a.alpha, a.color));
+        arrowsShown++;
+    }
+
+    private static void chevron(float tipX, float tipY, float x, float y, float size, float thick, int argb) {
+        ink.line(tipX, tipY, tipX - (x - y * 0.8F) * size, tipY - (y + x * 0.8F) * size, thick, argb);
+        ink.line(tipX, tipY, tipX - (x + y * 0.8F) * size, tipY - (y - x * 0.8F) * size, thick, argb);
     }
 }

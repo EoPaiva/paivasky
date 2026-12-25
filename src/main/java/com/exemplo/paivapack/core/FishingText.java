@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** O que os textos do jogo dizem sobre a pesca. */
+/** O que os textos do jogo dizem sobre a pesca. Parte dos textos veio do Riccio Fishing Utils (GPL-3.0) e do feesh (Apache-2.0). Modificado por uPaiva desde 2026-12-23: reescrito em Java e reduzido. */
 public final class FishingText {
     public record Trophy(String name, String tier, int count, boolean frog) { }
     /** Um efeito com hora para acabar. */

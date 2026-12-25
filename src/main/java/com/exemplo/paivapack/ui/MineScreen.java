@@ -89,13 +89,13 @@ public final class MineScreen extends InkScreen {
         for (MineLedger.Line cost : report.costs()) {
             y = row(ItemDrawer.name(cost.id()) + "  " + cost.amount(), "-" + SkyTime.number(cost.coins()), Colors.DANGER, x, y, width, bottom);
         }
-        y += 12 * s;
+        if (!report.powder().isEmpty()) y += 12 * s;
         for (var e : report.powder().entrySet()) {
             double each = report.perHour(e.getValue(), running);
             y = row(t("Pó " + e.getKey(), e.getKey() + " Powder"), SkyTime.number(e.getValue()) + (each > 0 ? t(", " + SkyTime.number(each) + " por hora", ", " + SkyTime.number(each) + " per hour") : ""),
                     Colors.WHITE, x, y, width, bottom);
         }
-        y += 12 * s;
+        if (!report.counts().isEmpty()) y += 12 * s;
         for (var e : report.counts().entrySet()) y = row(MineProfit.counted(e.getKey()), "" + e.getValue(), Colors.WHITE, x, y, width, bottom);
     }
 
@@ -124,8 +124,8 @@ public final class MineScreen extends InkScreen {
         }
         float step = 46 * s;
         float content = lines.size() * step;
-        furthest = Math.max(0, content - (bottom - top) - 20 * s);
-        float start = top - 20 * s;
+        furthest = Math.max(0, content - (bottom - top) - 25 * s);
+        float start = top - 25 * s; // o texto da primeira linha fica na altura do resumo
         window(start, bottom);
         double best = Math.max(1, lines.getFirst().coins());
         Type value = Style.VALUE.at(s);
@@ -148,7 +148,7 @@ public final class MineScreen extends InkScreen {
             ink.text(body, many, amount - body.width(many), mid, Colors.argb(1, Colors.DIM));
             ink.text(body, one, each - body.width(one), mid, Colors.argb(1, Colors.DIM));
             ink.text(value, sum, right - value.width(sum), mid, Colors.argb(1, l.coins() > 0 ? Colors.WHITE : Colors.DIM));
-            bar(x + 44 * s, y + 37 * s, right - x - 44 * s, (float) (l.coins() / best), Colors.WHITE, 0.55);
+            bar(x, y + 40 * s, right - x, (float) (l.coins() / best), Colors.WHITE, 0.55);
         }
         ink.fade(1);
         noWindow();

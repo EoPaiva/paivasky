@@ -87,9 +87,10 @@ class ActivityTest {
         place.move(-30, 398, 400, 100, 200, 20);
         assertEquals(0, place.left(400, 100));
         assertEquals(180, place.top(200, 20));
-        place.zoom(100);
-        assertEquals(2, place.scale, 0.001);
-        place.zoom(-100);
-        assertEquals(0.5, place.scale, 0.001);
+        PanelLook look = new PanelLook();
+        look.zoom(100);
+        assertEquals(PanelLook.MOST, look.size, 0.001);
+        look.zoom(-100);
+        assertEquals(0.5, look.size, 0.001);
     }
 }

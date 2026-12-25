@@ -41,6 +41,11 @@ public final class Burrows {
     private static final long GONE = 1500;
     private static final double STEP = 3;
     private static final int SHAFT = 20;
+    /** A partir desta distância já é outro buraco. */
+    private static final int CLOSE = 5;
+    /** Quantas correntes o servidor deixa abertas. */
+    private static final int CHAINS = 7;
+    private static final long DOUBT = 4000;
     private static final double SAME = 0.01;
     /** Os limites da ilha, com folga. */
     private static final int[] LOW = {-310, 40, -270};
@@ -49,7 +54,13 @@ public final class Burrows {
     private final Map<Spot, Found> found = new HashMap<>();
     private final List<Point> curve = new ArrayList<>();
     private final List<Point> arrow = new ArrayList<>();
-    private Spot guess;
+    /** O que as flechas já apontaram: cada buraco cavado aponta para o próximo da corrente dele. */
+    private final List<Spot> arrows = new ArrayList<>();
+    /** Desde quando o jogador está perto de um palpite sem aparecer buraco nenhum. */
+    private final Map<Spot, Long> empty = new HashMap<>();
+    /** O palpite da pá. Jogar de novo troca só este. */
+    private Spot cast;
+    private Spot last;
 
     // ---- buracos à vista
 
@@ -78,16 +89,44 @@ public final class Burrows {
     public void dug(Spot at) {
         found.remove(at);
         arrow.clear();
-        guess = null;
+        arrows.removeIf(s -> close(s, at));
+        if (cast != null && close(cast, at)) cast = null;
+        if (last != null && close(last, at)) last = null;
     }
 
-    public Spot guess() { return guess; }
+    /** O palpite mais novo, ou nulo. */
+    public Spot guess() { return last; }
+
+    /** Todos os palpites, do mais velho ao mais novo. Onde o buraco de verdade já apareceu, o palpite não conta. */
+    public List<Spot> guesses() {
+        List<Spot> all = new ArrayList<>(arrows);
+        if (cast != null && arrows.stream().noneMatch(s -> close(s, cast))) all.add(cast);
+        var seen = seen().keySet();
+        all.removeIf(s -> seen.stream().anyMatch(f -> close(s, f)));
+        return all;
+    }
+
+    private static boolean close(Spot a, Spot b) { return (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z) <= CLOSE * CLOSE; }
+
+    /** Tira o palpite que o jogador foi conferir e não tinha nada. @param near se ele está em cima do ponto com a pá na mão */
+    public void doubt(long now, Predicate<Spot> near) {
+        empty.keySet().removeIf(s -> !near.test(s));
+        for (Spot s : guesses()) {
+            if (!near.test(s) || now - empty.computeIfAbsent(s, k -> now) < DOUBT) continue;
+            arrows.remove(s);
+            if (s.equals(cast)) cast = null;
+            if (s.equals(last)) last = null;
+        }
+    }
 
     public void reset() {
         found.clear();
         curve.clear();
         arrow.clear();
-        guess = null;
+        arrows.clear();
+        empty.clear();
+        cast = null;
+        last = null;
     }
 
     // ---- a curva que sai da pá
@@ -99,7 +138,7 @@ public final class Burrows {
         curve.add(p);
         if (curve.size() < 4) return;
         Point end = end(curve);
-        if (end != null) guess = new Point(end.x, end.y - 0.5, end.z).block();
+        if (end != null) last = cast = new Point(end.x, end.y - 0.5, end.z).block();
     }
 
     /** As partículas andam em uma curva de Bézier que termina no buraco; os primeiros pontos já dizem onde. */
@@ -172,7 +211,11 @@ public final class Burrows {
         if (shaft == null) return;
         arrow.clear();
         Spot at = along(shaft[0], shaft[1], near, far, ground);
-        if (at != null) guess = at;
+        if (at == null) return;
+        arrows.removeIf(s -> close(s, at));
+        arrows.add(at);
+        if (arrows.size() > CHAINS) arrows.removeFirst();
+        last = at;
     }
 
     /** Base e ponta. A ponta é o lado com mais pontos fora da haste. */

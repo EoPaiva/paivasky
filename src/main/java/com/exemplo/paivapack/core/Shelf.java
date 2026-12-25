@@ -29,6 +29,9 @@ public final class Shelf {
         return true;
     }
 
+    /** Verdadeiro quando sobra menos de um décimo: melhor refazer com calma do que deixar uma letra de fora. */
+    public boolean crowded() { return shelfY + shelfHeight > size * 0.9; }
+
     public void clear() {
         nextX = shelfY = GAP;
         shelfHeight = 0;

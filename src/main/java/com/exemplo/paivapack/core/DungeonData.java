@@ -18,15 +18,20 @@ public final class DungeonData {
     /** Um trecho da rota, do secret anterior até {@code at}. As listas podem ser nulas. */
     public record Step(int[][] path, int[][] ether, int[][] mine, int[][] use, int[][] tnt, double[][] pearl, String type, int[] at) { }
 
-    public record Secret(String kind, int x, int y, int z) { }
+    /** @param group um bit para cada número que o secret tem na lista da sala: a alavanca tem os mesmos do que ela abre */
+    public record Secret(String kind, int x, int y, int z, int group) {
+        public Secret(String kind, int x, int y, int z) { this(kind, x, y, z, 0); }
+    }
 
     private record File(List<Room> rooms, Map<String, List<List<Step>>> routes, Map<String, List<List<Object>>> secrets) { }
 
     private final File file;
     private final Map<Integer, Room> byCore = new HashMap<>();
+    private final Map<String, Room> byName = new HashMap<>();
 
     private DungeonData(File file) {
         this.file = file;
+        for (Room r : file.rooms) byName.put(r.name, r);
         for (Room r : file.rooms) for (int core : r.cores) byCore.put(core, r);
     }
 
@@ -44,13 +49,19 @@ public final class DungeonData {
     public List<Room> rooms() { return file.rooms; }
 
     /** Nulo se nenhuma sala tem essa coluna no centro. */
+    /** Quantos secrets tem a sala deste nome. */
+    public int count(String name) {
+        Room r = byName.get(name);
+        return r == null ? 0 : r.secrets;
+    }
+
     public Room byCore(int core) { return byCore.get(core); }
 
     public List<List<Step>> routes(String room) { return file.routes.getOrDefault(room.toLowerCase(Locale.ROOT), List.of()); }
 
     public List<Secret> secrets(String room) {
         return file.secrets.getOrDefault(room.toLowerCase(Locale.ROOT), List.of()).stream()
-                .map(s -> new Secret((String) s.get(0), number(s.get(1)), number(s.get(2)), number(s.get(3)))).toList();
+                .map(s -> new Secret((String) s.get(0), number(s.get(1)), number(s.get(2)), number(s.get(3)), s.size() > 4 ? number(s.get(4)) : 0)).toList();
     }
 
     private static int number(Object value) { return ((Number) value).intValue(); }

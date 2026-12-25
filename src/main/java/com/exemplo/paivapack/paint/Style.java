@@ -24,7 +24,6 @@ public enum Style {
     }
 
     public Type at(float scale) {
-        if (Atlas.generation() == 0) Atlas.prepare(scale); // medir uma palavra pode vir antes do primeiro desenho
         if (scale != lastScale || lastGeneration != Atlas.generation()) {
             last = Type.get(family, Math.max(LEAST, Math.round(size * scale)), track * scale);
             lastScale = scale;

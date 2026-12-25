@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
@@ -20,6 +21,7 @@ import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
@@ -38,7 +40,13 @@ public final class Wardrobe extends Screen implements Curtain {
     private static final int BUTTONS = 36;
     private static final EquipmentSlot[] PIECES = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final float ENTER = 260;
+    private static final float EDIT_HEIGHT = 34;
+    private static final float EDIT_PAD = 16;
+    /** Entre uma página e outra o servidor pode fechar o menu por um instante. */
+    private static final int BETWEEN = 10;
     private static ContainerScreen next;
+    /** Maior que zero: o jogador pediu o menu do jogo, e ele fica até ser fechado. */
+    private static int editing;
 
     private final ContainerScreen menu;
     private final Figure[] figures = new Figure[SETS];
@@ -57,15 +65,19 @@ public final class Wardrobe extends Screen implements Curtain {
 
     public static void register() {
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
-            if (PaivaPack.config().wardrobe && com.exemplo.paivapack.world.SkyBlock.active() && screen instanceof ContainerScreen chest
-                    && TITLE.matcher(Texts.plain(chest.getTitle()).strip()).matches()) next = chest;
+            if (editing == 0 && PaivaPack.config().wardrobe && com.exemplo.paivapack.world.SkyBlock.active() && menu(screen)) next = (ContainerScreen) screen;
         });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (editing > 0) editing = menu(mc.gui.screen()) ? BETWEEN : editing - 1;
             if (next == null) return;
             // O menu do servidor continua aberto por baixo; só a tela que o mostra é outra
             if (mc.gui.screen() == next) mc.gui.setScreen(new Wardrobe(next));
             next = null;
         });
+    }
+
+    private static boolean menu(Screen screen) {
+        return screen instanceof ContainerScreen chest && TITLE.matcher(Texts.plain(chest.getTitle()).strip()).matches();
     }
 
     @Override
@@ -78,6 +90,19 @@ public final class Wardrobe extends Screen implements Curtain {
         return s == null || s.container instanceof Inventory ? ItemStack.EMPTY : s.getItem();
     }
 
+    /** Um lugar vazio ou bloqueado tem um vidro colorido. O resto é armadura, mesmo que venha sem os dados do SkyBlock. */
+    private ItemStack piece(int set, int row) {
+        ItemStack item = item(set + 9 * row);
+        return SkyBlockItem.isReal(item) || !BuiltInRegistries.ITEM.getKey(item.getItem()).getPath().endsWith("glass_pane") ? item : ItemStack.EMPTY;
+    }
+
+    /** Quantas peças o conjunto tem. */
+    public int pieces(int set) {
+        int count = 0;
+        for (int row = 0; row < PIECES.length; row++) if (!piece(set, row).isEmpty()) count++;
+        return count;
+    }
+
     /** Cinza troca, verde-limão é o que está vestido, vermelho é lugar bloqueado. */
     private boolean usable(int set) { return item(BUTTONS + set).is(Items.DYE.gray()) || worn(set); }
 
@@ -87,11 +112,29 @@ public final class Wardrobe extends Screen implements Curtain {
         if (figures[set] == null) {
             figures[set] = new Figure(minecraft.level, minecraft.player.getGameProfile(), -7000 - set);
         }
-        for (int i = 0; i < PIECES.length; i++) {
-            ItemStack piece = item(set + 9 * i);
-            figures[set].setItemSlot(PIECES[i], SkyBlockItem.isReal(piece) ? piece : ItemStack.EMPTY);
-        }
+        for (int i = 0; i < PIECES.length; i++) figures[set].setItemSlot(PIECES[i], piece(set, i));
         return figures[set];
+    }
+
+    private static String edit() { return t("Editar", "Edit"); }
+
+    private static float editWidth(float u) { return Style.DETAIL.at(u).width(edit()) + 2 * EDIT_PAD * u; }
+
+    /** Em pontos da tela; os cliques chegam em pontos da interface. */
+    private float editLeft(float u) { return (left() + cell() * SETS) * minecraft.getWindow().getGuiScale() - editWidth(u); }
+
+    private boolean onEdit(double x, double y) {
+        float u = Ink.scale(Size.CARDS);
+        int gui = minecraft.getWindow().getGuiScale();
+        double dx = x * gui - editLeft(u);
+        double dy = y * gui - (minecraft.getWindow().getHeight() * 0.14F - 22 * u);
+        return dx >= 0 && dx < editWidth(u) && dy >= 0 && dy < EDIT_HEIGHT * u;
+    }
+
+    /** O meio do botão em pontos da tela, para o teste. */
+    public double[] editAt() {
+        float u = Ink.scale(Size.CARDS);
+        return new double[] {editLeft(u) + editWidth(u) / 2, minecraft.getWindow().getHeight() * 0.14F - 6 * u};
     }
 
     private float cell() { return Math.min(width / 10.5F, height * 0.24F); }
@@ -111,7 +154,7 @@ public final class Wardrobe extends Screen implements Curtain {
         float in = Math.min(1, (System.currentTimeMillis() - opened) / ENTER);
         float eased = 1 - (1 - in) * (1 - in) * (1 - in);
         int gui = minecraft.getWindow().getGuiScale();
-        float u = Ink.scale();
+        float u = Ink.scale(Size.CARDS);
         int screenW = minecraft.getWindow().getWidth();
         int screenH = minecraft.getWindow().getHeight();
         ink.start();
@@ -122,8 +165,10 @@ public final class Wardrobe extends Screen implements Curtain {
         Type small = Style.DETAIL.at(u);
         if (!pages.isEmpty()) {
             String text = t("Página ", "Page ") + pages;
-            ink.text(small, text, (left() + cell() * SETS) * gui - small.width(text), screenH * 0.14F, Colors.argb(0.7, Colors.WHITE));
+            ink.text(small, text, editLeft(u) - 18 * u - small.width(text), screenH * 0.14F, Colors.argb(0.7, Colors.WHITE));
         }
+        ink.round(editLeft(u), screenH * 0.14F - 22 * u, editWidth(u), EDIT_HEIGHT * u, EDIT_HEIGHT * u / 2, Colors.argb(onEdit(mouseX, mouseY) ? 0.24 : 0.11, Colors.WHITE));
+        ink.text(small, edit(), editLeft(u) + EDIT_PAD * u, screenH * 0.14F, Colors.argb(1, Colors.WHITE));
         int over = at(mouseX, mouseY);
         for (int i = 0; i < SETS; i++) {
             if (i == over && usable(i)) {
@@ -137,8 +182,7 @@ public final class Wardrobe extends Screen implements Curtain {
         Type number = Style.MARK.at(u);
         for (int i = 0; i < SETS; i++) {
             float middle = left() + cell() * (i + 0.5F);
-            boolean any = false;
-            for (int p = 0; p < PIECES.length; p++) any |= SkyBlockItem.isReal(item(i + 9 * p));
+            boolean any = pieces(i) > 0;
             if (any) {
                 int size = Math.round(Math.min(cell() * 0.72F, height * 0.23F));
                 InventoryScreen.extractEntityInInventoryFollowsMouse(g, Math.round(middle - cell() / 2), Math.round(height * 0.22F), Math.round(middle + cell() / 2),
@@ -156,8 +200,8 @@ public final class Wardrobe extends Screen implements Curtain {
 
         if (over >= 0) {
             int row = (int) ((mouseY - height * 0.24F) / (height * 0.115F));
-            ItemStack piece = row >= 0 && row < 4 ? item(over + 9 * row) : ItemStack.EMPTY;
-            if (SkyBlockItem.isReal(piece) && minecraft.hasShiftDown()) g.setTooltipForNextFrame(font, piece, mouseX, mouseY);
+            ItemStack piece = row >= 0 && row < 4 ? piece(over, row) : ItemStack.EMPTY;
+            if (!piece.isEmpty() && minecraft.hasShiftDown()) g.setTooltipForNextFrame(font, piece, mouseX, mouseY);
         }
     }
 
@@ -177,7 +221,13 @@ public final class Wardrobe extends Screen implements Curtain {
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) { return event.button() == 0 && pick(at(event.x(), event.y())); }
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() != 0) return false;
+        if (!onEdit(event.x(), event.y())) return pick(at(event.x(), event.y()));
+        editing = BETWEEN;
+        minecraft.gui.setScreen(menu); // continua aberto no servidor: só volta a aparecer
+        return true;
+    }
 
     @Override
     public boolean keyPressed(KeyEvent event) {

@@ -2,8 +2,10 @@ package com.exemplo.paivapack.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.Edition;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -16,6 +18,10 @@ class FeatureTest {
     @Test void everySwitchOfTheConfigIsInTheMenuOnce() {
         Set<String> options = Arrays.stream(Config.class.getFields()).filter(f -> f.getType() == boolean.class)
                 .map(java.lang.reflect.Field::getName).collect(Collectors.toSet());
+        // A edição do Modrinth não tem o que mostra algo através dos blocos
+        Set<String> through = Set.of("mobsThroughWalls", "batsThroughWalls", "matesThroughWalls", "dungeonAhead", "doorsAhead", "freeCamera", "cameraLook",
+                "hiddenMobs", "doorRooms", "glassDoors", "glassPillars");
+        if (!Edition.FULL) assertTrue(options.removeAll(through));
         List<String> shown = Feature.all().stream().map(Feature::option).filter(o -> !o.isEmpty()).toList();
         assertEquals(options, new HashSet<>(shown));
         assertEquals(options.size(), shown.size(), "nenhuma repetida");

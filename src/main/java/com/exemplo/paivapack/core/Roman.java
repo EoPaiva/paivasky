@@ -23,7 +23,7 @@ public final class Roman {
         return sum > 0 && write(sum).equals(text) ? sum : 0;
     }
 
-    private static String write(int n) {
+    public static String write(int n) {
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < UNITS.length; i++) for (; n >= WORTH[i]; n -= WORTH[i]) text.append(UNITS[i]);
         return text.toString();

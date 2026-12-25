@@ -133,7 +133,7 @@ public final class PlayerPages {
         about.add(new Line(t("Banco", "Bank"), count(m.number("bankBalance"))));
         add(about, t("Banco pessoal", "Personal bank"), m.number("personalBank"));
         about.add(new Line(t("Peso Senither", "Senither weight"), count(weight(m))));
-        add(about, "Magical Power", m.number("stats.accessories.highestMagicalPower"));
+        add(about, "Accessory Power", m.number("stats.accessories.highestMagicalPower"));
         String power = m.text("stats.accessories.selectedPower");
         if (!power.isEmpty()) about.add(new Line(t("Poder escolhido", "Selected power"), ItemNames.of(power)));
         for (Tree p : m.list("pets")) if (p.yes("active")) about.add(new Line(t("Pet em uso", "Active pet"), pet(p), Rarity.soft(p.text("tier"))));

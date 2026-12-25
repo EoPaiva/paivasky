@@ -33,7 +33,7 @@ public record ItemTag(String key, Map<String, Integer> counts, Map<String, Integ
     public static ItemTag of(Source from) {
         String id = from.text("id");
         Map<String, Integer> enchants = from.levels("enchantments");
-        String key = Prices.key(id, from.text("petInfo"), enchants);
+        String key = PriceKey.of(from);
         List<String> extras = new ArrayList<>(from.list("ability_scroll"));
         for (String piece : PIECES) if (!from.text(piece).isEmpty()) extras.add(from.text(piece).toUpperCase(Locale.ROOT));
         String enrichment = from.text("talisman_enrichment");

@@ -28,13 +28,17 @@ public enum Rotation {
     }
 
     public int[] toRoom(int cx, int cz, int x, int z) {
-        int dx = x - cx;
-        int dz = z - cz;
+        double[] p = toRoom(x - cx, z - cz);
+        return new int[] {(int) p[0], (int) p[1]};
+    }
+
+    /** @param dx e {@code dz}: a distância até o canto da sala, no mundo */
+    public double[] toRoom(double dx, double dz) {
         return switch (this) {
-            case SOUTH -> new int[] {dx, dz};
-            case WEST -> new int[] {dz, -dx};
-            case NORTH -> new int[] {-dx, -dz};
-            case EAST -> new int[] {-dz, dx};
+            case SOUTH -> new double[] {dx, dz};
+            case WEST -> new double[] {dz, -dx};
+            case NORTH -> new double[] {-dx, -dz};
+            case EAST -> new double[] {-dz, dx};
         };
     }
 

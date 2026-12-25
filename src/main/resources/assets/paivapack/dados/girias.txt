@@ -1,0 +1,632 @@
+# e|gíria em inglês|inglês claro   p|gíria em português|português claro   (~ na frente: expressão regular)
+# i|frase em inglês, inteira|em português   o|frase em português, inteira|em inglês   Não passam pelo tradutor.
+# n|nome do jogo|como ele é dito|o que o tradutor troca, em português|em inglês
+e|~^(healer|mage|archer|tank|bers|berserk|berserker),? c(?:ata ?)?(\d\d)\b(?!\+| (?:needed|wanted|only|or|req|minimum|min|for|required)\b)|I am $1, Catacombs level $2,
+e|~\blf (healer|mage|archer|tank|bers|berserk|berserker)\b|we need a $1
+e|~\b(healer|mage|archer|tank|bers|berserk|berserker) ([mf][1-7])\b|$1 for $2
+e|~\b([mf][1-7]) pb\b|$1, personal best
+e|~\bc(\d\d)\b|Catacombs level $1
+e|~\bi(?:'ve|ve)? got (blaze|weirdos|three weirdos|quiz|boulder|water|maze|ttt|tic ?tac ?toe|ice ?fill|ice ?path|creeper|beams)(?=\s*(?:$|[,.!]))|I will do the $1 puzzle
+e|~\bkick (.+?) from (?:the )?(?:party|pt|p|pty)\b|remove $1 from the party
+e|~\bkick (me|him|her|them|the \w+|healer|mage|archer|tank|bers|berserk)\b(?!')|remove $1 from the party
+e|~\bleap (?:to |on )?(me|him|her)\b|use your Spirit Leap to teleport to $1
+e|~\b(accept|join|sent|send|got|get|resend|need) ((?:(?:u|you|me) )?(?:my|the|ur|a)) inv(?:ite)?\b|$1 $2 party invite
+e|~\b(sent|send|got|get|need) ((?:(?:u|you|me) )?)an inv(?:ite)?\b|$1 $2a party invite
+e|~\b(cant|can't|cannot|can u|can you|could you) inv\b(?! \w)|$1 invite
+e|~\bmy inv expired\b|my party invite expired
+e|~\b(my|your|ur|full|the) inv\b|$1 inventory
+e|~\binv(?:ite)? (me|him|her|them|us|my \w+)\b(?! to)|invite $1 to the party
+e|~\binv (?:is |was )?full\b|my inventory is full
+e|~\binv\b(?= (?:pls|plz|plss|please)\b)|invite me to the party
+e|~(?:^|(?<=[,\d] )|(?<=healer )|(?<=mage )|(?<=archer )|(?<=tank )|(?<=berserk ))inv$|invite me to the party
+e|~(?<!\w)(?:/party|/p|p) me\b|invite me to the party
+e|~\b(more|much|my|your|ur|high|low|enough|need|some|\d+k?) def\b(?! \w+ing)|$1 defense
+e|~(?<!in )\bterms\b|terminals
+e|~\br ?(?=\?)|ready
+e|~\by\b(?!'| level| coord|\s*[:=]?\s*-?\d)|why
+e|~\br u\b|are you
+e|~\bur (ready|welcome|right|good|bad|done|dead|late|in|the|a|not|so|too|scammed|muted|\w+ing)\b|you're $1
+e|~\bu r\b|you are
+e|~\bblood done\b|the blood room is done
+e|~(?<!dont |don't |not )\bgive me (?:the )?lead\b|make me the party leader
+e|~\bgive (him |her |them )?(?:the )?lead\b|give $1party leader
+e|~\bcata ?(\d+)|Catacombs level $1
+e|~\b(\d+) cata\b|Catacombs level $1
+e|~\bdt\b|a break after this run
+e|~\bmp\b|magical power
+e|~\bnw\b|net worth
+e|~\bpb\b|personal best
+e|~\bfr\b|for real
+e|~\blbin\b|lowest price in the auction house
+e|~\b(on|in|the|at|my|your|ur|check|from) ah\b|$1 auction house
+e|~\bbz\b|Bazaar
+e|lf|looking for
+e|lfg|looking for a group
+e|lfm|looking for more players
+e|wts|I am selling
+e|wtb|I want to buy
+e|wtt|I want to trade
+e|ty|thank you
+e|tysm|thank you so much
+e|tyvm|thank you very much
+e|thx|thanks
+e|tnx|thanks
+e|np|no problem
+e|yw|you are welcome
+e|nvm|never mind
+e|idk|I don't know
+e|idc|I don't care
+e|idrk|I don't really know
+e|ik|I know
+e|ikr|I know, right
+e|iirc|if I remember correctly
+e|afaik|as far as I know
+e|ngl|honestly
+e|tbh|to be honest
+e|imo|in my opinion
+e|imho|in my opinion
+e|brb|I will be right back
+e|bbl|I will be back later
+e|afk|away from the keyboard
+e|gtg|I have to go
+e|g2g|I have to go
+e|bc|because
+e|cuz|because
+e|cus|because
+e|coz|because
+e|rn|right now
+e|atm|right now
+e|rq|real quick
+e|u|you
+e|ur|your
+e|urs|yours
+e|r|are
+e|pls|please
+e|plz|please
+e|plss|please
+e|sry|sorry
+e|srry|sorry
+e|mb|my mistake
+e|wdym|what do you mean
+e|wym|what do you mean
+e|wyd|what are you doing
+e|wsp|what's up
+e|sup|what's up
+e|hmu|message me
+e|omw|I am on my way
+e|ofc|of course
+e|smth|something
+e|sth|something
+e|sm1|someone
+e|some1|someone
+e|any1|anyone
+e|every1|everyone
+e|no1|nobody
+e|jk|just kidding
+e|lmk|let me know
+e|dw|don't worry
+e|wb|welcome back
+e|gl|good luck
+e|glhf|good luck, have fun
+e|gj|good job
+e|wp|well played
+e|gz|congratulations
+e|gratz|congratulations
+e|grats|congratulations
+e|ez|easy
+e|lvl|level
+e|lvls|levels
+e|req|requirement
+e|reqs|requirements
+e|~\b(i|he|she|they|u|you|we|\w+ just) dc\b|$1 disconnected
+e|~\b(my|ur|your|the|our|on|join) (?:dc|disc)\b|$1 Discord
+e|dced|disconnected
+e|dc'd|disconnected
+e|~\bpt\b(?!\s*\d)|party
+e|pty|party
+e|~\b(lf|need|looking for) perm\b|$1 permanent party member
+e|perm|permanent
+e|perms|permissions
+e|bers|Berserk
+e|arch|Archer
+e|~\bhype\b(?! (?:train|up|is real))|Hyperion
+e|~\b(the|a|an|1|2|for|sell|selling|buy|buying|get|got|my|ur|your|no|with|wts|wtb|free|dropped) handle\b|$1 Necron's Handle
+e|~(?<!three )\bweirdos\b|Three Weirdos
+e|recomb|Recombobulator
+e|gdrag|Golden Dragon
+e|edrag|Ender Dragon
+e|~\b(do|doing|did|on|at|start|failed|fail) ss\b|$1 Simon Says
+e|~\bss (done|device|failed)\b|Simon Says $1
+e|sb|SkyBlock
+e|~(?<!booster )\bcookie\b|Booster Cookie
+e|tmr|tomorrow
+e|tmrw|tomorrow
+e|tn|tonight
+e|b4|before
+e|abt|about
+e|ppl|people
+e|prob|probably
+e|prolly|probably
+e|def|definitely
+e|tho|though
+e|thru|through
+e|w/|with
+e|w/o|without
+e|gonna|going to
+e|wanna|want to
+e|gotta|have to
+e|gimme|give me
+e|lemme|let me
+e|dunno|don't know
+e|kinda|kind of
+e|dont|don't
+e|cant|can't
+e|wont|won't
+e|didnt|didn't
+e|havent|haven't
+e|hasnt|hasn't
+e|hadnt|hadn't
+e|couldnt|couldn't
+e|shouldnt|shouldn't
+e|wouldnt|wouldn't
+e|werent|weren't
+e|aint|isn't
+e|couldve|could have
+e|doesnt|doesn't
+e|isnt|isn't
+e|wasnt|wasn't
+e|arent|aren't
+e|im|I'm
+e|ive|I've
+e|~\bill (be|do|go|get|take|try|wait|pay|give|join|leave|sell|buy|come|tell|kill|open|make|need|have|just|bring|carry|clear|invite|inv|dm|msg|help|leap|let|see|check|ask|use|play|run|start|stay|trade)\b|I'll $1
+e|thats|that's
+e|whats|what's
+e|hes|he's
+e|shes|she's
+e|theyre|they're
+e|youre|you're
+e|lol|haha
+e|lmao|haha
+e|lmfao|haha
+e|xd|haha
+e|bruh|man
+e|bro|man
+p|~\bmanda (?:inv|invite) (?=pr[aoe]\b|para\b)|manda convite 
+p|~\b(?:me manda|manda) (?:o |um )?(?:inv|invite|convite)\b(?! (?:pr[aoe]|para)\b)|me convide para a party
+p|~\bme (?:chama|convida|puxa) (?:pra|para a|na|no|pro) (?:pt|party|grupo)\b|me convide para a party
+p|~\bme (?:poe|põe|coloca|bota) (?:na|no) (?:pt|party|grupo)\b|me convide para a party
+p|~\bme (?:kicka|kika|expulsa|tira)(?: (?:da|do) (?:pt|party|grupo))?\b|me remova da party
+p|~\b(?:tira|kicka|kika|expulsa) (.+?) (?:da|do) (?:pt|party|grupo)\b|remova $1 da party
+p|~\b(?:kicka|kika|expulsa) (ele|ela|eles|elas|[oa]s? \w+|esse \w+|healer|mage|archer|tank|bers|berserk)\b|remova $1 da party
+p|~\bpro(?= \w)(?! (?:player|gamer))|para o
+p|~\bvaleu\b(?! a pena)|obrigado
+p|~\bfazer (os? termina(?:l|is))\b|completar $1 do boss
+p|~\b(?:me|mim) (?:da|dá|passa) (?:[oa] )?(?:lider|líder|liderança|lideranca|lead)\b|me passe a liderança da party
+p|~\b(da|dá|passa) (?:[oa] )?(?:lider|líder|lideranca|lead)\b|$1 a liderança da party
+p|~\b(no|na|pelo) pf\b|$1 Party Finder
+p|~\b(?:pq|pk)\b(?=[^.!]*\?)|por que
+p|~^(?:n|nao|não),? (?=per[ae]|pera|espera|calma)|não, 
+p|~\bespera a[ií]\b|espere um pouco
+p|~\bpera(?: ?a[ií])?\b|espere um pouco
+p|~\bper[ae]+[ií]\b|espere um pouco
+p|~\bfoi mal\b|desculpe
+p|~\bbora\b|vamos
+p|~\bpartiu\b|vamos
+p|~\be a[ií]\b|e aí
+p|~\bcad[eê]\b|onde está
+p|~\bt[ôo] (?:sem|zerado de) mana\b|estou sem mana
+p|~\b(?:eu )?ca[ií] (?:do|da) (?:jogo|server|servidor|net|internet)\b|minha conexão caiu
+p|~\bk{2,}\b|haha
+p|~\b(?:rs)+\b|haha
+p|~\bta (?:\w+ )?lagad[oa]\b|está com lag
+p|~\bt[ôo] lagad[oa]\b|estou com lag
+p|~\bupar\b|subir de nível
+p|~\bsem vida\b|com o HP muito baixo
+p|~\bcata(?:combs)? ?(\d+)|Catacombs nível $1
+p|~\bcaiu (algo|alguma coisa|algum item)\b|dropou $1
+p|bau|baú
+p|gnt|gente
+p|vc|você
+p|vcs|vocês
+p|ce|você
+p|cê|você
+p|voce|você
+p|voces|vocês
+p|n|não
+p|nao|não
+p|ñ|não
+p|naum|não
+p|q|que
+p|oq|o que
+p|oque|o que
+p|pq|porque
+p|pk|porque
+p|tb|também
+p|tbm|também
+p|tambem|também
+p|mt|muito
+p|mto|muito
+p|mta|muita
+p|mts|muitos
+p|mtos|muitos
+p|qnd|quando
+p|qndo|quando
+p|qdo|quando
+p|qnt|quanto
+p|qnto|quanto
+p|qual eh|qual é
+p|eh|é
+p|to|estou
+p|tô|estou
+p|tou|estou
+p|ta|está
+p|tá|está
+p|tao|tão
+p|tava|estava
+p|tamo|estamos
+p|tamos|estamos
+p|blz|beleza
+p|vlw|obrigado
+p|vlww|obrigado
+p|obg|obrigado
+p|obgd|obrigado
+p|brigado|obrigado
+p|flw|até mais
+p|tmj|estamos juntos
+p|cmg|comigo
+p|ctg|com você
+p|dms|demais
+p|msm|mesmo
+p|hj|hoje
+p|amnh|amanhã
+p|amanha|amanhã
+p|agr|agora
+p|dps|depois
+p|pfv|por favor
+p|pf|por favor
+p|pfvr|por favor
+p|sla|não sei
+p|slc|nossa
+p|slk|nossa
+p|nd|nada
+p|td|tudo
+p|tds|todos
+p|ngm|ninguém
+p|ninguem|ninguém
+p|algm|alguém
+p|alguem|alguém
+p|ja|já
+p|la|lá
+p|ai|aí
+p|so|só
+p|ate|até
+p|entao|então
+p|sera|será
+p|sao|são
+p|horario|horário
+p|facil|fácil
+p|dificil|difícil
+p|rapido|rápido
+p|porem|porém
+p|tres|três
+p|voceis|vocês
+p|tbem|também
+p|mano|cara
+p|mn|cara
+p|mlk|cara
+p|vei|cara
+p|véi|cara
+p|galera|pessoal
+p|tropa|pessoal
+p|pt|party
+p|dg|dungeon
+p|dgs|dungeons
+p|mds|meu Deus
+p|pra|para
+p|pras|para as
+p|pros|para os
+p|numa|em uma
+p|dropo|dropou
+p|agua|água
+p|proxima|próxima
+p|ultimo|último
+p|preco|preço
+p|minimo|mínimo
+p|maximo|máximo
+p|nivel|nível
+p|voltei|estou de volta
+i|gg|boa partida
+i|ggs|boas partidas
+i|gf|boa luta
+i|ty|valeu
+i|tysm|muito obrigado
+i|thx|valeu
+i|thanks|obrigado
+i|thank you|obrigado
+i|np|de nada
+i|yw|de nada
+i|gl|boa sorte
+i|glhf|boa sorte e divirta-se
+i|gz|parabéns
+i|gratz|parabéns
+i|grats|parabéns
+i|congrats|parabéns
+i|gj|bom trabalho
+i|wp|bem jogado
+i|r|pronto
+i|r?|pronto?
+i|ready?|pronto?
+i|ready|pronto
+i|rdy|pronto
+i|rdy?|pronto?
+i|wait|espera
+i|1 sec|um segundo
+i|one sec|um segundo
+i|1 min|um minuto
+i|sec|um segundo
+i|brb|já volto
+i|back|voltei
+i|im back|voltei
+i|wb|bem-vindo de volta
+i|afk|estou longe do teclado
+i|gtg|tenho que ir
+i|g2g|tenho que ir
+i|omw|estou indo
+i|mb|foi mal
+i|my bad|foi mal
+i|sry|desculpa
+i|sorry|desculpa
+i|nvm|deixa pra lá
+i|idk|não sei
+i|idc|não me importo
+i|ik|eu sei
+i|ok|ok
+i|okay|ok
+i|k|ok
+i|kk|ok
+i|bet|fechado
+i|deal|fechado
+i|yes|sim
+i|yep|sim
+i|yeah|sim
+i|ye|sim
+i|y|sim
+i|no|não
+i|nope|não
+i|nah|não
+i|n|não
+i|sure|claro
+i|ofc|claro
+i|np bro|de nada, mano
+i|ty bro|valeu, mano
+i|hi|oi
+i|hey|oi
+i|hello|olá
+i|yo|e aí
+i|sup|e aí
+i|wsp|e aí
+i|bye|tchau
+i|cya|até mais
+i|gn|boa noite
+i|gm|bom dia
+i|inv|me convida
+i|inv pls|me convida, por favor
+i|inv me|me convida
+i|invite me|me convida
+i|p me|me convida
+i|again?|de novo?
+i|another?|mais uma?
+i|one more?|mais uma?
+i|go again?|vamos de novo?
+i|dt|preciso de uma pausa depois desta
+i|dt?|alguém precisa de pausa?
+i|w|boa
+i|nice|boa
+i|f|que pena
+i|rip|que pena
+i|lol|haha
+i|lmao|haha
+i|bruh|ah, cara
+i|leap|vem de Spirit Leap até mim
+i|leap to me|vem de Spirit Leap até mim
+i|door|abre a porta
+i|open door|abre a porta
+i|blood|vai para a Blood Room
+i|come|vem
+i|help|ajuda
+i|wait for me|me espera
+i|go|vai
+i|lets go|vamos
+i|let's go|vamos
+i|stop|para
+i|how much|quanto?
+i|how much?|quanto?
+i|price?|qual o preço?
+i|offer|faça uma oferta
+i|offers?|alguma oferta?
+i|scammer|golpista
+i|where?|onde?
+i|where|onde?
+i|why|por quê?
+i|why?|por quê?
+i|what|o quê?
+i|what?|o quê?
+i|who?|quem?
+i|dw|não se preocupa
+i|all good|tudo certo
+i|its fine|tudo bem
+i|hbu|e você?
+i|wdym|como assim?
+i|wdym?|como assim?
+i|lag|estou com lag
+i|dc|minha conexão caiu
+i|dced|minha conexão caiu
+o|valeu|thanks
+o|vlw|thanks
+o|obrigado|thank you
+o|obg|thank you
+o|brigado|thank you
+o|muito obrigado|thank you so much
+o|mt obrigado|thank you so much
+o|de nada|no problem
+o|dnd|no problem
+o|foi mal|my bad
+o|desculpa|sorry
+o|desculpe|sorry
+o|sim|yes
+o|s|yes
+o|nao|no
+o|n|no
+o|ok|ok
+o|blz|okay
+o|beleza|okay
+o|fechado|deal
+o|pronto|ready
+o|to pronto|I'm ready
+o|estou pronto|I'm ready
+o|pronto?|ready?
+o|todos prontos?|is everyone ready?
+o|espera|wait
+o|espera ai|wait a moment
+o|pera|wait a moment
+o|perai|wait a moment
+o|pera ai|wait a moment
+o|espera um pouco|wait a moment
+o|um minuto|one minute
+o|um segundo|one second
+o|ja volto|I'll be right back
+o|voltei|I'm back
+o|to voltando|I'm coming back
+o|to indo|on my way
+o|to chegando|I'm almost there
+o|to sem mana|I'm out of mana
+o|estou sem mana|I'm out of mana
+o|sem mana|I'm out of mana
+o|to com lag|I'm lagging
+o|to lagado|I'm lagging
+o|meu jogo travou|my game froze
+o|meu jogo crashou|my game crashed
+o|minha net caiu|my internet went down
+o|tenho que ir|I have to go
+o|tenho q ir|I have to go
+o|ate mais|see you
+o|flw|see you
+o|falou|see you
+o|tchau|bye
+o|boa noite|good night
+o|bom dia|good morning
+o|boa tarde|good afternoon
+o|oi|hi
+o|ola|hello
+o|eai|hey
+o|e ai|hey
+o|tudo bem?|how are you?
+o|td bem?|how are you?
+o|tudo bem|all good
+o|tudo certo|all good
+o|boa|nice
+o|boa sorte|good luck
+o|parabens|congratulations
+o|bem jogado|well played
+o|vamos|let's go
+o|bora|let's go
+o|partiu|let's go
+o|bora?|shall we go?
+o|mais uma?|one more?
+o|bora mais uma?|one more run?
+o|de novo?|again?
+o|me convida|invite me please
+o|me chama|invite me please
+o|me chama pra party|invite me to the party please
+o|manda inv|invite me please
+o|me ajuda|help me please
+o|ajuda|help
+o|me espera|wait for me
+o|abre a porta|open the door
+o|vem|come here
+o|vem aqui|come here
+o|vai|go
+o|para|stop
+o|quanto?|how much?
+o|quanto custa?|how much is it?
+o|qual o preco?|what's the price?
+o|faz por menos?|can you go lower?
+o|aceita menos?|can you go lower?
+o|onde?|where?
+o|cade voce?|where are you?
+o|cade vc?|where are you?
+o|por que?|why?
+o|pq?|why?
+o|como assim?|what do you mean?
+o|nao sei|I don't know
+o|sla|I don't know
+o|nao entendi|I don't understand
+o|n entendi|I don't understand
+o|nao falo ingles|I don't speak English
+o|n falo ingles|I don't speak English
+o|sou brasileiro|I'm from Brazil
+o|sou br|I'm from Brazil
+o|uso tradutor|I'm using a translator
+o|to usando tradutor|I'm using a translator
+o|nao se preocupa|don't worry
+o|relaxa|don't worry
+o|deixa pra la|never mind
+o|tanto faz|I don't mind
+o|sem problema|no problem
+o|sem problemas|no problem
+o|preciso de uma pausa|I need a break
+o|ultima run|this is my last run
+o|essa e a ultima|this is my last run
+o|kkk|haha
+o|kk|haha
+o|kkkk|haha
+n|Healer|healer,healers|curandeiro;curandeira;curador|
+n|Mage|mage,mages,mago|mago;maga;feiticeiro|wizard;magician
+n|Archer|archer,archers,arqueiro|arqueiro;arqueira|bowman
+n|Tank|tank,tanks,tanque|tanque|
+n|Berserk|berserk,berserker,bers|berserker;furioso|berserker
+n|Necron's Handle|necron's handle,necrons handle|cabo do necron;cabo de necron;alça do necron;alça de necron;punho do necron;punho de necron;empunhadura do necron|necron handle
+n|Wither Key|wither key|chave do wither;chave de wither;chave wither|
+n|Blood Key|blood key|chave de sangue;chave do sangue|
+n|Three Weirdos|three weirdos|três esquisitos;três estranhos;três excêntricos|
+n|Ice Fill|ice fill|preenchimento de gelo;enchimento de gelo|
+n|Ice Path|ice path|caminho de gelo;trilha de gelo|
+n|Boulder|boulder|pedregulho;rochedo;rocha|
+n|Teleport Maze|teleport maze,tp maze|labirinto de teletransporte;labirinto de teleporte|
+n|Spirit Leap|spirit leap|salto espiritual;salto do espírito|
+n|Simon Says|simon says|simão diz;simon diz;o mestre mandou;seu mestre mandou|
+n|mana|mana|energia;mana|energy;stamina;sis;sister
+n|secrets|secrets|segredos|
+n|secret|secret|segredo|
+n|Slayer|slayer,slayers|matador;caçador;exterminador|killer;hunter
+n|Terminator|terminator|exterminador;terminador|
+n|Hyperion|hyperion|hipérion;hiperion;hiperião|
+n|Golden Dragon|golden dragon|dragão dourado;dragão de ouro|
+n|Ender Dragon|ender dragon|dragão do ender;dragão ender;dragão do fim|
+n|Black Cat|black cat|gato preto|
+n|Booster Cookie|booster cookie|biscoito de reforço;cookie de reforço;biscoito booster;biscoito de impulso;biscoito turbinado|
+n|Master Star|master star|estrela mestra;estrela mestre;estrela do mestre|
+n|Recombobulator|recombobulator|recombobulador|
+n|dungeons|dungeons|masmorras;calabouços|
+n|dungeon|dungeon|masmorra;calabouço|
+n|minions|minions|lacaios;servos;minions|
+n|minion|minion|lacaio;servo|
+n|pets|pets|animais de estimação;bichos de estimação|
+n|pet|pet|animal de estimação;bicho de estimação|
+n|drops|drops|quedas;gotas|
+n|drop|drop|queda;gota|fall
+n|Superboom TNT|superboom|super bum;superboom|
+i|nw|sem problema
+n|party|party,pt|festa|
+n|boss|boss|chefe;chefão|
+n|Mimic|mimic|mímico;mímica|
+n|Shortbow|shortbow|arco curto|
+n|runs|runs|corridas;descidas;execuções;partidas|
+n|run|run|corrida;descida;execução|race
+n|puzzle|puzzle|quebra-cabeça;quebra-cabeças;enigma|
+n|chest|baú,bau,chest||trunk;suitcase
+i|any drops?|caiu algo?
+o|caiu alguma coisa boa?|any good drops?
+o|caiu alguma coisa?|any drops?
+o|dropou algo?|any drops?
+o|dropou alguma coisa?|any drops?

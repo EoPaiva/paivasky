@@ -58,6 +58,17 @@ public final class Terminal {
         };
     }
 
+    /** Se este clique resolve alguma coisa. Sem nada marcado ainda, tudo passa. @param button 1 é o direito */
+    public boolean allows(List<Cell> cells, int slot, int button) {
+        List<Mark> marks = solve(cells);
+        if (marks.isEmpty()) return true;
+        for (Mark m : marks) {
+            if (m.slot != slot) continue;
+            return kind == Kind.SAME ? m.text.startsWith("-") == (button == 1) : kind != Kind.ORDER || m.strength == 1;
+        }
+        return false;
+    }
+
     private static List<Mark> all(List<Cell> cells) { return cells.stream().map(c -> new Mark(c.slot, "", 1)).toList(); }
 
     /** O vidro da borda não tem nome. */

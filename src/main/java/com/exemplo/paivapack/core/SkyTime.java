@@ -9,6 +9,9 @@ public final class SkyTime {
     private static final long HOUR = DAY / 24;
     private static final long REAL_HOUR = 3_600_000;
     private static final int MONTH_DAYS = 31;
+    /** Um começo conhecido de Mist, segundo a wiki. */
+    private static final long MIST = 1_767_267_300_000L;
+    private static final long WEATHER = 20 * 60_000;
 
     private SkyTime() { }
 
@@ -21,6 +24,29 @@ public final class SkyTime {
             if (inMonth < start + 6 * HOUR) return 0;
         }
         return MONTH_DAYS * DAY - inMonth + 6 * DAY;
+    }
+
+    /** Quanto falta para a reunião acabar. Zero fora dela. */
+    public static long cultLeft(long now) {
+        long inMonth = Math.floorMod(now - EPOCH, MONTH_DAYS * DAY);
+        return cultIn(now) > 0 ? 0 : 6 * HOUR - inMonth % DAY;
+    }
+
+    /** O tempo das minas. @param mist o forte, um a cada três @param left quanto falta para acabar, ou para o próximo se não há nenhum agora */
+    public record Weather(boolean on, boolean mist, long left) { }
+
+    /** Aos 35 minutos de cada hora de verdade, por 20 minutos, igual em todos os servidores. */
+    public static Weather weather(long now) {
+        long hour = Math.floorDiv(now - MIST, REAL_HOUR);
+        long into = Math.floorMod(now - MIST, REAL_HOUR);
+        boolean on = into < WEATHER;
+        return new Weather(on, Math.floorMod(on ? hour : hour + 1, 3) == 0, (on ? WEATHER : REAL_HOUR) - into);
+    }
+
+    /** Quanto falta para o próximo Mist começar; zero durante ele. */
+    public static long mistIn(long now) {
+        long into = Math.floorMod(now - MIST, 3 * REAL_HOUR);
+        return into < WEATHER ? 0 : 3 * REAL_HOUR - into;
     }
 
     public static long darkAuctionIn(long now) { return REAL_HOUR - Math.floorMod(now - EPOCH, REAL_HOUR); }

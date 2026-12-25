@@ -19,7 +19,7 @@ public final class Web {
     public static final class Refused extends IOException {
         public final int status;
 
-        Refused(int status) {
+        public Refused(int status) {
             super("resposta " + status);
             this.status = status;
         }

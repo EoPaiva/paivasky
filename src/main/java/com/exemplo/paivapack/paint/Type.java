@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -53,6 +55,7 @@ public final class Type {
     private final Family family;
     private final float track;
     private final int steps;
+    private final int madeWith;
     private final Glyph[][] common;
     private final Glyph[] shadows = new Glyph[COMMON];
     private final Map<Integer, Glyph> rare = new HashMap<>();
@@ -63,11 +66,20 @@ public final class Type {
         this.px = px;
         this.track = track;
         steps = px < SMALL ? STEPS : 1;
+        madeWith = Atlas.generation();
         common = new Glyph[steps][COMMON];
         float widest = 0;
         for (char c = '0'; c <= '9'; c++) widest = Math.max(widest, advance(c));
         digit = widest;
     }
+
+    /** A mesma letra, menor se for preciso para a linha mais larga caber. @param room quanto há, em pontos @param least o menor tamanho aceito */
+    public Type within(float room, float widest, int least) {
+        return widest <= room || px <= least ? this : get(family, Math.max(least, (int) (px * room / widest)), track * room / widest);
+    }
+
+    /** A imagem em que estão as letras já desenhadas. */
+    int madeWith() { return madeWith; }
 
     static Type get(Family family, int px, float track) {
         if (allGeneration != Atlas.generation()) {
@@ -78,14 +90,47 @@ public final class Type {
                 k -> new Type(family, px, track));
     }
 
-    private static FT_Face open(String file) {
-        try (InputStream in = PaivaPack.class.getResourceAsStream("/assets/paivapack/fontes/" + file + ".ttf");
-             MemoryStack stack = MemoryStack.stackPush()) {
-            byte[] bytes = in.readAllBytes();
+    /** Os símbolos que a letra do mod não tem (caveira, coração, estrelas) vêm de uma fonte do próprio computador. */
+    private static final String[] SYMBOLS = {System.getenv("WINDIR") + "/Fonts/seguisym.ttf", "/System/Library/Fonts/Apple Symbols.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/TTF/DejaVuSans.ttf", "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf"};
+    private static FT_Face symbols;
+    private static boolean looked;
+    private static int symbolSize;
+
+    private static FT_Face symbols(int px) {
+        if (!looked) {
+            looked = true;
+            for (String path : SYMBOLS) {
+                Path file = Path.of(path);
+                if (!Files.isReadable(file)) continue;
+                try {
+                    symbols = face(Files.readAllBytes(file));
+                    break;
+                } catch (IOException | RuntimeException e) {
+                    symbols = null; // sem ela, o chat usa a letra do jogo
+                }
+            }
+        }
+        if (symbols != null && symbolSize != px) FreeTypeUtil.assertError(FreeType.FT_Set_Pixel_Sizes(symbols, 0, px), "tamanho dos símbolos");
+        symbolSize = px;
+        return symbols;
+    }
+
+    private static FT_Face face(byte[] bytes) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
             ByteBuffer kept = MemoryUtil.memAlloc(bytes.length).put(bytes).flip(); // a fonte lê daqui enquanto o jogo estiver aberto
             PointerBuffer pointer = stack.mallocPointer(1);
             FreeTypeUtil.assertError(FreeType.FT_New_Memory_Face(FreeTypeUtil.getLibrary(), kept, 0, pointer), "abrir a fonte");
             return FT_Face.create(pointer.get(0));
+        }
+    }
+
+    /** Se dá para escrever essa letra; as outras precisam da letra do jogo. */
+    public boolean knows(int code) { return code == ' ' || code == 0xFE0F || glyph(code, 0).advance > 0; }
+
+    private static FT_Face open(String file) {
+        try (InputStream in = PaivaPack.class.getResourceAsStream("/assets/paivapack/fontes/" + file + ".ttf")) {
+            return face(in.readAllBytes());
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -116,6 +161,14 @@ public final class Type {
     private Glyph draw(int code, int step, boolean shadow) {
         FT_Face face = family.at(px);
         int index = FreeType.FT_Get_Char_Index(face, code);
+        if (index == 0 && code > ' ') {
+            FT_Face other = symbols(px);
+            int found = other == null ? 0 : FreeType.FT_Get_Char_Index(other, code);
+            if (found != 0) {
+                face = other;
+                index = found;
+            }
+        }
         if (index == 0 || FreeType.FT_Load_Glyph(face, index, FreeType.FT_LOAD_NO_HINTING) != 0) {
             return new Glyph(Atlas.NOTHING, 0, 0, 0, 0, 0);
         }
@@ -161,7 +214,8 @@ public final class Type {
                 now = after(text.charAt(++i), now);
                 continue;
             }
-            int code = text.charAt(i);
+            int code = text.codePointAt(i);
+            if (code > 0xFFFF) i++;
             w += now.step(code, now.glyph(code, 0));
         }
         return w == 0 ? 0 : w - track;

@@ -62,7 +62,7 @@ public final class WheelScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         var window = minecraft.getWindow();
-        float s = Ink.scale();
+        float s = Ink.screens();
         float w = window.getWidth();
         float h = window.getHeight();
         float dx = (float) (minecraft.mouseHandler.xpos() * w / window.getScreenWidth()) - w / 2;

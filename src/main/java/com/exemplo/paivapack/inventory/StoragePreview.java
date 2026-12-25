@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.Profile;
@@ -39,12 +40,13 @@ public final class StoragePreview {
     private static final Map<String, List<ItemStack>> pages = new HashMap<>();
     private static final Ink ink = new Ink();
     private static Path folder;
+    private static int version;
 
     private StoragePreview() { }
 
     public static void register(Path saveFolder) {
         folder = saveFolder;
-        Profile.onChange(next -> { if (Profile.id() != null) pages.clear(); });
+        Profile.onChange(next -> { if (Profile.id() != null) pages.clear(); version++; });
         SlotMarks.add(title -> title.equals("Storage") ? StoragePreview::names : null);
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
             if (!PaivaPack.config().storagePreview || !(screen instanceof ContainerScreen chest)) return;
@@ -54,6 +56,9 @@ public final class StoragePreview {
             if (title.equals("Storage")) ScreenEvents.afterForeground(screen).register((s, g, mx, my, delta) -> draw(g, chest));
         });
     }
+
+    /** Muda quando alguma página muda. */
+    static int version() { return version; }
 
     /** Tudo o que já se viu, na ordem do menu Storage. */
     public static Map<String, List<ItemStack>> all() {
@@ -96,6 +101,7 @@ public final class StoragePreview {
         }
         if (!any && !pages.containsKey(page)) return; // fechou antes de o conteúdo chegar
         pages.put(page, items);
+        version++;
         if (Profile.id() == null) return;
         JsonArray all = new JsonArray();
         for (ItemStack i : items) all.add(Gear.encode(i));
@@ -131,7 +137,7 @@ public final class StoragePreview {
         float scale = Math.min(1, room / (COLUMNS * CELL + 12F));
         if (scale < 0.4F) return;
         int gui = Minecraft.getInstance().getWindow().getGuiScale();
-        float u = Ink.scale();
+        float u = Ink.scale(Size.CARDS);
         float width = (COLUMNS * CELL + 12) * scale;
         float left = at.paivapack$left() - 4 - width;
         float top = at.paivapack$top();
@@ -139,6 +145,11 @@ public final class StoragePreview {
         ink.start();
         ink.round(left * gui, top * gui, width * gui, ((rows * CELL + 10) * scale) * gui + 26 * u, 16 * u, Colors.argb(0.82, Colors.BLACK));
         ink.text(title, label(page), (left + 7 * scale) * gui, top * gui + 20 * u, Colors.argb(1, Colors.WHITE));
+        float cell = CELL * scale * gui;
+        float line = Math.max(1, Math.round(u));
+        for (int i = 0; i < items.size(); i++) {
+            ink.round((left + 6 * scale) * gui + i % COLUMNS * cell + line, top * gui + 26 * u + 3 * scale * gui + i / COLUMNS * cell + line, cell - 2 * line, cell - 2 * line, 4 * u, Colors.argb(0.05, Colors.WHITE));
+        }
         ink.show(g);
         g.pose().pushMatrix();
         g.pose().translate(left + 6 * scale, top + 26 * u / gui + 3 * scale);

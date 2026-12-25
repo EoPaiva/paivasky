@@ -38,33 +38,81 @@ public record PartyCard(List<List<Bit>> lines) {
     private static final String[] CHECKS = {"TERMINATOR", "Terminator", "GYROKINETIC_WAND", "Gyro", "RAGNAROCK_AXE", "Ragnarock"};
     private static final String[] EXTRAS = {"SPIRIT_MASK", "Spirit Mask", "BONZO_MASK", "Bonzo Mask", "ICE_SPRAY_WAND", "Ice Spray", "LAST_BREATH", "Last Breath"};
     private static final int PIECES = 4;
+    private static final int LACKS = 0xE8A0A0;
 
-    public static PartyCard of(PartyMember who, Tree m, boolean mayKick) {
+    /**
+     * Uma linha para cada assunto, com o nome do assunto na frente. O resto fica na descrição do nome.
+     *
+     * @param known o que o jogador já sabe dessa pessoa, ou vazio
+     */
+    public static PartyCard of(PartyMember who, Tree m, boolean mayKick, String known) {
         Tree d = m.at("stats.dungeons");
         boolean dungeon = !who.role().isEmpty();
         List<List<Bit>> all = new ArrayList<>();
         String profile = "pv " + who.name();
-        List<Bit> first = new ArrayList<>(List.of(Bit.button(who.name(), PlayerPages.GOLD, profile)));
+        List<Bit> first = new ArrayList<>(List.of(new Bit(who.name(), PlayerPages.GOLD, everything(m), null, profile)));
         if (dungeon) {
             first.add(Bit.of(who.role() + " " + d.whole("classLevels." + who.role().toLowerCase(Locale.ROOT) + ".level"), SOFT));
             first.add(Bit.of("Cata " + d.whole("catacombsLevel"), SOFT));
-        } else {
-            first.add(Bit.of("Combat " + m.whole("stats.skills.levels.combat.level"), SOFT));
-            double kuudra = m.number("stats.crimsonIsle.totalKuudraRuns");
-            if (kuudra > 0) first.add(Bit.of("Kuudra " + PlayerPages.count(kuudra), SOFT));
-        }
-        double power = m.number("stats.accessories.highestMagicalPower");
-        if (power > 0) first.add(Bit.of((int) power + " MP", SOFT));
+        } else first.add(Bit.of("Combat " + m.whole("stats.skills.levels.combat.level"), SOFT));
         all.add(first);
-        if (dungeon) all.add(runs(m, d));
-        all.add(ready(m));
-        if (m.yes("api.inventories")) gear(m, all);
-        else all.add(List.of(Bit.of(t("Inventário fechado na API do jogador", "Inventory hidden in the player's API"), PlayerPages.RED)));
-        List<Bit> buttons = new ArrayList<>(List.of(Bit.button(t("[Ver perfil]", "[See profile]"), PlayerPages.GREEN, profile)));
+        if (dungeon) runs(m, d, all);
+        double kuudra = dungeon ? 0 : m.number("stats.crimsonIsle.totalKuudraRuns");
+        if (kuudra > 0) about(all, "Kuudra", Bit.of(PlayerPages.count(kuudra) + " runs", SOFT));
+        double power = m.number("stats.accessories.highestMagicalPower");
+        if (power > 0) about(all, t("Poder", "Power"), Bit.of((int) power + " AP", SOFT));
+        if (m.yes("api.inventories")) carries(m, all);
+        else about(all, t("Itens", "Items"), Bit.of(t("fechados na API do jogador", "hidden in the player's API"), PlayerPages.RED));
+        if (!known.isEmpty()) about(all, t("Vocês", "You two"), Bit.of(known, SOFT));
+        List<Bit> buttons = new ArrayList<>(List.of(Bit.button(t("[Perfil]", "[Profile]"), PlayerPages.GREEN, profile)));
         if (mayKick) buttons.add(Bit.button(t("[Expulsar]", "[Kick]"), PlayerPages.RED, "p kick " + who.name()));
         all.add(buttons);
-        all.removeIf(List::isEmpty);
         return new PartyCard(all);
+    }
+
+    private static void about(List<List<Bit>> all, String label, Bit... bits) { about(all, label, List.of(bits)); }
+
+    private static void about(List<List<Bit>> all, String label, List<Bit> bits) {
+        if (bits.isEmpty()) return;
+        List<Bit> line = new ArrayList<>(List.of(Bit.of(label, DIM)));
+        line.addAll(bits);
+        all.add(line);
+    }
+
+    /** A arma, o arco e os itens que decidem em uma linha, e o que falta em outra. */
+    private static void carries(Tree m, List<List<Bit>> all) {
+        List<Tree> goods = m.list("goods");
+        List<Bit> line = new ArrayList<>();
+        List<String> missing = new ArrayList<>();
+        Tree weapon = best(goods, WEAPONS);
+        if (weapon != null) line.add(named(weapon));
+        if (weapon == null || !BLADES.contains(bare(weapon))) missing.add("Hyperion");
+        Tree bow = best(goods, BOWS);
+        if (bow != null) line.add(named(bow));
+        for (int i = 0; i < CHECKS.length; i += 2) {
+            Tree g = best(goods, List.of(CHECKS[i]));
+            if (g == null) missing.add(CHECKS[i + 1]);
+            else if (g != bow) line.add(new Bit(CHECKS[i + 1], SOFT, List.of(), new Thing(g.text("p"), g.text("k")), null));
+        }
+        if (spirit(m)) line.add(Bit.of("Spirit Pet", SOFT));
+        else missing.add("Spirit Pet");
+        about(all, t("Tem", "Has"), line);
+        if (!missing.isEmpty()) about(all, t("Falta", "Lacks"), Bit.of(String.join(", ", missing), LACKS));
+    }
+
+    private static Bit named(Tree g) { return new Bit(ItemNames.item(bare(g)), SOFT, List.of(), new Thing(g.text("p"), g.text("k")), null); }
+
+    private static boolean spirit(Tree m) { return m.list("pets").stream().anyMatch(p -> p.text("type").equals("SPIRIT")); }
+
+    /** Tudo o que se sabe, para ler com o mouse em cima do nome. */
+    private static List<String> everything(Tree m) {
+        List<String> all = new ArrayList<>();
+        for (String[] row : brief(m).rows()) all.add(row[0] + ": " + row[1]);
+        if (!m.yes("api.inventories")) return all;
+        List<String> armor = m.list("goods").stream().filter(g -> g.text("p").equals("armor")).limit(PIECES).map(g -> piece(g).text()).toList().reversed();
+        if (!armor.isEmpty()) all.add("");
+        all.addAll(armor);
+        return all;
     }
 
     /** Os inventários que têm a descrição dos itens citados. */
@@ -104,7 +152,7 @@ public record PartyCard(List<List<Bit>> lines) {
         rows.add(new String[] {"Runs", PlayerPages.count(runs)});
         if (secrets > 0) rows.add(new String[] {"Secrets", PlayerPages.count(secrets)});
         double power = m.number("stats.accessories.highestMagicalPower");
-        if (power > 0) rows.add(new String[] {"MP", "" + (int) power});
+        if (power > 0) rows.add(new String[] {"AP", "" + (int) power});
         pairs(ready(m), rows);
         if (m.yes("api.inventories")) {
             List<List<Bit>> gear = new ArrayList<>();
@@ -117,21 +165,19 @@ public record PartyCard(List<List<Bit>> lines) {
 
     private static void pairs(List<Bit> line, List<String[]> rows) { for (int i = 0; i + 1 < line.size(); i += 2) rows.add(new String[] {line.get(i).text, line.get(i + 1).text}); }
 
-    private static List<Bit> runs(Tree m, Tree d) {
-        List<Bit> line = new ArrayList<>();
+    private static void runs(Tree m, Tree d, List<List<Bit>> all) {
         double secrets = PlayerPages.secrets(m);
         double runs = completions(d);
-        if (runs <= 0) return List.of(Bit.of(t("Nenhuma dungeon", "No dungeons"), PlayerPages.RED));
-        if (secrets > 0) {
-            line.add(Bit.of(PlayerPages.count(secrets) + " secrets", SOFT));
-            line.add(Bit.of(String.format(Locale.ROOT, "%.1f", secrets / runs) + t(" por run", " per run"), secrets / runs >= 8 ? PlayerPages.GREEN : SOFT));
+        if (runs <= 0) {
+            about(all, "Dungeons", Bit.of(t("nenhuma", "none"), PlayerPages.RED));
+            return;
         }
-        line.add(Bit.of(PlayerPages.count(runs) + " runs", SOFT));
-        for (String kind : new String[] {"masterFloors", "floors"}) {
-            String best = record(d, kind);
-            if (!best.isEmpty()) line.add(Bit.tip(best, PlayerPages.GOLD, records(d, kind)));
-        }
-        return line;
+        String kind = record(d, "masterFloors").isEmpty() ? "floors" : "masterFloors";
+        List<String> records = new ArrayList<>(records(d, "masterFloors"));
+        records.addAll(records(d, "floors"));
+        if (!record(d, kind).isEmpty()) about(all, t("Recorde", "Record"), Bit.tip(record(d, kind), PlayerPages.GOLD, records), Bit.of(PlayerPages.count(runs) + " runs", SOFT));
+        else about(all, "Dungeons", Bit.of(PlayerPages.count(runs) + " runs", SOFT));
+        if (secrets > 0) about(all, "Secrets", Bit.of(String.format(Locale.ROOT, "%.1f", secrets / runs) + t(" por run", " per run"), secrets / runs >= 8 ? PlayerPages.GREEN : SOFT));
     }
 
     /** O recorde do andar mais alto, como "M7 S+ 6:29"; vazio se não há. */
@@ -203,7 +249,7 @@ public record PartyCard(List<List<Bit>> lines) {
         String blade = BLADES.stream().filter(owned::contains).findFirst().orElse("");
         check(checks, blade.isEmpty() ? "Hyperion" : ItemNames.item(blade), !blade.isEmpty());
         for (int i = 0; i < CHECKS.length; i += 2) check(checks, CHECKS[i + 1], owned.contains(CHECKS[i]));
-        check(checks, "Spirit Pet", m.list("pets").stream().anyMatch(p -> p.text("type").equals("SPIRIT")));
+        check(checks, "Spirit Pet", spirit(m));
         all.add(checks);
         List<Bit> more = new ArrayList<>();
         for (int i = 0; i < EXTRAS.length; i += 2) check(more, EXTRAS[i + 1], owned.contains(EXTRAS[i]));

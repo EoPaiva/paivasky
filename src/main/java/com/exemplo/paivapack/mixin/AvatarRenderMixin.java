@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Mostra a skin do próprio jogador sem a armadura por cima. */
+/** Mostra a skin do próprio jogador sem a armadura por cima, e os outros jogadores de perto quase transparentes. */
 @Mixin(AvatarRenderer.class)
 abstract class AvatarRenderMixin {
 
@@ -25,6 +25,16 @@ abstract class AvatarRenderMixin {
             state.showCape = state.showHat = state.showJacket = state.showLeftPants = state.showRightPants = state.showLeftSleeve = state.showRightSleeve = false;
             state.parrotOnLeftShoulder = state.parrotOnRightShoulder = null;
             state.arrowCount = state.stingerCount = 0;
+            paivapack$undress(state);
+            return;
+        }
+        if (Performance.fades(entity)) {
+            // Do jeito que o jogo mostra um companheiro invisível: dá para ver que ele está ali, e o que está atrás também
+            state.isInvisible = true;
+            state.isInvisibleToPlayer = false;
+            state.showCape = false;
+            state.rightHandItemState.clear();
+            state.leftHandItemState.clear();
             paivapack$undress(state);
             return;
         }

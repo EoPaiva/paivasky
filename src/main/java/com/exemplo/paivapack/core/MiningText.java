@@ -37,7 +37,6 @@ public final class MiningText {
             {"green and some dudes trade stuff for it", "Esmeralda", "Emerald"},
             {"red and soft", "Lã vermelha", "Red Wool"}};
 
-    private static final Pattern EVENT = Pattern.compile("\\s+(2X POWDER|RAFFLE|GONE WITH THE WIND|BETTER TOGETHER|MITHRIL GOURMAND|GOBLIN RAID) (STARTED|ENDED)!");
     private static final Pattern MALL = Pattern.compile("New buff: (?:Gain )?(.+(?:Mining Speed|Mining Fortune|Powder while mining|Ability cooldowns|Goblins|Titanium drops))\\.?");
     private static final Pattern LOOT = Pattern.compile("    (?:\\P{ASCII} )?([A-Z].*?)(?: x([\\d,]+))?");
     private static final Pattern TANK = Pattern.compile("Fuel: [\\d,]+/([\\d,.]+)([kM]?)");
@@ -93,11 +92,6 @@ public final class MiningText {
         for (String[] a : ALERTS) if (text.startsWith(a[0])) return t(a[1], a[2]);
         if (text.matches("[^:]+ Commission Complete! Visit the King.*")) return t("Comissão pronta!", "Commission complete!");
         if (text.startsWith("You hear the sound of something approaching")) return t("Verme chegando!", "Worm coming!");
-        Matcher event = EVENT.matcher(message.stripTrailing());
-        if (event.matches()) {
-            String name = event.group(1).charAt(0) + event.group(1).substring(1).toLowerCase();
-            return name + (event.group(2).equals("STARTED") ? t(" começou", " started") : t(" acabou", " ended"));
-        }
         Matcher ready = READY.matcher(text);
         return ready.matches() ? ready.group(1) + t(" voltou", " is ready") : null;
     }

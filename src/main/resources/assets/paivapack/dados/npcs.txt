@@ -1,0 +1,539 @@
+# Onde fica cada NPC. NotEnoughUpdates-REPO (MIT). area|nome|x|y|z
+Spider's Den|Archaeologist|-361|111|-290
+Spider's Den|Bramass Beastslayer|-272|113|-197
+Spider's Den|Grandma Wolf|-282|122|-191
+Spider's Den|Haymitch|-203|83|-237
+Spider's Den|Ike|-261|94|-285
+Spider's Den|Michael|-265|94|-285
+Spider's Den|Rick|-265|71|-324
+Spider's Den|Shaggy|-279|121|-183
+Spider's Den|Spider Tamer|-299|62|-195
+The End|Gregory|-608|22|-285
+The End|Guber|-495|121|-242
+The End|Lone Adventurer|-589|22|-271
+The End|Pearl Dealer|-505|101|-285
+The End|Tyzzo|-597|5|-272
+Crimson Isle|Alchemage|-86|119|-771
+Crimson Isle|Alwin|-82|93|-734
+Crimson Isle|An|-622|110|-742
+Crimson Isle|Aranya|-323|153|-1008
+Crimson Isle|Arba|-3|94|-820
+Crimson Isle|Arbadak|0|94|-824
+Crimson Isle|Arch|-360|190|-552
+Crimson Isle|Aviar|-360|118|-971
+Crimson Isle|Avorius|-152|129|-809
+Crimson Isle|Baar|-638|123|-791
+Crimson Isle|Barbarian Emissary|-581|99|-711
+Crimson Isle|Barter|-625|101|-795
+Crimson Isle|Belanor|-84|108|-776
+Crimson Isle|Bromm|-637|103|-785
+Crimson Isle|Bruto|-613|100|-787
+Crimson Isle|Bruuh|-635|125|-688
+Crimson Isle|Carrolyn|1|104|-803
+Crimson Isle|Chief Scorn|-580|117|-687
+Crimson Isle|Chihai|-604|108|-861
+Crimson Isle|Colore|-131|90|-711
+Crimson Isle|Corm|-668|127|-924
+Crimson Isle|Crag|-371|114|-1042
+Crimson Isle|Cyndarin|-204|113|-956
+Crimson Isle|Dean|-16|124|-882
+Crimson Isle|Desperate Engineer|-290|129|-982
+Crimson Isle|Drakuu|-325|191|-1016
+Crimson Isle|Edelis|-61|108|-812
+Crimson Isle|Elle|-365|80|-477
+Crimson Isle|Elmar|-61|108|-747
+Crimson Isle|Ezekiel|-28|109|-771
+Crimson Isle|Gnyl|-376|118|-971
+Crimson Isle|Grelius|-132|101|-756
+Crimson Isle|Gris|-686|117|-832
+Crimson Isle|Grog|-664|109|-737
+Crimson Isle|Hilda|-47|109|-780
+Crimson Isle|Igor|-550|98|-708
+Crimson Isle|Igrupan|-31|94|-824
+Crimson Isle|Jine|-545|120|-854
+Crimson Isle|Kaus|-596|114|-640
+Crimson Isle|Keran|-562|98|-688
+Crimson Isle|Kheharad|-111|100|-827
+Crimson Isle|Krevius|-132|101|-754
+Crimson Isle|Kutral|-659|107|-742
+Crimson Isle|Kuudra Archaeologist|-570|112|-642
+Crimson Isle|Kuudra Believer|-390|82|-701
+Crimson Isle|Kuudra Gatekeeper|-371|114|-1038
+Crimson Isle|Kuudra Loremaster|-106|127|-817
+Crimson Isle|Lasea|-566|109|-657
+Crimson Isle|Lys|-109|101|-804
+Crimson Isle|Mage Emissary|-132|89|-723
+Crimson Isle|Marthos|-645|103|-826
+Crimson Isle|Master Tao|-234|109|-602
+Crimson Isle|Mazakala|-3|94|-825
+Crimson Isle|Mollim|-132|101|-789
+Crimson Isle|Nall|-658|107|-739
+Crimson Isle|Odexar|-112|100|-844
+Crimson Isle|Odger|-373|208|-810
+Crimson Isle|Offea|-87|94|-744
+Crimson Isle|Pablo|-130|129|-815
+Crimson Isle|Pam|-637|108|-765
+Crimson Isle|Plenk|-573|118|-740
+Crimson Isle|Pomtair|-569|121|-775
+Crimson Isle|Porc|-577|119|-857
+Crimson Isle|Prie|-562|98|-690
+Crimson Isle|Queen Nyx|-118|105|-755
+Crimson Isle|Rhanora|-143|101|-828
+Crimson Isle|Rollim|-147|107|-854
+Crimson Isle|Rulenor|-26|123|-769
+Crimson Isle|Seffea|-139|100|-816
+Crimson Isle|Selenar|-71|107|-757
+Crimson Isle|Sirih|-700|131|-888
+Crimson Isle|Strux|-597|123|-846
+Crimson Isle|Suus|-615|116|-706
+Crimson Isle|Truu|-613|123|-765
+Crimson Isle|Udel|-79|108|-788
+Crimson Isle|Ulyn|-126|101|-784
+Crimson Isle|Velyna|-86|105|-820
+Crimson Isle|Vesuvius|-381|115|-1031
+Crimson Isle|Vulcan|-363|115|-1031
+Crimson Isle|Yoink|-613|124|-786
+Crimson Isle|Ziri|-81|115|-792
+Crystal Hollows|Chunk|797|128|708
+Crystal Hollows|Emissary Sisko|495|106|556
+Crystal Hollows|Gemma|475|106|513
+Crystal Hollows|Geonathan Greatforge|530|106|556
+Dungeon Hub|Adventurer Saul|-55|119|-4
+Dungeon Hub|Croesus|-28|119|35
+Dungeon Hub|Guildford|-19|86|4
+Dungeon Hub|Malik|-50|119|10
+Dungeon Hub|Mort|-62|123|0
+Dungeon Hub|Ophelia|-50|119|-10
+The Farming Islands|Beth|163|77|-359
+The Farming Islands|Farmer Jon|167|91|-599
+The Farming Islands|Farmhand|144|73|-241
+The Farming Islands|Friendly Hiker|181|77|-381
+The Farming Islands|Hungry Hiker|148|77|-375
+The Farming Islands|Hunter Ava|319|102|-471
+The Farming Islands|Husbandry Merchant|116|73|-256
+The Farming Islands|Jake|245|95|-345
+The Farming Islands|Mason|177|77|-356
+The Farming Islands|Moby|206|44|-500
+The Farming Islands|Shepherd|388|85|-373
+The Farming Islands|Spaceman|260|182|-566
+The Farming Islands|Talbot|285|104|-549
+The Farming Islands|Tammy|284|104|-545
+The Farming Islands|Tony|278|104|-545
+The Farming Islands|Treasure Hunter|200|92|-437
+The Farming Islands|Trevor|281|104|-543
+The Farming Islands|Windmill Operator|102|82|-283
+Backwater Bayou|Carly|38|71|6
+Backwater Bayou|Hattie|17|71|14
+Backwater Bayou|Jonesy|-10|74|-10
+Backwater Bayou|Junker Joel|6|72|4
+Backwater Bayou|Researcher Gilbert|27|59|-26
+Backwater Bayou|Roddy|23|78|-25
+The Park|Charlie|-278|80|-18
+The Park|Gustave|-364|89|44
+The Park|Joyful Viking|-336|92|73
+The Park|Master Tactician Funk|-453|110|29
+The Park|Melancholic Viking|-336|92|73
+The Park|Melody|-412|109|71
+The Park|Molbert|-448|120|-64
+The Park|Old Shaman Nyko|-371|84|-65
+The Park|Ryan|-365|102|-91
+The Park|Vanessa|-305|76|-80
+Galatea|Agatha|-649|89|-4
+Galatea|Alan|-626|116|-37
+Galatea|Albert|-593|113|8
+Galatea|Amaury|-579|114|2
+Galatea|Auryon|-558|111|48
+Galatea|Banker Bonsai|-599|116|-38
+Galatea|Boris|-685|129|64
+Galatea|Brian|-629|117|47
+Galatea|Coral|-627|99|-88
+Galatea|David Hunterborough|-594|114|-14
+Galatea|Dax|-706|94|33
+Galatea|Hina|-554|110|-17
+Galatea|Jaeger|-652|89|-25
+Galatea|Kiara|-654|113|-70
+Galatea|Kysha|-602|115|-12
+Galatea|Loras|-594|118|14
+Galatea|Martin|-580|93|31
+Galatea|Nemo|-620|87|-7
+Galatea|Oden|-585|113|-41
+Galatea|Pounce|-599|127|-21
+Galatea|Rosemary|-704|162|3
+Galatea|Salvage Old Attributes|-595|114|-18
+Galatea|Sawyer|-692|121|81
+Galatea|Swoop|-580|114|-24
+Galatea|Talia|-616|108|2
+Galatea|Teddy|-657|115|-40
+Galatea|Tilus|-642|55|48
+Galatea|Vaeri|-689|116|-36
+Torrhus Canyon|Andrea|-712|108|178
+Torrhus Canyon|Ant|-616|75|208
+Torrhus Canyon|Archie|-707|108|165
+Torrhus Canyon|Beekeeper Bartholomew|-667|95|166
+Torrhus Canyon|Dory|-646|161|194
+Torrhus Canyon|Forager Daniel|-640|95|246
+Torrhus Canyon|Forager Rowan|-726|137|228
+Torrhus Canyon|Freddy|-695|94|200
+Torrhus Canyon|Helia|-691|93|155
+Torrhus Canyon|Honey|-628|99|226
+Torrhus Canyon|Hooded Occultist|-686|17|232
+Torrhus Canyon|Hunter Jean|-666|145|170
+Torrhus Canyon|Hunter McNeil|-653|103|167
+Torrhus Canyon|Maxim|-575|153|248
+Torrhus Canyon|Miria|-655|98|220
+Torrhus Canyon|Oen|-567|80|271
+Torrhus Canyon|Safari Manager|-733|99|185
+Torrhus Canyon|Safari Receptionist|-720|99|178
+Torrhus Canyon|Safari Shill|-697|94|178
+Torrhus Canyon|Treehugger Timothy|-542|110|276
+Garden|Pesthunter Phillip|-26|72|-14
+Garden|SkyMart|-6|73|-25
+Hub|Agnes|11|75|2
+Hub|Alchemist|91|76|-4
+Hub|Alcina|17|75|1
+Hub|Alda|66|80|-59
+Hub|Alixer|-3|78|4
+Hub|Amelia|-16|74|-69
+Hub|Angler Angus|88|68|-49
+Hub|Angler Marvin|102|68|-37
+Hub|Anita|81|72|-90
+Hub|Apprentice|-153|63|-34
+Hub|Arthur|53|72|-112
+Hub|Baha|112|68|-32
+Hub|Baker|-6|71|-47
+Hub|Bartender|-84|74|-136
+Hub|Bea|11|72|-59
+Hub|Biblio|8|79|10
+Hub|Billy Joe|-78|71|-70
+Hub|Bingo|3|78|4
+Hub|Blacksmith|10|63|-127
+Hub|Brigette|-18|46|-119
+Hub|Builder|-9|71|-62
+Hub|Carnival Cowboy|-103|71|9
+Hub|Carnival Fisherman|-81|73|0
+Hub|Carnival Leader|-89|72|-18
+Hub|Carnival Pirateman|-107|74|-2
+Hub|Carpenter|-138|74|-42
+Hub|Chantelle|-83|72|-18
+Hub|Christopher|-15|75|-76
+Hub|Clerk Seraphine|-2|79|10
+Hub|Combat Merchant|-50|69|-67
+Hub|Curator|27|68|33
+Hub|Damia|-29|58|-90
+Hub|Doug|-78|72|-7
+Hub|Dusk|20|63|-136
+Hub|Elise|44|77|100
+Hub|Elizabeth|-7|79|19
+Hub|Enchantment Nerd|-74|71|-81
+Hub|Erihann|42|97|93
+Hub|Fann|9|73|-63
+Hub|Farm Merchant|63|72|-114
+Hub|Farmer Rigby|61|72|-148
+Hub|Fear Mongerer|-33|69|6
+Hub|Feast Baker Scott|55|73|-131
+Hub|Feast Chef Ted|47|73|-122
+Hub|Fisherman Gerald|71|67|-33
+Hub|Fisherwoman Enid|41|70|-23
+Hub|Fishing Merchant|95|68|-47
+Hub|Gavin|99|64|-57
+Hub|George|21|74|-60
+Hub|Ghost of Armorsmith|-60|69|-84
+Hub|Ghost of Baking Specialist|81|72|-85
+Hub|Ghost of Game Agent|44|87|98
+Hub|Ghost of Goon|-86|76|-153
+Hub|Ghost of Warren|-41|72|-25
+Hub|Gladiator|123|79|165
+Hub|Grumblefoot|44|112|99
+Hub|Gwynnie|125|69|-45
+Hub|HYPIXEL DISCORD|10|71|-16
+Hub|Hootie|38|71|-91
+Hub|Hoppity|23|76|117
+Hub|Hub Selector|-6|69|-23
+Hub|Jacob|82|72|-97
+Hub|Jacobus|-50|70|-61
+Hub|Jax|-41|69|-93
+Hub|Jimmy|-17|45|-97
+Hub|Karis|60|81|-60
+Hub|Kat|10|72|-54
+Hub|Lazy Miner|3|62|-120
+Hub|Liz|-36|70|-78
+Hub|Lonely Philosopher|-251|130|41
+Hub|Lucius|125|73|165
+Hub|Ludleth|81|59|-113
+Hub|Lukas the Aquarist|16|71|-9
+Hub|Lumber Jack|-124|73|-30
+Hub|Lumber Merchant|-125|73|-43
+Hub|Madame Eleanor Q. Goldsworth III|33|73|11
+Hub|Maddox the Slayer|-84|68|-130
+Hub|Marco|96|75|38
+Hub|Master Librarian|-69|70|-80
+Hub|Maths Enjoyer|-73|70|-63
+Hub|Maxwell|-67|70|-67
+Hub|Mining Merchant|14|63|-114
+Hub|Nicole|41|93|96
+Hub|Oringo|-35|69|5
+Hub|Ozanne|-55|70|-66
+Hub|Pat|-88|73|-95
+Hub|Penelope|-6|73|-51
+Hub|Pig Shop|15|71|-9
+Hub|Plumber Joe|127|69|-63
+Hub|Professor Wynd|2|180|60
+Hub|Richard|-33|70|-81
+Hub|Rosetta|-54|69|-89
+Hub|Salesman|-10|71|-16
+Hub|Scoop|-54|169|70
+Hub|Scorpius' Ex-Lawyer|-12|45|-105
+Hub|Security Clerk|-23|46|-120
+Hub|Security Sloth|-12|46|-121
+Hub|Seymour|29|66|-40
+Hub|Shania|59|72|-145
+Hub|Shen's Agent|-6|56|-95
+Hub|Shifty|114|73|175
+Hub|Sirius|91|75|176
+Hub|Smelter Sienna|-4|64|-189
+Hub|Sunny|0|181|61
+Hub|Susan|-2|79|25
+Hub|Taylor|37|74|-40
+Hub|The Handler|40|72|1
+Hub|Tia the Fairy|119|65|147
+Hub|Tyashoi Alchemist|70|71|-86
+Hub|Udium|46|101|100
+Hub|Vargul|-118|62|103
+Hub|Vincent|79|74|53
+Hub|Weaponsmith|-51|69|-86
+Hub|Wizard|48|119|99
+Hub|Wizard's Assistant|48|119|99
+Hub|Wool Weaver|-18|71|-58
+Hub|Zog|10|69|-71
+Lotus Atoll|Researcher Betty|-14|71|3
+Lotus Atoll|Researcher Jessica|75|64|-11
+Lotus Atoll|Researcher Kay|23|83|-51
+Lotus Atoll|Researcher Lily|23|66|14
+Lotus Atoll|Researcher Ribery|-12|71|-7
+Lotus Atoll|Researcher Tay|26|141|-61
+Lotus Atoll|Researcher Timmy|11|75|30
+Lotus Atoll|Researcher Tina|43|70|29
+Lotus Atoll|The Lotus Eater|99|68|-6
+Gold Mine|Assistant Smith|9|79|-256
+Gold Mine|Banker John|17|70|-258
+Gold Mine|Blacksmith William|13|69|-267
+Gold Mine|Copper Forger|-66|74|-275
+Gold Mine|Crafter Carrie|-6|68|-269
+Gold Mine|Gold Forger|33|89|-319
+Gold Mine|Golemsmith Gabriel|-11|71|-245
+Gold Mine|Golemsmith Gertrude|9|68|-293
+Gold Mine|Iron Forger|-59|83|-317
+Gold Mine|Mintress|60|96|-298
+Gold Mine|Novice Normandy|-7|55|-305
+Gold Mine|Old Man Limestone|23|67|-283
+Gold Mine|Rusty|-4|76|-273
+Gold Mine|Scrapin' Sally|8|103|-313
+Gold Mine|Spot|14|90|-282
+Gold Mine|Thomas Pickson Jr.|-4|68|-265
+Gold Mine|Voidfisher Victor|-23|69|-283
+Gold Mine|Zarina|58|101|-298
+Deep Caverns|Assistant Pick|-63|81|-428
+Deep Caverns|Banker Pockets|-76|74|-433
+Deep Caverns|Blacksmith Andrew|15|43|-433
+Deep Caverns|Bored Piglin|-47|74|-418
+Deep Caverns|Butcher Leo|-38|43|-406
+Deep Caverns|Byegone Elder|-67|113|-469
+Deep Caverns|Cartographer Jamie|-2|41|-419
+Deep Caverns|Cleric Vex|-4|41|-417
+Deep Caverns|Contemplative Piglin|-75|82|-451
+Deep Caverns|Cultist Callum|-57|108|-503
+Deep Caverns|Cultist Sowkd|-4|108|-494
+Deep Caverns|Cultist Steeyul|-74|112|-495
+Deep Caverns|Diamond Miner|-42|18|-489
+Deep Caverns|Elder Paige|-43|108|-512
+Deep Caverns|Emerald Miner|-75|54|-449
+Deep Caverns|Farmer Jack|-3|42|-438
+Deep Caverns|Fisherman Felix|-20|41|-406
+Deep Caverns|Fletcher Ryu|-22|41|-415
+Deep Caverns|Guy|-8|41|-411
+Deep Caverns|Hungry Piglin|-50|74|-437
+Deep Caverns|Karl|-76|114|-476
+Deep Caverns|Lapis Miner|-78|109|-437
+Deep Caverns|Leatherworker Liam|-37|42|-411
+Deep Caverns|Librarian Lynn|-5|42|-433
+Deep Caverns|Lift Operator|-29|111|-428
+Deep Caverns|Mad Redstone Engineer|-56|73|-448
+Deep Caverns|Old Man Duke|-16|40|-425
+Deep Caverns|Piglin Chief|-59|73|-428
+Deep Caverns|Redstone Miner|-41|86|-514
+Deep Caverns|Rhys|-40|12|-410
+Deep Caverns|Shepherd Stella|-45|43|-405
+Deep Caverns|Smithmonger|15|43|-426
+Deep Caverns|Snots|32|46|-497
+Deep Caverns|Toolsmith Tom|5|42|-429
+Deep Caverns|Walter|21|106|-480
+Dwarven Mines|Banker Broadjaw|14|202|-148
+Dwarven Mines|Bednom|-30|215|-89
+Dwarven Mines|Bomin|27|204|-145
+Dwarven Mines|Brarnas|-48|192|44
+Dwarven Mines|Brynmor|32|202|-155
+Dwarven Mines|Bubu|-10|203|-103
+Dwarven Mines|Bulvar|-16|201|-99
+Dwarven Mines|Bylma|-9|129|59
+Dwarven Mines|Cold Enjoyer|-16|136|217
+Dwarven Mines|Dalbrek|191|217|154
+Dwarven Mines|Dalir|-45|192|47
+Dwarven Mines|Dirt Guy|43|109|175
+Dwarven Mines|Dr. Stone|28|120|238
+Dwarven Mines|Dulin|15|128|206
+Dwarven Mines|Emissary Braum|89|198|-93
+Dwarven Mines|Emissary Carlton|-73|153|-11
+Dwarven Mines|Emissary Ceanna|42|134|22
+Dwarven Mines|Emissary Eliza|-38|200|-132
+Dwarven Mines|Emissary Fraiser|-133|174|-51
+Dwarven Mines|Emissary Lilith|58|198|-9
+Dwarven Mines|Emissary Lissandra|2|121|237
+Dwarven Mines|Emissary Wilson|171|150|31
+Dwarven Mines|Fetchur|84|224|-118
+Dwarven Mines|Forge Foreman|-3|149|-69
+Dwarven Mines|Fossil Excavator|18|121|227
+Dwarven Mines|Fossil Muncher|-27|125|299
+Dwarven Mines|Fragilis|88|200|-108
+Dwarven Mines|Fred|-2|150|-68
+Dwarven Mines|Geo|88|200|-115
+Dwarven Mines|Gimley|29|203|-149
+Dwarven Mines|Grandpa Wolf|-56|125|331
+Dwarven Mines|Guard Gornum|-159|149|-15
+Dwarven Mines|Gwendolyn|89|199|-98
+Dwarven Mines|Hornum|35|203|-146
+Dwarven Mines|Ian|-68|221|-122
+Dwarven Mines|Ivan|-63|221|-132
+Dwarven Mines|Ivy|-73|221|-136
+Dwarven Mines|Jotraeline Greatforge|-6|146|-18
+Dwarven Mines|Lumina|77|199|-111
+Dwarven Mines|Marigold|182|151|61
+Dwarven Mines|Old Man Garry|5|201|-109
+Dwarven Mines|Puzzler|182|197|136
+Dwarven Mines|Queen Mismyla|127|196|196
+Dwarven Mines|Researcher Beryl|35|128|236
+Dwarven Mines|Researcher Jade|35|120|228
+Dwarven Mines|Resident Neighbor|165|203|279
+Dwarven Mines|Resident Snooty|92|203|277
+Dwarven Mines|Royal Resident|63|204|200
+Dwarven Mines|Sargwyn|35|203|-150
+Dwarven Mines|Scout Plinius|10|121|245
+Dwarven Mines|Scout Scardius|-17|121|232
+Dwarven Mines|Silnar|53|141|19
+Dwarven Mines|Sor'Hen|0|121|225
+Dwarven Mines|Tal Ker|193|197|205
+Dwarven Mines|Tarwen|34|203|-141
+Dwarven Mines|Thondin|-47|192|47
+Dwarven Mines|Tornora|136|196|167
+The Rift|Alabaster|-130|74|167
+The Rift|Alatar|-47|117|70
+The Rift|Alchemist|-49|70|-64
+The Rift|Argofay Bughunter|-85|109|97
+The Rift|Argofay Bugshopper|-95|111|95
+The Rift|Argofay Doorholder|-5|181|25
+The Rift|Argofay Serialbather|-137|120|116
+The Rift|Argofay Sonfather|-96|101|156
+The Rift|Argofay Tencounter|-93|100|95
+The Rift|Argofay Threebrother 1|-93|77|109
+The Rift|Argofay Threebrother 2|-98|77|154
+The Rift|Argofay Threebrother 3|-136|76|113
+The Rift|Argofay Trafficker 1|-92|90|106
+The Rift|Argofay Trafficker 2|-136|89|114
+The Rift|Argofay Trafficker 3|-138|98|113
+The Rift|Argofay Trafficker 4|-151|113|115
+The Rift|Argofay Trailblazer|-97|67|148
+The Rift|Argofay Treemerger|-145|94|140
+The Rift|Arora|-129|74|169
+The Rift|Ashera|-131|74|170
+The Rift|Barry|-45|55|-142
+The Rift|Blacksmith|-2|69|-142
+The Rift|Chef|-103|73|-104
+The Rift|Chester|-131|74|173
+The Rift|Chipper McPickaxe|17|102|27
+The Rift|Cosmo|-66|71|-92
+The Rift|Cowboy Nick|-13|71|-7
+The Rift|Cryptosis|27|72|-77
+The Rift|Dackinoru|-118|74|173
+The Rift|Damia|31|73|-94
+The Rift|Deer|139|71|-12
+The Rift|Defunct Wizardman|-12|187|33
+The Rift|Detective Amog|-50|69|-37
+The Rift|Dr. Hibble|-79|74|10
+The Rift|Dr. Phear|-146|37|28
+The Rift|Election Worker Creed|-52|55|-138
+The Rift|Election Worker Dust|-55|55|-139
+The Rift|Election Worker Frankie|-45|55|-147
+The Rift|Election Worker Harriette|-40|55|-139
+The Rift|Election Worker Soma|-52|55|-141
+The Rift|Election Worker Stain|-58|55|-147
+The Rift|Election Worker Violetta|-52|55|-148
+The Rift|Elise|-50|123|69
+The Rift|Fafnir|-128|74|173
+The Rift|Fairylosopher|256|131|76
+The Rift|Finplex|-57|69|-82
+The Rift|Garlacius|-129|80|171
+The Rift|Grandma|-70|65|-60
+The Rift|Gunther|-69|72|-61
+The Rift|Hound|-70|67|148
+The Rift|Inverted Sirius|-96|76|191
+The Rift|Jacquelle|-122|120|137
+The Rift|Jerry|-86|21|4
+The Rift|Joey McPizza|-105|73|-102
+The Rift|Kat|-34|71|-90
+The Rift|Kay|-191|69|59
+The Rift|Lazarus|-128|80|166
+The Rift|Madame Eleanor Q. Goldsworth I|0|115|36
+The Rift|Madame Eleanor Q. Goldsworth II|-223|18|-75
+The Rift|Madame Eleanor Q. Goldsworth IX|38|130|42
+The Rift|Madame Eleanor Q. Goldsworth V|6|151|23
+The Rift|Madame Eleanor Q. Goldsworth VII|8|180|38
+The Rift|Madame Eleanor Q. Goldsworth X|24|155|43
+The Rift|Maddox the Slayer|205|78|45
+The Rift|Master Tactician Fink|-192|73|-57
+The Rift|Mole|-159|98|-75
+The Rift|Motes Grubber|-92|66|157
+The Rift|Mushroom Guy|-178|76|13
+The Rift|Nene|24|90|-90
+The Rift|Old Election Box|-68|57|-150
+The Rift|Old Timer|17|98|19
+The Rift|Phaser|60|71|-88
+The Rift|Plumber Joe|-63|70|-77
+The Rift|Porhtal|-157|72|162
+The Rift|Protester Creed|-16|74|-112
+The Rift|Protester Dust|-12|72|-101
+The Rift|Protester Frankie|-5|74|-112
+The Rift|Protester Harriette|-2|75|-109
+The Rift|Protester Soma|-17|75|-108
+The Rift|Protester Stain|-7|72|-101
+The Rift|Protester Violetta|-5|74|-106
+The Rift|Reed|-212|73|61
+The Rift|Roger|-2|71|-43
+The Rift|Roy|-205|76|49
+The Rift|Sad Jacquelle|-122|120|137
+The Rift|Seraphine|-16|72|-101
+The Rift|Seymour|-27|72|-44
+The Rift|Shania|-48|73|-161
+The Rift|Shifted|-121|74|174
+The Rift|Sorcerer Okron|-70|82|-110
+The Rift|Sun Gecko Essence Shop|38|90|18
+The Rift|Taylor|-32|72|-38
+The Rift|Tel Kar|-113|70|62
+The Rift|Tybalt|-129|80|169
+The Rift|Ubik Von Neumann|21|108|54
+The Rift|Vreike|-124|74|173
+The Rift|Wizard But Weird|-48|122|77
+The Rift|Yoshua|-69|72|-117
+The Rift|ttemme .rD|-293|56|-87
+Critter Safari|"Hunter" Tobias|-50|66|2
+Critter Safari|Birdwatcher Tim|7|88|46
+Jerry's Workshop|Banker Barry|20|77|44
+Jerry's Workshop|Einary|-17|76|63
+Jerry's Workshop|Frosty|-2|76|92
+Jerry's Workshop|Frozen Alex|-43|84|-1
+Jerry's Workshop|Gary|53|103|56
+Jerry's Workshop|Generow|-11|76|93
+Jerry's Workshop|Gulliver|68|105|33
+Jerry's Workshop|Hendrik|16|62|-31
+Jerry's Workshop|Maaike|49|81|50
+Jerry's Workshop|Sherry|6|76|95
+Jerry's Workshop|St. Jerry|-23|76|92
+Jerry's Workshop|Terry|-93|78|25

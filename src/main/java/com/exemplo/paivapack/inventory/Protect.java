@@ -27,6 +27,9 @@ public final class Protect {
     private static final int OUTSIDE = -999;
     /** O jogo cria outro objeto quando o item muda, então cada um é lido uma vez. */
     private static final Map<ItemStack, String> keys = new WeakHashMap<>();
+    private static final int STARS = 1;
+    private static final int RECOMB = 2;
+    private static final Map<ItemStack, Integer> upgraded = new WeakHashMap<>();
     private static final Ink ink = new Ink();
 
     private Protect() { }
@@ -65,11 +68,28 @@ public final class Protect {
         });
     }
 
-    private static boolean any() { return PaivaPack.config().protectItems && !PaivaPack.config().protectedItems.isEmpty() && SkyBlock.active(); }
+    private static boolean any() {
+        Config c = PaivaPack.config();
+        return c.protectItems && (!c.protectedItems.isEmpty() || c.protectStars || c.protectRecomb) && SkyBlock.active();
+    }
 
-    private static boolean has(ItemStack item) {
+    private static boolean has(ItemStack item) { return chosen(item) || good(item); }
+
+    /** O jogador escolheu este com o comando. */
+    private static boolean chosen(ItemStack item) {
         String key = key(item);
         return !key.isEmpty() && PaivaPack.config().protectedItems.contains(key);
+    }
+
+    /** Com estrela ou recombobulado, conforme as opções. */
+    private static boolean good(ItemStack item) {
+        Config c = PaivaPack.config();
+        if (item.isEmpty() || !c.protectStars && !c.protectRecomb) return false;
+        int upgrades = upgraded.computeIfAbsent(item, i -> {
+            var tag = SkyBlockItem.tag(i);
+            return (Math.max(tag.getIntOr("upgrade_level", 0), tag.getIntOr("dungeon_item_level", 0)) > 0 ? STARS : 0) | (tag.getIntOr("rarity_upgrades", 0) > 0 ? RECOMB : 0);
+        });
+        return c.protectStars && (upgrades & STARS) != 0 || c.protectRecomb && (upgrades & RECOMB) != 0;
     }
 
     /** Verdadeiro se jogar fora o item da mão deve ser ignorado. Na dungeon a mesma tecla usa a habilidade da classe. */
@@ -88,13 +108,15 @@ public final class Protect {
         boolean fromBar = input == ContainerInput.SWAP && button >= 0 && button < 9;
         ItemStack bar = fromBar ? Minecraft.getInstance().player.getInventory().getItem(button) : ItemStack.EMPTY;
         ItemStack risk = has(slot.getItem()) ? slot.getItem() : has(bar) ? bar : has(screen.getMenu().getCarried()) ? screen.getMenu().getCarried() : null;
-        return risk != null && loses(screen, slot) && stop(risk);
+        // Vender na AH ou trocar um item bom é o normal: só o que o jogador escolheu fica preso também ali
+        return risk != null && loses(screen, slot, chosen(risk)) && stop(risk);
     }
 
-    private static boolean loses(AbstractContainerScreen<?> screen, Slot slot) {
+    private static boolean loses(AbstractContainerScreen<?> screen, Slot slot, boolean chosen) {
         String title = Texts.plain(screen.getTitle()).strip();
-        if (title.equals("Salvage Items") || title.startsWith("You  ") || title.endsWith("Auction House")
-                || title.equals("Create Auction") || title.equals("Create BIN Auction")) return true;
+        if (title.equals("Salvage Items")) return true;
+        if (chosen && (title.startsWith("You  ") || title.endsWith("Auction House")
+                || title.equals("Create Auction") || title.equals("Create BIN Auction"))) return true;
         return !sells(slot) && screen.getMenu().slots.stream().anyMatch(Protect::sells);
     }
 
@@ -108,7 +130,7 @@ public final class Protect {
 
     private static boolean stop(ItemStack item) {
         if (!has(item)) return false;
-        Alerts.show(t("Protegido: ", "Protected: ") + Texts.plain(item.getHoverName()), Colors.READY);
+        Alerts.show(t("Protegido: ", "Protected: ") + Texts.plain(item.getHoverName()), chosen(item) ? "" : t("A opção fica em Inventário, no /paiva", "The option is in Inventory, in /paiva"), Colors.READY, 1);
         return true;
     }
 

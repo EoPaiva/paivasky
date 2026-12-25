@@ -1,5 +1,8 @@
 package com.exemplo.paivapack.hud;
 
+import static com.exemplo.paivapack.core.Words.t;
+
+import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Ease;
 import com.exemplo.paivapack.core.Legacy;
@@ -100,21 +103,28 @@ public final class VitalBars {
         health = Ease.follow(health, part(now.health(), now.maxHealth()), seconds, 14);
         mana = Ease.follow(mana, part(now.mana(), now.maxMana()), seconds, 14);
         int gui = Minecraft.getInstance().getWindow().getGuiScale();
-        float u = Ink.scale();
+        float u = Ink.scale(Size.VITALS);
         float middle = g.guiWidth() / 2F * gui;
         float base = (g.guiHeight() - 32) * gui;
         float width = (HALF - 6) * gui;
         float thick = Math.max(2, Math.round(3 * u));
         Type type = Style.VALUE.at(u);
-        ink.start();
+        ink.start(Size.VITALS);
         bar(middle - HALF * gui, base, width, thick, health, HEALTH);
         bar(middle + 6 * gui, base, width, thick, mana, MANA);
         float text = base - 7 * u;
         ink.shaded(type, healthText, middle - HALF * gui, text, Colors.argb(1, Colors.WHITE));
         ink.shaded(type, manaText, middle + HALF * gui - type.width(manaText), text, Colors.argb(1, Colors.WHITE));
         if (!defenseText.isEmpty()) {
-            float end = middle - 6 * gui;
-            ink.shaded(type, defenseText, end - type.width(defenseText), text, Colors.argb(0.72, Colors.READY));
+            // Um número solto não diz o que é: sem espaço para o nome, a defesa não aparece
+            Type small = Style.DETAIL.at(u);
+            String name = t("defesa", "defense");
+            float nameLeft = middle - 6 * gui - small.width(name);
+            float left = nameLeft - 5 * u - type.width(defenseText);
+            if (left > middle - HALF * gui + type.width(healthText) + 10 * u) {
+                ink.shaded(type, defenseText, left, text, Colors.argb(1, Colors.READY));
+                ink.shaded(small, name, nameLeft, text, Colors.argb(0.75, Colors.WHITE));
+            }
         }
         ink.show(g);
     }

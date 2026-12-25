@@ -44,8 +44,8 @@ import net.minecraft.world.item.Items;
 
 /** As marcas de cada menu do SkyBlock. Só mostram; o clique é sempre do jogador. */
 public final class MenuHelp {
-    private static final Pattern CROESUS = Pattern.compile("(?:\\(\\d+/\\d+\\) )?(?:Croesus|Vesuvius)");
-    private static final Pattern CHEST_LIST = Pattern.compile("(?:Master )?(?:Mode )?(?:The )?Catacombs - Flo.*|Kuudra - .*");
+    static final Pattern CROESUS = Pattern.compile("(?:\\(\\d+/\\d+\\) )?(?:Croesus|Vesuvius)");
+    static final Pattern CHEST_LIST = Pattern.compile("(?:Master )?(?:Mode )?(?:The )?Catacombs - Flo.*|Kuudra - .*");
     private static final Pattern SELLS = Pattern.compile("([\\d,]+)x (.+) for .*");
     private static final Pattern DUNGEON_ITEM = Pattern.compile(".*\\bDUNGEON\\b(?! ITEM).*");
     /** Acima disto não vale a pena desmontar. */
@@ -213,16 +213,25 @@ public final class MenuHelp {
         Prices prices = Market.prices();
         if (prices == null) return List.of();
         Map<Integer, Double> profit = new HashMap<>();
+        boolean paid = false; // o primeiro já foi aberto, e a chave já está no preço
         for (Slot s : slots) {
-            if (mine(s) || !DungeonChest.is(Texts.plain(s.getItem().getHoverName()))) continue;
+            DungeonChest.Chest chest = mine(s) ? null : ChestValue.inside(s.getItem());
+            if (chest == null) continue;
             List<String> lore = SkyBlockItem.lore(s.getItem());
-            profit.put(s.index, DungeonChest.contents(lore, prices) - DungeonChest.cost(lore));
+            paid |= chest.key();
+            profit.put(s.index, chest.profit());
+            if (PaivaPack.config().rerollAdvice) MenuNotes.REROLL.saw(Notes.book(), MenuNotes.floor(), Texts.plain(s.getItem().getHoverName()), String.join("|", lore), profit.get(s.index));
         }
-        double best = profit.values().stream().mapToDouble(d -> d).max().orElse(0);
+        double[] order = profit.values().stream().mapToDouble(d -> d).sorted().toArray();
+        double best = order.length == 0 ? 0 : Math.max(0, order[order.length - 1]);
+        double key = prices.buy("DUNGEON_CHEST_KEY");
+        // Só depois do primeiro: a chave abre mais um baú, e o preço dela sai do lucro
+        double second = paid || !PaivaPack.config().secondChest || order.length < 2 || key <= 0 || order[order.length - 2] <= key ? -1 : order[order.length - 2];
         List<Mark> marks = new ArrayList<>();
         profit.forEach((slot, coins) -> {
             boolean top = coins > 0 && coins == best;
-            marks.add(new Mark(slot, "", coins(coins), top ? Colors.READY : coins < 0 ? Colors.DANGER : Colors.WHITE, top ? 1 : 0, null));
+            boolean also = !top && coins == second;
+            marks.add(new Mark(slot, also ? t("chave", "key") : "", coins(coins), top ? Colors.READY : also ? Colors.MOON : coins < 0 ? Colors.DANGER : Colors.WHITE, top ? 1 : also ? 0.7 : 0, null));
         });
         return marks;
     }

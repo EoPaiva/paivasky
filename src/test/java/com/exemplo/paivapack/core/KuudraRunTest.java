@@ -78,4 +78,24 @@ class KuudraRunTest {
         assertEquals(1, run.aims(square).size());
         assertEquals(3, run.aims(KuudraRun.PEARLS.get(3)).size());
     }
+
+    @Test
+    void timesAWholeFight() {
+        KuudraRun run = new KuudraRun();
+        run.hear("[NPC] Elle: Okay adventurers, I will go and fish up Kuudra!", "Eu", 0, 0, 1000);
+        run.hear("[NPC] Elle: OMG! Great work collecting my supplies!", "Eu", 0, 0, 31_000);
+        assertNull(run.finished("K5"));
+        run.hear("OrangeJosh was FINAL KILLED by Kuudra!", "Eu", 0, 0, 40_000);
+        run.hear("Party > Ana: Bia was FINAL KILLED by Kuudra!", "Eu", 0, 0, 41_000);
+        run.hear("[NPC] Elle: Phew! The Ballista is finally ready! It should be strong enough to tank Kuudra's blows now!", "Eu", 0, 0, 51_000);
+        run.hear("                               KUUDRA DOWN!", "Eu", 0, 0, 91_000);
+        RunLog.Run r = run.finished("K5");
+        assertEquals(90_000, r.time);
+        assertEquals(1, r.deaths);
+        assertEquals(java.util.Map.of("supplies", 30_000L, "build", 20_000L, "fight", 40_000L), r.parts);
+        run.leave();
+        assertNull(run.finished("K5"));
+        run.hear("KUUDRA DOWN!", "Eu", 0, 0, 1); // entrou no fim: não há tempo para guardar
+        assertNull(run.finished("K5"));
+    }
 }

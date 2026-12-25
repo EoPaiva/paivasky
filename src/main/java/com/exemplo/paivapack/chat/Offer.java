@@ -35,6 +35,9 @@ public final class Offer {
         return Component.literal(text).withStyle(Style.EMPTY.withColor(color).withHoverEvent(new HoverEvent.ShowText(note)));
     }
 
+    /** Tira do chat a mensagem que uma nossa já conta melhor. */
+    public static void replace(String text) { ((ChatLines) net.minecraft.client.Minecraft.getInstance().gui.hud.getChat()).paivapack$drop(text); }
+
     /** @param note o que aparece com o mouse em cima; nulo se nada */
     public static MutableComponent button(String text, int color, String command, String note) {
         Style style = Style.EMPTY.withColor(color).withClickEvent(new ClickEvent.RunCommand("/" + command));

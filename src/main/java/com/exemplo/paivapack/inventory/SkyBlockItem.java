@@ -1,8 +1,11 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.core.Attributes;
 import com.exemplo.paivapack.core.ItemTag;
 import com.exemplo.paivapack.core.ItemValue;
+import com.exemplo.paivapack.core.PriceKey;
 import com.exemplo.paivapack.core.Prices;
+import com.exemplo.paivapack.world.Texts;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -11,11 +14,15 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 
 /** Os dados que o SkyBlock guarda dentro de cada item. */
 public final class SkyBlockItem {
+    private static final Map<Integer, String> TIERS = Map.of(0xFFFFFF, "COMMON", 0x55FF55, "UNCOMMON", 0x5555FF, "RARE", 0xAA00AA, "EPIC", 0xFFAA00, "LEGENDARY", 0xFF55FF, "MYTHIC");
+    private static final Map<Character, String> OLD_TIERS = Map.of('f', "COMMON", 'a', "UNCOMMON", '9', "RARE", '5', "EPIC", '6', "LEGENDARY", 'd', "MYTHIC");
+
     private SkyBlockItem() { }
 
     public static String id(ItemStack item) { return tag(item).getStringOr("id", ""); }
@@ -34,12 +41,25 @@ public final class SkyBlockItem {
     public static String price(ItemStack item) { return priceKey(item); }
 
     static String priceKey(ItemStack item) {
-        Stored from = new Stored(tag(item));
-        return Prices.key(from.text("id"), from.text("petInfo"), from.levels("enchantments"));
+        return PriceKey.of(new Stored(tag(item)));
+    }
+
+    /** O mesmo para os ícones dos menus, que só têm o nome. Nulo se nada com esse nome tem preço. */
+    static String menuKey(ItemStack item) {
+        String key = priceKey(item);
+        Prices now = key != null || item.isEmpty() ? null : Market.prices();
+        if (now == null) return key;
+        String name = Texts.plain(item.getHoverName()).strip();
+        Attributes.Held held = Attributes.held(name, lore(item)); // o menu de atributos escreve o do atributo, não o do shard
+        if (held != null && (held.owned() > 0 || held.next() > 0)) return held.shard().id();
+        return PriceKey.named(name, item.is(Items.ENCHANTED_BOOK), ItemDrawer::id, now);
     }
 
     /** O item limpo e tudo o que foi posto nele, com o preço de cada coisa. */
     static List<ItemValue.Part> parts(ItemStack item, Prices prices) { return ItemTag.of(new Stored(tag(item))).parts(prices); }
+
+    /** O que o jogo guarda no item, para quem precisa de mais do que o preço. */
+    static ItemTag.Source source(ItemStack item) { return new Stored(tag(item)); }
 
     private record Stored(CompoundTag tag) implements ItemTag.Source {
         @Override
@@ -74,6 +94,23 @@ public final class SkyBlockItem {
             }
             return slots;
         }
+    }
+
+    /** A raridade de um texto da descrição, pela última cor dele; vazio se não é cor de raridade. */
+    static String tier(ItemStack item, String line) {
+        ItemLore lore = item.get(DataComponents.LORE);
+        if (lore == null) return "";
+        String[] tier = {""};
+        for (Component l : lore.lines()) {
+            if (!l.getString().equals(line)) continue;
+            l.visit((style, text) -> {
+                if (!text.isBlank() && style.getColor() != null) tier[0] = TIERS.getOrDefault(style.getColor().getValue(), "");
+                return java.util.Optional.empty();
+            }, net.minecraft.network.chat.Style.EMPTY);
+            int sign = line.lastIndexOf('§'); // alguns menus ainda mandam a cor dentro do texto
+            return tier[0].isEmpty() && sign >= 0 && sign + 1 < line.length() ? OLD_TIERS.getOrDefault(line.charAt(sign + 1), "") : tier[0];
+        }
+        return "";
     }
 
     public static List<String> lore(ItemStack item) {

@@ -5,6 +5,7 @@
   "name": "PaivaSky Pack",
   "icon": "assets/paivapack/icon.png",
   "description": "Pacote leve para o Hypixel SkyBlock: dungeon, combate, mineração, pesca, fazenda, inventário, chat e desempenho. Abra com /ps. Não é afiliado ao Hypixel.",
+  "authors": ["uPaiva"],
   "license": "GPL-3.0-only",
   "environment": "client",
   "entrypoints": { "client": ["com.exemplo.paivapack.PaivaPack"] },

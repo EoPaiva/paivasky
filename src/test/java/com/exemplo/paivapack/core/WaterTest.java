@@ -30,5 +30,36 @@ class WaterTest {
     }
 
     @Test
+    void theWaterIsPulledTwiceInSomeBoards() {
+        Water w = Water.of("{\"4\":{\"024\":{\"water\":[0,4.3],\"coal\":[8.6]}}}", 4, "024", List.of());
+        w.pulled(Water.Lever.WATER, 1000);
+        assertEquals(List.of("WATER@4300", "COAL@8600"), order(w, 1000));
+        w.pulled(Water.Lever.WATER, 5300);
+        assertEquals(List.of("COAL@4300"), order(w, 5300));
+    }
+
+    /** Cada água troca três portas. O que sobrou de um erro se conserta com mais uma, duas ou três. */
+    @Test
+    void anyDoorsLeftHaveAWay() {
+        assertEquals("024", Water.doors("024"));
+        assertNull(Water.doors(""));
+        for (int mask = 1; mask < 32; mask++) {
+            StringBuilder closed = new StringBuilder();
+            for (int i = 0; i < 5; i++) if ((mask >> i & 1) == 1) closed.append(i);
+            int left = mask;
+            int flows = 0;
+            while (left != 0) {
+                StringBuilder now = new StringBuilder();
+                for (int i = 0; i < 5; i++) if ((left >> i & 1) == 1) now.append(i);
+                String three = Water.doors(now.toString());
+                assertEquals(3, three.length());
+                for (char c : three.toCharArray()) left ^= 1 << c - '0';
+                flows++;
+            }
+            assertEquals(closed.length() == 3 ? 1 : closed.length() % 2 == 0 ? 2 : 3, flows, closed.toString());
+        }
+    }
+
+    @Test
     void unknownDoors() { assertNull(Water.of(TABLE, 1, "999", List.of())); }
 }

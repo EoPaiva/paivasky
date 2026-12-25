@@ -1,10 +1,14 @@
 package com.exemplo.paivapack.mixin;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.hud.ScreenExtras;
+import com.exemplo.paivapack.world.MouseLock;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.MouseHandler;
+import net.minecraft.client.input.MouseButtonInfo;
+import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -23,6 +27,16 @@ abstract class MouseHandlerMixin {
     @Unique private double paivapack$y;
     @Unique private long paivapack$at;
 
+    /** Só conta: o clique segue igual. */
+    @Inject(method = "onButton", at = @At("HEAD"))
+    private void paivapack$count(long window, MouseButtonInfo button, int action, CallbackInfo ci) {
+        if (mouseGrabbed && action == GLFW.GLFW_PRESS && PaivaPack.config().clicksPanel) ScreenExtras.clicked(button.button());
+    }
+
+    /** O jogo já gastou o movimento do mouse; aqui ele só não vira a câmera. */
+    @Inject(method = "turnPlayer", at = @At("HEAD"), cancellable = true)
+    private void paivapack$hold(CallbackInfo ci) { if (MouseLock.on()) ci.cancel(); }
+
     @Inject(method = "grabMouse", at = @At("HEAD"))
     private void paivapack$leave(CallbackInfo ci) {
         if (mouseGrabbed) return;
@@ -36,9 +50,9 @@ abstract class MouseHandlerMixin {
             target = "Lcom/mojang/blaze3d/platform/InputConstants;grabOrReleaseMouse(Lcom/mojang/blaze3d/platform/Window;IDD)V"))
     private void paivapack$back(Window window, int mode, double x, double y, Operation<Void> move) {
         if (PaivaPack.config().keepCursor && System.currentTimeMillis() - paivapack$at <= PAIVAPACK$NEXT) {
-            xpos = paivapack$x;
-            ypos = paivapack$y;
+            x = xpos = paivapack$x;
+            y = ypos = paivapack$y;
         }
-        move.call(window, mode, xpos, ypos);
+        move.call(window, mode, x, y);
     }
 }

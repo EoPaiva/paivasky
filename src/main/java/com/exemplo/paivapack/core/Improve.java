@@ -49,7 +49,7 @@ public final class Improve {
         List<Line> lines = new ArrayList<>();
         for (Accessories.Missing a : missing.subList(0, Math.min(LISTED, missing.size()))) {
             lines.add(new Line(a.name(), Prices.format(a.price()), -1, PlayerPages.WHITE,
-                    List.of("+" + a.power() + " Magical Power", Prices.format(a.each()) + t(" por ponto", " per point")), market(prices, a.id(), a.name())));
+                    List.of("+" + a.power() + " Accessory Power", Prices.format(a.each()) + t(" por ponto", " per point")), market(prices, a.id(), a.name())));
         }
         return new Block(t("Acessórios que faltam: ", "Missing accessories: ") + missing.size(), lines);
     }
@@ -92,7 +92,7 @@ public final class Improve {
             if (tier >= 0 && tier < TIERS.size() - 1) gains.merge(Accessories.power(TIERS.get(tier + 1)) - Accessories.power(TIERS.get(tier)), 1, Integer::sum);
         }
         List<Line> lines = new ArrayList<>();
-        if (cost > 0) gains.forEach((gain, n) -> lines.add(new Line(n + (n == 1 ? t(" acessório, +", " accessory, +") : t(" acessórios, +", " accessories, +")) + gain + " MP", Prices.format(cost), -1, PlayerPages.WHITE,
+        if (cost > 0) gains.forEach((gain, n) -> lines.add(new Line(n + (n == 1 ? t(" acessório, +", " accessory, +") : t(" acessórios, +", " accessories, +")) + gain + " AP", Prices.format(cost), -1, PlayerPages.WHITE,
                 List.of(t("1 Recombobulator 3000 em cada", "1 Recombobulator 3000 on each"), Prices.format(cost / gain) + t(" por ponto", " per point")))));
         return new Block(t("Recombobular acessórios", "Recombobulate accessories"), lines);
     }

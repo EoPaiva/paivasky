@@ -123,9 +123,6 @@ public final class CoflPrices {
             Cofl.Summary s = summary.value;
             if (s != null && s.median() > 0) {
                 fresh.add(Row.of(t("Mediana de venda", "Median sale"), Prices.format(s.median()), Colors.WHITE));
-                double bin = prices == null ? 0 : prices.of(key);
-                long off = Math.round((bin / s.median() - 1) * 100);
-                if (bin > 0 && off != 0) fresh.add(Row.of(t("Leilão contra a mediana", "BIN against median"), (off > 0 ? "+" : "") + off + "%", off < 0 ? Colors.READY : Colors.DANGER));
                 fresh.add(Row.of(t("Vendas por dia", "Sales per day"), s.perDay() < 10 ? String.format(java.util.Locale.ROOT, "%.1f", s.perDay()) : Prices.format(s.perDay()), Colors.WHITE));
             }
             if (sale != null && sale.value != null) {

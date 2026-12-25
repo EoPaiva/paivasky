@@ -30,16 +30,40 @@ public final class Atlas {
     private static boolean dirty;
     /** Pedaços novos desde o último envio: x, y, largura e altura. Muitos de uma vez vão com a imagem inteira. */
     private static final List<int[]> fresh = new ArrayList<>();
+    /** Pede para refazer a imagem no próximo quadro. */
     private static boolean full;
+    /** O quadro já foi para a tela, e o próximo pode começar com uma imagem nova. */
+    private static boolean shown = true;
+    private static final long SOON = 60_000_000_000L;
+    private static long cleared = System.nanoTime() - SOON;
+    private static boolean grown;
+    private static int broken;
 
     private Atlas() { }
 
-    /** Muda quando a imagem é refeita: quem guardou um desenho pronto precisa refazê-lo. */
-    public static int generation() { return generation; }
+    /**
+     * Muda quando a imagem é refeita: quem guardou um desenho pronto precisa refazê-lo. Ela só é refeita na primeira vez em que alguém
+     * pergunta em um quadro novo; no meio do quadro, quem já mediu ou montou alguma coisa ficaria com letras de uma imagem que não existe mais.
+     */
+    public static int generation() {
+        if (shown) renew();
+        return generation;
+    }
 
-    /** Antes de montar qualquer desenho. Telas maiores que 1080p usam letras maiores e uma imagem maior. */
-    static void prepare(float scale) {
-        int wanted = scale > 1.15F ? 2048 : 1024;
+    /** Quantas vezes algo foi desenhado com letras de uma imagem que já foi limpa. Tem que ser sempre zero. */
+    public static int broken() { return broken; }
+
+    static void check(int madeWith) { if (madeWith != generation) broken++; }
+
+    /** Telas maiores que 1080p usam letras maiores e uma imagem maior. */
+    private static void renew() {
+        shown = false;
+        long now = System.nanoTime();
+        if (full && texture != null) {
+            if (now - cleared < SOON) grown = true; // o que está na tela não cabe: sem crescer, ela seria refeita sem parar
+            cleared = now;
+        }
+        int wanted = (Ink.scale() > 1.15F ? 2048 : 1024) * (grown ? 2 : 1);
         if (texture != null && wanted == size && !full) return;
         if (texture == null || wanted != size) {
             if (texture != null) texture.close();
@@ -69,9 +93,10 @@ public final class Atlas {
     static Spot put(byte[] alpha, int w, int h) {
         if (w == 0 || h == 0) return NOTHING;
         if (!shelf.add(w, h)) {
-            full = true; // a imagem é limpa no próximo quadro
+            full = true;
             return NOTHING;
         }
+        if (shelf.crowded()) full = true;
         int x = shelf.x();
         int y = shelf.y();
         for (int row = 0; row < h; row++) {
@@ -84,6 +109,7 @@ public final class Atlas {
     }
 
     static TextureSetup texture() {
+        shown = true;
         if (dirty) texture.upload();
         else for (int[] r : fresh) send(r[0], r[1], r[2], r[3]);
         dirty = false;

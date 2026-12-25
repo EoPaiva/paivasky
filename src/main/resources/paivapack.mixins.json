@@ -3,10 +3,12 @@
   "package": "com.exemplo.paivapack.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "AvatarRenderMixin", "BlockDebrisMixin", "BlockEntityRenderMixin", "CameraMixin", "CameraTypeMixin", "ChatComponentMixin", "ClientLevelMixin", "ClockMixin", "ContainerScreenAccessor", "ContainerScreenMixin", "EffectFogMixin", "EffectsMixin", "EntityRenderMixin",
-    "FireMixin", "FluidMixin", "FramerateMixin", "GlintMixin", "GuiGraphicsMixin", "HandMixin", "HotbarMixin", "ItemEntityMixin", "KeyMappingMixin", "LivingRenderMixin", "ItemModelMixin", "LightmapMixin", "LocalPlayerMixin", "NauseaMixin", "MouseHandlerMixin", "NameTagMixin",
+    "AvatarRenderMixin", "BlockDebrisMixin", "BlockEntityRenderMixin", "BossBarAccessor", "BossBarMixin", "SectionRegionMixin", "SodiumSliceMixin", "CameraMixin", "CameraTypeMixin", "ChatComponentMixin", "ChatScreenMixin", "ClientLevelMixin", "ClockMixin", "CrashReportMixin", "ContainerScreenAccessor", "ContainerScreenMixin", "EditBoxAccessor", "DebugOverlayMixin",
+    "EffectFogMixin", "EffectsMixin", "EntityRenderMixin", "EntityRendererMixin", "LevelExtractorMixin",
+    "FireMixin", "FluidMixin", "FramerateMixin", "GlintMixin", "GlowingMixin", "GuiGraphicsMixin", "HandMixin", "SwingSpeedMixin", "BowPullMixin", "HotbarMixin", "ItemEntityMixin", "KeyMappingMixin", "LivingRenderMixin", "ItemModelMixin", "LightmapMixin", "LocalPlayerMixin", "NauseaMixin", "LoadingOverlayMixin", "MouseHandlerMixin", "NameTagMixin",
     "PacketMixin", "PingMixin", "PlayerTabAccessor",
-    "SidebarMixin", "SignEditMixin", "SkyMixin", "SkyTargetMixin", "SlotMixin", "SoundManagerMixin", "TextureAtlasMixin", "TooltipMixin", "WeatherMixin", "WorldScaleMixin"
+    "SidebarMixin", "SignEditMixin", "SkyMixin", "SkyTargetMixin", "SlotMixin", "ChannelMixin", "SoundEngineMixin",
+    "SoundManagerMixin", "SuggestionListAccessor", "SuggestionsAccessor", "TextureAtlasMixin", "TooltipMixin", "VulkanCheckMixin", "WeatherMixin", "WorldScaleMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

@@ -2,7 +2,9 @@ package com.exemplo.paivapack.hud;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.ClickRate;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Ease;
 import com.exemplo.paivapack.core.MiningText;
@@ -15,6 +17,8 @@ import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
 import com.exemplo.paivapack.world.SkyBlock;
 import java.util.ArrayList;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -43,15 +47,42 @@ public final class ScreenExtras {
     private static float blue;
     private static int cold;
 
+    private static final DateTimeFormatter[] HOURS = {DateTimeFormatter.ofPattern("HH:mm"), DateTimeFormatter.ofPattern("HH:mm:ss"),
+            DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH), DateTimeFormatter.ofPattern("h:mm:ss a", Locale.ENGLISH)};
+    private static final ClickRate left = new ClickRate();
+    private static final ClickRate right = new ClickRate();
+
     private ScreenExtras() { }
 
     /** O aviso de hora que o servidor já manda sozinho. */
+    /** Começa a contar o atraso do servidor, para a corrida que começou agora. */
+    public static void countLag() { tps.count(); }
+
+    public static long lag() { return tps.lost(); }
+
     public static void time(long gameTime) { tps.time(gameTime, System.currentTimeMillis()); }
+
+    private static String hour() {
+        Config c = PaivaPack.config();
+        return LocalTime.now().format(HOURS[(c.hourTwelve ? 2 : 0) + (c.hourSeconds ? 1 : 0)]);
+    }
+
+    /** Um botão do mouse desceu com o jogo em primeiro plano, sem menu aberto. */
+    public static void clicked(int button) {
+        if (button == 0) left.click(System.currentTimeMillis());
+        else if (button == 1) right.click(System.currentTimeMillis());
+    }
 
     static void register() {
         Config c = PaivaPack.config();
         Hud.add(new Panel("servidor", "Servidor", "Server", Stack.Side.CORNER, () -> c.serverPanel, ScreenExtras::rows, () -> List.of(
                 Row.of("TPS", "19.8"), Row.of("Ping", "142 ms"), Row.of("FPS", "120"))));
+        Hud.add(new Panel("relogio", "Relógio", "Clock", Stack.Side.CORNER, () -> c.hourPanel, () -> List.of(Row.of(t("Hora", "Time"), hour())), () -> List.of(
+                Row.of(t("Hora", "Time"), hour()))));
+        Hud.add(new Panel("cliques", "Cliques por segundo", "Clicks per second", Stack.Side.CORNER, () -> c.clicksPanel, () -> {
+            long now = System.currentTimeMillis();
+            return List.of(Row.of("CPS", left.count(now) + "  |  " + right.count(now)));
+        }, () -> List.of(Row.of("CPS", "8  |  2"))));
         SkyBlock.onLeave(() -> {
             tps.clear();
             place = "";
@@ -86,8 +117,8 @@ public final class ScreenExtras {
         var window = Minecraft.getInstance().getWindow();
         float w = window.getWidth();
         float h = window.getHeight();
-        float s = Ink.scale();
-        ink.start();
+        float s = Ink.scale(Size.ALERTS);
+        ink.start(Size.ALERTS);
         if (blue > 0.02F) edges(w, h, blue, 0x9FD4FF);
         if (red > 0.02F) edges(w, h, red, 0xE04848);
         if (title) {

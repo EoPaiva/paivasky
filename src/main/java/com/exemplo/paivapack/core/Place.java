@@ -4,6 +4,7 @@ package com.exemplo.paivapack.core;
 public final class Place {
     public double x;
     public double y;
+    /** Só para ler arquivos antigos: o tamanho agora fica em {@link PanelLook}. */
     public double scale = 1;
 
     public Place() { }
@@ -22,8 +23,6 @@ public final class Place {
         x = fraction(left, screenW, width);
         y = fraction(top, screenH, height);
     }
-
-    public void zoom(int steps) { scale = Math.clamp(Math.round((scale + steps * 0.1) * 10) / 10.0, 0.5, 2); }
 
     private static int left(double at, int screen, int size) {
         return (int) Math.round(Math.clamp(at, 0, 1) * Math.max(0, screen - size));

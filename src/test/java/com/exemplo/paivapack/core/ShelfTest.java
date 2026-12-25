@@ -10,6 +10,17 @@ import java.util.Random;
 import org.junit.jupiter.api.Test;
 
 class ShelfTest {
+    @Test
+    void warnsBeforeItIsFull() {
+        Shelf shelf = new Shelf(100);
+        for (int row = 0; row < 8; row++) assertTrue(shelf.add(90, 10));
+        assertFalse(shelf.crowded());
+        assertTrue(shelf.add(90, 10));
+        assertTrue(shelf.crowded());
+        shelf.clear();
+        assertFalse(shelf.crowded());
+    }
+
     @Test void piecesNeverOverlapNorTouch() {
         Shelf shelf = new Shelf(256);
         List<int[]> placed = new ArrayList<>();
