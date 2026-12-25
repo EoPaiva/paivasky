@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-0.2.0-alpha.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-0.3.0-alpha.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -261,7 +261,7 @@ Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não gua
 
 ## Funções
 
-São 497, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
+São 498, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 ### Atalhos
 
@@ -333,6 +333,7 @@ São 497, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Valor do baú | Soma o preço de tudo o que está ali. |
 | Todos os itens ao lado | Em páginas, com a pesquisa logo embaixo. |
 | Clique abre AH ou Bazar | Na lista. O botão direito mostra preços e gráfico. |
+| Valor estimado do item | Com o mouse em cima: tudo o que foi posto nele e o total. |
 | O que mais vale no baú * | Uma lista ao lado, do mais caro ao mais barato. |
 | Melhores da Forge | Ao abrir a Forge, o que rende mais por hora. |
 | Melhores compras com Bits | Na loja da Elizabeth, quantas moedas cada Bit vira. |
@@ -900,7 +901,7 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 ## Licença e créditos
 
 PaivaSky Pack, Copyright (C) 2026 uPaiva e os autores dos projetos abaixo. A licença é a GPL-3.0 (arquivo `LICENSE`), sem nenhuma garantia. Quem
-repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.2.0-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
+repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.0-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
 e desde quando.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,
@@ -910,11 +911,12 @@ e desde quando.
   (de TylertheTurtled) e textos do chat e dos combates.
 - **[SkyHanni](https://github.com/hannibal002/SkyHanni) (LGPL-2.1):** contas da pá e da seta da Diana, do DNA, das frutas do carnaval, da
   Arachne, do peso do dragão e da hora de matar os mobs do Watcher, e textos de slayer, Crimson Isle, Garden, Rift, menus e eventos.
-  **SkyHanni-REPO (MIT):** o nível máximo de cada encantamento, os caminhos das Dwarven Mines e dos túneis de gelo, e os lugares das relíquias do
-  Spider's Den e das Enigma Souls.
+  **SkyHanni-REPO (MIT):** o nível máximo de cada encantamento, os caminhos das Dwarven Mines e dos túneis de gelo, os lugares das relíquias do
+  Spider's Den e das Enigma Souls, as moedas do prestígio e os itens que sobem encantamento.
 - **[NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) (LGPL-3.0):** páginas do visualizador de perfil e a fórmula do peso
   de Senither. **NotEnoughUpdates-REPO (MIT):** receitas, encantamentos, atributos, acessórios, desenhos dos pets, custos do Heart of the Mountain, medidor de slayer e
   lugares das Fairy Souls e dos NPCs, reforges do ferreiro, pedras de poder, estrelas e gemas, e as tabelas do servidor de perfis.
+- **[SkyHelper-Networth](https://github.com/Altpapier/SkyHelper-Networth) (MIT), de Altpapier:** como o jogo guarda o que foi posto em cada item e a pedra de cada reforge.
 - **[Riccio Fishing Utils](https://github.com/Ricciow/RiccioFishingUtils-Modern) (GPL-3.0) e feesh (Apache-2.0):** funções e textos de pesca.
 - **[NoammAddons](https://github.com/Noamm9/NoammAddons) (GPL-3.0):** mapa da dungeon, tempos do andar 7 e do Watcher, falas dos bosses, vida dos bosses na barra, portões e pilares do andar 7, dragões do M7, portas de vidro, mobs através da parede e invisíveis, mão, câmera e sons do seu jeito, pets em roda, painel do grupo, exceções da conversa com NPC (de quoi, GPL-3.0) e lugares
   das relíquias, dos cristais e das lanternas.

@@ -2,6 +2,7 @@ Dados e textos usados sob a licença MIT / Data and texts used under the MIT Lic
 
 NotEnoughUpdates-REPO: Copyright (c) 2020 Moulberry
 SkyHanni-REPO: Copyright (c) 2022 hannibal2
+SkyHelper-Networth: Copyright (c) 2022 Altpapier
 CritterMod: Copyright (c) 2026 MrCloudy2
 Divine-Golem: Copyright (c) 2026 DevPieter
 

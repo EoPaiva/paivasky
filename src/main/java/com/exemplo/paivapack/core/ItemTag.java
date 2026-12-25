@@ -26,6 +26,12 @@ public record ItemTag(String key, Map<String, Integer> counts, Map<String, Integ
 
         /** Os encaixes de gema: o nome e a qualidade. */
         Map<String, String> gems();
+
+        /** Os encaixes de gema que o jogador abriu. */
+        default List<String> open() { return List.of(); }
+
+        /** Um texto guardado dentro de um grupo, como a peça de uma vara de pesca. */
+        default String inside(String group, String name) { return ""; }
     }
 
     private static final List<String> PIECES = List.of("drill_part_engine", "drill_part_fuel_tank", "drill_part_upgrade_module", "power_ability_scroll", "dye_item");

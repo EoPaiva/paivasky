@@ -4,7 +4,6 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.core.BinPrice;
 import com.exemplo.paivapack.core.Election;
-import com.exemplo.paivapack.core.ItemValue;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.inventory.Board.Line;
 import com.exemplo.paivapack.paint.Colors;
@@ -37,7 +36,7 @@ final class SellHelp {
         Prices prices = Market.prices();
         if (prices == null || !SkyBlockItem.isReal(item)) return null;
         double lowest = prices.of(SkyBlockItem.priceKey(item)) * item.getCount();
-        double full = ItemValue.sum(SkyBlockItem.parts(item, prices)) * item.getCount();
+        double full = EstimatePanel.worth(item, prices) * item.getCount();
         if (lowest <= 0) return null;
         Election now = Mayor.now(false);
         boolean derpy = now != null && now.mayor().name().equals("Derpy");

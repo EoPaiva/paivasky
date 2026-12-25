@@ -15,7 +15,6 @@ import com.exemplo.paivapack.core.FishingText;
 import com.exemplo.paivapack.core.HotmCost;
 import com.exemplo.paivapack.core.ItemFacts;
 import com.exemplo.paivapack.core.ItemNames;
-import com.exemplo.paivapack.core.ItemValue;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.RawCost;
 import com.exemplo.paivapack.core.Recipes;
@@ -431,9 +430,8 @@ public final class Tooltips {
         double npc = Market.npc(id) * n;
         // O NPC só chama atenção se é por ali que se vende melhor
         if (npc > 0) market.add(row(npc > sell && sell > 0 ? t("NPC paga mais", "NPC pays more") : "NPC", Prices.format(npc), npc > sell ? Colors.READY : Colors.WHITE));
-        List<ItemValue.Part> parts = SkyBlockItem.parts(item, prices);
-        double full = ItemValue.sum(parts);
-        if (parts.size() > 1 && full > prices.buy(key) * 1.03) own.add(row(t("Com tudo que foi posto", "With everything applied"), Prices.format(full), GOLD));
+        double full = c.itemEstimate ? 0 : EstimatePanel.worth(item, prices); // ligado, o painel ao lado já mostra a conta inteira
+        if (full > prices.buy(key) * 1.03) own.add(row(t("Com tudo que foi posto", "With everything applied"), Prices.format(full), GOLD));
     }
 
     private static String each(double coins, int n) { return n < 2 ? "" : Prices.format(coins / n) + t(" cada", " each"); }

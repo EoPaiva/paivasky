@@ -29,6 +29,7 @@ formats, starting on the date in each row, and changed again in later versions. 
 | [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) | MIT | 2026-12-23 |
 | [NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) | LGPL-3.0 | 2026-12-23 |
 | NotEnoughUpdates-REPO | MIT | 2026-12-23 |
+| [SkyHelper-Networth](https://github.com/Altpapier/SkyHelper-Networth), Altpapier | MIT | 2026-12-25 |
 | [Riccio Fishing Utils](https://github.com/Ricciow/RiccioFishingUtils-Modern) | GPL-3.0 | 2026-12-23 |
 | feesh | Apache-2.0 | 2026-12-23 |
 | [NoammAddons](https://github.com/Noamm9/NoammAddons) | GPL-3.0 | 2026-12-23 |

@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.Identifier;
 
 /** Todos os painéis da tela, em um desenho só. Ele fica pronto e é repetido até algum painel mudar. */
@@ -34,6 +35,7 @@ public final class Hud {
     private static int drawnHeight;
     private static boolean changed = true;
     private static int covered = Integer.MAX_VALUE;
+    private static float[] taken;
     private static int ticks;
 
     private Hud() { }
@@ -44,6 +46,29 @@ public final class Hud {
     public static void cover(int from) {
         changed |= from != covered;
         covered = from;
+    }
+
+    /** Um pedaço da tela, em pontos (esquerda, topo, direita, fim), de que outra coisa precisa: os painéis que passam por ele esperam. Nulo devolve. */
+    public static void make(float[] room) {
+        changed |= !java.util.Arrays.equals(room, taken);
+        taken = room;
+    }
+
+    /** O lugar pedido desce até onde o chat escreve: os dois textos ficariam um sobre o outro. */
+    private static boolean low() {
+        var mc = Minecraft.getInstance();
+        return taken != null && mc.gui.screen() instanceof AbstractContainerScreen<?> && taken[3] > mc.getWindow().getHeight() * 0.55F;
+    }
+
+    /** Para os testes: quantos painéis com conteúdo estão esperando o lugar deles voltar. */
+    public static long waiting() { return shown.stream().filter(p -> !p.empty() && under(p)).count(); }
+
+    private static boolean waits(Panel p) {
+        return p.left() + p.width() > covered || under(p);
+    }
+
+    private static boolean under(Panel p) {
+        return taken != null && p.left() < taken[2] && p.left() + p.width() > taken[0] && p.top() < taken[3] && p.top() + p.height() > taken[1];
     }
 
     /** Alguma opção mudou: remonta no próximo quadro. */
@@ -105,6 +130,7 @@ public final class Hud {
     public static int[] board() { return Occupied.board(); }
 
     private static void draw(GuiGraphicsExtractor g) {
+        if (taken != null && !(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?>)) make(null); // a tela que pediu o lugar fechou
         var window = Minecraft.getInstance().getWindow();
         if (changed || drawnWith != Atlas.generation() || drawnWidth != window.getWidth() || drawnHeight != window.getHeight()) {
             changed = false;
@@ -115,13 +141,13 @@ public final class Hud {
             layout(shown, drawnWidth, drawnHeight);
             busy = 0;
             for (Panel p : shown) {
-                if (p.left() + p.width() > covered) continue;
+                if (waits(p)) continue;
                 p.draw(ink, 1);
                 busy = Math.max(busy, p.centerEnd(drawnWidth, drawnHeight));
             }
         }
         ink.show(g);
-        for (Panel p : shown) if (!p.empty() && p.left() + p.width() <= covered) p.over(g);
+        for (Panel p : shown) if (!p.empty() && !waits(p)) p.over(g);
     }
 
     /** Verdadeiro se a interface está à vista: o F1 esconde a do jogo e a nossa. */
@@ -160,6 +186,7 @@ public final class Hud {
             HudElementRegistry.replaceElement(id, before -> (g, delta) -> {
                 if (Minecraft.getInstance().gui.screen() instanceof Curtain) return;
                 if ((id == VanillaHudElements.BOSS_BAR || id == VanillaHudElements.SCOREBOARD || id == VanillaHudElements.MOB_EFFECTS) && DebugPanel.alone()) return;
+                if (id == VanillaHudElements.CHAT && low()) return;
                 if (id == VanillaHudElements.BOSS_BAR && PaivaPack.config().hideBossBar && SkyBlock.active()) return;
                 if ((id == VanillaHudElements.HEALTH_BAR || id == VanillaHudElements.FOOD_BAR || id == VanillaHudElements.ARMOR_BAR)
                         && VitalBars.showing()) return;

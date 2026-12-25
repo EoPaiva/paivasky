@@ -2,7 +2,6 @@ package com.exemplo.paivapack.inventory;
 
 import static com.exemplo.paivapack.core.Words.t;
 
-import com.exemplo.paivapack.core.ItemValue;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.TradeWatch;
 import com.exemplo.paivapack.hud.Alerts;
@@ -89,7 +88,7 @@ final class TradeGuard {
             // Sem número próprio, só é o mesmo item se tudo o que está guardado nele for igual
             String own = SkyBlockItem.tag(item).getStringOr("uuid", "");
             String price = SkyBlockItem.priceKey(item);
-            double each = prices == null || price == null ? 0 : Math.max(prices.of(price), ItemValue.sum(SkyBlockItem.parts(item, prices)));
+            double each = prices == null || price == null ? 0 : Math.max(prices.of(price), EstimatePanel.worth(item, prices));
             things.add(new TradeWatch.Thing(own.isEmpty() ? name + "|" + SkyBlockItem.tag(item) : own, name, item.getCount(), each * item.getCount()));
         }
         return new TradeWatch.Side(things, coins);

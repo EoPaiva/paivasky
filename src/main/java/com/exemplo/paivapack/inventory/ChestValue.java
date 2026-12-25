@@ -449,6 +449,10 @@ public final class ChestValue {
         Type type = Style.VALUE.at(Ink.scale());
         ink.start(Size.BOARDS);
         ink.text(type, text, (at.paivapack$width() - 8) * gui - type.width(text), (at.paivapack$height() - 86) * gui, 0xFF2B2B2B);
+        if (EstimatePanel.showing()) { // o item com o mouse em cima usa o mesmo lugar
+            ink.show(g);
+            return;
+        }
         // A lista fica à esquerda do baú, sem fundo: os nomes começam na mesma linha e os valores acabam na mesma linha
         float s = Math.max(Ink.scale(), gui * 0.42F) * size; // a mesma letra da lista de itens
         type = Style.LABEL.at(s);

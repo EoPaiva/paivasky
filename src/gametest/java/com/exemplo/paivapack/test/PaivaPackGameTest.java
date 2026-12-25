@@ -103,7 +103,10 @@ public class PaivaPackGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         ctx = context;
-        ctx.runOnClient(mc -> PaivaPack.config().profileServer = "off"); // nenhum teste chama o servidor de verdade sem querer
+        ctx.runOnClient(mc -> {
+            PaivaPack.config().profileServer = "off"; // nenhum teste chama o servidor de verdade sem querer
+            PaivaPack.config().eggHunt = false; // na primavera do SkyBlock, que vem pela hora de verdade, o aviso dos ovos entraria no meio dos outros
+        });
         if (System.getProperty("paivapack.parte", "").equals("R")) {
             realRooms();
             return;
@@ -194,7 +197,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             }
             if (part.contains("T")) {
                 brand("Hypixel BungeeCord (teste)");
-                each(this::itemPages, this::mapOptions);
+                each(this::itemPages, this::mapOptions, this::estimate);
             }
             if (part.contains("U")) {
                 brand("Hypixel BungeeCord (teste)");
@@ -1463,12 +1466,14 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> ItemDrawer.set(items("ENCHANTED_DIAMOND\tEnchanted Diamond\tDIAMOND\t0\t\t-1\t1\tUNCOMMON\t\t1280\t0\t")));
         chest("Large Chest", Map.of(10, sword, 11, real(Items.DIAMOND, "Enchanted Diamond", "ENCHANTED_DIAMOND", 64), 12, named(Items.PLAYER_HEAD, "Cobblestone Minion XI"),
                 13, named(Items.PLAYER_HEAD, "[Lvl 87] Mole"), 14, lore(real(Items.ENCHANTED_BOOK, "Enchanted Book", "ENCHANTED_BOOK", 1), "Growth VI")));
+        ctx.runOnClient(mc -> cfg().itemEstimate = false); // sem o painel ao lado, o total vai para o rodapé
         hovered("descricao-espada", 10);
         String text = tooltip(10);
         for (String part : new String[] {"Qualidade  50/50 M7", "Obtido em  12/03/2024", "Menor leilão  900M", "Média 3 dias  850M", "agora 5.9% acima",
                 "Craft  471.1M", "economiza 428.9M", "Com tudo que foi posto  967M", "Encantamentos  1 de 2 no máximo", "Faltam  "}) {
             check(text.contains(part), "a descrição não diz \"" + part + "\": " + text);
         }
+        ctx.runOnClient(mc -> cfg().itemEstimate = true);
         check(is(mc -> net.minecraft.client.gui.screens.Screen.getTooltipFromItem(mc, slot(mc, 10)).stream().anyMatch(l -> l.toFlatList().stream()
                 .anyMatch(c -> c.getString().equals("Smite VI") && c.getStyle().getColor() != null && c.getStyle().getColor().getValue() == 0xFFD58A))), "o encantamento a um nível do máximo não ficou dourado");
         java.util.function.Supplier<List<Integer>> rainbow = () -> ctx.computeOnClient(mc -> net.minecraft.client.gui.screens.Screen.getTooltipFromItem(mc, slot(mc, 10)).stream()
@@ -1870,7 +1875,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         for (java.lang.reflect.Field f : Config.class.getFields()) {
             if (f.getType() != boolean.class || java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
             try {
-                f.setBoolean(cfg(), !light.contains(f.getName()) && (mode == 2 || mode == 1 && f.getBoolean(factory)));
+                f.setBoolean(cfg(), !light.contains(f.getName()) && (mode == 2 || mode == 1 && f.getBoolean(factory) && !f.getName().equals("eggHunt")));
             } catch (IllegalAccessException e) {
                 throw new IllegalStateException(e);
             }
@@ -5426,6 +5431,103 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ok("baú de secret");
     }
 
+    /** Os dois itens das fotos que o jogador mandou: o painel ao lado diz cada parte e o total, e sai quando o mouse sai. */
+    private void estimate() {
+        board("Hub");
+        tab("Area: Hub");
+        ctx.waitTicks(25);
+        ctx.runOnClient(mc -> {
+            cfg().itemEstimate = true;
+            Market.set(Prices.parse("{\"products\":{}}", "{\"AURORA_BOOTS\":299000,\"NECROMANCER_BROOCH\":6000,\"RECOMBOBULATOR_3000\":10100000,\"KUUDRA_TEETH\":5200,\"ESSENCE_CRIMSON\":1108,\"HEAVY_PEARL\":347000,"
+                    + "\"HOT_POTATO_BOOK\":40800,\"FUMING_POTATO_BOOK\":1320000,\"ENCHANTMENT_ULTIMATE_WISDOM_5\":2200000,\"ENCHANTMENT_SUGAR_RUSH_3\":1300000,\"ENCHANTMENT_REJUVENATE_5\":414000,"
+                    + "\"HYPERION\":496000000,\"SAPPHIRE_POWER_SCROLL\":1400000,\"BOOK_OF_STATS\":5500000,\"ESSENCE_WITHER\":1820,\"IMPLOSION_SCROLL\":175000000,\"WITHER_SHIELD_SCROLL\":170000000,"
+                    + "\"SHADOW_WARP_SCROLL\":170000000,\"ENDSTONE_IDOL\":23000000,\"SEVERED_HAND\":9800000,\"ENCHANTMENT_CHAMPION_1\":4300000,\"FATEFUL_STINGER\":3100000,\"ENCHANTMENT_VAMPIRISM_6\":1200000,"
+                    + "\"ENCHANTMENT_SHARPNESS_6\":1000000,\"ENCHANTMENT_GIANT_KILLER_6\":650000,\"ENCHANTMENT_SMITE_6\":400000,\"ENCHANTMENT_ENDER_SLAYER_6\":300000,\"ENCHANTMENT_VENOMOUS_6\":200000,"
+                    + "\"ENCHANTMENT_LOOTING_4\":90000,\"ENCHANTMENT_CUBISM_5\":80000,\"ENCHANTMENT_EXECUTE_5\":70000,\"ENCHANTMENT_LETHALITY_6\":60000,\"ENCHANTMENT_SCAVENGER_5\":50000,\"ENCHANTMENT_EXPERIENCE_4\":40000,\"NECRON_HELMET\":15000000,\"DYE_FLAME\":90000000,\"RUNE-MUSIC-3\":4000000}"));
+        });
+        ctx.runOnClient(mc -> {
+            cfg().clockPanel = true; // um painel do lado esquerdo, onde o valor aparece
+            com.exemplo.paivapack.Notes.book().set("greenhouse", System.currentTimeMillis() + 42 * 60_000);
+        });
+        ctx.waitTicks(20);
+        ItemStack boots = lore(tagged(real(Items.LEATHER_BOOTS, "Necrotic Burning Aurora Boots", "BURNING_AURORA_BOOTS", 1), n -> {
+            n.putString("modifier", "necrotic");
+            n.putInt("rarity_upgrades", 1);
+            n.putInt("upgrade_level", 6);
+            n.putInt("hot_potato_count", 10);
+            n.put("enchantments", levels("ultimate_wisdom", 5, "sugar_rush", 3, "rejuvenate", 5));
+        }), "Intelligence: +200", "", "MYTHIC BOOTS");
+        ItemStack hyperion = lore(tagged(real(Items.IRON_SWORD, "Heroic Hyperion", "HYPERION", 1), n -> {
+            n.putInt("rarity_upgrades", 1);
+            n.putInt("upgrade_level", 5);
+            n.putInt("hot_potato_count", 15);
+            n.putInt("stats_book", 4321);
+            n.putString("power_ability_scroll", "SAPPHIRE_POWER_SCROLL");
+            var scrolls = new net.minecraft.nbt.ListTag();
+            for (String s : List.of("IMPLOSION_SCROLL", "WITHER_SHIELD_SCROLL", "SHADOW_WARP_SCROLL")) scrolls.add(net.minecraft.nbt.StringTag.valueOf(s));
+            n.put("ability_scroll", scrolls);
+            n.put("enchantments", levels("smite", 7, "ender_slayer", 7, "champion", 10, "venomous", 7, "vampirism", 6, "sharpness", 6, "giant_killer", 6, "looting", 4, "cubism", 5, "execute", 5,
+                    "lethality", 6, "scavenger", 5, "experience", 4));
+        }), "Damage: +260", "", "MYTHIC DUNGEON SWORD");
+        chest("Large Chest", Map.of(10, boots, 11, hyperion, 12, real(Items.DIAMOND, "Enchanted Diamond", "ENCHANTED_DIAMOND", 64), 13, real(Items.IRON_SWORD, "Hyperion", "HYPERION", 1), 14, tagged(real(Items.IRON_HELMET, "Necron's Helmet", "NECRON_HELMET", 1), n -> {
+            n.putString("dye_item", "DYE_FLAME");
+            n.put("runes", levels("MUSIC", 3));
+        })));
+        hover(10);
+        String first = estimated();
+        for (String l : List.of("Aurora Boots | 299k", "Reforge  Necrotic | 106k", "Prestígio  Burning | 8.2M", "  30x Kuudra Teeth | 156k", "  950x Crimson Essence | 1.1M", "Estrelas  26/55 | ", "  11,005x Crimson Essence | 12.2M",
+                "  21x Heavy Pearl | 7.3M", "Hot Potato Book  10/10 | 408k", "Encantamentos | 3.9M", "  Wisdom V | 2.2M")) check(first.contains(l), "faltou " + l + ": " + first);
+        check(first.startsWith("46."), "o total da foto era 46.9M: " + first);
+        check(is(mc -> com.exemplo.paivapack.hud.Hud.waiting() > 0), "um painel da tela ficou embaixo do valor estimado");
+        hovered("valor-estimado-bota", 10);
+        hover(11);
+        String second = estimated();
+        for (String l : List.of("Hyperion | 496M", "Sapphire Power Scroll | 1.4M", "Estrelas  5/5 | 6.1M", "Fuming Potato Book  5/5 | 6.6M", "Pergaminhos | 515M", "  Severed Hand | 9.8M", "Encantamentos | ")) check(second.contains(l), "faltou " + l + ": " + second);
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(3);
+        hover(11);
+        second = estimated();
+        check(second.contains("Experience IV") && !second.contains("mais "), "na tela grande cabem todos os encantamentos: " + second);
+        ctx.takeScreenshot("valor-estimado-hyperion-1080");
+        check(feet(11).isEmpty() || !feet(11).contains("Com tudo que foi posto"), "a conta apareceu duas vezes: " + feet(11));
+        hover(12);
+        check(estimated().isEmpty(), "um item comum abriu o painel: " + estimated());
+        check(is(mc -> com.exemplo.paivapack.hud.Hud.waiting() == 0), "os painéis da tela não voltaram");
+        hover(13);
+        check(estimated().isEmpty(), "um item limpo abriu o painel: " + estimated());
+        hover(14);
+        check(estimated().contains("Flame Dye | 90M") && estimated().contains("Runa: Music Rune III | 4M"), "tinta e runa: " + estimated());
+        hover(11);
+        ctx.runOnClient(mc -> cfg().itemEstimate = false);
+        ctx.waitTicks(3);
+        check(estimated().isEmpty(), "desligado, ainda aparecia");
+        ctx.runOnClient(mc -> cfg().itemEstimate = true);
+        esc();
+        check(estimated().isEmpty(), "com o baú fechado, ainda aparecia");
+        // No inventário, a coluna de equipamento fica no meio: o painel vem depois dela
+        ctx.runOnClient(mc -> mc.player.getInventory().setItem(9, hyperion.copy()));
+        ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+        ctx.waitTicks(5);
+        point(9);
+        check(estimated().contains("Pergaminhos | 515M"), "no inventário: " + estimated());
+        ctx.takeScreenshot("valor-estimado-inventario");
+        esc();
+        server("clear @a");
+        ctx.runOnClient(mc -> {
+            cfg().clockPanel = false;
+            com.exemplo.paivapack.Notes.book().remove("greenhouse");
+        });
+        ok("valor estimado do item");
+    }
+
+    private String estimated() { return ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.EstimatePanel.shown()); }
+
+    private static CompoundTag levels(Object... pairs) {
+        var all = new CompoundTag();
+        for (int i = 0; i < pairs.length; i += 2) all.putInt((String) pairs[i], (Integer) pairs[i + 1]);
+        return all;
+    }
+
     /** Segurar Shift com o mouse já em cima do item mostra quais são. */
     private void missingShift() {
         board("Hub");
@@ -5470,8 +5572,10 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ok("Shift nos encantamentos que faltam");
     }
 
-    private String feet() {
-        return ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.Tooltips.foot(slot(mc, 10)).stream().map(r -> r.label() + " " + r.value()).toList().toString());
+    private String feet() { return feet(10); }
+
+    private String feet(int at) {
+        return ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.Tooltips.foot(slot(mc, at)).stream().map(r -> r.label() + " " + r.value()).toList().toString());
     }
 
     private static String sums(Minecraft mc) { return ChestValue.lines(); }

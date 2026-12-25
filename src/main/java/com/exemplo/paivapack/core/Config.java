@@ -42,6 +42,7 @@ public final class Config {
     public boolean storageSearch = true;
     public boolean chestValue = true;
     public boolean valueList;
+    public boolean itemEstimate = true;
     public boolean itemList = true;
     /** Clicar em um item da lista abre o Bazar ou a casa de leilões; desligado, abre a página do item. */
     public boolean itemListMarket = true;

@@ -147,6 +147,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "chestValue", "Valor do baú", "Chest value", "Soma o preço de tudo o que está ali.", "Adds up the price of everything inside.");
         add(c, "itemList", "Todos os itens ao lado", "All items beside", "Em páginas, com a pesquisa logo embaixo.", "In pages, with the search right below.");
         add(c, "itemListMarket", "Clique abre AH ou Bazar", "Click opens AH or Bazaar", "Na lista. O botão direito mostra preços e gráfico.", "In the list. Right click shows prices and chart.");
+        add(c, "itemEstimate", "Valor estimado do item", "Estimated item value", "Com o mouse em cima: tudo o que foi posto nele e o total.", "While hovering: everything applied to it and the total.");
         add(c, "valueList", "O que mais vale no baú", "Most valuable in chest", "Uma lista ao lado, do mais caro ao mais barato.", "A list on the side, most expensive first.");
         add(c, "forgeProfit", "Melhores da Forge", "Best Forge items", "Ao abrir a Forge, o que rende mais por hora.", "When you open the Forge, what pays most per hour.");
         add(c, "bitsProfit", "Melhores compras com Bits", "Best Bits buys", "Na loja da Elizabeth, quantas moedas cada Bit vira.", "In Elizabeth's shop, how many coins each Bit makes.");

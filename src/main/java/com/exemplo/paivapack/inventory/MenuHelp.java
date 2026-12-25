@@ -10,7 +10,6 @@ import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Digits;
 import com.exemplo.paivapack.core.DungeonChest;
 import com.exemplo.paivapack.core.Experiment;
-import com.exemplo.paivapack.core.ItemValue;
 import com.exemplo.paivapack.core.Menus;
 import com.exemplo.paivapack.core.FishingText;
 import com.exemplo.paivapack.core.Party;
@@ -330,7 +329,7 @@ public final class MenuHelp {
         Prices prices = Market.prices();
         if (shown == null || prices == null) return List.of();
         double one = prices.of(SkyBlockItem.priceKey(shown.getItem()));
-        if (!selling) one = Math.max(one, ItemValue.sum(SkyBlockItem.parts(shown.getItem(), prices)));
+        if (!selling) one = Math.max(one, EstimatePanel.worth(shown.getItem(), prices));
         double worth = one * shown.getItem().getCount();
         if (worth <= 0) return List.of();
         for (Slot s : slots) {
