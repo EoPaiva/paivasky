@@ -5,6 +5,7 @@ import com.exemplo.paivapack.inventory.EstimatePanel;
 import com.exemplo.paivapack.inventory.ItemSearch;
 import com.exemplo.paivapack.inventory.Protect;
 import com.exemplo.paivapack.inventory.ReforgeGuard;
+import com.exemplo.paivapack.inventory.SlotLocks;
 import com.exemplo.paivapack.inventory.SlotMarks;
 import com.exemplo.paivapack.inventory.TerminalGuard;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -26,14 +27,15 @@ abstract class ContainerScreenMixin {
         ChestValue.draw(g, (AbstractContainerScreen<?>) (Object) this);
         SlotMarks.draw(g, (AbstractContainerScreen<?>) (Object) this);
         Protect.draw(g, (AbstractContainerScreen<?>) (Object) this);
+        SlotLocks.draw(g, (AbstractContainerScreen<?>) (Object) this);
         ItemSearch.highlight(g, (AbstractContainerScreen<?>) (Object) this);
     }
 
-    /** O clique segue igual, a não ser que jogue fora um item protegido ou troque a reforge que o próprio jogador escolheu. */
+    /** O clique segue igual, a não ser que jogue fora um item protegido, mexa em um espaço trancado ou troque a reforge que o próprio jogador escolheu. */
     @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)
     private void paivapack$clicked(Slot slot, int id, int button, ContainerInput input, CallbackInfo ci) {
         if (TerminalGuard.keeps((AbstractContainerScreen<?>) (Object) this, slot, button) || Protect.keeps((AbstractContainerScreen<?>) (Object) this, slot, id, button, input) || ReforgeGuard.keeps((AbstractContainerScreen<?>) (Object) this, slot)
-                || ChestValue.keeps((AbstractContainerScreen<?>) (Object) this, slot)) {
+                || SlotLocks.keeps((AbstractContainerScreen<?>) (Object) this, slot, button, input) || ChestValue.keeps((AbstractContainerScreen<?>) (Object) this, slot)) {
             ci.cancel();
             return;
         }

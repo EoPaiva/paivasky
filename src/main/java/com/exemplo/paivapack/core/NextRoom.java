@@ -67,6 +67,17 @@ public record NextRoom(Room room, List<Cell> way, int doors) {
         return best;
     }
 
+    /** O caminho até a porta que dá nesta sala; nulo se o mapa não mostra essa porta. */
+    DoorWay door(DungeonGrid grid) {
+        if (way.size() < 2) return null;
+        Cell from = way.get(way.size() - 2);
+        Cell to = way.getLast();
+        for (Door d : grid.doors()) {
+            if (d.from().equals(from) && d.to().equals(to) || d.from().equals(to) && d.to().equals(from)) return new DoorWay(d, way.subList(0, way.size() - 1), 0);
+        }
+        return null;
+    }
+
     /** Quantas portas há do jogador até esta sala, ou -1 se não dá para chegar. */
     public static int doors(DungeonGrid grid, Cell me, Room to) {
         Map<Cell, Cell> from = new HashMap<>();
@@ -105,7 +116,7 @@ public record NextRoom(Room room, List<Cell> way, int doors) {
     }
 
     /** Ainda tem o que limpar. */
-    private static boolean open(Room r) { return (r.mark() == Mark.NONE || r.mark() == Mark.CLOSED) && r.color() != DungeonGrid.ENTRANCE && r.color() != DungeonGrid.BLOOD && r.color() != FAIRY; }
+    static boolean open(Room r) { return (r.mark() == Mark.NONE || r.mark() == Mark.CLOSED) && r.color() != DungeonGrid.ENTRANCE && r.color() != DungeonGrid.BLOOD && r.color() != FAIRY; }
 
     static Room at(DungeonGrid grid, Cell cell) {
         for (Room r : grid.rooms()) if (r.cells().contains(cell)) return r;

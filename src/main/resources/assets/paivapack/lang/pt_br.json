@@ -1,10 +1,13 @@
 {
   "key.paivapack.menu": "Abrir o menu",
+  "key.paivapack.zoom": "Zoom (segurar)",
   "key.paivapack.travarmouse": "Travar o mouse",
   "key.paivapack.flip": "Flipper do Bazar",
   "key.paivapack.minas": "Guia dos eventos das minas",
   "key.paivapack.comandos": "Menu de comandos",
   "key.paivapack.viagem": "Menu de viagem",
+  "key.paivapack.proteger": "Proteger o item embaixo do mouse",
+  "key.paivapack.menus": "Menus do PaivaSky",
   "key.paivapack.item": "Preço e receita do item",
   "key.paivapack.proximo": "Próximo secret",
   "key.paivapack.anterior": "Secret anterior",
@@ -13,7 +16,7 @@
   "key.paivapack.comparar": "Comparar item",
   "key.paivapack.espiar": "Espiar o chat (segurar)",
   "key.paivapack.botao": "Apertar o último botão do chat",
-  "key.paivapack.prender": "Ligar espaço do inventário",
+  "key.paivapack.prender": "Ligar ou trancar espaço do inventário",
   "key.paivapack.ultimate": "Ultimate da classe",
   "key.paivapack.habilidade": "Habilidade da classe"
 }

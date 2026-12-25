@@ -57,5 +57,8 @@ class TeamRunTest {
         p.secrets = 12;
         assertEquals("4 salas, 1 sem ajuda, 12 secrets", p.story());
         assertEquals("Ana: 4 salas, 12 secrets", TeamRun.line(List.of(p)));
+        p.guess = true;
+        assertEquals("4 salas, 1 sem ajuda, ~12 secrets", p.story());
+        assertEquals("Ana: 4 salas, ~12 secrets", TeamRun.line(List.of(p)));
     }
 }

@@ -101,7 +101,7 @@ def testJar = tasks.register('jogoJar', Jar) {
 	from sourceSets.gametest.output
 }
 
-['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '_', '-', '@', '#', '+', '=', '~', '%', 'c', 'd', 'f', 'mao', 'sons', 'sete', 'reis', 'extra', 'flip', 'up', 'abrir'].each { part ->
+['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '_', '-', '@', '#', '+', '=', '~', '%', 'c', 'd', 'f', 'mao', 'sons', 'sete', 'metas', 'mes', 'novas', 'passos', 'reis', 'extra', 'flip', 'up', 'abrir'].each { part ->
 	tasks.register("jogo$part", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 		mods.from(tasks.named('jar'), testJar, configurations.testMods)
 		if (project.hasProperty('outroMod')) mods.from(project.property('outroMod').split(';'))

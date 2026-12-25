@@ -32,13 +32,7 @@ public final class RushWay {
         DoorWay locked = DoorWay.of(grid, me, d -> d.locked() && shut.test(d));
         if (locked != null) return locked;
         NextRoom next = NextRoom.near(grid, me, List.of());
-        if (next == null || next.way().size() < 2) return null;
-        Cell from = next.way().get(next.way().size() - 2);
-        Cell to = next.way().getLast();
-        for (Door d : grid.doors()) {
-            if (d.from().equals(from) && d.to().equals(to) || d.from().equals(to) && d.to().equals(from)) return new DoorWay(d, next.way().subList(0, next.way().size() - 1), 0);
-        }
-        return null;
+        return next == null ? null : next.door(grid);
     }
 
     /** A ordem que anda menos: do jogador, por todos os mobs, até a porta. @param door nulo se não há porta para ir */

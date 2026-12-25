@@ -2,6 +2,7 @@ package com.exemplo.paivapack.paint;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Size;
+import com.exemplo.paivapack.core.ColorSight;
 import com.exemplo.paivapack.core.Tint;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -71,7 +72,12 @@ public final class Ink implements GuiElementRenderState {
     }
 
     /** As próximas cores saem como foram pedidas, sem a troca do jogador: as amostras de cor precisam disso. */
-    public void exact(boolean on) { mine = on ? Map.of() : PaivaPack.config().tints; }
+    public void exact(boolean on) {
+        exact = on;
+        mine = on ? Map.of() : PaivaPack.config().tints;
+    }
+
+    private boolean exact;
 
     public Ink start() {
         mine = PaivaPack.config().tints;
@@ -154,7 +160,14 @@ public final class Ink implements GuiElementRenderState {
         colors[count++] = a << 24 | tinted(argb);
     }
 
-    private int tinted(int argb) { return (mine.isEmpty() ? argb : Tint.apply(mine, argb)) & 0xFFFFFF; }
+    /** A cor que o jogador escolheu vale mais do que a troca para daltônicos. */
+    private int tinted(int argb) {
+        int own = mine.isEmpty() ? argb : Tint.apply(mine, argb);
+        return own != argb ? own & 0xFFFFFF : exact ? argb & 0xFFFFFF : see(argb & 0xFFFFFF);
+    }
+
+    /** Uma cor do mod do jeito que este jogador separa das outras. */
+    public static int see(int rgb) { return ColorSight.of(PaivaPack.config()).see(rgb); }
 
     public void rect(float x, float y, float w, float h, int argb) {
         if (w > 0 && h > 0) quad(x, y, x + w, y + h, Atlas.white(), argb);

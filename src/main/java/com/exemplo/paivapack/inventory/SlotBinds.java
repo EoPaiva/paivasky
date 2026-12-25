@@ -22,7 +22,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 
-/** Liga um espaço do inventário a um da barra. Shift e um clique troca os dois, como apertar o número da barra em cima do item. */
+/** Liga um espaço do inventário a um da barra, e shift e um clique troca os dois, como apertar o número da barra em cima do item. Duas vezes no mesmo espaço tranca ele. */
 public final class SlotBinds {
     private static final int BAR = 36;
     private static final int NONE = -1;
@@ -38,9 +38,9 @@ public final class SlotBinds {
             if (!(screen instanceof InventoryScreen inventory)) return;
             first = NONE;
             ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {
-                if (!c.slotBinds || !SkyBlock.active() || !key.matches(event) || screen.getFocused() instanceof EditBox) return true;
+                if (!c.slotBinds && !c.slotLocks || !SkyBlock.active() || !key.matches(event) || screen.getFocused() instanceof EditBox) return true;
                 Slot slot = ((ContainerScreenAccessor) screen).paivapack$hovered();
-                if (slot != null && slot.index >= 5 && slot.index < BAR + 9) press(c, slot.index);
+                if (slot != null && slot.index >= 5 && slot.index < BAR + 9) press(c, slot);
                 return false;
             });
             Clicks.handle(screen, event -> {
@@ -48,12 +48,16 @@ public final class SlotBinds {
                 if (!c.slotBinds || !SkyBlock.active() || event.button() != 0 || !mc.hasShiftDown() || slot == null || !inventory.getMenu().getCarried().isEmpty()) return false;
                 int other = partner(c.slotPairs, slot.index);
                 if (other == NONE) return false;
+                if (SlotLocks.has(slot) || SlotLocks.has(inventory.getMenu().getSlot(other))) {
+                    SlotLocks.told();
+                    return true;
+                }
                 int bag = Math.min(slot.index, other);
                 int bar = Math.max(slot.index, other) - BAR;
                 mc.gameMode.handleContainerInput(inventory.getMenu().containerId, bag, bar, ContainerInput.SWAP, mc.player);
                 return true;
             });
-            ScreenEvents.afterForeground(screen).register((s, g, mx, my, delta) -> { if (c.slotBinds && SkyBlock.active()) draw(c, inventory, g, mx, my); });
+            ScreenEvents.afterForeground(screen).register((s, g, mx, my, delta) -> { if ((c.slotBinds || c.slotLocks) && SkyBlock.active()) draw(c, inventory, g, mx, my); });
         });
     }
 
@@ -64,13 +68,18 @@ public final class SlotBinds {
         return NONE;
     }
 
-    private static void press(Config c, int slot) {
-        if (first == NONE && partner(c.slotPairs, slot) != NONE) {
+    private static void press(Config c, Slot over) {
+        int slot = over.index;
+        if (first == NONE && SlotLocks.has(over) || c.slotLocks && (first == slot || !c.slotBinds)) {
+            first = NONE;
+            SlotLocks.flip(over);
+        } else if (first == NONE && partner(c.slotPairs, slot) != NONE) {
             c.slotPairs.entrySet().removeIf(e -> e.getKey() == slot || slot >= BAR && e.getValue() == slot);
             c.save();
             Alerts.quiet(t("Ligação desfeita", "Slots unbound"));
         } else if (first == NONE) {
             first = slot;
+            Alerts.quiet(c.slotLocks ? t("Escolha outro espaço para ligar, ou B de novo para trancar", "Pick another slot to bind, or B again to lock") : t("Escolha outro espaço para ligar", "Pick another slot to bind"));
         } else {
             int bag = Math.min(first, slot);
             int bar = Math.max(first, slot);
@@ -88,7 +97,7 @@ public final class SlotBinds {
 
     private static void draw(Config c, InventoryScreen screen, GuiGraphicsExtractor g, int mx, int my) {
         Slot over = ((ContainerScreenAccessor) screen).paivapack$hovered();
-        int other = over == null ? NONE : partner(c.slotPairs, over.index);
+        int other = over == null || !c.slotBinds ? NONE : partner(c.slotPairs, over.index);
         if (first == NONE && other == NONE) return;
         int gui = Minecraft.getInstance().getWindow().getGuiScale();
         ink.start();

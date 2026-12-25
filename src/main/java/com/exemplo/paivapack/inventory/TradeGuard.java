@@ -2,6 +2,7 @@ package com.exemplo.paivapack.inventory;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.TradeWatch;
 import com.exemplo.paivapack.hud.Alerts;
@@ -59,9 +60,20 @@ final class TradeGuard {
             lines.addFirst(Line.plain(fair ? t("Troca justa", "Fair trade") : gain > 0 ? t("Você ganha", "You gain") : t("Você perde", "You lose"),
                     Prices.format(Math.abs(gain)), fair ? Colors.WHITE : gain > 0 ? Colors.READY : Colors.DANGER));
         }
+        if (PaivaPack.config().tradeOffers) offers(lines, mine, theirs);
         side(lines, t("Você recebe", "You get"), theirs);
         side(lines, t("Você dá", "You give"), mine);
         return new Board(partner, t("Pelos preços de agora", "At current prices"), null, lines);
+    }
+
+    /** Quem compra direto de outro jogador paga menos que na AH: os três descontos de costume, e onde está a oferta de agora. */
+    private static void offers(List<Line> lines, TradeWatch.Side mine, TradeWatch.Side theirs) {
+        List<TradeWatch.Offer> all = TradeWatch.offers(theirs);
+        if (all.isEmpty() || mine.worth() > mine.coins()) return;
+        lines.add(Line.head(t("Quanto oferecer", "What to offer")));
+        for (TradeWatch.Offer o : all) lines.add(Line.plain("-" + o.below() + "%", Prices.format(o.coins()), Colors.WHITE));
+        int below = TradeWatch.below(mine, theirs);
+        if (below != TradeWatch.NO_OFFER) lines.add(Line.plain(t("Sua oferta", "Your offer"), (below > 0 ? "-" : "+") + Math.abs(below) + "%", below > 0 ? Colors.READY : Colors.DANGER));
     }
 
     private static void side(List<Line> lines, String name, TradeWatch.Side side) {

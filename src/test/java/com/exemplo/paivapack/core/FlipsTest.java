@@ -114,4 +114,43 @@ class FlipsTest {
         assertEquals(Flips.SHOP, shop.amount());
         assertTrue(find(Kind.SHOP, p, List.of("ICE\tN1\tCOAL*2"), HOUR).isEmpty());
     }
+
+    private static Prices pets(double before, double after, double usual) {
+        return Prices.parse("{\"products\":{" + product("FISH", 90, 100, 1000, 1000) + "}}", "{\"PET-TIGER-EPIC\":" + before + ",\"PET-TIGER-LEGENDARY\":" + after + "}",
+                usual > 0 ? "{\"PET-TIGER-LEGENDARY\":" + usual + "}" : "{}");
+    }
+
+    private static final Kat.Step TIGER = Kat.step("TIGER\tEPIC\t5000\t36000\tFISH:10");
+
+    @Test void katCountsThePetTheCoinsAndTheItems() {
+        Flip f = Flips.kat(TIGER, pets(10_000, 50_001, 60_000), HOUR);
+        assertEquals("PET-TIGER-LEGENDARY", f.id());
+        assertEquals(10_000 + 5000 + 10 * 100, f.cost());
+        assertEquals(50_000, f.sellAt());
+        assertEquals(49_500, f.back(), 1e-9); // um por cento de taxa
+        assertEquals(10.5, f.hours(), 1e-9);
+        assertTrue(f.steady());
+    }
+
+    @Test void katDoesNotTrustOneAuctionAlone() {
+        assertEquals(29_999, Flips.kat(TIGER, pets(10_000, 9_000_000, 30_000), HOUR).sellAt());
+        assertNull(Flips.kat(TIGER, pets(10_000, 9_000_000, 0), HOUR));
+        assertEquals(Set.of(Risk.FALLING), Flips.kat(TIGER, pets(10_000, 50_000, 90_000), HOUR).risks());
+    }
+
+    @Test void katNeedsEveryPriceAndTheMoney() {
+        assertNull(Flips.kat(Kat.step("TIGER\tEPIC\t5000\t36000\tNADA:1"), pets(10_000, 50_000, 50_000), HOUR));
+        assertNull(Flips.kat(TIGER, pets(10_000, 50_000, 50_000), new Want(15_999, 1, 0.01, false)));
+        assertNotNull(Flips.kat(TIGER, pets(10_000, 50_000, 50_000), new Want(16_000, 1, 0.01, false)));
+    }
+
+    @Test void readsEveryKatUpgrade() {
+        assertEquals(243, Kat.all().size());
+        Kat.Step whale = Kat.all().stream().filter(s -> s.from().equals("PET-BLUE_WHALE-EPIC")).findFirst().orElseThrow();
+        assertEquals("PET-BLUE_WHALE-LEGENDARY", whale.to());
+        assertEquals(9_000_000, whale.coins());
+        assertEquals(12 * 86_400, whale.seconds());
+        assertEquals(List.of(new Recipes.Part("ENCHANTED_COOKED_FISH", 8)), whale.items());
+        assertTrue(Kat.all().stream().anyMatch(s -> s.items().contains(new Recipes.Part("LOG:1", 512)) || s.items().stream().anyMatch(p -> p.id().equals("LOG:1"))));
+    }
 }

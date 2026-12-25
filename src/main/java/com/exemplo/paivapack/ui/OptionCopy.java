@@ -25,10 +25,10 @@ public final class OptionCopy {
     private static final Pattern RISK = Pattern.compile("regras do Hypixel|risco|\\bban\\b", Pattern.CASE_INSENSITIVE);
 
     /** Agem ou falam pelo jogador, ou mandam texto para fora: nunca mudam por um código. */
-    private static final Set<String> OWN = Set.of("partyCommands", "partyAuto", "partyAutoStrangers", "partyBack", "translate", "translateAll", "autoGg", "autoTip", "scoreTell", "mimicTell", "melodyTell", "simonTell", "leapTell",
+    private static final Set<String> OWN = Set.of("partyCommands", "partyAuto", "partyAutoStrangers", "partyBack", "translate", "translateAll", "autoGg", "autoTip", "scoreTell", "mimicTell", "melodyTell", "simonTell", "leapTell", "bossBornShare", "bossKillShare", "miniBornShare", "miniKillShare", "maddoxAuto",
             "npcTalk", "dropShareAuto", "freeCamera", "cameraLook", "lightVideo", "minVideo");
     /** Protegem o jogador: um código pode ligar, mas não desligar. */
-    private static final Set<String> GUARDS = Set.of("scamNotice", "tradeGuard", "protectItems", "rerollGuard", "reforgeHelp", "priceWarning", "outfitCheck");
+    private static final Set<String> GUARDS = Set.of("scamNotice", "tradeGuard", "protectItems", "protectStars", "protectRecomb", "slotLocks", "rerollGuard", "reforgeHelp", "priceWarning", "outfitCheck", "soulGuard");
 
     private OptionCopy() { }
 

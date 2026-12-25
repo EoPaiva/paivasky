@@ -13,6 +13,7 @@ import com.exemplo.paivapack.core.RoomBook;
 import com.exemplo.paivapack.core.RunLog;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.TeamRun;
+import com.exemplo.paivapack.core.Trainer;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Style;
@@ -32,7 +33,7 @@ import net.minecraft.client.gui.screens.Screen;
 
 /** /corrida: o raio-x da última dungeon ou Kuudra, o histórico com filtros, os baús, o tempo em cada sala e quanto falta para o próximo nível. */
 public final class RunScreen extends InkScreen {
-    public enum Page { RUN, HISTORY, LOOT, ROOMS, LEVEL }
+    public enum Page { RUN, COACH, HISTORY, LOOT, ROOMS, LEVEL }
 
     private enum Order { NEW, FAST, SCORE, PROFIT }
 
@@ -61,6 +62,8 @@ public final class RunScreen extends InkScreen {
     private String sumsKey = "";
     private List<Map.Entry<String, double[]>> sums = List.of();
     private static int goal;
+    private String taughtKey = "";
+    private Trainer.Report taught;
     private final RunLog log = RunCoach.log();
     private final String me;
     private RunLog.Run run;
@@ -104,13 +107,14 @@ public final class RunScreen extends InkScreen {
         float top = (tall ? 69 : 40) * s;
         ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
         Type body = Style.BODY.at(s);
-        String[] names = {t("Última corrida", "Last run"), t("Histórico", "History"), t("Baús", "Chests"), t("Salas", "Rooms"), t("Nível", "Level"), t("Treino", "Training")};
+        String[] names = {t("Última corrida", "Last run"), t("Treinador", "Coach"), t("Histórico", "History"), t("Baús", "Chests"), t("Salas", "Rooms"), t("Nível", "Level"), t("Treino", "Training")};
         float x = w - margin;
         for (int i = names.length - 1; i >= 0; i--) {
+            if (i == Page.COACH.ordinal() && !PaivaPack.config().runTrainer) continue;
             x -= body.width(names[i]);
             int n = i;
-            word("page:" + i, names[i], x, top, i < 5 && page.ordinal() == i, () -> {
-                if (n == 5) minecraft.gui.setScreen(new TrainScreen(this));
+            word("page:" + i, names[i], x, top, page.ordinal() == i, () -> {
+                if (n == Page.values().length) minecraft.gui.setScreen(new TrainScreen(this));
                 else look(Page.values()[n]);
             });
             x -= 26 * s;
@@ -119,7 +123,7 @@ public final class RunScreen extends InkScreen {
         title(tall ? Style.TITLE : Style.TITLE_SMALL, heading(), margin, base, Colors.WHITE);
         float from = base + (tall ? 46 : 32) * s;
         float bottom = h - (tall ? 56 : 28) * s;
-        if (page == Page.HISTORY || page == Page.LEVEL || page == Page.LOOT) from = floors(margin, from);
+        if (page == Page.COACH || page == Page.HISTORY || page == Page.LEVEL || page == Page.LOOT) from = floors(margin, from);
         else if (page == Page.RUN && run != null) {
             ink.text(body, new SimpleDateFormat(t("d 'de' MMMM, HH:mm", "MMMM d, HH:mm"), t("pt", "en").equals("pt") ? Locale.of("pt", "BR") : Locale.ENGLISH).format(new Date(run.when)), margin, from, Colors.argb(1, Colors.DIM));
             if (filmed != run) {
@@ -139,6 +143,7 @@ public final class RunScreen extends InkScreen {
         }
         switch (page) {
             case RUN -> report(margin, table, from, left, w - margin, bottom);
+            case COACH -> coach(margin, table, from, left, w - margin, bottom);
             case HISTORY -> history(margin, table, from, left, w - margin, bottom);
             case LOOT -> loot(margin, table, from, left, w - margin, bottom);
             case ROOMS -> rooms(margin, table, from, left, w - margin, bottom);
@@ -149,6 +154,7 @@ public final class RunScreen extends InkScreen {
     private String heading() {
         return switch (page) {
             case RUN -> run == null ? "Dungeon" : run.floor + t(" em ", " in ") + SkyTime.clock(run.time);
+            case COACH -> t("Treinador", "Coach");
             case HISTORY -> t("Histórico", "History");
             case LOOT -> t("Baús", "Chests");
             case ROOMS -> t("Salas", "Rooms");
@@ -164,7 +170,8 @@ public final class RunScreen extends InkScreen {
 
     private float floors(float x, float at) {
         List<String> all = new ArrayList<>(log.floors());
-        if (page != Page.LEVEL) all.addFirst("");
+        boolean one = page == Page.LEVEL || page == Page.COACH; // só de um andar por vez, e sem filtro de tempo
+        if (!one) all.addFirst("");
         else if (floor.isEmpty()) floor = log.floors().isEmpty() ? "" : log.floors().getFirst();
         float start = x;
         float right = w - (w / s >= 1500 ? 112 : 44) * s;
@@ -180,7 +187,7 @@ public final class RunScreen extends InkScreen {
                 enter();
             }) + 22 * s;
         }
-        if (page == Page.LEVEL) return at;
+        if (one) return at;
         String[] names = {t("Sempre", "All time"), t("Hoje", "Today"), t("7 dias", "7 days"), t("30 dias", "30 days")};
         float taken = 0;
         for (String name : names) taken += body.width(name) + 22 * s;
@@ -297,7 +304,7 @@ public final class RunScreen extends InkScreen {
             section(t("O que cada um fez", "What each one did"), table);
             List<TeamRun.Part> team = run.team.stream().sorted(Comparator.comparingInt(TeamRun.Part::rooms).reversed()).toList();
             for (TeamRun.Part p : team) {
-                line(p.name, p.secrets < 0 ? "" : p.secrets + " secrets", Colors.READY, p.rooms() + (p.rooms() == 1 ? t(" sala", " room") : t(" salas", " rooms")), (float) p.rooms() / Math.max(1, team.getFirst().rooms()), table, right);
+                line(p.name, p.found(), Colors.READY, p.rooms() + (p.rooms() == 1 ? t(" sala", " room") : t(" salas", " rooms")), (float) p.rooms() / Math.max(1, team.getFirst().rooms()), table, right);
             }
         }
         if (!run.rooms.isEmpty()) {
@@ -332,6 +339,59 @@ public final class RunScreen extends InkScreen {
         ink.text(number, value, right - number.width(value), y, 0xFFFFFFFF);
         if (part >= 0) bar(x, y + 13 * s, right - x, part, Colors.WHITE, 0.55);
         y += (part < 0 ? 30 : 44) * s;
+    }
+
+    // ---- o treinador
+
+    private void coach(float x, float table, float from, float width, float right, float bottom) {
+        List<RunLog.Run> all = log.runs(floor);
+        String key = floor + "/" + all.size();
+        if (!key.equals(taughtKey)) {
+            taughtKey = key;
+            taught = Trainer.read(all, me);
+        }
+        Trainer.Report r = taught;
+        if (r == null) {
+            int left = Trainer.ENOUGH - all.size();
+            empty(x, from, t("Ainda são poucas corridas de " + floor + ".", "Too few runs of " + floor + " yet."), left == 1 ? t("Falta 1 para dar para comparar.", "1 more to be able to compare.")
+                    : t("Faltam " + left + " para dar para comparar.", left + " more to be able to compare."));
+            return;
+        }
+        y = from;
+        hero(t("O seu tempo de costume", "Your usual time"), SkyTime.clock(r.usual()), Colors.WHITE, x);
+        row(t("Seu melhor", "Your best"), SkyTime.clock(r.best()), Colors.WHITE, x, width);
+        row(t("Somando as melhores", "Best parts added up"), SkyTime.clock(r.ideal()), Colors.READY, x, width);
+        if (r.trend() != 0) row(r.trend() < 0 ? t("Ficando mais rápido", "Getting faster") : t("Ficando mais lento", "Getting slower"), (r.trend() < 0 ? "-" : "+") + SkyTime.clock(Math.abs(r.trend())), r.trend() < 0 ? Colors.READY : Colors.DANGER, x, width);
+        if (r.best300() >= 0) row("S+", r.best300() + "%", r.best300() >= 90 ? Colors.READY : Colors.WHITE, x, width);
+        row(t("Suas mortes por corrida", "Your deaths per run"), String.format(t("pt", "en").equals("pt") ? Locale.of("pt", "BR") : Locale.ENGLISH, "%.1f", (double) r.deaths() / r.runs()), r.deaths() > 0 ? Colors.DANGER : Colors.READY, x, width);
+        if (!r.killer().isEmpty()) row(t("Quem mais mata você", "What kills you most"), r.killer(), Colors.WHITE, x, width);
+        open(from, bottom);
+        Trainer.Part worst = r.parts().isEmpty() ? null : r.parts().getFirst();
+        if (worst != null && worst.lost() > 0) {
+            ink.text(Style.LABEL.at(s), t("O que mais atrasa você", "What slows you the most"), table, y, Colors.argb(1, Colors.DIM));
+            String name = DungeonRun.partName(floor, worst.key());
+            ink.text(Style.HERO.at(s), Style.HERO.at(s).fit(name + "  +" + SkyTime.clock(worst.lost()), right - table), table, y + 42 * s, 0xFFFFFFFF);
+            y += 88 * s;
+        }
+        section(t("Cada parte nas últimas " + r.runs() + ", contra a sua melhor", "Each part in the last " + r.runs() + ", against your best"), table);
+        long longest = r.parts().stream().mapToLong(Trainer.Part::usual).max().orElse(1);
+        for (Trainer.Part p : r.parts()) {
+            line(DungeonRun.partName(floor, p.key()), p.lost() > 0 ? "+" + SkyTime.clock(p.lost()) : "", Colors.DANGER, SkyTime.clock(p.usual()), (float) p.usual() / Math.max(1, longest), table, right);
+            ink.rect(table + (right - table) * p.best() / Math.max(1, longest), y - 34 * s, 2 * s, 8 * s, 0xFFFFFFFF); // até onde foi a melhor
+        }
+        if (r.best300() >= 0 && r.skill() + r.explore() + r.speed() >= 1) {
+            y += 22 * s;
+            section(t("Pontos que você deixa para trás, em média", "Points you leave behind, on average"), table);
+            lost(t("Habilidade", "Skill"), t("mortes, puzzles e salas", "deaths, puzzles and rooms"), r.skill(), table, right);
+            lost(t("Exploração", "Explore"), t("secrets e salas", "secrets and rooms"), r.explore(), table, right);
+            lost(t("Tempo", "Speed"), t("passou do limite do andar", "over the floor's time limit"), r.speed(), table, right);
+        }
+        close(from, bottom, right);
+    }
+
+    private void lost(String name, String why, double points, float x, float right) {
+        if (points < 0.5) return;
+        line(name, why, Colors.DIM, "-" + Math.round(points), (float) points / 100, x, right);
     }
 
     // ---- o histórico

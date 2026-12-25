@@ -46,10 +46,19 @@ public final class PartyChat {
     private static long at;
     private static String told;
     private static long toldAt;
+    private static boolean tried;
 
     private PartyChat() { }
 
     static boolean inParty() { return party.inParty(); }
+
+    /** Fala no grupo sem clique. Sem saber se há um, tenta uma vez só: a resposta do servidor ensina ao mod. Falso se não falou. */
+    public static boolean tell(String text) {
+        if (!KeyCommands.onHypixel() || !party.inParty() && (party.outside() || tried)) return false;
+        tried = !party.inParty();
+        KeyCommands.send("pc " + text);
+        return true;
+    }
 
     static void register() {
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {

@@ -67,6 +67,7 @@ public final class Performance {
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(Walls::tick);
         Background.register();
+        Outside.register();
     }
 
     public static boolean hides(ParticleType<?> type) {

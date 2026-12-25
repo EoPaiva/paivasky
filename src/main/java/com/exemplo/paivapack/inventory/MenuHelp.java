@@ -86,7 +86,7 @@ public final class MenuHelp {
         SlotMarks.add(title -> c.fishSell && title.equals("Trades") ? MenuHelp::fished : null);
         SlotMarks.add(title -> c.trophyPity && title.contains("Trophy") ? MenuHelp::trophies : null);
         SlotMarks.add(title -> c.priceWarning && (title.equals("BIN Auction View") || title.equals("Create BIN Auction")) ? s -> auction(s, title.startsWith("Create")) : null);
-        SlotMarks.add(title -> c.levels ? new Levels(title) : null);
+        SlotMarks.add(title -> c.levels && !(c.auctionDeals && AuctionDeals.is(title)) ? new Levels(title) : null);
         SlotMarks.add(title -> c.duplicates && title.startsWith("Accessory Bag") ? MenuHelp::duplicates : null);
         SlotMarks.add(title -> c.petMarks && Menus.kind(title) == Menus.Kind.PETS ? MenuHelp::pets : null);
         SlotMarks.add(title -> c.chocolate && title.equals("Chocolate Factory") ? MenuHelp::chocolate : null);
@@ -294,8 +294,8 @@ public final class MenuHelp {
         return marks;
     }
 
-    /** Marca no inventário o que o botão "Sell Inventory Now" vai vender. */
-    private static List<Mark> sales(List<Slot> slots) {
+    /** Os nomes que o botão "Sell Inventory Now" vai vender. */
+    static Set<String> sold(List<Slot> slots) {
         Set<String> sold = new HashSet<>();
         for (Slot s : slots) {
             if (mine(s) || !Texts.plain(s.getItem().getHoverName()).equals("Sell Inventory Now")) continue;
@@ -304,6 +304,12 @@ public final class MenuHelp {
                 if (m.matches()) sold.add(m.group(2));
             }
         }
+        return sold;
+    }
+
+    /** Marca no inventário o que o botão "Sell Inventory Now" vai vender. */
+    private static List<Mark> sales(List<Slot> slots) {
+        Set<String> sold = sold(slots);
         if (sold.isEmpty()) return List.of();
         List<Mark> marks = new ArrayList<>();
         for (Slot s : slots) if (mine(s) && s.hasItem() && sold.contains(Texts.plain(s.getItem().getHoverName()))) marks.add(Mark.of(s.index, GOLD, 0.8));

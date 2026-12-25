@@ -1,0 +1,32 @@
+package com.exemplo.paivapack.core;
+
+import com.exemplo.paivapack.core.DungeonGrid.Cell;
+import com.exemplo.paivapack.core.DungeonGrid.Door;
+import java.util.List;
+import java.util.function.Predicate;
+
+/** Para quem só limpa salas: a próxima, sem ligar para os secrets que ficaram. */
+public final class ClearWay {
+    private ClearWay() { }
+
+    /** Verdadeiro se a sala deste lugar ainda não tem o sinal de limpa. */
+    public static boolean left(DungeonGrid grid, Cell me) {
+        DungeonGrid.Room here = NextRoom.at(grid, me);
+        return here != null && NextRoom.open(here);
+    }
+
+    /**
+     * A porta da sala por limpar mais perto em que ninguém está. Se só sobraram as dos outros, a mais perto delas; sem nenhuma ao alcance, a porta
+     * trancada.
+     *
+     * @param shut se esta porta ainda está fechada
+     * @return nulo se não há mais para onde ir
+     */
+    public static DoorWay of(DungeonGrid grid, Cell me, List<Cell> team, Predicate<Door> shut) {
+        NextRoom next = NextRoom.of(grid, me, team, r -> false);
+        if (next == null) next = NextRoom.near(grid, me, team);
+        if (next == null) next = NextRoom.near(grid, me, List.of());
+        DoorWay way = next == null ? null : next.door(grid);
+        return way != null ? way : DoorWay.of(grid, me, d -> d.locked() && shut.test(d));
+    }
+}

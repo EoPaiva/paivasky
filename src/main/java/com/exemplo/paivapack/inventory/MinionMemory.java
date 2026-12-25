@@ -8,6 +8,8 @@ import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.MinionBook;
 import com.exemplo.paivapack.core.Minions;
 import com.exemplo.paivapack.core.Prices;
+import com.exemplo.paivapack.core.Recipes;
+import com.exemplo.paivapack.core.Roman;
 import com.exemplo.paivapack.core.SafeFile;
 import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.hud.Hud;
@@ -129,9 +131,35 @@ public final class MinionMemory {
         addUp(lines, day.net());
         if (day.fuel() > 0) lines.add(Line.plain(t("Combustível por dia", "Fuel per day"), "-" + Prices.format(day.fuel()), Colors.DANGER));
         if (day.full() > 0) lines.add(Line.plain(t("Enche em", "Full in"), Rankings.time(day.full() * 86_400), Colors.WHITE));
+        next(lines, setup, day.net(), prices);
         lines.add(Line.head(t("Ilha toda, ", "Whole island, ") + seen()));
         lines.addAll(island());
         return new Board(title, t("Quanto ele rende por dia", "What it makes per day"), null, lines);
+    }
+
+    /** Quanto custa o próximo nível que rende mais e em quantos dias ele se paga. Muitos níveis só aumentam o espaço: esses entram no custo e a conta segue. */
+    private static void next(List<Line> lines, Minions.Setup now, double today, Prices prices) {
+        double cost = 0;
+        double more = 0;
+        Minions.Setup up = now;
+        while (more <= 0) {
+            up = Minions.up(up);
+            if (up == null) return;
+            String id = ItemDrawer.id(up.kind() + " Minion " + Roman.write(up.tier()));
+            List<Recipes.Part> need = id == null ? List.of() : Minions.materials(Recipes.all().getOrDefault(id, List.of()));
+            if (need.isEmpty()) return;
+            for (Recipes.Part p : need) {
+                double each = prices.buy(p.id());
+                if (each <= 0) return; // sem o preço de tudo, a conta enganaria
+                cost += each * p.amount();
+            }
+            more = Minions.perDay(up, MinionMemory::price, prices::buy).net() - today;
+        }
+        double days = cost / more;
+        lines.add(Line.head(t("Subir para o nível ", "Upgrade to tier ") + up.tier()));
+        lines.add(Line.plain(t("Custa", "Costs"), Prices.format(cost), Colors.WHITE));
+        lines.add(Line.plain(t("Rende a mais por dia", "Extra per day"), "+" + Prices.format(more), Colors.READY));
+        lines.add(Line.plain(t("Se paga em", "Pays for itself in"), Rankings.time(Math.max(days, 1 / 24.0) * 86_400), days <= MONTH ? Colors.READY : days > YEAR ? Colors.DANGER : Colors.WHITE));
     }
 
     private static String few(double n) { return n >= 10 ? Prices.format(n) : String.format(java.util.Locale.ROOT, n < 1 ? "%.2f" : "%.1f", n); }

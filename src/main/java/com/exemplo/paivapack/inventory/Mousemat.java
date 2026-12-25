@@ -44,6 +44,6 @@ public final class Mousemat {
         if (want == null) return;
         var me = Minecraft.getInstance().player;
         double off = Math.max(Math.abs(Math.IEEEremainder(me.getYRot() - want[0], 360)), Math.abs(me.getXRot() - want[1]));
-        g.fill(x, y + 15, x + 16, y + 16, Colors.argb(1, off < NEAR ? Colors.READY : off < 5 ? 0xFFD58A : Colors.DANGER));
+        g.fill(x, y + 15, x + 16, y + 16, Colors.argb(1, com.exemplo.paivapack.paint.Ink.see(off < NEAR ? Colors.READY : off < 5 ? 0xFFD58A : Colors.DANGER)));
     }
 }

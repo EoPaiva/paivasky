@@ -3,7 +3,9 @@ package com.exemplo.paivapack.world;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.chat.PartyChat;
 import com.exemplo.paivapack.core.BossOwners;
+import com.exemplo.paivapack.core.Coords;
 import com.exemplo.paivapack.paint.Colors;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -15,7 +17,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.Entity;
 
-/** Quando o boss do jogador nasce, oferece no chat mandar o lugar ao grupo. E marca na tela os bosses dos outros, à vista. */
+/** Quando o boss do jogador nasce, manda o lugar ao grupo, ou oferece um botão no chat. E marca na tela os bosses dos outros, à vista. */
 public final class SlayerBoss {
     private static final String COMMAND = "paivaboss";
     private static final BossOwners owners = new BossOwners();
@@ -30,8 +32,11 @@ public final class SlayerBoss {
         });
         SkyBlock.onRead(() -> {
             Minecraft mc = Minecraft.getInstance();
-            if (!Activity.slayer.board(SkyBlock.board(), System.currentTimeMillis()) || !PaivaPack.config().bossCoords) return;
-            mine = mc.player.blockPosition();
+            if (!Activity.slayer.board(SkyBlock.board(), System.currentTimeMillis())) return;
+            BlockPos at = mc.player.blockPosition();
+            if (PaivaPack.config().bossBornShare && PartyChat.tell(Coords.format(at.getX(), at.getY(), at.getZ()) + " | " + Waypoints.BOSS)) return;
+            if (!PaivaPack.config().bossCoords) return;
+            mine = at;
             Style button = Style.EMPTY.withColor(Colors.MOON).withBold(true)
                     .withClickEvent(new ClickEvent.RunCommand("/" + COMMAND))
                     .withHoverEvent(new HoverEvent.ShowText(Component.literal(t("Manda uma mensagem no /pc", "Sends one message in /pc"))));

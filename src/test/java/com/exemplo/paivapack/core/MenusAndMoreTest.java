@@ -124,7 +124,7 @@ class MenusAndMoreTest {
         assertEquals(List.of("SPIKED_RING"), Accessories.crafts(Set.of("SPIKED_TALISMAN"), all, price, priced).stream().map(Accessories.Missing::id).toList());
     }
 
-    private static Catalog.Entry crafted(String id, String tier) { return new Catalog.Entry(id, id, "SKULL_ITEM", 3, "", -1, false, tier, "ACCESSORY", 0, 0, "", "", true, ""); }
+    private static Catalog.Entry crafted(String id, String tier) { return new Catalog.Entry(id, id, "SKULL_ITEM", 3, "", -1, false, tier, "ACCESSORY", 0, 0, "", "", true, "", ""); }
 
-    private static Catalog.Entry item(String id, String tier) { return new Catalog.Entry(id, id, "SKULL_ITEM", 3, "", -1, false, tier, "ACCESSORY", 0, 0, "", "", false, ""); }
+    private static Catalog.Entry item(String id, String tier) { return new Catalog.Entry(id, id, "SKULL_ITEM", 3, "", -1, false, tier, "ACCESSORY", 0, 0, "", "", false, "", ""); }
 }

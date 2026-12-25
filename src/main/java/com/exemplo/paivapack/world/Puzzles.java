@@ -28,6 +28,9 @@ public final class Puzzles {
     /** Verdadeiro se há um enigma sendo resolvido nesta sala. */
     public static boolean solving() { return here != null; }
 
+    /** A resposta que o enigma da sala mostra agora, para os testes. */
+    public static String answer() { return here == null ? "" : here.answer(); }
+
     /** O servidor moveu o jogador, que já está no lugar novo. @param from onde ele estava */
     public static void moved(Vec3 from) {
         var player = Minecraft.getInstance().player;

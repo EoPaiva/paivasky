@@ -5,8 +5,13 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.DungeonGrid;
+import com.exemplo.paivapack.core.DungeonRun;
 import com.exemplo.paivapack.core.RunLog;
+import com.exemplo.paivapack.core.SameRoom;
+import com.exemplo.paivapack.core.SecretShare;
 import com.exemplo.paivapack.core.TeamRun;
+import com.exemplo.paivapack.hud.Alerts;
+import com.exemplo.paivapack.hud.Row;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.player.PlayerSource;
 import java.util.ArrayList;
@@ -21,7 +26,7 @@ import net.minecraft.network.chat.MutableComponent;
 
 /**
  * Quantas salas e quantos secrets cada um do time fez, no fim da corrida. As salas vêm do mapa. Os secrets o jogo não conta por pessoa: vêm do
- * total que o Hypixel guarda de cada jogador, lido uma vez no começo e uma no fim.
+ * total que o Hypixel guarda de cada jogador, lido uma vez no começo e uma no fim. Sem ele, vale a estimativa de {@link SecretShare}.
  */
 public final class RunTeam {
     /** O nosso servidor guarda cada resposta por cinco minutos: antes disso, o número do fim seria o mesmo do começo. */
@@ -41,6 +46,8 @@ public final class RunTeam {
         private final Runnable saved;
         private int waiting = -1;
         private boolean told;
+        /** Algum número veio do Hypixel. */
+        private boolean exact;
 
         private Ending(RunLog.Run run, long over, long ask, Runnable saved) {
             this.run = run;
@@ -57,6 +64,8 @@ public final class RunTeam {
     private static final Map<String, Long> start = new HashMap<>();
     private static final List<Ending> endings = new ArrayList<>();
     private static TeamRun team = new TeamRun();
+    private static SameRoom same = new SameRoom();
+    private static SecretShare share = new SecretShare();
     private static long asked;
 
     private RunTeam() { }
@@ -70,16 +79,34 @@ public final class RunTeam {
         ids.clear();
         start.clear();
         team = new TeamRun();
+        same = new SameRoom();
+        share = new SecretShare();
         asked = 0;
     }
 
     /** Chamado quando o mapa é lido. @param where o quadrado de cada um, com o jogador; @param colors a cor da classe de cada um */
     static void map(DungeonGrid grid, Map<String, DungeonGrid.Cell> where, Map<String, Integer> colors) {
-        if (!PaivaPack.config().runTeam || !Dungeon.run.running()) return;
+        if (!Dungeon.run.running()) return;
         long now = System.currentTimeMillis();
+        String mate = PaivaPack.config().sameRoom ? same.look(grid, where, Minecraft.getInstance().getUser().getName(), now) : null;
+        if (mate != null) Alerts.show(t("Dois na mesma sala", "Two in the same room"), mate + t(" também está aqui", " is here too"), Colors.WHITE, 0.9F);
+        if (!PaivaPack.config().runTeam && !PaivaPack.config().myRun) return;
         team.update(grid, where, now);
+        share.update(grid, where, me(), Activity.roomSecrets(), DungeonRun.found(SkyBlock.tab()), now);
         colors.forEach((name, color) -> team.part(name).color = color);
-        for (String name : where.keySet()) if (!ids.containsKey(name)) meet(name);
+        if (PaivaPack.config().runTeam) for (String name : where.keySet()) if (!ids.containsKey(name)) meet(name);
+    }
+
+    private static String me() { return Minecraft.getInstance().getUser().getName(); }
+
+    /** O que o jogador já fez nesta corrida, para o painel; nulo antes de o mapa aparecer. */
+    static Row row() {
+        if (!PaivaPack.config().myRun || team.parts().isEmpty()) return null;
+        TeamRun.Part p = new TeamRun.Part();
+        p.shared = team.part(me()).rooms();
+        p.secrets = share.mine(me());
+        p.guess = !share.sure();
+        return Row.of(t("Você fez", "You did"), p.story());
     }
 
     private static void meet(String name) {
@@ -96,14 +123,22 @@ public final class RunTeam {
 
     /** O próprio jogo conta os secrets de quem joga, quando ele abre os números extras do fim. */
     static void mine(RunLog.Run run, int secrets) {
-        String me = Minecraft.getInstance().getUser().getName();
-        for (TeamRun.Part p : run.team) if (p.name.equals(me)) p.secrets = secrets;
+        for (TeamRun.Part p : run.team) if (p.name.equals(me())) {
+            p.secrets = secrets;
+            p.guess = false;
+        }
     }
 
     /** @param saved guarda a corrida de novo, quando os secrets chegam */
     static void finish(RunLog.Run run, Runnable saved) {
         if (!PaivaPack.config().runTeam || team.parts().isEmpty()) return;
-        run.team.addAll(team.parts());
+        boolean sure = share.sure();
+        Map<String, Integer> found = share.result(me());
+        for (TeamRun.Part p : team.parts()) {
+            p.secrets = found.getOrDefault(p.name, -1);
+            p.guess = !(sure && p.name.equals(me()));
+            run.team.add(p);
+        }
         long now = System.currentTimeMillis();
         endings.add(new Ending(run, now, Math.max(now + SETTLED, asked == 0 ? 0 : asked + kept), saved));
         clear();
@@ -125,14 +160,19 @@ public final class RunTeam {
             e.waiting = e.before.size();
             e.before.forEach((name, first) -> PlayerSource.secrets(e.ids.get(name), total -> {
                 e.waiting--;
-                if (total >= first) for (TeamRun.Part p : e.run.team) if (p.name.equals(name)) p.secrets = (int) (total - first);
+                if (total < first) return;
+                e.exact = true;
+                for (TeamRun.Part p : e.run.team) if (p.name.equals(name)) {
+                    p.secrets = (int) (total - first);
+                    p.guess = false;
+                }
             }));
         }
         if (e.waiting > 0) return false;
         e.saved.run();
-        List<TeamRun.Part> known = e.run.team.stream().filter(p -> p.secrets >= 0).toList();
+        List<TeamRun.Part> known = e.run.team.stream().filter(p -> p.secrets >= 0 && !p.guess).toList();
         if (!e.told) tell(e.run.team);
-        else if (!known.isEmpty()) {
+        else if (e.exact) {
             MutableComponent line = Offer.text(t("Secrets da última dungeon: ", "Secrets in the last dungeon: "), Colors.DIM);
             for (int i = 0; i < known.size(); i++) line.append(Offer.text((i > 0 ? ", " : "") + known.get(i).name + " " + known.get(i).secrets, color(known.get(i))));
             Offer.add(line);
@@ -144,6 +184,7 @@ public final class RunTeam {
 
     private static void tell(List<TeamRun.Part> team) {
         for (TeamRun.Part p : team) Offer.add(Offer.text(p.name, color(p)).append(Offer.text("  " + p.story(), Colors.WHITE)));
+        if (team.stream().anyMatch(p -> p.secrets >= 0 && p.guess)) Offer.add(Offer.text(t("~ é uma estimativa pelo mapa.", "~ is an estimate from the map."), Colors.DIM));
         Offer.line("", t("[Mandar o resumo na party]", "[Send the summary to party]"), "pc " + TeamRun.line(team));
     }
 }

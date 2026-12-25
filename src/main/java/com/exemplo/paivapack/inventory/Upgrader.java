@@ -177,6 +177,12 @@ public final class Upgrader {
     /** O nome da arma lida, ou nulo. */
     public static String weapon() { return seen() == null || seen.weapon == null ? null : seen.weapon.name(); }
 
+    /** Vida contando a defesa, ou zero se o /stats ainda não foi aberto. */
+    public static double life() {
+        Seen now = seen();
+        return now == null ? 0 : now.stats.getOrDefault(Stat.HP, 0.0) * (1 + now.stats.getOrDefault(Stat.DEF, 0.0) / 100);
+    }
+
     public static int accessories() { return AccessoryList.owned().size(); }
 
     /** O que os menus disseram, ou o que diz o perfil do jogador. */

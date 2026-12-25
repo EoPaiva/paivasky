@@ -30,7 +30,7 @@ public final class SlotText {
         Matcher pet = BRACKET.matcher(name);
         if (pet.matches()) {
             // No máximo não há o que saber, e a tela fica limpa
-            boolean full = pet.group(1).equals("200") || pet.group(1).equals("100") && !pet.group(2).contains("Golden Dragon") && !pet.group(2).contains("Jade Dragon");
+            boolean full = pet.group(1).equals("200") || pet.group(1).equals("100") && StatusText.LONG.stream().noneMatch(pet.group(2)::contains);
             return full ? null : new Tag(pet.group(1), false);
         }
         if (data.applyAsInt("new_years_cake") > 0) return new Tag("" + data.applyAsInt("new_years_cake"), false);

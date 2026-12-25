@@ -61,6 +61,9 @@ public final class ItemDrawer {
         for (int i = 0; i < pairs.length; i += 2) RENAMED.put("minecraft:" + pairs[i], "minecraft:" + pairs[i + 1]);
     }
 
+    /** Os preços guardam os pets como "PET-TIGER-EPIC". */
+    private static final String PET = "PET-";
+
     private ItemDrawer() { }
 
     public static void register(Path folder) {
@@ -119,6 +122,7 @@ public final class ItemDrawer {
 
     /** O nome que o jogador vê, ou o código arrumado. */
     public static String name(String id) {
+        if (id.startsWith(PET)) return ItemNames.of(id.substring(PET.length(), id.lastIndexOf('-')));
         Catalog c = catalog();
         Catalog.Entry e = c == null ? null : c.get(id);
         return e == null ? ItemNames.item(id) : e.name();
@@ -130,8 +134,9 @@ public final class ItemDrawer {
         next = now + RETRY;
         Thread.ofVirtual().name("PaivaPack itens").start(() -> {
             try {
+                Catalog old = Files.exists(file) ? Catalog.fromText(Files.readString(file)) : null;
                 if (Files.exists(file) && System.currentTimeMillis() - Files.getLastModifiedTime(file).toMillis() < AGE) {
-                    Catalog kept = Catalog.fromText(Files.readString(file));
+                    Catalog kept = old;
                     if (!kept.entries().isEmpty()) { // vazia quando foi guardada por uma versão antiga do mod
                         catalog = kept;
                         return;
@@ -142,6 +147,7 @@ public final class ItemDrawer {
                     fresh = Catalog.parse(new InputStreamReader(in, StandardCharsets.UTF_8));
                 }
                 catalog = fresh;
+                Away.compare(old, fresh);
                 SafeFile.write(file, fresh.toText());
             } catch (IOException | RuntimeException e) {
                 LOG.warn("Não consegui buscar a lista de itens: {}", e.toString());
@@ -155,6 +161,10 @@ public final class ItemDrawer {
     public static ItemStack of(String id) {
         Catalog c = catalog();
         Catalog.Entry e = c == null ? null : c.get(id);
+        if (e == null && id.startsWith(PET)) {
+            ItemStack pet = PetPanel.find(name(id));
+            if (!pet.isEmpty()) return pet;
+        }
         if (e == null) return new ItemStack(Items.BARRIER);
         ItemModel none = Minecraft.getInstance().getModelManager().getItemModel(NONE);
         if (made.size() > KEPT || none != models) made.clear(); // o pacote do servidor pode chegar depois

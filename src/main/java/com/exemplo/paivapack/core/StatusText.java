@@ -2,6 +2,7 @@ package com.exemplo.paivapack.core;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -25,6 +26,10 @@ public final class StatusText {
     private static final Pattern CAKE = Pattern.compile("Yum! You (?:gain|refresh) .+ for 48 hours!");
     private static final Pattern QUIVER = Pattern.compile("You (?:only have|don't have) .+ left in your Quiver!");
     private static final Pattern JERRY = Pattern.compile("☺ .*\\bJerry\\b.*");
+
+    private static final Pattern GROWN = Pattern.compile("Your (.+) leveled up to level (100|200)!");
+    /** Estes vão até o 200. */
+    static final Set<String> LONG = Set.of("Golden Dragon", "Jade Dragon", "Rose Dragon");
 
     private StatusText() { }
 
@@ -98,6 +103,12 @@ public final class StatusText {
     public static boolean cake(String chat) { return CAKE.matcher(chat.strip()).matches(); }
 
     public static boolean quiver(String chat) { return QUIVER.matcher(chat.strip()).matches(); }
+
+    /** O pet que chegou ao nível máximo, ou nulo. */
+    public static String grown(String chat) {
+        Matcher m = GROWN.matcher(chat.strip());
+        return m.matches() && LONG.contains(m.group(1)) == m.group(2).equals("200") ? m.group(1) : null;
+    }
 
     /** Um Jerry escondido apareceu; o próximo só vem depois de seis minutos. */
     public static boolean jerry(String chat) { return JERRY.matcher(chat.replaceAll("§.", "").strip()).matches(); }

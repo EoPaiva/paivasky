@@ -19,6 +19,9 @@ public final class TradeWatch {
         public long unknown() { return things.stream().filter(t -> t.worth <= 0).count(); }
     }
 
+    /** @param below quantos por cento abaixo do que os itens valem */
+    public record Offer(int below, double coins) { }
+
     /** @param most o máximo que já esteve na troca */
     private record Gone(String name, double most) { }
 
@@ -26,6 +29,10 @@ public final class TradeWatch {
     private static final Pattern TITLE = Pattern.compile("You {5,}(\\w{1,16})");
     private static final Pattern LUMP = Pattern.compile("\\(?([\\d,.]+[kMBT]?)\\)?");
     private static final String COINS = "";
+    public static final int NO_OFFER = Integer.MIN_VALUE;
+    private static final int[] BELOW = {10, 15, 20};
+    /** Itens baratos não se negociam. */
+    private static final double WORTH_IT = 1_000_000;
 
     private Map<String, Double> before = new LinkedHashMap<>();
     private Map<String, String> names = new LinkedHashMap<>();
@@ -45,6 +52,23 @@ public final class TradeWatch {
         if (lore.isEmpty() || !lore.getFirst().strip().equals("Lump-sum amount")) return 0;
         Matcher m = LUMP.matcher(lore.getLast().strip());
         return m.matches() ? Digits.amount(m.group(1)) : 0;
+    }
+
+    private static double items(Side side) { return side.worth() - side.coins; }
+
+    /** Quanto oferecer pelos itens do outro, com desconto; vazio se não há o que comprar. */
+    public static List<Offer> offers(Side theirs) {
+        double worth = items(theirs);
+        if (worth < WORTH_IT) return List.of();
+        List<Offer> all = new ArrayList<>();
+        for (int below : BELOW) all.add(new Offer(below, Math.round(worth * (100 - below) / 100)));
+        return all;
+    }
+
+    /** Quantos por cento a oferta de moedas está abaixo do que os itens valem; negativo é acima. {@link #NO_OFFER} se não é uma compra. */
+    public static int below(Side mine, Side theirs) {
+        double worth = items(theirs);
+        return worth < WORTH_IT || mine.coins <= 0 || items(mine) > 0 ? NO_OFFER : (int) Math.round(100 - 100 * mine.coins / worth);
     }
 
     /** Lê o lado do outro. Devolve o que saiu agora, já escrito para o jogador. */

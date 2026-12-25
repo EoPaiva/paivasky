@@ -4,6 +4,8 @@ import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Accessories;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.Ready;
+import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.DungeonMeter;
 import com.exemplo.paivapack.core.MenuText;
 import com.exemplo.paivapack.core.Prices;
@@ -41,6 +43,9 @@ final class MarketMenus {
         SlotMarks.add(title -> c.harp && title.startsWith("Harp - ") ? MarketMenus::harp : null);
         SlotMarks.add(title -> c.anvilHelp && title.equals("Anvil") ? MarketMenus::anvil : null);
         SlotMarks.add(title -> c.fullSacks && title.endsWith(" Sack") ? MarketMenus::sack : null);
+        AuctionDeals.register(c);
+        SlotMarks.add(title -> c.readyCheck && Ready.SLAYERS.stream().anyMatch(title::startsWith) ? MarketMenus::tiers : null);
+        SlotMarks.add(title -> c.wallet ? MarketMenus::wallet : null);
         AccessoryList.register(c);
     }
 
@@ -153,6 +158,38 @@ final class MarketMenus {
         List<Mark> marks = new ArrayList<>();
         for (Slot s : slots) {
             if (mine(s) && s.getItem().is(Items.ENCHANTED_BOOK) && !want.isEmpty() && want.equals(SkyBlockItem.tag(s.getItem()).getCompoundOrEmpty("enchantments"))) marks.add(Mark.of(s.index, Colors.READY, 0.8));
+        }
+        return marks;
+    }
+
+    private static List<ItemStack> walletSeen = List.of();
+
+    /** As moedas que só um menu conta. Lê de novo só quando os itens dele mudam. */
+    private static List<Mark> wallet(List<Slot> slots) {
+        List<ItemStack> now = slots.stream().filter(s -> !(s.container instanceof Inventory)).map(Slot::getItem).toList();
+        if (same(now, walletSeen)) return List.of();
+        walletSeen = now;
+        for (ItemStack i : now) if (!i.isEmpty()) SkyBlockItem.lore(i).forEach(com.exemplo.paivapack.world.Wallet::read);
+        return List.of();
+    }
+
+    private static boolean same(List<ItemStack> a, List<ItemStack> b) {
+        if (a.size() != b.size()) return false;
+        for (int i = 0; i < a.size(); i++) if (a.get(i) != b.get(i)) return false;
+        return true;
+    }
+
+    /** Em cada nível do slayer, quanto a luta levaria e se já dá. */
+    private static List<Mark> tiers(List<Slot> slots) {
+        List<Mark> marks = new ArrayList<>();
+        for (Slot s : slots) {
+            if (s.container instanceof Inventory || !s.hasItem()) continue;
+            Ready.Boss b = Ready.boss(Texts.plain(s.getItem().getHoverName()), SkyBlockItem.lore(s.getItem()));
+            if (b == null) continue;
+            com.exemplo.paivapack.world.ReadyWatch.saw(b);
+            Ready.Fight f = com.exemplo.paivapack.world.ReadyWatch.fight(b.name());
+            if (f.verdict() == Ready.Verdict.UNKNOWN) continue;
+            marks.add(new Mark(s.index, "", SkyTime.clock(Math.round(f.time() * 1000)), com.exemplo.paivapack.ui.ReadyScreen.color(f.verdict()), 0.5, null));
         }
         return marks;
     }

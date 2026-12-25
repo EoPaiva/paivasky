@@ -41,7 +41,7 @@ public final class DungeonRun {
     private static final Pattern FOUND = Pattern.compile("Secrets Found: (\\d+)");
     private static final Pattern CRYPTS = Pattern.compile("Crypts: (\\d+)");
     private static final Pattern PUZZLE = Pattern.compile(".+: \\[([✔✖✦])].*");
-    private static final Pattern MIMIC = Pattern.compile(".*(?:Mimic dead!?|Mimic Killed!|\\$SKYTILS-DUNGEON-SCORE-MIMIC\\$)");
+    private static final Pattern MIMIC = Pattern.compile(".*(?:Mimic dead!?|Mimic morto|Mimic Killed!|\\$SKYTILS-DUNGEON-SCORE-MIMIC\\$)");
     private static final String WATCHER = "\\[BOSS] The Watcher: ";
     private static final Part OPEN = part("blood", "Abrir o sangue", "Blood open", WATCHER + "(?!You have proven yourself).*|The BLOOD DOOR has been opened!");
     private static final Part CLEAR = part("watcher", "Watcher", "Watcher", WATCHER + "You have proven yourself\\. You may pass\\.");
@@ -152,6 +152,7 @@ public final class DungeonRun {
         ends.clear();
         started = ended = 0;
         score = deaths = 0;
+        mimic = prince = bloodDone = false; // o aviso do Mimic olha isto antes de a próxima corrida começar
     }
 
     public boolean running() { return started > 0 && ended == 0; }
@@ -282,6 +283,15 @@ public final class DungeonRun {
             if (m.matches()) return Digits.real(m.group(1));
         }
         return 0;
+    }
+
+    /** Quantos secrets o time já achou, ou -1 se o Tab não mostra. */
+    public static int found(TabInfo tab) {
+        for (String line : tab.lines()) {
+            Matcher m = FOUND.matcher(line);
+            if (m.matches()) return Digits.whole(m.group(1));
+        }
+        return -1;
     }
 
     static int speed(double seconds, int limit) {

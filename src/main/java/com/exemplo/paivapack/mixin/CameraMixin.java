@@ -2,7 +2,9 @@ package com.exemplo.paivapack.mixin;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Edition;
+import com.exemplo.paivapack.world.ZoomKey;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.Camera;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -32,4 +34,8 @@ abstract class CameraMixin {
     private int paivapack$wide(int degrees) {
         return Edition.FULL && PaivaPack.config().cameraLook && PaivaPack.config().cameraFov > 0 ? PaivaPack.config().cameraFov : degrees;
     }
+
+    /** O zoom é o último a mexer: vale por cima da corrida, da água e do campo de visão escolhido. */
+    @ModifyReturnValue(method = "calculateFov", at = @At("RETURN"))
+    private float paivapack$zoom(float degrees) { return ZoomKey.angle(degrees); }
 }

@@ -99,8 +99,8 @@ final class Draw {
     private static void line(MarkStyle m, Vec3 from, Vec3 to, int color, float width) {
         int c = m.color(color);
         float w = width * 0.75F * (float) m.width;
-        if (Edition.FULL && m.behind > 0) Gizmos.line(from, to, Colors.argb(m.line * m.behind, c), w).setAlwaysOnTop();
-        if (!Edition.FULL || m.behind < 1) Gizmos.line(from, to, Colors.argb(m.line, c), w);
+        if (Edition.FULL && m.behind > 0) Gizmos.line(from, to, argb(m.line * m.behind, c), w).setAlwaysOnTop();
+        if (!Edition.FULL || m.behind < 1) Gizmos.line(from, to, argb(m.line, c), w);
     }
 
     /** Uma linha que os blocos tapam. */
@@ -108,7 +108,7 @@ final class Draw {
 
     static void sight(Kind kind, Vec3 from, Vec3 to, int color, float alpha) {
         MarkStyle m = style(kind);
-        if (m.on) Gizmos.line(from, to, Colors.argb(0.9 * alpha * m.line, m.color(color)), 3 * (float) m.width);
+        if (m.on) Gizmos.line(from, to, argb(0.9 * alpha * m.line, m.color(color)), 3 * (float) m.width);
     }
 
     /** Um caminho inteiro, com luzes que andam no sentido dele. */
@@ -124,12 +124,12 @@ final class Draw {
             Vec3 at = new Vec3(p[0], p[1], p[2]);
             // Perto do olho elas cresceriam na frente de tudo
             float near = (float) Math.clamp(at.distanceTo(camera) / 3 - 0.4, 0, 1);
-            if (near > 0) top(Gizmos.point(at, Colors.argb(m.line * near, Colors.WHITE), 1.6F * width * (float) m.width), true);
+            if (near > 0) top(Gizmos.point(at, argb(m.line * near, Colors.WHITE), 1.6F * width * (float) m.width), true);
         }
     }
 
     /** Um ponto que os blocos tapam. */
-    static void dot(Vec3 at, int color, float alpha, float size) { Gizmos.point(at, Colors.argb(alpha, color), size); }
+    static void dot(Vec3 at, int color, float alpha, float size) { Gizmos.point(at, argb(alpha, color), size); }
 
     // ---- o nome
 
@@ -153,11 +153,11 @@ final class Draw {
 
     private static void pass(MarkStyle m, AABB b, int faces, int color, float strength, boolean top) {
         if (m.fill > 0) {
-            GizmoStyle fill = GizmoStyle.fill(Colors.argb(m.fill * strength, color));
+            GizmoStyle fill = GizmoStyle.fill(argb(m.fill * strength, color));
             for (int i = 0; i < 6; i++) if ((faces >> i & 1) != 0) side(b, i, fill, top);
         }
         if (m.shape == Shape.PLAIN || m.line <= 0) return;
-        int argb = Colors.argb(m.line * strength, color);
+        int argb = argb(m.line * strength, color);
         float width = THICK * (float) m.width;
         double size = Math.max(b.getXsize(), Math.max(b.getYsize(), b.getZsize()));
         boolean whole = m.shape == Shape.EDGES || b.getCenter().distanceTo(camera) > size * FAR;
@@ -186,4 +186,6 @@ final class Draw {
         int two = 1 << (axis + 2) % 3;
         top(Gizmos.rect(corner(b, high), corner(b, high | one), corner(b, high | one | two), corner(b, high | two), fill), top);
     }
+
+    private static int argb(double alpha, int rgb) { return Colors.argb(alpha, com.exemplo.paivapack.paint.Ink.see(rgb)); }
 }

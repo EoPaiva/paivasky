@@ -206,8 +206,11 @@ public final class ProfitPanel {
         int limit = end - y - HEAD - FOOT;
         int used = limit + 1;
         for (int i = 0; i < board.lines().size(); i++) {
-            int tall = tall(board.lines().get(i));
-            if (used + tall > limit) {
+            Line line = board.lines().get(i);
+            int tall = tall(line);
+            // Um título não fica sozinho no fim da página
+            int with = line.isHead() && i + 1 < board.lines().size() ? tall + tall(board.lines().get(i + 1)) : tall;
+            if (used + with > limit) {
                 pages.add(i);
                 used = 0;
             }

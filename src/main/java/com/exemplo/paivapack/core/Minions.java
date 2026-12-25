@@ -120,6 +120,21 @@ public final class Minions {
         return new Yield(items, coins, fuel, slots <= 0 ? 0 : room / slots);
     }
 
+    /** O mesmo minion um nível acima, com tudo o que está nele; nulo se já é o último. */
+    public static Setup up(Setup s) {
+        Kind kind = kinds().get(s.kind);
+        if (kind == null || s.tier < 1 || s.tier >= kind.speeds.length) return null;
+        return new Setup(s.kind, s.tier + 1, s.parts, s.seconds * kind.speeds[s.tier] / kind.speeds[s.tier - 1]);
+    }
+
+    /** O que falta juntar para subir para este nível, sem contar o minion que já existe; vazio quando ele não se fabrica. */
+    public static List<Recipes.Part> materials(List<Recipes.Way> ways) {
+        for (Recipes.Way way : ways) {
+            if (way.kind() == 'C' && way.parts().stream().anyMatch(p -> p.id().contains("_GENERATOR_"))) return way.parts().stream().filter(p -> !p.id().contains("_GENERATOR_")).toList();
+        }
+        return List.of();
+    }
+
     /** Põe um item na conta, com o que as melhorias trocam e com o que elas espalham. */
     private static void drop(Map<String, Double> to, List<String> parts, String item, double n) {
         for (String id : parts) {

@@ -42,6 +42,8 @@ public final class PartyCommands {
 
     private String leader;
     private boolean inside;
+    /** O servidor já disse que não há grupo. */
+    private boolean none;
     /** Se sou o líder, quando o nome dele não apareceu; nulo se nada disse ainda. */
     private Boolean mine;
     /** Quem o mod viu entrar por convite, em letras minúsculas. Só estes mandam no grupo. */
@@ -59,6 +61,7 @@ public final class PartyCommands {
             leader = null;
             mine = null;
             inside = false;
+            none = true;
             invited.clear();
             found.clear();
         } else if (NOT_MINE.matcher(line).matches()) {
@@ -83,6 +86,9 @@ public final class PartyCommands {
 
     /** O chat já mostrou que há um grupo, e ele não acabou. */
     public boolean inParty() { return inside; }
+
+    /** Com certeza não há grupo. Ao abrir o jogo ainda não se sabe. */
+    public boolean outside() { return none && !inside; }
 
     /** Enquanto não se sabe quem é o líder, vale perguntar. */
     public boolean mayLead(String me) { return leader == null ? mine == null || mine : leader.equalsIgnoreCase(me); }

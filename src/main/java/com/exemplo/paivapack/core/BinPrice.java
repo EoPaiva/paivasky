@@ -26,6 +26,13 @@ public final class BinPrice {
         return under > 0 && left(under, derpy) > left(price, derpy) ? under : 0;
     }
 
+    /** O menor preço que devolve o que foi pago, já tirando as taxas. */
+    public static double even(double paid, boolean derpy) {
+        double ask = paid;
+        for (int i = 0; i < 60 && left(ask, derpy) < paid - 0.5; i++) ask += paid - left(ask, derpy);
+        return Math.ceil(ask - 1e-6);
+    }
+
     /** Uma moeda abaixo do mais barato. */
     public static double under(double lowest) { return Math.max(1, Math.floor(lowest) - 1); }
 }

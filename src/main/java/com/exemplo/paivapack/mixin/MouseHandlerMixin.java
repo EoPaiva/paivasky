@@ -3,11 +3,13 @@ package com.exemplo.paivapack.mixin;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.hud.ScreenExtras;
 import com.exemplo.paivapack.world.MouseLock;
+import com.exemplo.paivapack.world.ZoomKey;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.client.player.LocalPlayer;
 import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -36,6 +38,13 @@ abstract class MouseHandlerMixin {
     /** O jogo já gastou o movimento do mouse; aqui ele só não vira a câmera. */
     @Inject(method = "turnPlayer", at = @At("HEAD"), cancellable = true)
     private void paivapack$hold(CallbackInfo ci) { if (MouseLock.on()) ci.cancel(); }
+
+    @WrapOperation(method = "turnPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;turn(DD)V"))
+    private void paivapack$slow(LocalPlayer player, double x, double y, Operation<Void> turn) { turn.call(player, ZoomKey.turn(x), ZoomKey.turn(y)); }
+
+    /** Com o zoom na tela, a roda não troca o item da mão. */
+    @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
+    private void paivapack$wheel(long window, double x, double y, CallbackInfo ci) { if (ZoomKey.wheel(y)) ci.cancel(); }
 
     @Inject(method = "grabMouse", at = @At("HEAD"))
     private void paivapack$leave(CallbackInfo ci) {

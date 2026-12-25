@@ -2,6 +2,7 @@ package com.exemplo.paivapack.world;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.BossOwners;
@@ -22,6 +23,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -60,6 +62,10 @@ public final class SlayerHelp {
     private static long cocoonAt;
     private static long vengeanceAt;
     private static final long WAIT = 6000;
+    private static final String CALL = "call slayer";
+    /** Dá tempo de o Auto-Slayer do servidor começar a próxima. */
+    private static final long BEFORE_CALL = 2000;
+    private static long callAt;
     private static final Set<String> DAGGERS = Set.of("HEARTFIRE_DAGGER", "BURSTFIRE_DAGGER", "FIREDUST_DAGGER");
     /** Para um aviso não repetir a cada leitura. */
     private static final Map<String, Long> quiet = new HashMap<>();
@@ -100,6 +106,7 @@ public final class SlayerHelp {
             minis.add(mob);
             if (told.add(mob.getId())) Alerts.show(name, MINI);
         });
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> call());
         WorldDrawing.add(camera -> draw());
     }
 
@@ -110,6 +117,7 @@ public final class SlayerHelp {
         skulls.clear();
         beacons.clear();
         quiet.clear();
+        callAt = 0;
         over();
     }
 
@@ -132,15 +140,38 @@ public final class SlayerHelp {
             case "NICE! SLAYER BOSS SLAIN!" -> {
                 over();
                 if (c.slayerAlerts) best(c);
-                if (c.maddox) Offer.line(t("Próximo boss. ", "Next boss. "), t("[Ligar para o Maddox]", "[Call Maddox]"), "call slayer");
+                maddox(c, t("Próximo boss. ", "Next boss. "));
             }
             case "SLAYER QUEST FAILED!" -> {
                 over();
                 if (c.slayerAlerts) Alerts.show(t("Missão de slayer perdida", "Slayer quest failed"), Colors.DANGER);
-                if (c.maddox) Offer.line(t("Começar de novo. ", "Start again. "), t("[Ligar para o Maddox]", "[Call Maddox]"), "call slayer");
+                maddox(c, t("Começar de novo. ", "Start again. "));
             }
+            case "SLAYER QUEST STARTED!" -> callAt = 0; // o Auto-Slayer começou outra sozinho
             default -> { }
         }
+    }
+
+    /** Liga sozinho se há um telefone no inventário; senão, oferece o botão. O telefone não funciona no Rift. */
+    private static void maddox(Config c, String why) {
+        if (SkyBlock.area().contains("Rift")) return;
+        if (c.maddoxAuto && phone()) callAt = System.currentTimeMillis() + BEFORE_CALL;
+        else if (c.maddox) Offer.line(why, t("[Ligar para o Maddox]", "[Call Maddox]"), CALL);
+    }
+
+    private static boolean phone() {
+        for (ItemStack stack : Minecraft.getInstance().player.getInventory().getNonEquipmentItems()) {
+            String id = SkyBlockItem.id(stack);
+            if (id != null && id.startsWith("ABIPHONE")) return true;
+        }
+        return false;
+    }
+
+    /** Uma ligação por boss. A missão quem escolhe é o jogador, no menu que abre. */
+    private static void call() {
+        if (callAt == 0 || System.currentTimeMillis() < callAt) return;
+        callAt = 0;
+        if (SkyBlock.active() && PaivaPack.config().maddoxAuto) KeyCommands.send(CALL);
     }
 
     /** O painel já somou esta luta, porque ele ouve o chat antes. */

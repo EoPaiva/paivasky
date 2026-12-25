@@ -81,9 +81,9 @@ public final class Ledger {
     /** Saiu do servidor: o que mudar enquanto isso não é visto e não entra na conta. */
     public void leave() { last = -1; }
 
-    /** Tira os dias que já não aparecem. */
+    /** Tira os dias que nem o extrato nem a retrospectiva mostram. */
     public static void prune(Notebook book, long today) {
-        for (String key : book.under(KEY).keySet()) if (day(key) <= today - DAYS) book.remove(KEY + key);
+        for (String key : book.under(KEY).keySet()) if (day(key) <= today - MonthRecap.KEPT) book.remove(KEY + key);
     }
 
     public static Map<Kind, Flow> sum(Notebook book, long from, long to) {

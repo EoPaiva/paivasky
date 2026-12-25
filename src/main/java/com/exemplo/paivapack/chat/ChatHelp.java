@@ -3,17 +3,20 @@ package com.exemplo.paivapack.chat;
 import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Alias;
 import com.exemplo.paivapack.core.ChatRules;
 import com.exemplo.paivapack.core.ChatRules.Topic;
 import com.exemplo.paivapack.core.ChatText;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.Nag;
 import com.exemplo.paivapack.core.Rarity;
 import com.exemplo.paivapack.core.SeaCreatures;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.world.SkyBlock;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Optional;
@@ -31,6 +34,8 @@ public final class ChatHelp {
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
     private static final int DANGER = Colors.DANGER;
 
+    private static final String QUIET = "calado.";
+    private static final Nag nags = new Nag();
     private static SeaCreatures creatures;
 
     private ChatHelp() { }
@@ -45,6 +50,10 @@ public final class ChatHelp {
                 overlay || !SkyBlock.active() || !hidden(Texts.plain(message)));
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!overlay && SkyBlock.active()) heard(Texts.plain(message));
+            if (!overlay && SkyBlock.active() && PaivaPack.config().snoozeNags) {
+                int nag = Nag.key(Texts.plain(message));
+                if (nags.tires(nag, System.currentTimeMillis())) Offer.line(t("Este lembrete se repete. ", "This reminder keeps coming. "), t("[Calar hoje]", "[Hush today]"), t("calar ", "hush ") + nag);
+            }
         });
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
             if (!(screen instanceof ChatScreen)) return;
@@ -59,8 +68,20 @@ public final class ChatHelp {
         });
     }
 
+    /** Até a meia-noite, só neste perfil. */
+    public static int hush(int nag) {
+        Notes.book().set(QUIET + nag, LocalDate.now().toEpochDay());
+        nags.forget(nag);
+        Offer.say(t("Calado até amanhã.", "Hushed until tomorrow."), Colors.READY);
+        return 1;
+    }
+
     private static boolean hidden(String text) {
         Config c = PaivaPack.config();
+        if (c.snoozeNags) {
+            int nag = Nag.key(text);
+            if (nag != 0 && Notes.book().get(QUIET + nag) == LocalDate.now().toEpochDay()) return true;
+        }
         return c.chatFilter && ChatText.noise(text)
                 || c.hideCombat && ChatRules.about(Topic.COMBAT, text)
                 || c.hideAds && ChatRules.about(Topic.ADS, text)

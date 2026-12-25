@@ -15,6 +15,9 @@ import com.exemplo.paivapack.core.Flips.Flip;
 import com.exemplo.paivapack.core.Flips.Kind;
 import com.exemplo.paivapack.core.Flips.Risk;
 import com.exemplo.paivapack.core.Prices;
+import com.exemplo.paivapack.inventory.Market;
+import com.exemplo.paivapack.core.Recipes;
+import com.exemplo.paivapack.core.ItemNames;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.inventory.Flipper;
@@ -33,7 +36,7 @@ import org.lwjgl.glfw.GLFW;
 
 /** O flipper: a lista do que rende, e ao lado o que fazer com o escolhido. As ordens abertas e o lucro ficam nas duas últimas abas. */
 public final class FlipScreen extends InkScreen {
-    private enum Page { ORDER, CRAFT, BOOK, NPC, SHOP, MINE, PROFIT }
+    private enum Page { ORDER, CRAFT, BOOK, NPC, SHOP, KAT, MINE, PROFIT }
 
     private static final int SHOWN = 100;
     private static Page page = Page.ORDER;
@@ -54,6 +57,7 @@ public final class FlipScreen extends InkScreen {
             case BOOK -> t("Livros", "Books");
             case NPC -> t("Vender ao NPC", "Sell to NPC");
             case SHOP -> t("Loja do NPC", "NPC shop");
+            case KAT -> "Kat";
             case MINE -> t("Minhas ordens", "My orders");
             case PROFIT -> t("Lucro", "Profit");
         };
@@ -66,6 +70,7 @@ public final class FlipScreen extends InkScreen {
             case BOOK -> t("Junte livros iguais na bigorna até o nível que vale mais.", "Combine equal books in the anvil up to the level worth more.");
             case NPC -> t("O NPC paga mais que o Bazar cobra.", "The NPC pays more than the Bazaar asks.");
             case SHOP -> t("Compre no NPC e venda por oferta. Até 640 por dia.", "Buy from the NPC, sell with an offer. Up to 640 a day.");
+            case KAT -> t("Compre o pet, deixe na Kat e venda. Contas para pets no nível 1.", "Buy the pet, leave it at Kat and sell it. Math for level 1 pets.");
             case MINE, PROFIT -> "";
         };
     }
@@ -98,8 +103,9 @@ public final class FlipScreen extends InkScreen {
     private String hint() {
         if (page == Page.MINE) return t("Enter abre suas ordens no Bazar. O mod só mostra e avisa: comprar e vender é com você.", "Enter opens your Bazaar orders. The mod only shows and alerts: buying and selling is up to you.");
         if (page == Page.PROFIT) return t("Só entra o que você comprou e revendeu no Bazar. O que você mesmo juntou não conta.", "Only what you bought and resold on the Bazaar counts. What you gathered yourself does not.");
-        return t("Setas escolhem   Enter abre no Bazar   C copia o preço   F favorita   G gráfico   Tab troca de aba   P procura",
-                "Arrows pick   Enter opens the Bazaar   C copies the price   F favourites   G chart   Tab changes page   P searches");
+        boolean kat = page == Page.KAT;
+        return t("Setas escolhem   Enter " + (kat ? "procura na AH" : "abre no Bazar") + "   C copia o preço   F favorita   G gráfico   Tab troca de aba   P procura",
+                "Arrows pick   Enter " + (kat ? "searches the AH" : "opens the Bazaar") + "   C copies the price   F favourites   G chart   Tab changes page   P searches");
     }
 
     /** Quanto há para usar e quanto já rendeu, no canto de cima. */
@@ -155,15 +161,15 @@ public final class FlipScreen extends InkScreen {
         Config c = PaivaPack.config();
         float x = margin;
         float high = 30 * s;
-        String[] turns = {t("10 min", "10 min"), t("1 hora", "1 hour"), t("8 horas", "8 hours")};
+        String[] turns = page == Page.KAT ? new String[0] : new String[] {t("10 min", "10 min"), t("1 hora", "1 hour"), t("8 horas", "8 hours")};
         for (int i = 0; i < turns.length; i++) {
             int n = i;
             float width = pillWidth(turns[i]);
             if (pill("turn:" + i, turns[i], x, y, width, high, c.flipTurn == i, () -> set(() -> c.flipTurn = n))) tip(List.of(t("Quanto uma rodada pode demorar", "How long one round may take")));
             x += width + 8 * s;
         }
-        x += 14 * s;
-        if (page != Page.ORDER && page != Page.SHOP) {
+        if (turns.length > 0) x += 14 * s;
+        if (page != Page.ORDER && page != Page.SHOP && page != Page.KAT) {
             String fast = t("Comprar na hora", "Buy instantly");
             if (pill("fast", fast, x, y, pillWidth(fast), high, c.flipFast, () -> set(() -> c.flipFast = !c.flipFast))) tip(List.of(t("Mais rápido e mais caro que por ordem", "Faster and dearer than with an order")));
             x += pillWidth(fast) + 8 * s;
@@ -226,7 +232,7 @@ public final class FlipScreen extends InkScreen {
             if (mine) ink.rect(x - 14 * s, y + 9 * s, 2 * s, step - 18 * s, 0xFFFFFFFF);
             item(icon(f.id()), x, y + 7 * s, 28 * s, false);
             float mid = y + 26 * s;
-            String name = body.fit(ItemDrawer.name(f.id()), margin - x - 130 * s);
+            String name = body.fit(name(f.id()), margin - x - 130 * s);
             ink.text(body, name, x + 42 * s, mid, Colors.argb(1, mine || over ? Colors.WHITE : 0xDADADA));
             float after = x + 42 * s + body.width(name) + 12 * s;
             if (c.flipStars.contains(f.id())) {
@@ -251,6 +257,16 @@ public final class FlipScreen extends InkScreen {
 
     private void cell(Type type, String text, float right, float y, int color) { ink.text(type, text, right - type.width(text), y, Colors.argb(1, color)); }
 
+    /** Um pet leva a raridade no nome: é ela que muda o preço. */
+    private static String name(String id) {
+        return id.startsWith("PET-") ? ItemDrawer.name(id) + " " + ItemNames.of(id.substring(id.lastIndexOf('-') + 1)) : ItemDrawer.name(id);
+    }
+
+    private static String where(String id) {
+        Prices prices = Market.prices();
+        return prices != null && prices.bazaar(id) ? t("Clique: abrir no Bazar", "Click: open on the Bazaar") : t("Clique: procurar na AH", "Click: search the AH");
+    }
+
     private static String percent(double part) { return part >= 10 ? Math.round(part) + "x" : String.format(Locale.ROOT, part < 0.1 ? "%.1f%%" : "%.0f%%", part * 100); }
 
     // ---- o escolhido ----
@@ -259,7 +275,7 @@ public final class FlipScreen extends InkScreen {
         Type hero = (tall ? Style.HERO : Style.MARK).at(s);
         Type row = Style.ROW.at(s);
         item(icon(f.id()), x, y - 12 * s, 34 * s, false);
-        ink.text(row, row.fit(ItemDrawer.name(f.id()), width - 48 * s), x + 48 * s, y + 11 * s, 0xFFFFFFFF);
+        ink.text(row, row.fit(name(f.id()), width - 48 * s), x + 48 * s, y + 11 * s, 0xFFFFFFFF);
         y += (tall ? 72 : 52) * s;
         ink.text(hero, "+" + Prices.format(f.profit()), x, y, Colors.argb(1, Colors.READY));
         y += 24 * s;
@@ -267,17 +283,21 @@ public final class FlipScreen extends InkScreen {
         y += (tall ? 36 : 25) * s;
         if (f.buyAt() > 0) y = line(f.kind() == Kind.SHOP ? t("Compre no NPC por", "Buy from the NPC at") : t("Ordem de compra a", "Buy order at"), Flipper.coins(f.buyAt()), Colors.WHITE, x, y, width);
         else y = line(t("Custa cada um", "Costs each"), Prices.format(f.cost()), Colors.WHITE, x, y, width);
-        y = line(f.kind() == Kind.NPC ? t("O NPC paga", "The NPC pays") : t("Oferta de venda a", "Sell offer at"), Flipper.coins(f.sellAt()), Colors.WHITE, x, y, width);
-        y = line(t("Quantidade", "Amount"), SkyTime.number(f.amount()), Colors.WHITE, x, y, width);
-        y = line(t("Você põe", "You put in"), Prices.format(f.invest()), Colors.WHITE, x, y, width);
+        y = line(f.kind() == Kind.NPC ? t("O NPC paga", "The NPC pays") : f.kind() == Kind.KAT ? t("Venda por", "Sell for") : t("Oferta de venda a", "Sell offer at"), Flipper.coins(f.sellAt()), Colors.WHITE, x, y, width);
+        if (f.kind() != Kind.KAT) y = line(t("Quantidade", "Amount"), SkyTime.number(f.amount()), Colors.WHITE, x, y, width);
+        if (f.kind() != Kind.KAT) y = line(t("Você põe", "You put in"), Prices.format(f.invest()), Colors.WHITE, x, y, width);
         float foot = bottom - 80 * s;
         int parts = 0;
         for (Flips.Part p : f.parts()) {
             if (y + 26 * s > foot || ++parts > 5) break;
             if (parts == 1) y += 6 * s;
+            if (p.id().equals(Recipes.COIN)) {
+                y = line(f.kind() == Kind.KAT ? t("Moedas para a Kat", "Coins for Kat") : t("Moedas", "Coins"), Prices.format(p.each() * p.amount() * f.amount()), Colors.DIM, x, y, width);
+                continue;
+            }
             boolean over = spot("part:" + p.id(), x, y - 18 * s, width, 26 * s, () -> open(f, p.id()));
-            if (over) tip(List.of(t("Clique: abrir no Bazar", "Click: open on the Bazaar")));
-            y = line(SkyTime.number(Math.ceil(p.amount() * f.amount())) + "  " + ItemDrawer.name(p.id()), Prices.format(p.each() * p.amount() * f.amount()), over ? Colors.WHITE : Colors.DIM, x, y, width);
+            if (over) tip(List.of(where(p.id())));
+            y = line((p.id().startsWith("PET-") ? "" : SkyTime.number(Math.ceil(p.amount() * f.amount())) + "  ") + name(p.id()), Prices.format(p.each() * p.amount() * f.amount()), over ? Colors.WHITE : Colors.DIM, x, y, width);
         }
         for (Risk r : Risk.values()) {
             if (!f.risks().contains(r) || y + 20 * s > foot) continue;
@@ -287,7 +307,7 @@ public final class FlipScreen extends InkScreen {
             }
         }
         float at = bottom - 68 * s;
-        String go = t("Abrir no Bazar", "Open on Bazaar");
+        String go = f.kind() == Kind.KAT ? t("Procurar na AH", "Search the AH") : t("Abrir no Bazar", "Open on Bazaar");
         pill("open", go, x, at, pillWidth(go), 32 * s, true, () -> open(f, first(f)));
         String copy = t("Copiar preço", "Copy price");
         pill("copy", copy, x + pillWidth(go) + 8 * s, at, pillWidth(copy), 32 * s, false, () -> copy(f));
