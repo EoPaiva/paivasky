@@ -24,14 +24,19 @@ public final class TeamRun {
         public int shared;
         /** Menos que zero é não saber. */
         public int secrets = -1;
+        /** O número é uma estimativa pelo mapa, não o do Hypixel. */
+        public boolean guess;
 
         public int rooms() { return alone + shared; }
+
+        /** "12 secrets", "~12 secrets" quando é estimativa, ou vazio. */
+        public String found() { return secrets < 0 ? "" : (guess ? "~" : "") + secrets + (secrets == 1 ? " secret" : " secrets"); }
 
         /** "6 salas, 4 sem ajuda, 12 secrets". */
         public String story() {
             String text = rooms() + (rooms() == 1 ? t(" sala", " room") : t(" salas", " rooms"));
             if (alone > 0 && shared > 0) text += ", " + alone + t(" sem ajuda", " alone");
-            if (secrets >= 0) text += ", " + secrets + (secrets == 1 ? " secret" : " secrets");
+            if (secrets >= 0) text += ", " + found();
             return text;
         }
     }
@@ -91,6 +96,6 @@ public final class TeamRun {
 
     /** Em uma linha, para o chat da party. */
     public static String line(List<Part> team) {
-        return String.join(" | ", team.stream().map(p -> p.name + ": " + p.rooms() + t(" salas", " rooms") + (p.secrets < 0 ? "" : ", " + p.secrets + " secrets")).toList());
+        return String.join(" | ", team.stream().map(p -> p.name + ": " + p.rooms() + t(" salas", " rooms") + (p.secrets < 0 ? "" : ", " + p.found())).toList());
     }
 }

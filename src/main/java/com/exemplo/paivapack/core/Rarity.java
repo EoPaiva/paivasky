@@ -24,6 +24,22 @@ public final class Rarity {
         return -1;
     }
 
+    /** A inicial da raridade que tem esta cor; vazia se nenhuma tem. */
+    public static String letter(int color) {
+        return switch (color) {
+            case 0xFFFFFF -> "C";
+            case 0x55FF55 -> "U";
+            case 0x5555FF -> "R";
+            case 0xAA00AA -> "E";
+            case 0xFFAA00 -> "L";
+            case 0xFF55FF -> "M";
+            case 0x55FFFF -> "D";
+            case 0xFF5555 -> "S";
+            case 0xAA0000 -> "SS";
+            default -> "";
+        };
+    }
+
     /** A cor de uma raridade pelo nome dela, em tons que se leem bem sobre o fundo escuro das nossas telas. */
     public static int soft(String tier) {
         return switch (tier.toUpperCase(java.util.Locale.ROOT)) {

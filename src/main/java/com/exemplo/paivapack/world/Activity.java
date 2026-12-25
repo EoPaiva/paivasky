@@ -45,7 +45,7 @@ public final class Activity {
         Config c = PaivaPack.config();
         Hud.add(new Panel("dungeon", "Dungeon", "Dungeon", Stack.Side.LEFT, () -> c.dungeonPanel, Activity::dungeonRows, () -> List.of(
                 Row.big(t("secrets na sala", "secrets in room"), "1/6", Colors.WHITE), Row.of(t("Sala", "Room"), "Altar-6"),
-                Row.of(t("Rota", "Route"), "2/6"), Row.of(t("Tempo", "Time"), "05m 12s"), Row.of(t("Criptas", "Crypts"), "3"),
+                Row.of(t("Rota", "Route"), "2/6"), Row.of(t("Você fez", "You did"), t("4 salas, 7 secrets", "4 rooms, 7 secrets")), Row.of(t("Tempo", "Time"), "05m 12s"), Row.of(t("Criptas", "Crypts"), "3"),
                 Row.of(t("Mortes", "Deaths"), "0"))));
         Hud.add(new Panel("slayer", "Slayer", "Slayer", Stack.Side.LEFT, () -> c.slayerPanel, Activity::slayerRows, () -> List.of(
                 Row.big("bosses", "12", Colors.WHITE), Row.of(t("Por hora", "Per hour"), "34"), Row.of(t("Último", "Last"), "0:21"),
@@ -99,6 +99,7 @@ public final class Activity {
         TabInfo tab = SkyBlock.tab();
         add(rows, t("Tempo", "Time"), tab.value("Time Elapsed") != null ? tab.value("Time Elapsed") : tab.value("Time"));
         add(rows, "Secrets", tab.value("Secrets Found"));
+        if (RunTeam.row() != null) rows.add(RunTeam.row());
         if (DungeonMap.pace() != null) rows.add(DungeonMap.pace());
         else add(rows, t("Salas", "Rooms"), tab.value("Completed Rooms"));
         add(rows, t("Criptas", "Crypts"), tab.value("Crypts"));

@@ -13,7 +13,7 @@ import java.util.function.ToDoubleFunction;
  * O que comprar para revender. O tempo é o do mercado inteiro: vale para quem fica com o melhor preço, então é um teto, não uma promessa.
  */
 public final class Flips {
-    public enum Kind { ORDER, CRAFT, BOOK, NPC, SHOP }
+    public enum Kind { ORDER, CRAFT, BOOK, NPC, SHOP, KAT }
 
     /** INFLATED: bem acima da média de três dias. FALLING: bem abaixo. SLOW: menos de um por hora. WIDE: a diferença é grande demais para durar. */
     public enum Risk { INFLATED, FALLING, SLOW, WIDE }
@@ -51,6 +51,8 @@ public final class Flips {
     static final long SHOP = 640;
     /** Abrir os menus, digitar e pegar: nenhuma rodada sai em menos que isto. */
     static final double HANDS = 3 / 60.0;
+    /** Comprar o pet, ir até a Kat, voltar para buscar e pôr à venda. */
+    static final double ERRAND = 0.5;
     private static final double HIGH = 1.3;
     private static final double LOW = 0.8;
     private static final String BOOK = "ENCHANTMENT_";
@@ -68,6 +70,7 @@ public final class Flips {
             case CRAFT -> { for (String id : prices.products()) if (ways.containsKey(id)) add(all, craft(id, prices, raw, want)); }
             case BOOK -> books(all, prices, want);
             case NPC -> { for (String id : prices.products()) add(all, npc(id, prices, npc.applyAsDouble(id), want)); }
+            case KAT -> { for (Kat.Step step : Kat.all()) add(all, kat(step, prices, want)); }
             case SHOP -> { for (String id : prices.products()) add(all, shop(id, prices, ways.getOrDefault(id, List.of()), want)); }
         }
         all.sort(Comparator.comparingDouble(f -> -f.hourly()));
@@ -180,6 +183,27 @@ public final class Flips {
         if (coins == Double.POSITIVE_INFINITY || ask <= 0) return null;
         double sell = tidy(ask - Prices.STEP);
         return make(Kind.SHOP, id, coins, sell, coins, sell * (1 - want.tax), wait(prices.boughtPerHour(id)), SHOP, List.of(), risks(id, prices, coins, sell), want);
+    }
+
+    /** Um pet de cada vez: ela só cuida de um. Sem venda nos últimos três dias não há preço em que confiar. */
+    static Flip kat(Kat.Step step, Prices prices, Want want) {
+        double pet = prices.buy(step.from());
+        double asked = prices.of(step.to());
+        double usual = prices.average(step.to());
+        if (pet <= 0 || asked <= 0 || usual <= 0) return null;
+        List<Part> parts = new ArrayList<>(List.of(new Part(step.from(), 1, pet)));
+        double cost = pet + step.coins();
+        for (Recipes.Part p : step.items()) {
+            double each = prices.buy(p.id());
+            if (each <= 0) return null;
+            cost += each * p.amount();
+            parts.add(new Part(p.id(), p.amount(), each));
+        }
+        parts.add(new Part(Recipes.COIN, step.coins(), 1));
+        if (cost > want.budget) return null;
+        double sell = BinPrice.under(Math.min(asked, usual)); // um leilão sozinho pode pedir qualquer preço
+        Set<Risk> risks = asked < usual * LOW ? Set.of(Risk.FALLING) : Set.of();
+        return new Flip(Kind.KAT, step.to(), 0, sell, cost, BinPrice.left(sell, false), 1, step.seconds() / 3600.0 + ERRAND, List.copyOf(parts), risks);
     }
 
     private static Set<Risk> risks(String id, Prices prices, double buy, double sell) {

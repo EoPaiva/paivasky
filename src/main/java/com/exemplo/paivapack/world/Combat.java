@@ -9,6 +9,7 @@ public final class Combat {
     public static void register() {
         BlockChanges.register();
         SlayerHelp.register();
+        KillShare.register();
         BossHealth.register();
         EndIsland.register();
         Crimson.register();
@@ -16,6 +17,8 @@ public final class Combat {
         Dojo.register();
         Etherwarp.register();
         OwnSounds.register();
+        ReadyWatch.register();
+        Wallet.register();
         Diana.register();
         MiningTools.register();
         Farming.register();

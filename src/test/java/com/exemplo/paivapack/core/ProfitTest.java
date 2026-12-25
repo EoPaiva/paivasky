@@ -87,4 +87,20 @@ class ProfitTest {
         assertEquals(List.of("KAT_FLOWER", "HEAT_CORE"), best.stream().map(BitsShop.Offer::id).toList());
         assertEquals(2000, best.getFirst().each());
     }
+
+    @Test void theNextTierIsFasterAndKeepsWhatIsInIt() {
+        Minions.Setup now = new Minions.Setup("Cobblestone", 5, java.util.List.of("COMPACTOR"), 0);
+        Minions.Setup up = Minions.up(now);
+        assertEquals(6, up.tier());
+        assertEquals(now.parts(), up.parts());
+        assertTrue(Minions.perDay(up, id -> 1, id -> 0).coins() >= Minions.perDay(now, id -> 1, id -> 0).coins());
+        assertNull(Minions.up(new Minions.Setup("Cobblestone", 12, java.util.List.of(), 0)));
+        assertNull(Minions.up(new Minions.Setup("Nada", 5, java.util.List.of(), 0)));
+    }
+
+    @Test void theMaterialsLeaveTheMinionOut() {
+        var ways = Recipes.read(java.util.List.of("COBBLESTONE_GENERATOR_6\tC1\tENCHANTED_COBBLESTONE*16,COBBLESTONE_GENERATOR_5*1")).get("COBBLESTONE_GENERATOR_6");
+        assertEquals(java.util.List.of(new Recipes.Part("ENCHANTED_COBBLESTONE", 16)), Minions.materials(ways));
+        assertTrue(Minions.materials(java.util.List.of()).isEmpty());
+    }
 }

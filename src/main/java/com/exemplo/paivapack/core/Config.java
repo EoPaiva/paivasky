@@ -150,6 +150,9 @@ public final class Config {
     public boolean slotBinds = true;
     /** Um espaço do inventário e o da barra que troca com ele, com os números do menu do jogo. */
     public Map<Integer, Integer> slotPairs = new LinkedHashMap<>();
+    public boolean slotLocks = true;
+    /** Os espaços trancados, com os números do inventário do jogador. */
+    public List<Integer> lockedSlots = new ArrayList<>();
     public boolean gyro = true;
     public boolean terracottaTimer = true;
     public boolean dungeonChests = true;
@@ -162,11 +165,30 @@ public final class Config {
     public boolean loadoutKeys = true;
     public boolean travelMenu = true;
     public boolean commandMenu = true;
+    public boolean hubMenu = true;
     public boolean coinLedger = true;
+    public boolean monthRecap = true;
+    public boolean awayNews = true;
+    public boolean buySeason = true;
+    /** Verde e vermelho trocados por azul e laranja. */
+    public boolean colorBlindRed;
+    /** Azul e amarelo trocados por tons que se separam. */
+    public boolean colorBlindBlue;
+    public boolean rarityLetters;
+    public boolean readyCheck = true;
+    public boolean snoozeNags = true;
+    public boolean beginnerTips;
+    public boolean wallet = true;
+    public boolean areaMusic;
+    public double musicVolume = 0.6;
+    public boolean soulGuard = true;
+    public boolean nextStep = true;
     public boolean dropLog = true;
     public boolean mayorNews = true;
     public boolean fullBag = true;
     public boolean tradeGuard = true;
+    public boolean tradeOffers = true;
+    public boolean refill = true;
     public boolean reforgeHelp = true;
     public boolean auctionAlerts = true;
     public boolean carryCount = true;
@@ -192,6 +214,8 @@ public final class Config {
     public List<PriceWatch> priceWatches = new ArrayList<>();
     public boolean craftGoals = true;
     public List<CraftGoal> crafts = new ArrayList<>();
+    public boolean coinGoals = true;
+    public List<Goal> goals = new ArrayList<>();
     public boolean experiments = true;
     public boolean sellHelp = true;
 
@@ -212,6 +236,7 @@ public final class Config {
     public boolean wardrobe = true;
     public boolean museum = true;
     public boolean petMarks = true;
+    public boolean petGrown = true;
     public boolean chocolate = true;
     /** O nome que o jogador deu a cada mochila, como "Backpack 3". */
     public Map<String, String> pageNames = new LinkedHashMap<>();
@@ -250,6 +275,8 @@ public final class Config {
     public boolean keepCursor = true;
     public boolean priceWarning = true;
     public boolean askPrice = true;
+    public boolean paidPrice = true;
+    public boolean auctionDeals = true;
     public boolean protectorSummary = true;
     public boolean safari = true;
     public boolean scatha = true;
@@ -393,6 +420,7 @@ public final class Config {
     public boolean bestiaryPanel;
     public boolean dungeonRuns = true;
     public boolean runReport = true;
+    public boolean runTrainer = true;
     /** Cada baú aberto fica guardado com a corrida dele. */
     public boolean runLoot = true;
     public boolean kuudraRuns = true;
@@ -405,6 +433,8 @@ public final class Config {
     public boolean nextRoom = true;
     public boolean secretHunt = true;
     public boolean runTeam = true;
+    public boolean myRun = true;
+    public boolean sameRoom = true;
     /** A conta, item por item, ao lado do baú de recompensa. */
     public boolean chestItems = true;
     public boolean chestEssence = true;
@@ -415,6 +445,8 @@ public final class Config {
     public boolean bloodWay = true;
     /** Troca a rota dos secrets pela da próxima porta, até o sangue abrir. */
     public boolean bloodRusher;
+    /** Troca a rota dos secrets pela dos mobs e da próxima sala por limpar, a dungeon inteira. */
+    public boolean clearMode;
     public boolean partyBack = true;
     public boolean runChests = true;
     public boolean rerollGuard = true;
@@ -464,8 +496,14 @@ public final class Config {
     public boolean slayerHelp = true;
     public boolean slayerTimers = true;
     public boolean minibosses = true;
+    public boolean slayerMarks = true;
+    public boolean bossBornShare = true;
+    public boolean bossKillShare = true;
+    public boolean miniBornShare = true;
+    public boolean miniKillShare = true;
     public boolean slayerAlerts = true;
     public boolean maddox;
+    public boolean maddoxAuto = true;
     public boolean bossHealth = true;
     public boolean endPanel = true;
     public boolean zealotCount = true;
@@ -572,6 +610,9 @@ public final class Config {
     public HandLook hand = new HandLook();
     public boolean noBowPull;
     public boolean noWater;
+    public boolean zoom = true;
+    /** Quantas vezes maior, na última vez que a roda mudou. */
+    public double zoomTimes = Zoom.USUAL;
     /** Desligado de fábrica: muda o que a câmera alcança, e a regra do Hypixel fala de perspectiva. */
     public boolean cameraLook;
     /** Em blocos, no F5. O normal do jogo é 4. */
@@ -697,6 +738,7 @@ public final class Config {
     /** Quadros por segundo com outra janela na frente. */
     public int backgroundFps = 15;
     public boolean quietBackground;
+    public boolean outsideCall = true;
     /** Sem mudança no visual: já vêm ligados. */
     public boolean skipBehindWalls = true;
     public boolean stillStands = true;
@@ -810,6 +852,11 @@ public final class Config {
         dailyTasks.removeIf(k -> k == null || k.isBlank());
         if (crafts == null) crafts = new ArrayList<>();
         crafts.removeIf(g -> g == null || !g.fix());
+        if (goals == null) goals = new ArrayList<>();
+        goals.removeIf(g -> g == null || !g.fix());
+        if (lockedSlots == null) lockedSlots = new ArrayList<>();
+        LockedSlots.fix(lockedSlots);
+        zoomTimes = HandLook.within(zoomTimes, Zoom.LEAST, Zoom.MOST, Zoom.USUAL);
         if (panels == null) panels = new LinkedHashMap<>();
         panels.values().removeIf(p -> p == null || !(p.scale >= 0.5 && p.scale <= 2)); // arquivo editado à mão
         if (looks == null) looks = new LinkedHashMap<>();

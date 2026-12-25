@@ -14,6 +14,10 @@ import com.exemplo.paivapack.core.Enchants;
 import com.exemplo.paivapack.core.FishingText;
 import com.exemplo.paivapack.core.HotmCost;
 import com.exemplo.paivapack.core.ItemFacts;
+import com.exemplo.paivapack.core.PaidBook;
+import com.exemplo.paivapack.core.Uses;
+import com.exemplo.paivapack.core.Cofl;
+import com.exemplo.paivapack.core.BinPrice;
 import com.exemplo.paivapack.core.ItemNames;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.RawCost;
@@ -121,7 +125,7 @@ public final class Tooltips {
     public static void register() {
         ItemTooltipCallback.EVENT.register((item, context, type, lines) -> {
             Config c = PaivaPack.config();
-            if (!SkyBlock.active() || item.isEmpty() || !(c.itemPrice || c.salvageValue || c.starCost || c.itemInfo || c.enchantColors || c.partyFinder || c.museum || c.masterStars || c.petNames || c.coflPrices || c.trophyValue || c.shopDeals || c.hotmCosts || c.itemCompare || c.missingEnchants || c.averagePrice || c.craftCost)) return;
+            if (!SkyBlock.active() || item.isEmpty() || !(c.itemPrice || c.beginnerTips || c.paidPrice || c.salvageValue || c.starCost || c.itemInfo || c.enchantColors || c.partyFinder || c.museum || c.masterStars || c.petNames || c.coflPrices || c.trophyValue || c.shopDeals || c.hotmCosts || c.itemCompare || c.missingEnchants || c.averagePrice || c.craftCost)) return;
             Prices now = c.itemPrice || c.averagePrice || c.craftCost || c.salvageValue || c.starCost || c.enchantColors || c.missingEnchants ? Market.prices() : null;
             boolean held = (c.missingEnchants || c.craftCost) && Minecraft.getInstance().hasShiftDown();
             List<Row> sales = c.coflPrices && SkyBlockItem.isReal(item) ? CoflPrices.lines(item) : List.of();
@@ -235,6 +239,8 @@ public final class Tooltips {
         if (!market.isEmpty()) groups.add(Group.of(t("Mercado", "Market"), market));
         if (c.starCost && prices != null) stars(rows, tag, id, prices);
         if (c.salvageValue && prices != null) salvage(rows, item, tag, id, prices);
+        paid(rows, item, prices);
+        if (c.beginnerTips) beginner(groups, item, id, prices);
         if (c.itemInfo) facts(rows, item, tag);
         if (c.shardMenus) shard(rows, item, prices);
         int fillets = c.trophyValue ? FishingText.fillets(Texts.plain(item.getHoverName())) : 0;
@@ -329,6 +335,31 @@ public final class Tooltips {
         if (left == 0) return;
         double each = prices == null ? 0 : prices.buy(held.shard().id());
         rows.add(row(t("Até o nível 10", "To level 10"), left + " shards" + (each > 0 ? " (" + Prices.format(left * each) + ")" : ""), Colors.WHITE));
+    }
+
+    /** De onde vem, para que serve e se vale guardar. */
+    private static void beginner(List<Group> groups, ItemStack item, String id, Prices prices) {
+        com.exemplo.paivapack.core.Catalog all = ItemDrawer.catalog();
+        com.exemplo.paivapack.core.Catalog.Entry e = all == null ? null : all.get(id);
+        if (e == null || id.equals("SKYBLOCK_MENU")) return;
+        String key = SkyBlockItem.priceKey(item);
+        double each = prices == null ? 0 : prices.of(key);
+        List<String> uses = Uses.of(id);
+        List<Row> rows = new ArrayList<>(List.of(row(t("Vem de", "Comes from"), Uses.source(prices != null && prices.bazaar(id), each > 0 && !prices.bazaar(id), e.crafted()), Colors.WHITE)));
+        if (!uses.isEmpty()) rows.add(row(t("Fabrica", "Crafts"), ItemDrawer.name(uses.getFirst()) + (uses.size() > 1 ? t(" e mais ", " and ") + (uses.size() - 1) + t("", " more") : ""), Colors.WHITE));
+        rows.add(row(t("Dica", "Tip"), Uses.advice(each * item.getCount(), e.npc() * item.getCount(), uses.size()), Colors.WHITE));
+        groups.add(Group.of(t("Para quem está começando", "For beginners"), rows));
+    }
+
+    /** O preço da compra e o que sobraria vendendo agora pelo menor preço à venda. */
+    private static void paid(List<Row> rows, ItemStack item, Prices prices) {
+        PaidBook.Paid paid = Paid.of(item);
+        if (paid == null) return;
+        rows.add(row(t("Você pagou", "You paid"), Prices.format(paid.coins()) + ", " + Cofl.ago(paid.when(), System.currentTimeMillis()), Colors.WHITE));
+        double now = prices == null ? 0 : AuctionDeals.fair(item, prices);
+        if (now <= 0) return;
+        double gain = BinPrice.left(now, false) - paid.coins();
+        rows.add(row(t("Vendendo agora", "Selling now"), (gain < 0 ? "-" : "+") + Prices.format(Math.abs(gain)), gain < 0 ? Colors.DANGER : Colors.READY));
     }
 
     private static void facts(List<Row> rows, ItemStack item, CompoundTag tag) {

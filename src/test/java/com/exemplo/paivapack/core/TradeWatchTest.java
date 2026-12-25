@@ -84,4 +84,21 @@ class TradeWatchTest {
         assertTrue(watch.look(side(1e6, HYPERION)).isEmpty());
         assertTrue(watch.warnings().isEmpty());
     }
+
+    @Test
+    void offersBelowTheirItems() {
+        assertEquals(List.of(new TradeWatch.Offer(10, 900_000_000), new TradeWatch.Offer(15, 850_000_000), new TradeWatch.Offer(20, 800_000_000)),
+                TradeWatch.offers(side(0, new Thing("a", "Hyperion", 1, 1e9))));
+        assertEquals(List.of(), TradeWatch.offers(side(5e8)), "só moedas não se compram");
+        assertEquals(List.of(), TradeWatch.offers(side(0, new Thing("a", "Stick", 1, 40))));
+    }
+
+    @Test
+    void saysHowFarBelowTheOfferIs() {
+        Side sword = side(0, HYPERION);
+        assertEquals(20, TradeWatch.below(side(7.2e8), sword));
+        assertEquals(-10, TradeWatch.below(side(9.9e8), sword));
+        assertEquals(TradeWatch.NO_OFFER, TradeWatch.below(side(0), sword));
+        assertEquals(TradeWatch.NO_OFFER, TradeWatch.below(side(1e6), side(0)));
+    }
 }

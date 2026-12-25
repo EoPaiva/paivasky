@@ -69,8 +69,8 @@ class LedgerTest {
 
     @Test
     void oldDaysGoAway() {
-        book.set("extrato.60.PLAY.in", 5);
-        book.set("extrato.90.PLAY.in", 7);
+        book.set("extrato.38.PLAY.in", 5);
+        book.set("extrato.39.PLAY.in", 7);
         Ledger.prune(book, 100);
         assertEquals(7, Ledger.sum(book, 0, 100).get(Kind.PLAY).in());
         assertEquals(1, Ledger.sum(book, 0, 100).size());

@@ -10,13 +10,17 @@ import com.exemplo.paivapack.core.Cofl.Span;
 import com.exemplo.paivapack.core.Ease;
 import com.exemplo.paivapack.core.ItemNames;
 import com.exemplo.paivapack.core.PriceWatch;
+import com.exemplo.paivapack.core.Goal;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.RawCost;
 import com.exemplo.paivapack.core.Rarity;
+import com.exemplo.paivapack.core.SeasonPrice;
+import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.inventory.CoflPrices;
 import com.exemplo.paivapack.inventory.CoflPrices.Answer;
 import com.exemplo.paivapack.inventory.CoflPrices.State;
 import com.exemplo.paivapack.inventory.Crafting;
+import com.exemplo.paivapack.inventory.Goals;
 import com.exemplo.paivapack.inventory.ItemDrawer;
 import com.exemplo.paivapack.inventory.Market;
 import com.exemplo.paivapack.inventory.PriceAlerts;
@@ -71,6 +75,8 @@ public final class ItemScreen extends InkScreen {
         }
     }
 
+    private List<Point> seasonOf;
+    private SeasonPrice.Best season;
     private static final int LISTED = 8;
     private static final int BARS = 72;
     private static final double MANY = 5000;
@@ -257,7 +263,18 @@ public final class ItemScreen extends InkScreen {
         boolean plans = PaivaPack.config().craftGoals && Crafting.crafted(key);
         String plan = t("Montar", "Plan it");
         float width = pillWidth(plan);
-        if (PaivaPack.config().priceAlerts) watch(plans ? end - width - 28 * s : end, y);
+        if (plans) end -= width + 14 * s;
+        if (PaivaPack.config().coinGoals && prices != null && prices.buy(key) > 0) {
+            boolean set = Goals.has(key);
+            String goal = t("Meta", "Goal");
+            float goalWidth = pillWidth(goal);
+            pill("goal", goal, end - goalWidth, y - 20 * s, goalWidth, 30 * s, set, () -> {
+                if (!set) Goals.start(new Goal(key, 1));
+                minecraft.gui.setScreen(parent instanceof GoalScreen ? parent : new GoalScreen(this));
+            });
+            end -= goalWidth + 14 * s;
+        }
+        if (PaivaPack.config().priceAlerts) watch(end - 14 * s, y);
         if (!plans) return;
         pill("plan", plan, w - margin - width, y - 20 * s, width, 30 * s, true, () -> {
             Crafting.start(key);
@@ -325,6 +342,7 @@ public final class ItemScreen extends InkScreen {
         if (usual > 0) y = row(t("Média 3 dias", "3-day average"), Prices.format(usual), Colors.WHITE, x, y, width);
         if (npc > 0) y = row("NPC", Prices.format(npc), Colors.WHITE, x, y, width);
         if (e != null && e.motes() > 0) y = row("Motes", Prices.format(e.motes()), Rarity.soft("MYTHIC"), x, y, width);
+        y = season(x, y, width);
         if (e != null) recipe(x, y + 20 * s, width, bottom, prices);
     }
 
@@ -387,6 +405,25 @@ public final class ItemScreen extends InkScreen {
     private static String few(double n) { return n < 10 ? String.format(Locale.ROOT, "%.1f", n) : Prices.format(n); }
 
     private static String percent(double part) { return String.format(Locale.ROOT, Math.abs(part) < 0.1 ? "%.1f%%" : "%.0f%%", part * 100); }
+
+    /** Quando ele costuma ficar mais barato; nada quando o preço não segue o calendário. */
+    private float season(float x, float y, float width) {
+        if (!PaivaPack.config().buySeason) return y;
+        Answer<List<Point>> answer = CoflPrices.ask(Cofl.history(key, Span.ALL), Cofl::readHistory);
+        if (answer.value() != seasonOf) {
+            seasonOf = answer.value();
+            season = seasonOf == null ? null : SeasonPrice.of(seasonOf);
+        }
+        if (season == null) return y;
+        long now = System.currentTimeMillis();
+        long in = SkyTime.monthIn(season.cheap(), now);
+        float from = y;
+        y = row(t("Mais barato em", "Cheapest in"), SkyTime.monthName(season.cheap()).replaceAll(" \\(.*", "") + "  -" + percent(1 - season.low()), Colors.READY, x, y, width);
+        y = row(t("Essa época", "That season"), in == 0 ? t("é agora", "is now") : t("em ", "in ") + SkyTime.clock(in), in == 0 ? Colors.READY : Colors.WHITE, x, y, width);
+        if (over(x, from - 20 * s, width, y - from)) tip(List.of(t("Pelo preço de cada dia nos últimos seis meses", "From each day's price over the last six months"),
+                t("Mais barato: ", "Cheapest: ") + SkyTime.monthName(season.cheap()), t("Mais caro: ", "Priciest: ") + SkyTime.monthName(season.dear()), t("Costuma repetir, mas não é garantido", "It tends to repeat, but is not guaranteed")));
+        return y;
+    }
 
     // ---- o gráfico
 

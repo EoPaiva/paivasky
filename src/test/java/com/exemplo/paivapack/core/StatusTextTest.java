@@ -46,6 +46,11 @@ class StatusTextTest {
         assertNull(StatusText.cookie(List.of()));
         assertTrue(StatusText.cake("Yum! You gain +10❤ Health for 48 hours!"));
         assertTrue(StatusText.quiver("You only have 50 Flint Arrows left in your Quiver!"));
+        assertEquals("Bee", StatusText.grown("Your Bee leveled up to level 100!"));
+        assertNull(StatusText.grown("Your Bee leveled up to level 99!"));
+        assertNull(StatusText.grown("Your Golden Dragon leveled up to level 100!"));
+        assertEquals("Golden Dragon", StatusText.grown("Your Golden Dragon leveled up to level 200!"));
+        assertNull(StatusText.grown("[MVP+] Ana: Your Bee leveled up to level 100!"));
         assertTrue(StatusText.jerry("§b ☺ §eThere is a §aGreen Jerry§e!"));
         assertFalse(StatusText.jerry("[MVP+] Ana: Jerry"));
         assertEquals(new StatusText.Arrows("Flint Arrow", 2880), StatusText.arrows(List.of("x", "Active Arrow: Flint Arrow (2,880)")));

@@ -4,6 +4,7 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.core.BinPrice;
 import com.exemplo.paivapack.core.Election;
+import com.exemplo.paivapack.core.PaidBook;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.inventory.Board.Line;
 import com.exemplo.paivapack.paint.Colors;
@@ -45,6 +46,8 @@ final class SellHelp {
         offer(lines, t("Um a menos que o menor", "One under the lowest"), BinPrice.under(lowest), derpy);
         double better = BinPrice.better(BinPrice.under(lowest), derpy);
         if (better > 0) offer(lines, t("Sobra mais pedindo menos", "Ask less, keep more"), better, derpy);
+        PaidBook.Paid paid = Paid.of(item);
+        if (paid != null) offer(lines, t("Para não perder: você pagou ", "To break even: you paid ") + Prices.format(paid.coins()), BinPrice.even(paid.coins(), derpy), derpy);
         if (full > lowest * MATTERS) offer(lines, t("Com tudo que foi posto", "With everything applied"), Math.floor(full), derpy);
         return new Board(t("Quanto pedir", "What to ask"), copied > 0 ? t("Copiado: ", "Copied: ") + whole(copied) : t("Clique no preço para copiar", "Click a price to copy it"), null, lines);
     }

@@ -3,20 +3,27 @@ package com.exemplo.paivapack.inventory;
 import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.Keys;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.hud.Alerts;
+import com.exemplo.paivapack.mixin.ContainerScreenAccessor;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
 import com.exemplo.paivapack.world.SkyBlock;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
@@ -31,15 +38,47 @@ public final class Protect {
     private static final int RECOMB = 2;
     private static final Map<ItemStack, Integer> upgraded = new WeakHashMap<>();
     private static final Ink ink = new Ink();
+    private static KeyMapping lock;
 
     private Protect() { }
 
-    public static void register() {
+    public static void register(KeyMapping.Category category) {
+        lock = Keys.add("proteger", InputConstants.KEY_L, category);
+        ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
+            if (!(screen instanceof AbstractContainerScreen<?>)) return;
+            ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {
+                if (!lock.matches(event) || !SkyBlock.active() || screen.getFocused() instanceof EditBox) return true;
+                Slot slot = ((ContainerScreenAccessor) screen).paivapack$hovered();
+                if (slot == null || !slot.hasItem()) return true;
+                hovered(slot.getItem());
+                return false;
+            });
+        });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
             for (String name : new String[] {"protectitem", "proteger"}) {
                 dispatcher.register(ClientCommands.literal(name).executes(c -> toggle(c.getSource().getPlayer().getMainHandItem())));
             }
         });
+    }
+
+    /** A tecla em cima do item: protege, e de novo solta. */
+    private static void hovered(ItemStack item) {
+        String key = key(item);
+        if (!PaivaPack.config().protectItems) Alerts.quiet(t("\"Proteger itens\" está desligado no /paiva", "\"Protect items\" is off in /paiva"));
+        else if (key.isEmpty()) Alerts.quiet(t("Isto não é um item do SkyBlock", "This is not a SkyBlock item"));
+        else {
+            String name = Texts.plain(item.getHoverName());
+            Alerts.quiet(flip(key) ? name + t(" protegido. ", " protected. ") + lock.getTranslatedKeyMessage().getString() + t(" solta", " frees it") : name + t(" solto", " freed"));
+        }
+    }
+
+    /** @return verdadeiro se ficou protegido */
+    private static boolean flip(String key) {
+        Config c = PaivaPack.config();
+        boolean on = !c.protectedItems.remove(key);
+        if (on) c.protectedItems.add(key);
+        c.save();
+        return on;
     }
 
     private static int toggle(ItemStack item) {
@@ -49,9 +88,7 @@ public final class Protect {
             Offer.say(t("Segure um item do SkyBlock e digite de novo.", "Hold a SkyBlock item and type it again."), Colors.DANGER);
             return 0;
         }
-        boolean on = !c.protectedItems.remove(key);
-        if (on) c.protectedItems.add(key);
-        c.save();
+        boolean on = flip(key);
         String name = Texts.plain(item.getHoverName());
         Offer.say(on ? name + t(" está protegido. Repita o comando para soltar.", " is protected. Repeat the command to undo.")
                 : name + t(" não está mais protegido.", " is no longer protected."), on ? Colors.READY : Colors.WHITE);
@@ -100,6 +137,7 @@ public final class Protect {
 
     /** Verdadeiro se este clique faria o jogador perder um item protegido. */
     public static boolean keeps(AbstractContainerScreen<?> screen, Slot slot, int id, int button, ContainerInput input) {
+        if (SoulGuard.keeps(screen, slot)) return true;
         if (!any()) return false;
         if (id == OUTSIDE && input == ContainerInput.QUICK_CRAFT) return false; // repartir arrastando também usa este número
         if (id == OUTSIDE) return stop(screen.getMenu().getCarried());
@@ -142,13 +180,14 @@ public final class Protect {
         ink.start();
         for (Slot slot : slots) {
             if (!slot.isActive() || !slot.hasItem() || !has(slot.getItem())) continue;
-            float x = slot.x * gui;
-            float y = slot.y * gui;
-            float w = Math.max(6, 5 * gui);
-            int thick = Math.max(1, Math.round(gui * 0.8F));
-            ink.ring(x + w * 0.2F, y, w * 0.6F, w * 0.9F, w * 0.3F, thick, 0xFFFFFFFF);
-            ink.round(x, y + w * 0.45F, w, w * 0.75F, w * 0.18F, Colors.argb(1, Colors.READY));
+            lock(ink, slot.x * gui, slot.y * gui, gui, Colors.argb(1, Colors.READY));
         }
         ink.show(g);
+    }
+
+    static void lock(Ink ink, float x, float y, int gui, int color) {
+        float w = Math.max(6, 5 * gui);
+        ink.ring(x + w * 0.2F, y, w * 0.6F, w * 0.9F, w * 0.3F, Math.max(1, Math.round(gui * 0.8F)), 0xFFFFFFFF);
+        ink.round(x, y + w * 0.45F, w, w * 0.75F, w * 0.18F, color);
     }
 }

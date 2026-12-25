@@ -89,7 +89,7 @@ public final class Flipper {
         key = Keys.add("flip", InputConstants.UNKNOWN.getValue(), category);
         Hud.add(new Panel("ordens", "Ordens do Bazar", "Bazaar orders", Stack.Side.RIGHT, () -> c.orderWatch, Flipper::rows, Flipper::sample));
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
-            for (String name : new String[] {"flip", "flipper"}) {
+            for (String name : new String[] {"flip", "flips", "flipper"}) {
                 dispatcher.register(ClientCommands.literal(name).requires(x -> c.bazaarFlip).executes(x -> {
                     open.run();
                     return 1;

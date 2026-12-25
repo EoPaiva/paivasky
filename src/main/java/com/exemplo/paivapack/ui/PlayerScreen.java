@@ -8,6 +8,7 @@ import com.exemplo.paivapack.core.Catalog;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.PlayerAccount;
 import com.exemplo.paivapack.core.PlayerBag;
+import com.exemplo.paivapack.core.DamageGap;
 import com.exemplo.paivapack.core.PlayerCompare;
 import com.exemplo.paivapack.core.PlayerPages;
 import com.exemplo.paivapack.core.PlayerPages.Block;
@@ -75,6 +76,14 @@ public final class PlayerScreen extends InkScreen {
     }
 
     public Lookup lookup() { return lookup; }
+
+    /** Abre já na comparação. @param other nulo para escolher na tela */
+    public static PlayerScreen versus(String me, String other) {
+        page = Page.COMPARE;
+        PlayerScreen screen = new PlayerScreen(me);
+        if (other != null) screen.rival = PlayerSource.find(other);
+        return screen;
+    }
 
     public static void show(Page wanted) { page = wanted; }
 
@@ -308,6 +317,8 @@ public final class PlayerScreen extends InkScreen {
         if (comparedTo != rival.member()) {
             comparedTo = rival.member();
             compared = PlayerCompare.of(lookup.member(), rival.member(), prices);
+            PlayerCompare.Group damage = DamageGap.of(lookup.member(), rival.member(), lookup.account().name(), rival.account().name(), prices, catalog);
+            if (damage != null) compared = java.util.stream.Stream.concat(java.util.stream.Stream.of(damage), compared.stream()).toList();
         }
         String other = t("Trocar", "Change");
         pill("rival:change", other, x, top, pillWidth(other), 32 * s, false, () -> {
@@ -328,9 +339,10 @@ public final class PlayerScreen extends InkScreen {
             Type value = Style.VALUE.at(s);
             for (PlayerCompare.Row r : g.rows()) {
                 boolean over = over(bx, at, column, ROW * s);
-                ink.text(label, label.fit(r.label(), column - cell * 2 - 8 * s), bx, at + 19 * s, Colors.argb(1, over ? Colors.WHITE : 0xA8A8A8));
+                String name = r.left().isEmpty() ? value.fit(r.right(), column * 0.56F) : r.right();
+                ink.text(label, label.fit(r.label(), column - 8 * s - (r.left().isEmpty() ? value.width(name) : cell * 2)), bx, at + 19 * s, Colors.argb(1, over ? Colors.WHITE : 0xA8A8A8));
                 right(value, r.left(), bx + column - cell, at + 19 * s, r.winner() < 0 ? PlayerPages.GOLD : r.winner() == 0 ? Colors.WHITE : LOSER);
-                right(value, r.right(), bx + column, at + 19 * s, r.winner() > 0 ? PlayerPages.GOLD : r.winner() == 0 ? Colors.WHITE : LOSER);
+                right(value, name, bx + column, at + 19 * s, r.winner() > 0 ? PlayerPages.GOLD : r.winner() == 0 ? Colors.WHITE : LOSER);
                 at += ROW * s;
             }
         }, x, list, width, bottom);
@@ -471,7 +483,7 @@ public final class PlayerScreen extends InkScreen {
 
     private void empty(float x, float y, String text) { ink.text(Style.ROW.at(s), text, x, y + 22 * s, Colors.argb(1, Colors.DIM)); }
 
-    private static String first(Lookup l) {
+    static String first(Lookup l) {
         return switch (l.state()) {
             case LOADING -> t("Buscando o perfil", "Fetching the profile");
             case OFF -> t("Buscas desligadas", "Lookups are off");
@@ -483,10 +495,10 @@ public final class PlayerScreen extends InkScreen {
         };
     }
 
-    private void message(float x, boolean tall) {
-        String first = first(lookup);
-        String second = switch (lookup.state()) {
-            case LOADING -> lookup.waiting() < SLOW ? "" : t("O servidor desliga quando ninguém usa. A primeira busca demora um pouco mais.",
+    /** O que fazer a respeito. */
+    static String second(Lookup l) {
+        return switch (l.state()) {
+            case LOADING -> l.waiting() < SLOW ? "" : t("O servidor desliga quando ninguém usa. A primeira busca demora um pouco mais.",
                     "The server turns off when nobody uses it. The first lookup takes a little longer.");
             case OFF -> t("A busca de perfis está desligada no arquivo de opções do mod. Veja a tela com um jogador inventado.",
                     "Profile lookups are turned off in the mod's settings file. See the screen with an invented player.");
@@ -496,6 +508,11 @@ public final class PlayerScreen extends InkScreen {
             case CLOSED -> t("O Hypixel recusou a chave do servidor. Quem cuida dele precisa colocar uma nova.", "Hypixel refused the server's key. Whoever runs it needs to set a new one.");
             default -> t("O servidor não respondeu. Tente de novo daqui a pouco.", "The server did not answer. Try again in a moment.");
         };
+    }
+
+    private void message(float x, boolean tall) {
+        String first = first(lookup);
+        String second = second(lookup);
         float y = h * 0.46F;
         title(tall ? Style.TITLE : Style.TITLE_SMALL, first, x, y, Colors.WHITE);
         Type body = Style.ROW.at(s);

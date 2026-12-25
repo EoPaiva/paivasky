@@ -43,6 +43,25 @@ class DungeonRunTest {
         assertFalse(bests.containsKey("F7:end"), "pulou partes: o tempo não vale como recorde");
     }
 
+    /** Em 25/12/2026 o "Mimic morto" foi para a party na entrada da dungeon seguinte. */
+    @Test
+    void theNextDungeonHasItsOwnMimic() {
+        begin("F6");
+        run.message("Party > [MVP+] Ana: Mimic dead!", 2000, bests);
+        assertTrue(run.mimic());
+        run.leave();
+        assertFalse(run.mimic(), "ficou o Mimic da corrida passada");
+    }
+
+    @Test
+    void aFriendWithTheModInPortugueseTellsAboutTheMimic() {
+        begin("F6");
+        run.message("Party > [MVP+] Ana: Mimic vivo", 2000, bests);
+        assertFalse(run.mimic());
+        run.message("Party > [MVP+] Ana: Mimic morto", 3000, bests);
+        assertTrue(run.mimic());
+    }
+
     @Test
     void aSlowerRunKeepsTheRecord() {
         bests.put("F1:blood", 5000L);

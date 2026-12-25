@@ -56,6 +56,8 @@ public final class Status {
                 c.save();
             }
             if (c.statusAlerts && StatusText.quiver(text)) Alerts.show(t("Poucas flechas", "Low on arrows"), Colors.DANGER);
+            String pet = c.petGrown ? StatusText.grown(text) : null;
+            if (pet != null) Alerts.show(pet + t(" no nível máximo", " is max level"), Colors.READY);
             if (StatusText.jerry(text)) jerryAt = System.currentTimeMillis() + JERRY;
         });
     }

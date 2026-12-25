@@ -4,8 +4,8 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.hud.Countdown;
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.BlazeOrder;
 import com.exemplo.paivapack.core.Boards;
-import com.exemplo.paivapack.core.Digits;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.PadMaze;
 import com.exemplo.paivapack.core.PuzzleBook;
@@ -30,8 +30,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.client.Minecraft;
@@ -82,6 +80,9 @@ abstract class Puzzle {
     void tick() { }
 
     abstract void draw();
+
+    /** A resposta em texto, para os testes. */
+    String answer() { return ""; }
 
     /** O que não dá para perder de vista, grande no meio da tela; ou nulo. */
     Countdown.Beat beat() { return null; }
@@ -314,7 +315,9 @@ abstract class Puzzle {
     // ---- blazes
 
     private static final class Blazes extends Puzzle {
-        private static final Pattern NAME = Pattern.compile(".*Blaze.*?([\\d,.]+)/([\\d,.]+)❤.*");
+        /** A sala é um poço fundo ou uma torre: os blazes vão muito além da altura das outras. */
+        private static final int BOTTOM = 0;
+        private static final int TOP = 200;
         /** @param body nulo se só o nome chegou */
         private record Mob(ArmorStand name, Entity body, long health) {
             AABB box() { return body != null ? Entities.box(body).inflate(0.1) : Entities.box(name).inflate(0.4, 0.9, 0.4).move(0, -1.1, 0); }
@@ -322,20 +325,30 @@ abstract class Puzzle {
             boolean seen() { return body != null ? body.isAlive() && Entities.visible(body) : name.isAlive() && Entities.sight(name); }
         }
         private List<Mob> order = List.of();
+        private boolean below;
+        private int most;
 
         Blazes(Room room) { super(room); }
 
         @Override
         void look(Minecraft mc) {
             List<Mob> found = new ArrayList<>();
-            for (ArmorStand s : all(ArmorStand.class)) {
-                Matcher m = s.hasCustomName() ? NAME.matcher(Texts.plain(s.getCustomName())) : null;
-                if (m != null && m.matches()) found.add(new Mob(s, body(mc.level, s), Digits.large(m.group(2).replaceAll("\\D", ""))));
+            for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, new AABB(room.world(0, BOTTOM, 0)).minmax(new AABB(room.world(30, TOP, 30))))) {
+                long health = s.hasCustomName() ? BlazeOrder.health(Texts.plain(s.getCustomName())) : -1;
+                if (health < 0) continue;
+                Entity body = body(mc.level, s);
+                if (body == null || body.isAlive()) found.add(new Mob(s, body, health)); // o morto não segura a vez do próximo
             }
-            found.sort((a, b) -> Long.compare(a.health, b.health));
-            // Na sala de baixo começa pelo de mais vida
-            order = room.name().contains("Low") ? found.reversed() : found;
+            // Vale o lado de quando havia mais deles: no fim, um só fora do lugar enganaria
+            if (found.size() > most) {
+                most = found.size();
+                below = BlazeOrder.below(found.stream().mapToDouble(m -> m.name.getY()).toArray());
+            }
+            order = Arrays.stream(BlazeOrder.of(below, found.stream().mapToLong(Mob::health).toArray())).mapToObj(found::get).toList();
         }
+
+        @Override
+        String answer() { return order.stream().map(m -> String.valueOf(m.health)).toList().toString(); }
 
         /** O nome é sempre o seguinte ao mob. O de um blaze que passa por perto não pode ser confundido com o dele. */
         private static Entity body(ClientLevel level, ArmorStand name) {
@@ -350,12 +363,15 @@ abstract class Puzzle {
             for (int i = 0; i < Math.min(3, order.size()); i++) {
                 Mob m = order.get(i);
                 boolean seen = m.seen();
+                Vec3 top = m.box().getCenter().add(0, 1.9, 0);
+                if (i == 0) {
+                    // O jogo já mostra o nome dele por trás dos blocos: o da vez nunca fica sem marca
+                    Labels.add(top, order.size() == 1 ? t("o último", "the last one") : t("este", "this one"), NEXT, false);
+                    Labels.arrow(top, NEXT, 1);
+                }
                 if (seen) {
-                    if (i == 0) frame(m.box(), NEXT);
-                    else frame(m.box(), LATER);
-                    Vec3 top = m.box().getCenter().add(0, 1.9, 0);
-                    if (i == 0) Labels.add(top, order.size() == 1 ? t("o último", "the last one") : t("este", "this one"), NEXT, false);
-                    else Labels.note(top, String.valueOf(i + 1), LATER);
+                    frame(m.box(), i == 0 ? NEXT : LATER);
+                    if (i > 0) Labels.note(top, String.valueOf(i + 1), LATER);
                     if (last != null) line(last.box().getCenter(), m.box().getCenter(), LATER, i == 1 ? 4 : 2);
                 }
                 last = seen ? m : null;

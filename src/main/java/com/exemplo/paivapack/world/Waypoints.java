@@ -5,11 +5,14 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Coords;
+import com.exemplo.paivapack.core.SlayerKills;
 import com.exemplo.paivapack.hud.Labels;
 import com.exemplo.paivapack.paint.Colors;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -36,16 +39,34 @@ public final class Waypoints {
     private static final int MAX = 20;
     /** A marca de um boss é renovada enquanto ele está à vista. */
     private static final long BOSS_LIFE = 5_000;
-    /** Vai na mensagem do grupo: a mesma palavra para os dois idiomas. */
-    static final String BOSS = "Slayer boss";
+    static final String BOSS = SlayerKills.BOSS;
     private static final double ARRIVED = 4;
+    /** Os do jogador: de perto ele já vê o mob, e a marca só atrapalha. */
+    private static final double OWN_NEAR = 10;
+    private static final long OWN_LIFE = 60_000;
 
     private static final List<Mark> marks = new ArrayList<>();
+    private static final Map<Integer, Mark> own = new HashMap<>();
     private static Level world;
 
     private Waypoints() { }
 
     public static int count() { return marks.size(); }
+
+    /** Os nomes das marcas do próprio jogador, em ordem. */
+    public static List<String> own() { return own.values().stream().map(Mark::name).sorted().toList(); }
+
+    /** O boss ou miniboss do próprio jogador. A chave é o mob: marcar de novo muda o lugar. */
+    static void own(int key, String name, BlockPos at) {
+        own.put(key, new Mark(name, new Vec3(at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5), System.currentTimeMillis() + OWN_LIFE));
+    }
+
+    /** Continua vivo, mas fora da vista: a marca fica onde ele foi visto. */
+    static void keep(int key) { own.computeIfPresent(key, (k, m) -> new Mark(m.name, m.pos, System.currentTimeMillis() + OWN_LIFE)); }
+
+    static void drop(int key) { own.remove(key); }
+
+    public static void forgetOwn() { own.clear(); }
 
     public static void register() {
         ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) ->
@@ -78,12 +99,19 @@ public final class Waypoints {
             if (mc.level != world) { // outra ilha: as coordenadas não valem mais
                 world = mc.level;
                 marks.clear();
+                own.clear();
             }
+            if (!own.isEmpty()) own.values().removeIf(m -> System.currentTimeMillis() > m.until);
             if (marks.isEmpty() || mc.player == null) return;
             long now = System.currentTimeMillis();
             marks.removeIf(m -> now > m.until || m.pos.distanceToSqr(mc.player.position()) < ARRIVED * ARRIVED);
         });
-        Labels.source(() -> { for (Mark m : marks) Labels.add(m.pos, m.name, Colors.MOON, true); });
+        Labels.source(() -> {
+            for (Mark m : marks) Labels.add(m.pos, m.name, Colors.MOON, true);
+            if (own.isEmpty() || !PaivaPack.config().slayerMarks) return;
+            Vec3 me = Minecraft.getInstance().player.position();
+            for (Mark m : own.values()) if (m.pos.distanceToSqr(me) > OWN_NEAR * OWN_NEAR) Labels.add(m.pos, m.name, Colors.MOON, true);
+        });
     }
 
     /** Manda para o grupo. */
@@ -93,7 +121,7 @@ public final class Waypoints {
 
     private static void add(String name, int x, int y, int z) {
         Vec3 pos = new Vec3(x + 0.5, y + 1, z + 0.5);
-        marks.removeIf(m -> m.pos.equals(pos) || name.endsWith(BOSS) && m.name.equals(name)); // cada pessoa tem um boss só
+        marks.removeIf(m -> m.pos.equals(pos) || name.endsWith(BOSS) && m.name.equals(name) || SlayerKills.replaces(name, m.name)); // cada pessoa tem um boss só
         put(new Mark(name, pos, System.currentTimeMillis() + LIFE));
         ding();
     }

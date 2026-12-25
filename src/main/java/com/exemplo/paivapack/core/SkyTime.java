@@ -9,6 +9,7 @@ public final class SkyTime {
     private static final long HOUR = DAY / 24;
     private static final long REAL_HOUR = 3_600_000;
     private static final int MONTH_DAYS = 31;
+    public static final long YEAR = 12 * MONTH_DAYS * DAY;
     /** Um começo conhecido de Mist, segundo a wiki. */
     private static final long MIST = 1_767_267_300_000L;
     private static final long WEATHER = 20 * 60_000;
@@ -65,6 +66,23 @@ public final class SkyTime {
 
     /** O ano do SkyBlock, como no calendário do jogo. */
     public static int year(long now) { return (int) ((now - EPOCH) / (12 * MONTH_DAYS * DAY)) + 1; }
+
+    /** O mês de agora, de 0 (Early Spring) a 11 (Late Winter). */
+    public static int month(long now) { return (int) (Math.floorMod(now - EPOCH, YEAR) / (MONTH_DAYS * DAY)); }
+
+    /** Quanto falta para o mês começar; zero se já é ele. */
+    public static long monthIn(int month, long now) { return month == month(now) ? 0 : Math.floorMod(month * MONTH_DAYS * DAY - Math.floorMod(now - EPOCH, YEAR), YEAR); }
+
+    /** O nome que o jogo usa, com o evento do mês quando há um. */
+    public static String monthName(int month) {
+        String name = new String[] {"Early ", "", "Late "}[month % 3] + new String[] {"Spring", "Summer", "Autumn", "Winter"}[month / 3];
+        return switch (month) {
+            case 3, 9 -> name + " (Traveling Zoo)";
+            case 7 -> name + " (Spooky Festival)";
+            case 11 -> name + " (Season of Jerry)";
+            default -> name;
+        };
+    }
 
     public static String clock(long millis) {
         long s = Math.max(0, millis) / 1000;

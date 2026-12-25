@@ -19,11 +19,12 @@ import java.util.regex.Pattern;
 /** A lista oficial de itens do SkyBlock, que o Hypixel publica sem pedir chave. Guardada só com o que o mod usa, ela cabe em um arquivo pequeno. */
 public final class Catalog {
     /** @param skin o desenho da cabeça, ou vazio; @param color a cor do couro, ou -1; @param npc quanto um NPC paga; @param model o desenho do pacote de texturas do servidor, ou vazio;
-     *  @param needs o que o jogador precisa para usar, no formato de {@link Needs}; @param crafted se ele vem de uma receita; @param stars o custo das estrelas, no formato de {@link Stars} */
-    public record Entry(String id, String name, String material, int damage, String skin, int color, boolean shiny, String tier, String category, double npc, double motes, String model, String needs, boolean crafted, String stars) { }
+     *  @param needs o que o jogador precisa para usar, no formato de {@link Needs}; @param crafted se ele vem de uma receita; @param stars o custo das estrelas, no formato de {@link Stars};
+     *  @param stats o que ele dá, como "DAMAGE=100;STRENGTH=50" */
+    public record Entry(String id, String name, String material, int damage, String skin, int color, boolean shiny, String tier, String category, double npc, double motes, String model, String needs, boolean crafted, String stars, String stats) { }
 
     private static final Pattern TEXTURE = Pattern.compile("texture/([0-9a-f]+)");
-    private static final int PARTS = 15;
+    private static final int PARTS = 16;
     /** Como o texto oficial conta que o item é fabricado. */
     private static final Pattern CRAFTED = Pattern.compile("recipe_unlock:|The Forge|^Crafted using|^Upgraded (?:using|by applying)|^(?:Recipe|Upgrade) unlocked");
     private static final Map<String, String> OLD = new HashMap<>();
@@ -96,6 +97,7 @@ public final class Catalog {
         String needs = "";
         boolean crafted = false;
         String stars = "";
+        String stats = "";
         in.beginObject();
         while (in.hasNext()) {
             switch (in.nextName()) {
@@ -112,13 +114,31 @@ public final class Catalog {
                 case "npc_sell_price" -> npc = in.nextDouble();
                 case "motes_sell_price" -> motes = in.nextDouble();
                 case "upgrade_costs" -> stars = Stars.read(in);
+                case "stats" -> stats = stats(in);
                 case "requirements" -> needs = Needs.read(in);
                 case "obtainment" -> crafted = in.peek() == JsonToken.STRING && CRAFTED.matcher(in.nextString()).find();
                 default -> in.skipValue();
             }
         }
         in.endObject();
-        if (!id.isEmpty()) all.put(id, new Entry(id, name.isEmpty() ? ItemNames.of(id) : name, material, damage, skin, color, shiny, tier, category, npc, motes, model, needs, crafted, stars));
+        if (!id.isEmpty()) all.put(id, new Entry(id, name.isEmpty() ? ItemNames.of(id) : name, material, damage, skin, color, shiny, tier, category, npc, motes, model, needs, crafted, stars, stats));
+    }
+
+    /** Só números soltos: o que muda por andar vem em outra lista. */
+    private static String stats(JsonReader in) throws IOException {
+        if (in.peek() != JsonToken.BEGIN_OBJECT) {
+            in.skipValue();
+            return "";
+        }
+        Map<String, String> all = new java.util.TreeMap<>();
+        in.beginObject();
+        while (in.hasNext()) {
+            String name = in.nextName();
+            if (in.peek() == JsonToken.NUMBER) all.put(name, in.nextString().replaceAll("\\.0+$", ""));
+            else in.skipValue();
+        }
+        in.endObject();
+        return all.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue()).collect(java.util.stream.Collectors.joining(";"));
     }
 
     private static String skin(JsonReader in) throws IOException {
@@ -161,7 +181,7 @@ public final class Catalog {
     public String toText() {
         StringBuilder text = new StringBuilder();
         for (Entry e : all.values()) {
-            text.append(String.join("\t", e.id, e.name, e.material, "" + e.damage, e.skin, "" + e.color, e.shiny ? "1" : "", e.tier, e.category, "" + e.npc, "" + e.motes, e.model, e.needs, e.crafted ? "1" : "", e.stars)).append('\n');
+            text.append(String.join("\t", e.id, e.name, e.material, "" + e.damage, e.skin, "" + e.color, e.shiny ? "1" : "", e.tier, e.category, "" + e.npc, "" + e.motes, e.model, e.needs, e.crafted ? "1" : "", e.stars, e.stats)).append('\n');
         }
         return text.toString();
     }
@@ -173,7 +193,7 @@ public final class Catalog {
             if (p.length != PARTS) return;
             try {
                 c.all.put(p[0], new Entry(p[0], p[1], p[2], Integer.parseInt(p[3]), p[4], Integer.parseInt(p[5]), !p[6].isEmpty(), p[7], p[8],
-                        Double.parseDouble(p[9]), Double.parseDouble(p[10]), p[11], p[12], !p[13].isEmpty(), p[14]));
+                        Double.parseDouble(p[9]), Double.parseDouble(p[10]), p[11], p[12], !p[13].isEmpty(), p[14], p[15]));
             } catch (NumberFormatException e) {
                 // uma linha estragada não derruba as outras
             }

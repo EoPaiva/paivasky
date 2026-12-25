@@ -8,12 +8,15 @@ import com.exemplo.paivapack.paint.Ink;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
 import com.exemplo.paivapack.performance.Background;
+import com.exemplo.paivapack.performance.Outside;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -34,18 +37,22 @@ public final class Alerts {
     private static final List<Alert> alerts = new ArrayList<>();
     private static final Ink ink = new Ink();
     private static String last = "";
+    /** A última resposta a algo que o jogador fez. */
+    private static Alert answer;
 
     private Alerts() { }
 
     public static String last() { return last; }
 
     public static void show(String text, int color) {
+        Outside.call();
         add(text, color, LIFE);
         Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.3F)));
     }
 
     /** Do tamanho de um título e por mais tempo, para o que não pode passar batido. */
     public static void big(String text, int color) {
+        Outside.call();
         add(text, color, LONG);
         Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1)));
     }
@@ -70,6 +77,7 @@ public final class Alerts {
 
     /** Com uma linha menor embaixo, que explica, e no lugar do anterior deste tipo, que já não vale. O tom do som diz qual é sem precisar ler. */
     public static void show(String text, String detail, int color, float pitch) {
+        Outside.call();
         alerts.removeIf(a -> !a.detail.isEmpty());
         add(text, detail, color, LIFE);
         Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, pitch)));
@@ -90,14 +98,49 @@ public final class Alerts {
     /** Sem som, para responder a algo que o próprio jogador fez. */
     public static void quiet(String text) {
         last = text;
-        alerts.removeIf(a -> a.text.equals(text));
-        alerts.add(new Alert(text, "", Colors.WHITE, System.currentTimeMillis(), LIFE));
+        alerts.removeIf(a -> a == answer || a.text.equals(text)); // a resposta nova vale no lugar da anterior
+        answer = new Alert(text, "", Colors.WHITE, System.currentTimeMillis(), LIFE);
+        alerts.add(answer);
     }
 
     static void register() {
         SignHelp.register();
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("paivapack", "alerts"),
-                (g, delta) -> { if (!alerts.isEmpty()) draw(g); });
+                (g, delta) -> { if (!alerts.isEmpty() && !inMenu()) draw(g); });
+        ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
+            if (screen instanceof AbstractContainerScreen) ScreenEvents.afterForeground(screen).register((s, g, mx, my, delta) -> { if (!alerts.isEmpty()) over(g); });
+        });
+    }
+
+    private static boolean inMenu() { return Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen; }
+
+    /** Com um baú aberto, o aviso do meio da tela ficaria atrás dele: vai para o alto, por cima de tudo e em um fundo que se lê. */
+    private static void over(GuiGraphicsExtractor g) {
+        long now = System.currentTimeMillis();
+        alerts.removeIf(a -> now - a.at > a.life);
+        if (!Hud.visible()) return;
+        var window = Minecraft.getInstance().getWindow();
+        float s = Ink.scale(Size.ALERTS);
+        ink.start(Size.ALERTS);
+        Type type = Style.MARK.at(s);
+        Type small = Style.BODY.at(s);
+        float room = window.getWidth() * 0.86F;
+        float y = 10 * s;
+        for (Alert a : alerts.reversed()) {
+            long age = now - a.at;
+            float in = Ease.expoOut(age / (float) ENTER);
+            String text = type.fit(a.text, room);
+            String detail = small.fit(a.detail, room);
+            float wide = Math.max(type.width(text), small.width(detail)) + 40 * s;
+            float tall = (detail.isEmpty() ? 38 : 62) * s;
+            float top = y - (1 - in) * 10 * s;
+            ink.fade(Math.min(in, (a.life - age) / (float) LEAVE));
+            ink.round((window.getWidth() - wide) / 2, top, wide, tall, 19 * s, Colors.argb(0.9, Colors.BLACK));
+            ink.text(type, text, (window.getWidth() - type.width(text)) / 2, top + 26 * s, Colors.argb(1, a.color));
+            if (!detail.isEmpty()) ink.text(small, detail, (window.getWidth() - small.width(detail)) / 2, top + 48 * s, Colors.argb(0.85, Colors.WHITE));
+            y += tall + 6 * s;
+        }
+        ink.show(g);
     }
 
     private static void draw(GuiGraphicsExtractor g) {

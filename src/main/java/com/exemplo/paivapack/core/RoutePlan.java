@@ -21,7 +21,7 @@ public final class RoutePlan {
         int n = left.length;
         if (n < 2) return left.clone();
         double[][] far = new double[n + 1][n]; // a última linha é o jogador
-        int[] needs = new int[n]; // quais têm que vir antes
+        boolean[][] needs = new boolean[n][n]; // quais têm que vir antes
         for (int i = 0; i < n; i++) {
             DungeonData.Step to = steps.get(left[i]);
             far[n][i] = far(x, y, z, to);
@@ -33,7 +33,7 @@ public final class RoutePlan {
                 if (i == j) continue;
                 boolean exit = to.type().equals("exit") && !from.type().equals("exit");
                 boolean behind = left[j] == previous && opens(from) && !opens(to) && far[j][i] <= BEHIND;
-                if (exit || behind || groups != null && Switches.before(groups[left[j]], groups[left[i]])) needs[i] |= 1 << j;
+                if (exit || behind || groups != null && Switches.before(groups[left[j]], groups[left[i]])) needs[i][j] = true;
             }
         }
         int[] best = n <= EXACT ? exact(far, needs, n) : near(far, needs, n);
@@ -52,7 +52,9 @@ public final class RoutePlan {
     }
 
     /** Para cada grupo já pego e cada último, o menor caminho até ali. */
-    private static int[] exact(double[][] far, int[] needs, int n) {
+    private static int[] exact(double[][] far, boolean[][] first, int n) {
+        int[] needs = new int[n];
+        for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) if (first[i][j]) needs[i] |= 1 << j;
         int all = 1 << n;
         double[][] cost = new double[all][n];
         byte[][] from = new byte[all][n];
@@ -82,47 +84,53 @@ public final class RoutePlan {
         return out;
     }
 
-    /** O mais perto de cada vez, e depois desfaz os cruzamentos. */
-    private static int[] near(double[][] far, int[] needs, int n) {
+    /** O mais perto de cada vez, e depois desfaz os cruzamentos. Aqui cabe qualquer quantidade: uma sala pode ter mais de 32 mobs. */
+    private static int[] near(double[][] far, boolean[][] needs, int n) {
         int[] out = new int[n];
-        int set = 0;
+        boolean[] done = new boolean[n];
         int at = n;
         for (int i = 0; i < n; i++) {
             int best = -1;
-            for (int j = 0; j < n; j++) if ((set >> j & 1) == 0 && (needs[j] & ~set) == 0 && (best < 0 || far[at][j] < far[at][best])) best = j;
+            for (int j = 0; j < n; j++) if (!done[j] && (best < 0 || far[at][j] < far[at][best]) && ready(needs[j], done)) best = j;
             out[i] = best;
-            set |= 1 << best;
+            done[best] = true;
             at = best;
         }
         for (boolean better = true; better; ) {
             better = false;
             for (int i = 0; i < n - 1; i++) for (int j = i + 1; j < n; j++) {
-                int[] other = out.clone();
-                for (int a = i, b = j; a < b; a++, b--) {
-                    other[a] = out[b];
-                    other[b] = out[a];
-                }
-                if (allowed(other, needs) && length(far, other) < length(far, out) - 1e-6) {
-                    out = other;
-                    better = true;
-                }
+                // Virar um pedaço ao contrário só muda as duas pontas dele
+                int from = i == 0 ? n : out[i - 1];
+                double change = far[from][out[j]] - far[from][out[i]];
+                if (j < n - 1) change += far[out[i]][out[j + 1]] - far[out[j]][out[j + 1]];
+                if (change >= -1e-6) continue;
+                flip(out, i, j);
+                if (allowed(out, needs)) better = true;
+                else flip(out, i, j);
             }
         }
         return out;
     }
 
-    private static boolean allowed(int[] order, int[] needs) {
-        int set = 0;
-        for (int i : order) {
-            if ((needs[i] & ~set) != 0) return false;
-            set |= 1 << i;
+    private static void flip(int[] order, int from, int to) {
+        for (int a = from, b = to; a < b; a++, b--) {
+            int one = order[a];
+            order[a] = order[b];
+            order[b] = one;
         }
+    }
+
+    private static boolean ready(boolean[] needs, boolean[] done) {
+        for (int i = 0; i < needs.length; i++) if (needs[i] && !done[i]) return false;
         return true;
     }
 
-    private static double length(double[][] far, int[] order) {
-        double sum = far[order.length][order[0]];
-        for (int i = 1; i < order.length; i++) sum += far[order[i - 1]][order[i]];
-        return sum;
+    private static boolean allowed(int[] order, boolean[][] needs) {
+        boolean[] done = new boolean[order.length];
+        for (int i : order) {
+            if (!ready(needs[i], done)) return false;
+            done[i] = true;
+        }
+        return true;
     }
 }

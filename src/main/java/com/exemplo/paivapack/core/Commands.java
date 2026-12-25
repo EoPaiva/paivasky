@@ -199,6 +199,10 @@ public final class Commands {
         add(run(g, "ps", "paiva", "Menu do PaivaSky", "PaivaSky menu"));
         add(run(g, "teclas", "", "Comandos em teclas", "Commands on keys"));
         add(run(g, "paineis", "", "Arrumar os painéis", "Arrange the panels"));
+        add(run(g, "menus", "telas hub", "Todas as telas do mod em um lugar", "Every screen of the mod in one place"));
+        add(run(g, "comandos", "cmds", "Os comandos do Hypixel e do mod, com busca", "Hypixel's and the mod's commands, with search"));
+        add(run(g, "mapa", "", "O mapa da dungeon: tamanho, cores e o que aparece", "The dungeon map: size, colors and what it shows"));
+        add(run(g, "pv", "profileviewer", "O seu perfil", "Your profile"));
         add(ask(g, "pv ", t2("jogador", "player"), "", "O perfil de um jogador", "A player's profile"));
         add(run(g, "itens", "items preco price", "Todos os itens, com preço e receita", "Every item, with price and recipe"));
         add(run(g, "guardado", "stored", "Tudo o que você guardou, com busca", "Everything you stored, with search"));
@@ -214,7 +218,19 @@ public final class Commands {
         add(run(g, "morte", "deathrecap", "Como foi a sua última morte", "How you last died"));
         add(run(g, "lucro", "profit", "Quanto a mineração rendeu", "What mining earned you"));
         add(run(g, "extrato", "ledger", "Para onde foram suas moedas", "Where your coins went"));
+        add(run(g, "novidades", "whatsnew", "O que mudou enquanto você esteve fora", "What changed while you were away"));
+        add(run(g, "pronto", "caniwin", "Se você já dá conta de cada andar e slayer", "Whether you can handle each floor and slayer"));
+        add(run(g, "proximo", "nextstep", "O que mais trava você agora", "What holds you back the most right now"));
+        add(run(g, "comparar", "compare", "Você e outro jogador lado a lado", "You and another player side by side"));
+        add(run(g, "musica", "music", "A pasta das suas músicas por ilha", "The folder for your music by island"));
+        add(run(g, "mes", "month", "Como foi o seu mês no SkyBlock", "How your month in SkyBlock went"));
         add(run(g, "drops", "drophistory", "Seus drops raros", "Your rare drops"));
+        add(run(g, "metas", "goals", "Quanto falta para o que você quer comprar", "How much is left for what you want to buy"));
+        add(run(g, "abastecer", "refill", "O que falta e está nos seus sacks", "What you lack and have in your sacks"));
+        add(run(g, "perolas", "pearls", "Completa as Ender Pearls pelos sacks", "Tops up Ender Pearls from your sacks"));
+        add(run(g, "leaps", "", "Completa os Spirit Leaps pelos sacks", "Tops up Spirit Leaps from your sacks"));
+        add(run(g, "booms", "", "Completa os Superboom TNT pelos sacks", "Tops up Superboom TNT from your sacks"));
+        add(run(g, "treinador", "coach", "Onde você perde tempo e pontos na dungeon", "Where you lose time and points in dungeons"));
         add(run(g, "montar", "craftplan", "O que falta para fabricar um item", "What is missing to craft an item"));
         add(run(g, "carry", "", "Seus clientes de carry", "Your carry customers"));
         add(run(g, "hoje", "today", "O que falta fazer hoje", "What is left to do today"));
@@ -255,6 +271,9 @@ public final class Commands {
 
     public static List<Command> all() { return List.copyOf(ALL); }
 
+    /** Um comando deste mod, pelo nome exato. */
+    static Command find(String line) { return ALL.stream().filter(c -> c.group == Group.MOD && c.line.equals(line)).findFirst().orElseThrow(); }
+
     /** O que falta escrever, no idioma do jogador. */
     public static String hint(Command c) {
         int cut = c.hint.indexOf('\n');
@@ -281,7 +300,7 @@ public final class Commands {
 
     public void used(Command c) { book.add(USED + c.key(), 1); }
 
-    private long times(Command c) { return book.get(USED + c.key()); }
+    long times(Command c) { return book.get(USED + c.key()); }
 
     /** Os que você mais usa por este menu, do mais usado para o menos. */
     public List<Command> favorites(int most) { return ALL.stream().filter(c -> times(c) > 0).sorted(Comparator.comparing((Command c) -> -times(c))).limit(most).toList(); }
