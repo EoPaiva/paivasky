@@ -442,6 +442,8 @@ public final class Config {
     public boolean routeRecorder = true;
     public boolean roomGhost = true;
     public boolean raceGuide = true;
+    /** Onde fica cada argola da corrida da galinha, aprendido pelo jogador. */
+    public Map<String, double[]> hoops = new LinkedHashMap<>();
     public boolean raceGhost = true;
     public boolean nextRoom = true;
     public boolean teamPlan = true;
@@ -883,6 +885,8 @@ public final class Config {
         if (priceWatches == null) priceWatches = new ArrayList<>();
         priceWatches.removeIf(w -> w == null || w.id == null || w.name == null || !(w.price > 0));
         places = SavedPlace.clean(places);
+        if (hoops == null) hoops = new LinkedHashMap<>();
+        hoops.values().removeIf(at -> at == null || at.length != 3);
         if (dailyTasks == null) dailyTasks = new ArrayList<>();
         dailyTasks.removeIf(k -> k == null || k.isBlank());
         if (crafts == null) crafts = new ArrayList<>();

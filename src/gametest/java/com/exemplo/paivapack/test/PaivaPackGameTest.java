@@ -9138,6 +9138,12 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         check(n >= least, name + ": só " + n + " pontos");
     }
 
+    /** Como o Hypixel manda: uma mensagem do sistema por cima da barra de itens. */
+    private void actionBar(String text) {
+        world.getServer().runOnServer(s -> s.getPlayerList().getPlayers().getFirst().sendSystemMessage(Component.literal(text), true));
+        ctx.waitTicks(4);
+    }
+
     private void races() {
         ctx.getInput().resizeWindow(1920, 1080);
         server("gamemode spectator @a");
@@ -9157,6 +9163,13 @@ public class PaivaPackGameTest implements FabricClientGameTest {
 
         board("Spruce Woods", "Purse: 60,000,000");
         tab("Area: The Park", "Profile: Apple");
+        // A rota pronta, antes de o jogador ter um caminho dele
+        server("tp @a -371.5 89.1 12.5 180 15");
+        ctx.waitTicks(25);
+        tell("WOODS RACING Race started! Good luck!");
+        settle(400);
+        inWorld("corrida-park-pronta", 0xC9B8FF, 400);
+        tell("WOODS RACING Race cancelled!");
         server("tp @a 100 -55 0 -90 20");
         ctx.waitTicks(25);
         ctx.runOnClient(mc -> {
@@ -9202,6 +9215,36 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         settle(300);
         inWorld("corrida-end-volta", 0x9BE8BF, 5);
         tell("THE END RACE Race cancelled!");
+
+        // O Rift, com a rota pronta
+        board("West Village", "Motes: 1,000");
+        tab("Area: The Rift", "Profile: Apple");
+        server("tp @a -66.5 79.1 -80.5 180 10");
+        ctx.waitTicks(25);
+        tell("RIFT RACING Race started! Good luck!");
+        settle(400);
+        inWorld("corrida-rift", 0xC9B8FF, 400);
+        tell("RIFT RACING Race cancelled! You left the racing area!");
+
+        // A galinha do Jerry: cada argola é aprendida na passagem e aparece na tentativa seguinte
+        board("Jerry's Workshop", "Purse: 60,000,000");
+        tab("Area: Jerry's Workshop", "Profile: Apple");
+        ctx.runOnClient(mc -> cfg().hoops.clear());
+        server("tp @a 60 100 30 -90 0");
+        ctx.waitTicks(25);
+        actionBar("CHICKEN RACING 00:01.000     0/9   JUMP");
+        for (int i = 1; i <= 3; i++) {
+            server("tp @a " + (60 + i * 10) + " 100 30 -90 0");
+            ctx.waitTicks(8);
+            actionBar("CHICKEN RACING 00:0" + (1 + i * 2) + ".000     " + i + "/9   JUMP");
+        }
+        check(is(mc -> cfg().hoops.size() == 3 && Math.abs(cfg().hoops.get("0.2")[0] - 80) < 1), "as argolas aprendidas: " + ctx.computeOnClient(mc -> cfg().hoops.keySet().toString()));
+        server("tp @a 60 100 30 -90 0");
+        ctx.waitTicks(8);
+        actionBar("CHICKEN RACING 00:00.500     0/9   JUMP");
+        inWorld("corrida-galinha", 0x9BE8BF, 30);
+        ctx.waitTicks(70);
+        ctx.runOnClient(mc -> cfg().hoops.clear());
         server("gamemode survival @a");
         server("tp @a 0.5 -60 0.5 0 10");
         ctx.waitTicks(20);

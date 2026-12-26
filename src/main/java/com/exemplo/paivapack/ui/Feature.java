@@ -548,7 +548,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "motesOrbs", "Orbes de Motes", "Motes orbs", "Contorno no orbe que está à vista.", "Outline on the orb in sight.");
         add(c, "riftGuide", "Guia do Rift", "Rift guide", "Marca no menu o que você ainda não fez.", "Marks what is left to do in the menu.");
         c = Category.EVENTS;
-        add(c, "raceGuide", "Guia das corridas", "Race guide", "Dungeon Hub, Park, End e Jerry: o caminho e o seu melhor.", "Dungeon Hub, Park, End and Jerry: the path and your best.");
+        add(c, "raceGuide", "Guia das corridas", "Race guide", "O caminho pronto do Hub, Park, End e Rift, e o seu melhor.", "Ready paths for the Hub, Park, End and Rift, and your best.");
         add(c, "raceGhost", "Fantasma nas corridas", "Race ghost", "Corra contra a sua melhor corrida. /corridas mostra os tempos.", "Race your own best run. /races shows your times.");
         add(c, "eventPanel", "Eventos", "Events", "Dark Auction, concurso do Jacob e culto.", "Dark Auction, Jacob's contest and the cult.");
         add(c, "eggHunt", "Caça aos ovos da Hoppity", "Hoppity's Hunt", "Quais ovos já dá para pegar, coelhos novos e chocolate.", "Which eggs are ready, new rabbits and chocolate.");

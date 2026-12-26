@@ -7,6 +7,7 @@ import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Ghost;
+import com.exemplo.paivapack.core.Hoops;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Races;
 import com.exemplo.paivapack.core.Races.Way;
@@ -50,6 +51,12 @@ public final class RaceGuide {
     private static long record;
     private static List<double[]> marks = List.of();
     private static int mark;
+    private static final Hoops hoops = new Hoops();
+    /** Quantas argolas depois da próxima entram no caminho. */
+    private static final int HOOPS = 3;
+    /** O contador vem a cada segundo; sem ele por este tempo, a corrida da galinha acabou. */
+    private static final int SILENT = 60;
+    private static int flying;
 
     private RaceGuide() { }
 
@@ -58,7 +65,12 @@ public final class RaceGuide {
         Config c = PaivaPack.config();
         SkyBlock.onLeave(RaceGuide::drop);
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (overlay || !c.raceGuide || !SkyBlock.active()) return;
+            if (!c.raceGuide || !SkyBlock.active()) return;
+            if (overlay) {
+                Vec3 me = Minecraft.getInstance().player == null ? null : Minecraft.getInstance().player.position();
+                if (me != null && hoops.hear(Texts.plain(message), me.x, me.y, me.z, c.hoops)) flying = SILENT;
+                return;
+            }
             Races.Word word = Races.hear(Texts.plain(message));
             if (word == null) return;
             switch (word.event()) {
@@ -67,8 +79,14 @@ public final class RaceGuide {
                 default -> drop();
             }
         });
-        ClientTickEvents.END_CLIENT_TICK.register(mc -> { if (race != null && mc.player != null) tick(mc.player.position()); });
-        WorldDrawing.add(camera -> { if (race != null && c.raceGuide) draw(camera, c.raceGhost); });
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (race != null && mc.player != null) tick(mc.player.position());
+            if (flying > 0 && --flying == 0) c.save();
+        });
+        WorldDrawing.add(camera -> {
+            if (race != null && c.raceGuide) draw(camera, c.raceGhost);
+            if (flying > 0 && c.raceGuide) hoops(c);
+        });
         Hud.add(new Panel("corrida", "Corrida a pé", "Foot race", Stack.Side.LEFT, () -> c.raceGuide, RaceGuide::rows, () -> List.of(
                 Row.big(t("tempo", "time"), "0:31.5", Colors.WHITE), Row.of(t("Contra o seu melhor", "Against your best"), t("0.8s na frente", "0.8s ahead"), Colors.READY), Row.of(t("Seu melhor", "Your best"), "0:32.3"))));
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
@@ -89,7 +107,7 @@ public final class RaceGuide {
         ghost = Ghost.load(file(name, kind));
         record = ghost == null ? 0 : Notes.book().get(TIME + Races.file(name, kind));
         way = ghost != null ? Way.of(ghost) : Races.ready(name);
-        marks = way == null ? Races.marks(name) : List.of();
+        marks = ghost == null ? Races.marks(name) : List.of();
         if (way == null) Offer.say(t("Primeira vez nesta corrida: termine e o mod mostra o seu melhor caminho na próxima.", "First time in this race: finish it and the mod shows your best path next time."), Colors.WHITE);
     }
 
@@ -148,6 +166,18 @@ public final class RaceGuide {
     // ---- no mundo
 
     private static Vec3 vec(double[] p) { return new Vec3(p[0], p[1], p[2]); }
+
+    private static void hoops(Config c) {
+        List<Vec3> path = new ArrayList<>();
+        for (int i = 0; i <= HOOPS; i++) {
+            double[] at = hoops.ahead(c.hoops, i);
+            if (at == null) break;
+            path.add(vec(at).add(0, 0.5, 0));
+        }
+        if (path.isEmpty()) return;
+        Draw.place(Kind.NOW, BlockPos.containing(path.getFirst()), Colors.READY, t("Argola ", "Hoop ") + hoops.next());
+        if (path.size() > 1) Draw.way(Kind.ROUTE, path, Colors.MOON, 4);
+    }
 
     private static void draw(Vec3 camera, boolean figure) {
         if (way != null) Draw.way(Kind.ROUTE, way.ahead(at, AHEAD).stream().map(p -> vec(p).add(0, 0.1, 0)).toList(), Colors.MOON, 4);

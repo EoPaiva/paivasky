@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-0.3.4-alpha.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-0.3.5-alpha.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -366,9 +366,10 @@ corridas sem morrer e moedas. Cumprir um por dia conta como dia seguido.
 **Patrimônio (`/patrimonio`):** quanto você tinha em cada dia, em um gráfico de 7 dias a 1 ano. Conta a bolsa, o banco, o que está com você, os
 sacks e as mochilas que o mod já viu.
 
-**Corridas a pé (`/corridas`):** Dungeon Hub, Park, End e Jerry. O mod grava cada corrida e, na próxima, mostra no chão o seu melhor caminho, o seu
-fantasma e quanto você está na frente ou atrás. O Dungeon Hub já vem com uma rota pronta, a pé e só de ida; no End, o mod marca onde virar. No Park
-e no Jerry não há rota pronta: termine a primeira e ele aprende com você.
+**Corridas a pé (`/corridas`):** Dungeon Hub, Park, End e Rift já vêm com o caminho pronto no chão. No Park e no End ele é de ida e volta; no
+Dungeon Hub, só de ida. O mod também grava cada corrida: quando você faz um tempo, passa a mostrar o seu melhor caminho, o seu fantasma e quanto
+você está na frente ou atrás. Na corrida da galinha do Jerry, ninguém publica onde ficam as argolas: o mod aprende cada uma quando você passa e
+mostra as próximas na tentativa seguinte, mesmo que você caia no meio.
 
 **A tela congelou?** O jogo não faz relatório nesse caso. O PaivaSky anota onde ele ficou preso, no log do launcher e em `logs/paivasky-travou.txt`.
 Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não guarda chat nem o seu nome. A opção é "Anotar congelamentos", em Desempenho.
@@ -859,7 +860,7 @@ São 558, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 | Função | O que faz |
 |---|---|
-| Guia das corridas | Dungeon Hub, Park, End e Jerry: o caminho e o seu melhor. |
+| Guia das corridas | O caminho pronto do Hub, Park, End e Rift, e o seu melhor. |
 | Fantasma nas corridas | Corra contra a sua melhor corrida. /corridas mostra os tempos. |
 | Eventos * | Dark Auction, concurso do Jacob e culto. |
 | Caça aos ovos da Hoppity | Quais ovos já dá para pegar, coelhos novos e chocolate. |
@@ -1080,7 +1081,7 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 ## Licença e créditos
 
 PaivaSky Pack, Copyright (C) 2026 uPaiva e os autores dos projetos abaixo. A licença é a GPL-3.0 (arquivo `LICENSE`), sem nenhuma garantia. Quem
-repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.4-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
+repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.5-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
 e desde quando.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,
@@ -1092,7 +1093,7 @@ e desde quando.
   Arachne, do peso do dragão e da hora de matar os mobs do Watcher, e textos de slayer, Crimson Isle, Garden, Rift, menus e eventos.
   **SkyHanni-REPO (MIT):** o nível máximo de cada encantamento, os caminhos das Dwarven Mines e dos túneis de gelo, os lugares das relíquias do
   Spider's Den e das Enigma Souls, as moedas do prestígio, os itens que sobem encantamento e as rotas das
-  corridas do Dungeon Hub.
+  corridas do Dungeon Hub, do Park, do End e do Rift.
 - **[NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) (LGPL-3.0):** páginas do visualizador de perfil e a fórmula do peso
   de Senither. **NotEnoughUpdates-REPO (MIT):** receitas, encantamentos, atributos, acessórios, desenhos dos pets, medidor de slayer e
   lugares das Fairy Souls e dos NPCs, reforges do ferreiro, pedras de poder, estrelas e gemas, o que a Kat cobra por pet, e as tabelas do servidor de perfis.

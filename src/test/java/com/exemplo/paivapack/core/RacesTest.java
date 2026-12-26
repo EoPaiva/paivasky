@@ -32,9 +32,43 @@ class RacesTest {
             assertEquals(86.1, way.point(0)[1], 1e-6, "os pés ficam em cima do bloco");
         }
         assertEquals(-136.5, Races.ready("PRECURSOR RUINS").point(Races.ready("PRECURSOR RUINS").size() - 1)[0], 1e-6);
-        assertNull(Races.ready("WOODS"));
-        assertEquals(2, Races.marks("THE END").size());
-        assertEquals(List.of(), Races.marks("WOODS"));
+        assertNull(Races.ready("CHICKEN"));
+        assertEquals(List.of(), Races.marks("CHICKEN"));
+    }
+
+    private static double away(double[] a, double[] b) { return Math.sqrt(Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2) + Math.pow(a[2] - b[2], 2)); }
+
+    /** Quem corre a rota inteira, meio bloco por tique, sempre vê o trecho em que está. */
+    private static void run(Way way, String race) {
+        int at = 0;
+        for (int i = 0; i + 1 < way.size(); i++) {
+            double[] a = way.point(i), b = way.point(i + 1);
+            assertTrue(away(a, b) <= 2.01, race + ": buraco no ponto " + i);
+            for (double d = 0; d < 1; d += 0.25) {
+                at = way.near(at, a[0] + (b[0] - a[0]) * d, a[1] + (b[1] - a[1]) * d, a[2] + (b[2] - a[2]) * d);
+                assertTrue(away(way.point(at), a) < 6, race + ": no ponto " + i + " o guia estava no " + at);
+            }
+        }
+        assertTrue(at >= way.size() - 2, race + ": não chegou ao fim, parou no " + at + " de " + way.size());
+    }
+
+    @Test
+    void readyWaysThereAndBack() {
+        for (String race : List.of("WOODS", "THE END")) {
+            Way way = Races.ready(race);
+            List<double[]> marks = Races.marks(race);
+            assertTrue(away(way.point(0), marks.getLast()) < 2.5, race + " começa na largada");
+            assertTrue(away(way.point(way.size() - 1), marks.getLast()) < 2.5, race + " termina na largada");
+            int turn = 0;
+            for (int i = 0; i < way.size(); i++) if (away(way.point(i), marks.getFirst()) < away(way.point(turn), marks.getFirst())) turn = i;
+            assertTrue(away(way.point(turn), marks.getFirst()) < 2.5 && turn > way.size() / 3 && turn < way.size() * 2 / 3, race + " passa pela volta no meio");
+        }
+    }
+
+    @Test
+    void theGuideFollowsWhoRunsEveryReadyWay() {
+        for (String race : List.of("CRYSTAL CORE", "GIANT MUSHROOM", "PRECURSOR RUINS", "WOODS", "THE END", "RIFT")) run(Races.ready(race), race);
+        assertEquals("RIFT", Races.hear("RIFT RACING Race started! Good luck!").race());
     }
 
     private static Track straight(int ticks, double each) {

@@ -28,7 +28,8 @@ public final class Races {
     /** Quantos tipos de recorde cada corrida guarda. */
     public static final int KINDS = 4;
     private static final Pattern SAID = Pattern.compile("^([A-Z][A-Z' ]*?) (?:RACE|RACING) Race (started|finished in|cancelled)(?: (\\d+):(\\d+)\\.(\\d+))?!?.*");
-    private static final Map<String, List<double[]>> MARKS = Map.of("THE END", List.of(new double[] {-774, 101, -299}, new double[] {-502, 121, -241}));
+    private static final Map<String, List<double[]>> MARKS = Map.of("THE END", List.of(new double[] {-774, 101, -299}, new double[] {-502, 121, -241}),
+            "WOODS", List.of(new double[] {-417, 128, -111}, new double[] {-362, 89, 42}));
     private static Map<String, Way> ready;
 
     private Races() { }
@@ -45,7 +46,10 @@ public final class Races {
         };
     }
 
-    /** A rota pronta, a pé e só de ida; nulo se não há. */
+    /** De quanto em quanto os pontos de uma rota pronta ficam: ela vem só com as curvas. */
+    private static final double SPACED = 2;
+
+    /** A rota pronta, a pé; nulo se não há. As do Dungeon Hub são só de ida. */
     public static synchronized Way ready(String race) {
         if (ready == null) {
             Map<String, Way> all = new HashMap<>();
@@ -55,7 +59,7 @@ public final class Races {
                     List<double[]> points = new ArrayList<>();
                     for (String at : cell[1].split(" ")) {
                         String[] n = at.split(",");
-                        points.add(new double[] {Integer.parseInt(n[0]) + 0.5, Integer.parseInt(n[1]) + 1.1, Integer.parseInt(n[2]) + 0.5}); // o arquivo diz o bloco do chão
+                        reach(points, new double[] {Integer.parseInt(n[0]) + 0.5, Integer.parseInt(n[1]) + 1.1, Integer.parseInt(n[2]) + 0.5}); // o arquivo diz o bloco do chão
                     }
                     all.put(cell[0], new Way(points, null));
                 }
@@ -67,7 +71,16 @@ public final class Races {
         return ready.get(race);
     }
 
-    /** Os lugares por onde é preciso passar, quando não há rota. */
+    private static void reach(List<double[]> points, double[] to) {
+        if (!points.isEmpty()) {
+            double[] from = points.getLast();
+            int steps = (int) Math.ceil(far(from, to) / SPACED);
+            for (int i = 1; i < steps; i++) points.add(new double[] {from[0] + (to[0] - from[0]) * i / steps, from[1] + (to[1] - from[1]) * i / steps, from[2] + (to[2] - from[2]) * i / steps});
+        }
+        points.add(to);
+    }
+
+    /** Onde dar a volta e onde chegar, nas corridas de ida e volta. */
     public static List<double[]> marks(String race) { return MARKS.getOrDefault(race, List.of()); }
 
     public static String file(String race, int kind) { return race.toLowerCase(Locale.ROOT).replaceAll("[^a-z]+", "-") + "-" + kind; }
