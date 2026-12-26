@@ -3,11 +3,13 @@ package com.exemplo.paivapack.inventory;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.Loans;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.TradeWatch;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.inventory.Board.Line;
 import com.exemplo.paivapack.paint.Colors;
+import com.exemplo.paivapack.world.LoanWatch;
 import com.exemplo.paivapack.world.Texts;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -51,6 +53,12 @@ final class TradeGuard {
         if (!gone.isEmpty()) {
             lines.add(Line.head(t("Saiu da troca, confira antes de aceitar", "Left the trade, check before accepting")));
             for (String what : gone) lines.add(Line.plain(what, t("tirou", "removed"), Colors.DANGER));
+        }
+        if (PaivaPack.config().loanBook) {
+            long now = System.currentTimeMillis();
+            List<Loans.Loan> open = LoanWatch.loans().all().stream().filter(l -> l.who.equalsIgnoreCase(partner)).toList();
+            if (!open.isEmpty()) lines.add(Line.head(t("Empréstimos", "Loans")));
+            for (Loans.Loan l : open) lines.add(Line.plain((l.mine ? t("Está com ", "Has your ") : t("Você deve ", "You owe ")) + l.what(), Loans.ago(now - l.at), Colors.WHITE));
         }
         if (prices == null) return new Board(partner, t("Buscando os preços", "Fetching prices"), null, lines);
         double gain = theirs.worth() - mine.worth();

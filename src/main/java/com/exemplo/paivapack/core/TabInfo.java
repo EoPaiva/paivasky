@@ -80,6 +80,12 @@ public final class TabInfo {
         return all;
     }
 
+    /** Quantas forjas estão vazias, ou -1 quando o Tab não mostra as forjas. */
+    public int emptyForges() {
+        List<String> all = section("Forges");
+        return all.isEmpty() ? -1 : (int) all.stream().filter(l -> l.endsWith(") EMPTY")).count();
+    }
+
     public List<Forge> forges() {
         List<Forge> list = new ArrayList<>();
         for (String line : section("Forges")) {

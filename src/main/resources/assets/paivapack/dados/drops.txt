@@ -1,0 +1,134 @@
+# Os drops que valem marcar. O número de cada um entra no código que os amigos trocam: nunca mude nem reaproveite um; o próximo vai no fim da conta.
+# @RARIDADE é pet, ~ é livro (basta o nome aparecer no aviso).
+= Slayer de zumbi|Zombie slayer
+1 Beheaded Horror
+2 Scythe Blade
+3 Shredded Sinew
+4 Warden Heart
+5 Revenant Catalyst
+6 Undead Catalyst
+7 ~Smite VII
+= Slayer de aranha|Spider slayer
+8 Fly Swatter
+9 Digested Mosquito
+10 Tarantula Talisman
+11 Vial of Venom
+12 Tarantula Catalyst
+13 Spider Catalyst
+14 Shriveled Wasp
+15 Ensnared Snail
+16 Primordial Eye
+17 ~Bane of Arthropods VII
+= Slayer de lobo|Wolf slayer
+18 Red Claw Egg
+19 Overflux Capacitor
+20 Grizzly Salmon
+21 ~Critical VII
+= Slayer de Enderman|Enderman slayer
+22 Judgement Core
+23 Handy Blood Chalice
+24 Sinful Dice
+25 Pocket Espresso Machine
+26 Etherwarp Merger
+27 Hazmat Enderman
+28 Transmission Tuner
+29 ~Ender Slayer VII
+= Slayer de Blaze|Blaze slayer
+30 High Class Archfiend Dice
+31 Archfiend Dice
+32 Wilson's Engineering Plans
+33 Subzero Inverter
+34 Kelvin Inverter
+35 Scorched Books
+36 Scorched Power Crystal
+37 ~Duplex
+= Slayer de vampiro|Vampire slayer
+38 Unfanged Vampire Part
+39 McGrubber's Burger
+40 Bubba Blister
+41 Fang-tastic Chocolate Chip
+42 Guardian Lucky Block
+= Dungeons|Dungeons
+43 Necron's Handle
+44 Shadow Warp
+45 Wither Shield
+46 Implosion
+47 Auto Recombobulator 3000
+48 Dark Claymore
+49 First Master Star
+50 Second Master Star
+51 Third Master Star
+52 Fourth Master Star
+53 Fifth Master Star
+54 Master Skull - Tier 5
+55 Giant's Sword
+56 Shadow Fury
+57 Livid Dagger
+58 Last Breath
+59 Precursor Eye
+60 Necromancer Sword
+61 Spirit Wing
+62 Spirit Bone
+63 Bonzo's Staff
+64 Bonzo's Mask
+65 Shadow Assassin Chestplate
+66 Necromancer Lord Chestplate
+67 Wither Chestplate
+= Kuudra|Kuudra
+68 Burning Kuudra Core
+69 Wheel of Fate
+70 Enrager
+71 Aurora Staff
+72 Hollow Wand
+73 Kuudra Mandible
+= The End|The End
+74 @LEGENDARY Ender Dragon
+75 @EPIC Ender Dragon
+76 @LEGENDARY Golem
+77 @EPIC Golem
+78 Dragon Horn
+79 Dragon Claw
+80 Dragon Scale
+81 Aspect of the Dragons
+= Mineração|Mining
+82 Divan's Alloy
+83 @LEGENDARY Scatha
+84 @EPIC Scatha
+85 @RARE Scatha
+86 @LEGENDARY Bal
+87 @EPIC Bal
+88 Ghostly Boots
+= Pesca|Fishing
+89 Deep Sea Orb
+90 Radioactive Vial
+91 Lucky Clover Core
+92 Tiki Mask
+93 Titanoboa Shed
+94 Great White Shark Tooth
+95 Phantom Rod
+96 @LEGENDARY Baby Yeti
+97 @EPIC Baby Yeti
+98 @LEGENDARY Megalodon
+99 @EPIC Megalodon
+100 @LEGENDARY Flying Fish
+101 @LEGENDARY Squid
+= Diana|Diana
+102 ~Chimera
+103 Daedalus Stick
+104 Minos Relic
+105 Washed-up Souvenir
+106 Antique Remedies
+107 Crochet Tiger Plushie
+108 Dwarf Turtle Shelmet
+109 Crown of Greed
+110 Manti-core
+111 Fateful Stinger
+112 Brain Food
+113 Shimmering Wool
+= Fazenda|Farming
+114 Burrowing Spores
+115 Atmospheric Filter
+116 Squeaky Toy
+117 Wriggling Larva
+118 @LEGENDARY Slug
+119 @EPIC Slug

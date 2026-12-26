@@ -2,6 +2,7 @@ package com.exemplo.paivapack.ui;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.core.Ledger;
 import com.exemplo.paivapack.core.Ledger.Flow;
@@ -58,6 +59,11 @@ public final class LedgerScreen extends InkScreen {
                 enter();
             });
             at -= 10 * s;
+        }
+        if (PaivaPack.config().fortuneLog) {
+            String name = t("Patrimônio", "Worth");
+            at -= pillWidth(name) + 14 * s;
+            pill("fortune", name, at, top - 20 * s, pillWidth(name), 28 * s, false, () -> minecraft.gui.setScreen(new FortuneScreen()));
         }
         long today = Purse.today();
         Map<Kind, Flow> all = Ledger.sum(Notes.book(), today - span + 1, today);

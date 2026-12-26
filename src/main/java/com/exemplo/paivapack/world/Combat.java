@@ -50,6 +50,7 @@ public final class Combat {
         Clutter.register();
         SecondLives.register();
         Deaths.register();
+        DangerWatch.register();
         DungeonStart.register(PaivaPack.config());
         Gyro.register();
         Terracottas.register();

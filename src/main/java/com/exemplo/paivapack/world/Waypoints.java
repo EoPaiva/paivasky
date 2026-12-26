@@ -5,6 +5,7 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Coords;
+import com.exemplo.paivapack.core.SavedPlace;
 import com.exemplo.paivapack.core.SlayerKills;
 import com.exemplo.paivapack.hud.Labels;
 import com.exemplo.paivapack.paint.Colors;
@@ -72,7 +73,7 @@ public final class Waypoints {
         ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) ->
                 overlay || !PaivaPack.config().coords ? message : clickable(message));
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay && PaivaPack.config().coords) fromGroup(Texts.plain(message));
+            if (!overlay && PaivaPack.config().coords) fromChat(Texts.plain(message));
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
             dispatcher.register(ClientCommands.literal(COMMAND)
@@ -86,6 +87,15 @@ public final class Waypoints {
                         }
                         return 1;
                     })));
+            for (String name : new String[] {"limparwaypoints", "clearwaypoints"}) {
+                dispatcher.register(ClientCommands.literal(name).executes(c -> {
+                    int many = marks.size();
+                    marks.clear();
+                    c.getSource().sendFeedback(Component.literal(many == 0 ? t("Nenhuma marca do chat para limpar.", "No chat marks to clear.")
+                            : many + (many == 1 ? t(" marca do chat limpa.", " chat mark cleared.") : t(" marcas do chat limpas.", " chat marks cleared."))));
+                    return 1;
+                }));
+            }
             dispatcher.register(ClientCommands.literal("coords").executes(c -> {
                 if (!PaivaPack.config().coords) {
                     c.getSource().sendError(Component.literal(t("Ligue \"Coordenadas\" no menu /paiva.", "Turn on \"Coordinates\" in the /paiva menu.")));
@@ -108,10 +118,18 @@ public final class Waypoints {
         });
         Labels.source(() -> {
             for (Mark m : marks) Labels.add(m.pos, m.name, Colors.MOON, true);
+            saved();
             if (own.isEmpty() || !PaivaPack.config().slayerMarks) return;
             Vec3 me = Minecraft.getInstance().player.position();
             for (Mark m : own.values()) if (m.pos.distanceToSqr(me) > OWN_NEAR * OWN_NEAR) Labels.add(m.pos, m.name, Colors.MOON, true);
         });
+    }
+
+    /** Os que ficam para sempre só aparecem na direção deles: na borda da tela, muitos juntos atrapalhariam. */
+    private static void saved() {
+        if (!PaivaPack.config().placesOn) return;
+        String here = SkyBlock.area();
+        for (SavedPlace p : PaivaPack.config().places) if (p.area.equals(here)) Labels.add(new Vec3(p.x + 0.5, p.y + 1, p.z + 0.5), p.name, Colors.MOON, false);
     }
 
     /** Manda para o grupo. */
@@ -145,8 +163,13 @@ public final class Waypoints {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.4F));
     }
 
-    private static void fromGroup(String text) {
-        String sender = Coords.sharedBy(text);
+    private static String sender(String text) {
+        var connection = Minecraft.getInstance().getConnection();
+        return Coords.sharedBy(text, name -> connection != null && connection.getPlayerInfo(name) != null);
+    }
+
+    private static void fromChat(String text) {
+        String sender = sender(text);
         Minecraft mc = Minecraft.getInstance();
         if (sender == null || mc.player == null || sender.equals(mc.player.getGameProfile().name())) return;
         for (Coords c : Coords.find(text)) add(name(sender, c.note(text)), c.x(), c.y(), c.z());
@@ -163,7 +186,7 @@ public final class Waypoints {
 
     private static Component clickable(Component message, Coords c) {
         String text = Texts.plain(message);
-        String sender = Coords.sharedBy(text);
+        String sender = sender(text);
         String command = "/" + COMMAND + " " + c.x() + " " + c.y() + " " + c.z()
                 + " " + (sender == null ? t("Marca", "Mark") : name(sender, c.note(text)));
         Style link = Style.EMPTY.withColor(Colors.MOON).withUnderlined(true)

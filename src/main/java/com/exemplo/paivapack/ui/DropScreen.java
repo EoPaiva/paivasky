@@ -56,6 +56,9 @@ public final class DropScreen extends InkScreen {
             });
             at -= 10 * s;
         }
+        String list = t("O que falta", "What is left");
+        at -= 14 * s + pillWidth(list);
+        pill("list", list, at, top - 20 * s, pillWidth(list), 28 * s, false, () -> minecraft.gui.setScreen(new DropListScreen()));
         long now = System.currentTimeMillis();
         List<Drop> seen = Drops.log().since(span == 0 ? 0 : now - span * 24 * HOUR);
         float base = top + (tall ? 88 : 46) * s;

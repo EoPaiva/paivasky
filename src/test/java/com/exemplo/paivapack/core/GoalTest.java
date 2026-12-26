@@ -55,4 +55,27 @@ class GoalTest {
         assertTrue(many.fix());
         assertEquals(CraftGoal.MOST, many.amount);
     }
+
+    @Test
+    void howMuchAPurchaseDelaysIt() {
+        assertEquals(5, Goal.delay(100, 40, 50, 10), "faltavam 6 dias, passam a faltar 11");
+        assertEquals(0, Goal.delay(100, 200, 50, 10), "sobra dinheiro para os dois");
+        assertEquals(3, Goal.delay(100, 120, 50, 10), "só a parte que passa a faltar");
+        assertEquals(0, Goal.delay(100, 40, 50, 0), "sem ritmo não há conta");
+        assertEquals(0, Goal.delay(0, 40, 50, 10), "meta sem preço");
+        assertEquals(1, Goal.delay(100, 40, 1, 10), "um pouco também atrasa");
+    }
+
+    @Test
+    void theReserve() {
+        assertEquals(50e6, Goal.reserve("50m"));
+        assertEquals(1_500_000, Goal.reserve("1,500,000"));
+        assertEquals(0, Goal.reserve("0"));
+        assertEquals(-1, Goal.reserve("muito"));
+        assertEquals(-1, Goal.reserve("-5m"));
+        assertTrue(Goal.breaks(60e6, 11e6, 50e6));
+        assertFalse(Goal.breaks(60e6, 10e6, 50e6), "ficar exatamente na reserva pode");
+        assertFalse(Goal.breaks(60e6, 11e6, 0), "sem reserva");
+        assertFalse(Goal.breaks(0, 11e6, 50e6), "a bolsa ainda não foi lida");
+    }
 }

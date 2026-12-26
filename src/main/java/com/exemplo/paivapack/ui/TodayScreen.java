@@ -36,6 +36,10 @@ public final class TodayScreen extends InkScreen {
         long left = all.stream().filter(Task::ready).count();
         float base = top + (tall ? 88 : 46) * s;
         title(tall ? Style.TITLE : Style.TITLE_SMALL, left == 0 ? t("Tudo feito", "All done") : left + (left == 1 ? t(" para hoje", " left today") : t(" para hoje", " left today")), margin, base, Colors.WHITE);
+        if (c.dailyChallenges) {
+            String name = t("Desafios", "Challenges");
+            pill("challenges", name, w - margin - pillWidth(name), top - 21 * s, pillWidth(name), 28 * s, false, () -> minecraft.gui.setScreen(new ChallengeScreen()));
+        }
         float from = base + (tall ? 52 : 32) * s;
         float bottom = h - (tall ? 56 : 24) * s;
         float gap = (wide ? 110 : 48) * s;

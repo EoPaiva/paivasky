@@ -28,7 +28,7 @@ public final class OptionCopy {
     private static final Set<String> OWN = Set.of("partyCommands", "partyAuto", "partyAutoStrangers", "partyBack", "translate", "translateAll", "autoGg", "autoTip", "scoreTell", "mimicTell", "melodyTell", "simonTell", "leapTell", "bossBornShare", "bossKillShare", "miniBornShare", "miniKillShare", "maddoxAuto",
             "npcTalk", "dropShareAuto", "freeCamera", "cameraLook", "lightVideo", "minVideo");
     /** Protegem o jogador: um código pode ligar, mas não desligar. */
-    private static final Set<String> GUARDS = Set.of("scamNotice", "tradeGuard", "protectItems", "protectStars", "protectRecomb", "slotLocks", "rerollGuard", "reforgeHelp", "priceWarning", "outfitCheck", "soulGuard");
+    private static final Set<String> GUARDS = Set.of("scamNotice", "tradeGuard", "protectItems", "protectStars", "protectRecomb", "slotLocks", "rerollGuard", "reforgeHelp", "priceWarning", "coinReserve", "outfitCheck", "soulGuard");
 
     private OptionCopy() { }
 

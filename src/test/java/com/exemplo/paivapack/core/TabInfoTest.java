@@ -27,6 +27,8 @@ class TabInfoTest {
         assertEquals(Map.of("Mithril", 1_234_567L, "Gemstone", 89L, "Glacite", 0L), TAB.powder());
         assertEquals(List.of(new TabInfo.Forge("Refined Diamond", ""), new TabInfo.Forge("Drill Motor", "3h 5m")), TAB.forges());
         assertEquals(Map.of("Lapis", false, "Umber", true), TAB.corpses());
+        assertEquals(1, TAB.emptyForges());
+        assertEquals(-1, TabInfo.parse(List.of("Area: Hub")).emptyForges(), "fora das minas não se sabe");
     }
 
     @Test void readsThePetAndLooseValues() {

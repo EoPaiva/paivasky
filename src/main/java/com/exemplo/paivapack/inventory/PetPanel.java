@@ -67,7 +67,7 @@ public final class PetPanel extends Panel {
     /** Para os testes. */
     public static boolean knows(String pet) { return !find(pet).isEmpty(); }
 
-    static ItemStack find(String pet) {
+    public static ItemStack find(String pet) {
         ItemStack seen = Gear.pet(pet);
         if (!seen.isEmpty()) return seen;
         String texture = TEXTURES.get(pet);

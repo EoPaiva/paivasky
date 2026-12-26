@@ -6,6 +6,7 @@ import com.exemplo.paivapack.core.BinPrice;
 import com.exemplo.paivapack.core.Election;
 import com.exemplo.paivapack.core.PaidBook;
 import com.exemplo.paivapack.core.Prices;
+import com.exemplo.paivapack.core.Rivals;
 import com.exemplo.paivapack.inventory.Board.Line;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.world.Mayor;
@@ -44,6 +45,8 @@ final class SellHelp {
         List<Line> lines = new ArrayList<>();
         lines.add(new Line(item, Texts.plain(item.getHoverName()), Colors.WHITE, t("menor preço à venda", "lowest price on sale"), Prices.format(lowest), Colors.WHITE, List.of(), null));
         offer(lines, t("Um a menos que o menor", "One under the lowest"), BinPrice.under(lowest), derpy);
+        Rivals.Quote quote = AskQuote.of(item);
+        if (quote.similar() > 1) offer(lines, t("Um a menos que um parecido", "One under a similar one"), BinPrice.under(quote.similar()), derpy);
         double better = BinPrice.better(BinPrice.under(lowest), derpy);
         if (better > 0) offer(lines, t("Sobra mais pedindo menos", "Ask less, keep more"), better, derpy);
         PaidBook.Paid paid = Paid.of(item);

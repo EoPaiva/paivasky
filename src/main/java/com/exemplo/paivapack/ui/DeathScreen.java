@@ -2,6 +2,9 @@ package com.exemplo.paivapack.ui;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.Notes;
+import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.Danger;
 import com.exemplo.paivapack.core.DeathLog.Death;
 import com.exemplo.paivapack.core.DeathLog.Hit;
 import com.exemplo.paivapack.core.DeathLog.Point;
@@ -19,7 +22,9 @@ public final class DeathScreen extends InkScreen {
     private static final int ROW = 40;
     /** Menos que isto deixaria a linha esticada demais. */
     private static final long SHORTEST = 3000;
+    private static final float PLACE = 48;
     private int index;
+    private boolean listing;
 
     public DeathScreen() { super("PaivaSky", null); }
 
@@ -47,6 +52,14 @@ public final class DeathScreen extends InkScreen {
                 ink.text(body, l, margin, y, Colors.argb(1, Colors.DIM));
                 y += 25 * s;
             }
+            places(margin, y + 24 * s, Math.min(w - 2 * margin, 760 * s), h - (tall ? 56 : 24) * s);
+            return;
+        }
+        if (listing) {
+            title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Onde você mais morre", "Where you die most"), margin, base, Colors.WHITE);
+            String back = t("Última morte", "Last death");
+            pill("places", back, w - margin - pillWidth(back), top - 20 * s, pillWidth(back), 28 * s, false, () -> list(false));
+            places(margin, base + (tall ? 40 : 14) * s, Math.min(w - 2 * margin, 760 * s), h - (tall ? 56 : 24) * s);
             return;
         }
         index = Math.clamp(index, 0, all.size() - 1);
@@ -57,6 +70,10 @@ public final class DeathScreen extends InkScreen {
             String back = t("Mais antiga", "Older");
             if (index > 0) pill("newer", next, right - pillWidth(next), top - 20 * s, pillWidth(next), 28 * s, false, () -> go(index - 1));
             if (index < all.size() - 1) pill("older", back, right - pillWidth(next) - 10 * s - pillWidth(back), top - 20 * s, pillWidth(back), 28 * s, false, () -> go(index + 1));
+        }
+        if (PaivaPack.config().dangerRooms && !Danger.places(Notes.book()).isEmpty()) {
+            String places = t("Onde você mais morre", "Where you die most");
+            pill("places", places, right - pillWidth(places), base - 26 * s, pillWidth(places), 28 * s, false, () -> list(true));
         }
         title(tall ? Style.TITLE : Style.TITLE_SMALL, Deaths.cause(d), margin, base, Colors.WHITE);
         List<String> about = new ArrayList<>(List.of(DropScreen.ago(System.currentTimeMillis() - d.when())));
@@ -69,6 +86,37 @@ public final class DeathScreen extends InkScreen {
         float side = (w - 2 * margin) * 0.3F;
         chart(d, margin, from, w - 2 * margin - side - gap, bottom - from);
         hits(d, right - side, from, side, bottom);
+    }
+
+    private void list(boolean on) {
+        listing = on;
+        scroll = 0;
+        enter();
+    }
+
+    /** Os lugares da dungeon, do que mais mata ao que menos. */
+    private void places(float x, float from, float width, float bottom) {
+        List<Danger.Place> all = PaivaPack.config().dangerRooms ? Danger.places(Notes.book()) : List.of();
+        Type name = Style.ROW.at(s);
+        Type body = Style.BODY.at(s);
+        Type value = Style.VALUE.at(s);
+        float row = PLACE * s;
+        window(from, bottom);
+        float y = from - scroll;
+        for (int i = 0; i < all.size(); i++, y += row) {
+            if (y >= bottom || y + row <= from) continue;
+            Danger.Place p = all.get(i);
+            ink.fade(arrive(i));
+            ink.text(name, name.fit(p.name(), width * 0.42F), x, y + 30 * s, 0xFFFFFFFF);
+            ink.text(body, body.fit(p.by(), width * 0.36F), x + width * 0.46F, y + 30 * s, Colors.argb(1, Colors.DIM));
+            String times = p.deaths() + (p.deaths() == 1 ? t(" morte", " death") : t(" mortes", " deaths"));
+            ink.text(value, times, x + width - value.width(times), y + 30 * s, 0xFFFFFFFF);
+            ink.rect(x, y + row - line(), width, line(), Colors.argb(0.1, Colors.WHITE));
+            ink.fade(1);
+        }
+        noWindow();
+        furthest = Math.max(0, all.size() * row - (bottom - from));
+        rail(x + width + 20 * s, from, bottom, all.size() * row);
     }
 
     private void chart(Death d, float x, float y, float width, float height) {

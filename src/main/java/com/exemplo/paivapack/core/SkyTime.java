@@ -90,6 +90,13 @@ public final class SkyTime {
         return s / 60 + ":" + String.format("%02d", s % 60);
     }
 
+    /** "45 min", "2 h" ou "1 h 30 min". */
+    public static String span(long millis) {
+        long minutes = Math.max(1, Math.round(millis / 60_000.0));
+        if (minutes < 60) return minutes + " min";
+        return minutes / 60 + " h" + (minutes % 60 == 0 ? "" : " " + minutes % 60 + " min");
+    }
+
     public static String number(double value) {
         String[] units = {"", "k", "M", "B"};
         int unit = 0;

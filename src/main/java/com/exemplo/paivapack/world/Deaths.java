@@ -26,7 +26,8 @@ public final class Deaths {
     static void register() {
         // ALLOW vem antes de os medidores tirarem a vida do texto da barra
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
-            if (!PaivaPack.config().deathRecap || !SkyBlock.active()) return true;
+            boolean recap = PaivaPack.config().deathRecap;
+            if (!(recap || PaivaPack.config().dangerRooms) || !SkyBlock.active()) return true;
             long now = System.currentTimeMillis();
             if (overlay) {
                 StatusText.Vitals v = StatusText.vitals(Legacy.signs(Texts.plain(message)), null);
@@ -35,6 +36,8 @@ public final class Deaths {
             }
             String how = DeathLog.how(Texts.plain(message));
             if (how == null) return true;
+            DangerWatch.died(DeathLog.killer(how));
+            if (!recap) return true;
             var room = SkyBlock.inDungeon() ? DungeonRooms.here() : null;
             String place = room == null ? SkyBlock.area() : Dungeon.run.inBoss() ? "Boss" : RoomBook.name(room.name());
             Death death = log.die(now, how, place == null ? "" : place, SecondLives.waiting(now));

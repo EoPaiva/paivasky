@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-0.3.2-alpha.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-0.3.4-alpha.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -64,6 +64,7 @@ dungeon; de fábrica elas vêm sem tecla.
 | `/rota` | Grava como você faz a sala, salva no lugar da rota do mod e copia para um amigo (`gravar`, `salvar`, `copiar`, `colar`, `apagar`) |
 | `/fantasma` ou `/ghost` | A sua melhor passagem por esta sala, que corre com você na próxima vez. Também aparece em 3D no `/salas`. `/fantasma apagar` recomeça. |
 | `/gente` ou `/people` | Com quem você já fez dungeon, como foi e as suas notas. `/gente Ana joga bem` anota direto. Fica só no seu computador. |
+| `/plano` ou `/plan` | Na dungeon: que salas cada um do grupo limpa agora, com um botão para mandar na party. |
 | `/morte` ou `/deathrecap` | Como foi a sua última morte na dungeon. |
 | `/hoje` ou `/today` | O que falta fazer hoje, com as suas tarefas junto. |
 | `/avisarpreco 450m valkyrie` ou `/pricealert` | Avisa quando o item chegar nesse preço. |
@@ -72,6 +73,9 @@ dungeon; de fábrica elas vêm sem tecla.
 | `/limpar` ou `/clearmode` | Liga e desliga o modo de só limpar salas, sem secrets. `/limpar primeiro` faz o mesmo, mas os secrets voltam quando as salas de perto estiverem limpas. |
 | `/carry` | Seus clientes de carry. `/carry Bia 5 1.2m` anota o nome, quantas e o preço de cada. |
 | `/drops` | Cada drop raro que já caiu para você, com valor, lugar, Magic Find e de quanto em quanto tempo ele vem. |
+| `/listadrops` | Os 119 drops raros que valem marcar, por lugar: quais você já tem e quais faltam. Marca sozinho e compara com um amigo por um código. |
+| `/waypoint` | Menu para salvar coordenadas, com nome. Cada lugar fica marcado na ilha dele até você excluir. |
+| `/limparwaypoints` | Tira da tela as marcas que vieram do chat. As que você salvou no `/waypoint` ficam. |
 | `/prefeito` ou `/mayor` | Os bônus do prefeito e do ministro, quando ele sai e os votos da próxima eleição. |
 | `/extrato` ou `/ledger` | De onde vieram e para onde foram suas moedas: hoje, em 7 dias e em 30 dias. |
 | `/novidades` ou `/whatsnew` | O que subiu ou caiu do que você tem desde a última vez que jogou, e o que o Hypixel mudou nos itens. |
@@ -89,6 +93,7 @@ dungeon; de fábrica elas vêm sem tecla.
 | `/comandos` ou `/cmds` | Os comandos do Hypixel e do PaivaSky por assunto, com busca. Um clique usa; o que pede um nome abre o chat já começado, e o que não tem volta espera o seu Enter. |
 | `/viagem` ou `/travel` | Digite o lugar e aperte Enter para viajar. Os números vão para os lugares que você mais usa. |
 | `/montar` ou `/craftplan` | O que falta para fabricar um item: desconta o que você já tem, diz onde está e quanto custa o resto. |
+| `/tenho 30m` ou `/ihave 30m` | O que mais rende para você nesse tempo, pelo seu histórico. |
 | `/metas` ou `/goals` | O que você quer comprar, quanto falta e em quantos dias você chega. |
 | `/treinador` ou `/coach` | Por andar, a parte da dungeon em que você mais perde tempo e os pontos que deixa para trás. |
 | `/abastecer` ou `/refill` | O que falta de pérola, leap e Superboom, com um botão para pegar cada um dos sacks. |
@@ -165,6 +170,11 @@ ela limpa, vai à sala por limpar mais perto em que ninguém do grupo está. Se 
 ao alcance, à porta trancada. Se falta um mob que você ainda não viu, a linha espera em vez de mandar você sair. Com o Blood rusher também ligado,
 primeiro vem o sangue.
 
+**Plano do time:** com o mapa e o lugar de cada um, o mod divide as salas que faltam para ninguém ir na mesma. A sua próxima aparece no mapa com a
+linha, as seguintes ficam contornadas de leve, e o painel Dungeon mostra as duas depois dela. A divisão só muda quando uma sala fica pronta, uma porta
+abre ou alguém entra ou sai. Sala atrás de porta trancada fica de fora, e sozinho vale a sala mais perto. Quem não tem o mod não vê o plano: use `/plano`
+e o botão que manda no chat da party.
+
 **Enigmas:** no Blaze, o da vez fica em verde e o mod sabe se a sala é a de cima ou a do poço pela altura deles. No labirinto de teleportes, cada teleporte é uma pista. A saída aparece em verde com a chance ao lado, e sem porcentagem quando já é
 certeza. No quadro de água, a alavanca da vez, o tempo até puxar e a próxima aparecem grandes no meio da tela, com um som na hora certa.
 Se a água acabar com alguma porta fechada, o mod faz a conta de novo a partir de como o quadro ficou.
@@ -196,7 +206,10 @@ mouse para ver os outros. "Menu normal" mostra o menu do Hypixel daquela vez.
 **Mais proteção:** "Proteger estrelas" e "Proteger recombobulados" fazem o mesmo que o `/protectitem` com todos os itens assim: não dá para jogar no
 chão, vender para NPC nem desmontar. Vender na AH e trocar com um amigo continua normal.
 
-**Preço do leilão:** ao pôr um item à venda na AH, a placa mostra três preços prontos: 1 moeda a menos que o menor, igual ao menor e a média de 3 dias.
+**Preço do leilão:** ao criar um BIN, a placa do preço já abre com 1 moeda a menos que o menor. Digitar outro número troca, e quem confirma é você.
+Se o item tem melhorias, o mod procura no SkyCofl o anúncio mais barato com melhorias parecidas e, se não houver, usa o valor do item mais o que há
+nele. Um pet só é comparado com os do mesmo nível para cima; sem nenhum à venda, a placa fica vazia. Ao lado ficam os outros preços, como o custo de
+fabricar igual. Fechar a placa com Esc também envia o que está escrito nela.
 
 **Painel do grupo:** quem está no grupo, quem lidera, quem foi convidado e quem caiu. Dentro da dungeon ele some, porque lá já existe o outro.
 
@@ -286,6 +299,33 @@ itens que você comprou com o mod ligado, a descrição mostra quanto custou e s
 
 **Próximo nível do minion:** no menu dele, quanto custa subir, quanto rende a mais por dia e em quantos dias se paga. Se o nível seguinte só aumenta o espaço, a conta vai até o próximo que rende mais. O nível 12 é comprado e fica de fora.
 
+**Tenho pouco tempo (`/tenho 30m`):** usa só o que você já fez. Para cada andar de dungeon e de Kuudra, vê de quanto em quanto tempo você faz uma, já
+com a espera, e quanto os baús deram em média, e mostra quantas cabem no seu tempo. Precisa de pelo menos 3 corridas com baú aberto no mesmo andar, ou 1
+hora de mineração. **Preço em horas suas:** a descrição dos itens caros mostra quantas horas do que você mais faz pagam aquele item, com a mesma conta.
+
+**Antes de sair:** o menu do Esc mostra, ao lado dos botões, o que vai ficar parado: item pronto para pegar, forja vazia, Kat sem pet e o que falta
+hoje. Um clique na linha leva até lá. O jogo só mostra as forjas nas minas, então o número é o da última vez que você passou por elas.
+
+**Com quem você vai melhor:** em `/gente`, compara o seu tempo e a sua pontuação com e sem cada pessoa, sempre no mesmo andar. Só entra quem tem pelo
+menos 3 corridas com você e 3 sem, das últimas 300. É uma média: o resto do grupo também pesa.
+
+**Menu principal e tela de abertura:** a tela que carrega o jogo, o menu principal e os botões das telas do próprio jogo (opções, mundos, servidores e
+Esc) seguem o visual do mod. Os botões continuam sendo os do jogo, e os que outros mods colocam ali entram na lista. "Entrar no Hypixel" vai direto ao
+servidor, e o canto mostra o que já dá para pegar na forja e os próximos eventos. Se o FancyMenu, o Drippy Loading Screen, o RRLS ou o Dark Loading
+Screen estiver instalado, ou se outro mod trocar essas telas, o PaivaSky deixa a dele de lado. Cada parte se desliga em Tela.
+
+**Empréstimos (`/emprestimo`):** depois de uma troca em que só um lado deu alguma coisa, o chat pergunta se foi empréstimo. Se você marcar, o mod lembra
+quem está com o quê e há quanto tempo, avisa quando a pessoa entra na sua party e mostra ao lado do menu de troca. Quando o item ou as moedas voltam em
+outra troca com ela, sai da lista sozinho; devolver só uma parte das moedas abate da conta. Também dá para anotar à mão: `/emprestimo Bia Hyperion` ou
+`/emprestimo devo Leo 5m`. A lista fica no seu computador e não obriga ninguém a devolver: empreste só a quem você confia.
+
+**Quando você joga melhor:** no `/treinador`, mostra a parte do dia em que você faz as dungeons mais rápido e a partir de quantas corridas seguidas o seu
+tempo piora. Cada corrida é comparada com a média do próprio andar, e a diferença só aparece a partir de 5%, com 8 corridas de cada lado. **Hora de
+parar** avisa uma vez por sessão, quando as 3 últimas corridas ficam 8% ou mais acima das 3 primeiras do mesmo andar.
+
+**Gírias explicadas:** nas mensagens dos outros jogadores, as abreviações como `wts`, `lbin` e `s+` ficam sublinhadas. O mouse em cima mostra o que
+querem dizer, na língua do mod.
+
 **Enquanto você esteve fora (`/novidades`):** o mod guarda, a cada cinco minutos, o que você tem no inventário, nos sacks e nas mochilas já abertas, com o preço da hora. Se você volta depois de seis horas ou mais, uma linha no chat diz quanto isso subiu ou caiu, e a tela mostra item por item. Do outro lado ficam as mudanças do próprio Hypixel (atributos, raridade, preço de NPC e itens novos), vistas ao comparar a lista de itens de hoje com a guardada. Tudo fica só no seu computador.
 
 **Hora de comprar:** alguns itens seguem o calendário do SkyBlock. A página do item no `/itens` compara o preço de cada dia dos últimos seis meses com a média do ano do jogo em volta e, quando a diferença se repete, mostra o mês mais barato e quanto falta para ele. Quem não tem época fica sem essa linha. Costuma repetir, mas não é garantido.
@@ -309,6 +349,27 @@ fica pronto. A Kat Flower e o Kat Bouquet também contam.
 **Suas opções para um amigo:** `/copiaropcoes` copia um código; seu amigo copia esse código e usa `/colaropcoes`. As opções com risco de ban não vão
 junto. `/colaropcoes desfazer` volta como era.
 
+**Itens parados (`/parados`):** o que vale 1M ou mais e está guardado há 7, 14 ou 30 dias sem ir com você nenhuma vez, onde está e quanto cobre da
+sua meta de moedas.
+
+**Reserva (`/reserva 50m`):** o mod avisa antes de um BIN que deixaria a sua bolsa abaixo desse valor, e quando ela passa dele. Com uma meta de
+moedas, a descrição do item também diz quanto a compra atrasa a meta.
+
+**Recados (`/recado hub: vender pele`):** aparece quando você chega ao lugar. Sem lugar, aparece na próxima vez que você jogar.
+
+**Cuidado aqui:** ao entrar em uma sala ou em um boss onde você já morreu várias vezes, o mod avisa quantas foram e quem mais mata. A lista fica em
+`/morte`.
+
+**Desafios do dia (`/desafios`):** metas um pouco acima do que você costuma fazer, tiradas das suas dungeons e do seu extrato: tempo, secrets,
+corridas sem morrer e moedas. Cumprir um por dia conta como dia seguido.
+
+**Patrimônio (`/patrimonio`):** quanto você tinha em cada dia, em um gráfico de 7 dias a 1 ano. Conta a bolsa, o banco, o que está com você, os
+sacks e as mochilas que o mod já viu.
+
+**Corridas a pé (`/corridas`):** Dungeon Hub, Park, End e Jerry. O mod grava cada corrida e, na próxima, mostra no chão o seu melhor caminho, o seu
+fantasma e quanto você está na frente ou atrás. O Dungeon Hub já vem com uma rota pronta, a pé e só de ida; no End, o mod marca onde virar. No Park
+e no Jerry não há rota pronta: termine a primeira e ele aprende com você.
+
 **A tela congelou?** O jogo não faz relatório nesse caso. O PaivaSky anota onde ele ficou preso, no log do launcher e em `logs/paivasky-travou.txt`.
 Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não guarda chat nem o seu nome. A opção é "Anotar congelamentos", em Desempenho.
 
@@ -316,7 +377,7 @@ Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não gua
 
 ## Funções
 
-São 532, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
+São 558, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 ### Atalhos
 
@@ -347,7 +408,8 @@ São 532, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Tradutor | Botão Traduzir ao escrever e em cada mensagem do chat novo. |
 | Traduzir os outros sozinho * | Party, guild, co-op e privadas. Vão para o site MyMemory. |
 | Chat compacto | Mensagem repetida vira uma só, com [2x]. |
-| Coordenadas | Clique para marcar. /coords manda a sua. |
+| Lugares salvos | /waypoint: escreva a coordenada e ela fica marcada até excluir. |
+| Coordenadas | As de qualquer chat viram marca. /coords manda a sua. |
 | Pedidos do grupo | Alguém do grupo escreve !warp, !pt, !coords, !f7... |
 | Conversa automática com NPC * | Responde sozinho. Contra as regras: você assume o risco. |
 | gg automático * | Escreve gg no fim da dungeon, do Kuudra e dos jogos. |
@@ -367,6 +429,7 @@ São 532, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Calar lembretes | O aviso que se repete ganha um botão para calar por hoje. |
 | Meus avisos | Aviso grande quando o texto aparece no chat. |
 | Trocar palavras | Mostra outra palavra no lugar, só para você. |
+| Gírias explicadas | Mouse em cima de wts, lbin, s+: o que quer dizer. |
 | Copiar mensagem | Ctrl e clique em uma mensagem do chat. |
 | Hora no chat * | Mostra a hora antes de cada mensagem. |
 | Contar o drop raro | Os mais raros e os de 5m ou mais: botão ou tecla Y. |
@@ -385,11 +448,17 @@ São 532, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Preços do SkyCofl | Mediana, volume e o que o item já custou. |
 | Troca protegida | Quanto vale cada lado e o que o outro tirou. |
 | Quanto oferecer | Na troca: 10, 15 e 20% abaixo do que os itens valem. |
+| Empréstimos | /emprestimo: quem está com o quê. Sai da lista ao devolver. |
 | Reforge certa | Escolha uma no ferreiro. O clique para quando ela sai. |
 | Avisos do leilão | Quando cobrem seu lance e quando seu item vende. |
 | Aviso de preço | /avisarpreco 450m valkyrie, ou na tela do item (H). |
 | Montar um item | /montar: o que falta, onde está e quanto custa. |
 | Metas de moedas | /metas: quanto falta e em quantos dias, no seu ritmo. |
+| Seu patrimônio no tempo | /patrimonio: moedas e itens de cada dia, em um gráfico. |
+| Quanto atrasa a meta | No item: quantos dias a compra atrasa a sua meta de moedas. |
+| Reserva de moedas | /reserva 50m: avisa quando a compra deixaria menos que isso. |
+| Itens parados | /parados: o que está no baú há dias sem uso, e quanto vale. |
+| Tenho pouco tempo | /tenho 30m: o que mais rende para você nesse tempo. |
 | Itens, receitas e preços | Aperte H sobre um item, ou use /itens. |
 | Valor do baú | Soma o preço de tudo o que está ali. |
 | Todos os itens ao lado | Em páginas, com a pesquisa logo embaixo. |
@@ -409,6 +478,7 @@ São 532, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Mesa de experimentos | Lembra a sequência, os números e as cartas. |
 | O que vender | Marca o que o bazar vai vender e o que desmontar. |
 | Preço do item | Bazar, leilão, NPC e o valor do que foi posto. |
+| Preço em horas suas | Quantas horas do que você mais faz pagam o item. |
 | Média de 3 dias | Ao lado do preço de agora, para saber se está caro. |
 | Custo de craft | Peça por peça, comprando ou fabricando o mais barato. |
 | Custo das estrelas | Quanto custa a próxima estrela e quanto falta para todas. |
@@ -441,6 +511,7 @@ São 532, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Conta na pesquisa | 10x10 ou 64*1.2m na pesquisa. Enter copia o resultado. |
 | Sugestões na pesquisa da AH | Itens enquanto você digita na AH e no Bazar. Clique ou Tab. |
 | Quantidades prontas | 64, 1.024, 71.680 e o que faltou, na placa do Bazar. |
+| Preço do BIN já escrito | A placa abre com o menor preço menos 1. Você confirma. |
 | Preço do leilão pronto | Na placa do preço: 1 a menos que o menor, igual e a média. |
 | Conta na placa | Mostra o resultado de 64*12; Tab escreve no lugar. |
 | Ordens do bazar | Verde para pegar, dourado se passaram a sua. |
@@ -496,6 +567,7 @@ São 532, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Replay da corrida | /replay: assista no mapa por onde cada um andou. |
 | Salas contra a melhor | Quantas salas prontas agora e nesta hora da sua melhor. |
 | Próxima sala | Sala limpa: o mapa aponta a mais perto em que ninguém está. |
+| Plano do time | Divide as salas que faltam entre o grupo. /plano mostra tudo. |
 | Fantasma da sala | Corra contra a sua melhor passagem por cada sala. |
 | Gravar a sua rota | /rota: grava como você faz a sala e manda para amigos. |
 | Estudo de sala | /salas: a rota de cada sala em 3D, um passo por vez. |
@@ -506,6 +578,8 @@ São 532, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Sessão de runs | Entre uma e outra: média, melhor, lucro e lucro por hora. |
 | Raio-X da corrida | /corrida: onde foi embora o tempo, pontos, salas e mortes. |
 | Treinador | /treinador: a parte em que você mais perde tempo, por andar. |
+| Quando você joga melhor | No treinador: a hora do dia e a partir de quando você cansa. |
+| Hora de parar | Avisa quando suas últimas corridas ficam bem mais lentas. |
 | Ritmo ao vivo | Quanto você está na frente ou atrás do seu recorde. |
 | O que falta para o S+ | O caminho mais curto: secrets, criptas e Mimic. |
 | Onde buscar os secrets | Faltam 3 para o S+? Diz em quais salas é mais rápido. |
@@ -518,8 +592,10 @@ São 532, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Faltou no inventário | Ao entrar: avisa o que você sempre leva e não está lá. |
 | Roupa errada | Ao entrar: avisa armadura ou pet que você nunca usa ali. |
 | Memória de jogadores | /gente: como foi com quem você já jogou, e as suas notas. |
+| Com quem você vai melhor | /gente: seu tempo e pontuação com e sem cada pessoa. |
 | Classes do grupo | Antes de começar: quem é o quê, classe repetida e a que falta. |
 | Como você morreu | /morte: sua vida nos últimos 10 s, os golpes e as recargas. |
+| Onde você costuma morrer | Ao entrar na sala ou no boss: quantas vezes e para quem. |
 | Medidor da dungeon | No fim da corrida: quantas faltam para o item garantido. |
 | Salas raras | Avisa ao entrar em Trinity, Tomioka ou Duncan. |
 | Treino de terminais | /treino: os seis terminais, com o seu ping e recordes. |
@@ -726,6 +802,7 @@ São 532, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Painel de colheita | Quanto rende por hora e a sua direção. |
 | Painel do Garden | Visitantes, pragas, Composter e concurso. |
 | Avisos do Garden | Praga, visitante e Composter parado. |
+| Compras dos visitantes | Ao lado do inventário e do Bazar. Clique no item e ele abre. |
 | Pedidos dos visitantes | Lista o que eles querem e quanto custa. |
 | Trapper | Onde está o animal, e contorna ao ver. |
 | Dicas do celeiro | Treasure Hunter e Hungry Hiker. |
@@ -782,6 +859,8 @@ São 532, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 | Função | O que faz |
 |---|---|
+| Guia das corridas | Dungeon Hub, Park, End e Jerry: o caminho e o seu melhor. |
+| Fantasma nas corridas | Corra contra a sua melhor corrida. /corridas mostra os tempos. |
 | Eventos * | Dark Auction, concurso do Jacob e culto. |
 | Caça aos ovos da Hoppity | Quais ovos já dá para pegar, coelhos novos e chocolate. |
 | Mira do Egglocator | Marca onde a trilha de partículas termina. |
@@ -803,6 +882,11 @@ São 532, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 | Função | O que faz |
 |---|---|
+| Menu principal do PaivaSky | Os mesmos botões, até os de outros mods, com outra cara. |
+| Abertura do PaivaSky | A ilha se monta enquanto o jogo carrega. |
+| Botões do jogo com linha fina | Nas opções, mundos, servidores e Esc. Os baús não mudam. |
+| Entrar no Hypixel pelo menu | Um botão no menu principal entra direto no servidor. |
+| O que espera por você, no menu | Forja, Kat e eventos no menu principal, antes de entrar. |
 | Visualizador de perfil | Use /pv e o nome do jogador. |
 | Painel de skill | XP por hora e tempo até o próximo nível. |
 | Aviso de eventos * | Um minuto antes da Dark Auction e do Jacob. |
@@ -871,7 +955,7 @@ São 532, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Meus números * | Speed, Ferocity e as pilhas da armadura. |
 | Servidor fechando | Avisa quando o servidor vai reiniciar. |
 | Expulso do SkyBlock | Avisa quando dá para entrar de novo. |
-| Histórico de drops | /drops: cada drop raro, com valor, lugar e Magic Find. |
+| Histórico de drops | /drops: valor, lugar e Magic Find. /listadrops: o que falta. |
 | Prefeito e eleição | /prefeito: bônus de agora e votos. Avisa quando ele muda. |
 | Inventário cheio | Avisa quando não cabe mais nada. Fora da dungeon. |
 | Extrato de moedas | /extrato: de onde veio e para onde foi cada moeda, por dia. |
@@ -883,9 +967,12 @@ São 532, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Música por ilha * | Toca os seus arquivos .ogg. Use /musica para abrir a pasta. |
 | Contador de carry | /carry Bia 5 1.2m. Conta e soma os pagamentos sozinho. |
 | O que falta hoje | /hoje: Fetchur, comissões, experimentos e as suas tarefas. |
+| Desafios do dia | /desafios: um pouco acima do que você costuma fazer. |
+| Antes de sair | No Esc: forja vazia, Kat livre e o que falta hoje. |
 | Pet na Kat | Avisa em qualquer ilha quando o pet fica pronto. |
 | Central de tempos | /tempos: tudo o que você espera. A forja avisa em qualquer ilha. |
 | Painel dos tempos * | As cinco esperas mais próximas, na tela. |
+| Recados por lugar | /recado hub: vender pele. Aparece quando você chegar lá. |
 | Lembretes | /lembrar 10m pegar minions |
 
 ### Desempenho
@@ -955,7 +1042,8 @@ Sem as duas opções de "através da parede" ligadas, o contorno de mobs, chaves
 
 Para preços e a lista de itens, o mod busca listas públicas em `api.hypixel.net` e `lb.tricked.dev`. Ao abrir a página de um item, ou parar o
 mouse em cima dele, ele pergunta o histórico ao SkyCofl (`sky.coflnet.com`). Vai o código do item e, nos itens únicos, o número de identificação
-daquele item, para achar a última venda. O seu nome e o seu inventário não vão. Dá para desligar no menu, em Inventário.
+daquele item, para achar a última venda. Ao criar um BIN de um item com melhorias, ele pergunta também os anúncios parecidos: vão o código do
+item, as estrelas, se foi recombobulado e o nível do pet. O seu nome e o seu inventário não vão. Dá para desligar no menu, em Inventário.
 
 O nome de quem você procura no `/pv` e o de quem entra no seu grupo vão para o nosso servidor de perfis (`paivasky.vercel.app`), que guarda a
 resposta na memória por alguns minutos e nada em disco. Para não buscar quem entra no grupo, desligue "Quem entrou no grupo". Para não buscar
@@ -992,7 +1080,7 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 ## Licença e créditos
 
 PaivaSky Pack, Copyright (C) 2026 uPaiva e os autores dos projetos abaixo. A licença é a GPL-3.0 (arquivo `LICENSE`), sem nenhuma garantia. Quem
-repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.2-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
+repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.4-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
 e desde quando.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,
@@ -1003,7 +1091,8 @@ e desde quando.
 - **[SkyHanni](https://github.com/hannibal002/SkyHanni) (LGPL-2.1):** contas da pá e da seta da Diana, do DNA, das frutas do carnaval, da
   Arachne, do peso do dragão e da hora de matar os mobs do Watcher, e textos de slayer, Crimson Isle, Garden, Rift, menus e eventos.
   **SkyHanni-REPO (MIT):** o nível máximo de cada encantamento, os caminhos das Dwarven Mines e dos túneis de gelo, os lugares das relíquias do
-  Spider's Den e das Enigma Souls, as moedas do prestígio e os itens que sobem encantamento.
+  Spider's Den e das Enigma Souls, as moedas do prestígio, os itens que sobem encantamento e as rotas das
+  corridas do Dungeon Hub.
 - **[NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) (LGPL-3.0):** páginas do visualizador de perfil e a fórmula do peso
   de Senither. **NotEnoughUpdates-REPO (MIT):** receitas, encantamentos, atributos, acessórios, desenhos dos pets, medidor de slayer e
   lugares das Fairy Souls e dos NPCs, reforges do ferreiro, pedras de poder, estrelas e gemas, o que a Kat cobra por pet, e as tabelas do servidor de perfis.
@@ -1023,7 +1112,7 @@ e desde quando.
 - **BtrBz (LGPL-3.0), Bazaar Utils e CaribouStonks:** ideias do flipper e dos avisos de ordem. Nenhum código foi copiado.
 - **[Athen](https://github.com/skies-starred/Athen) (BSD-3-Clause):** os tempos do casulo e da Vengeance. Nenhum código foi copiado.
 - **CritterMod (MIT):** lista de criaturas do Safari. **Divine-Golem (MIT) e GanKura (LGPL-3.0):** textos do End.
-- **[SkyCofl](https://sky.coflnet.com):** histórico de preços. **Hypixel:** bazar e lista de itens, com as essências e a força da magia de cada arma. **[MyMemory](https://mymemory.translated.net):** traduções.
+- **[SkyCofl](https://sky.coflnet.com):** histórico de preços e anúncios parecidos. **Hypixel:** bazar e lista de itens, com as essências e a força da magia de cada arma. **[MyMemory](https://mymemory.translated.net):** traduções.
 - **Fonte Inter** (SIL Open Font License 1.1), de The Inter Project Authors. O texto da licença vai dentro do `.jar`.
 - Os textos das licenças vão dentro do `.jar`, em `META-INF/licencas`.
 - **SkyBlock Overhaul (Apache-2.0):** regras da Diana e as respostas da esfinge.

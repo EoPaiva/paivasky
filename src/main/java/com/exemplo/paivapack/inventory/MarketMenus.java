@@ -43,6 +43,7 @@ final class MarketMenus {
         SlotMarks.add(title -> c.harp && title.startsWith("Harp - ") ? MarketMenus::harp : null);
         SlotMarks.add(title -> c.anvilHelp && title.equals("Anvil") ? MarketMenus::anvil : null);
         SlotMarks.add(title -> c.fullSacks && title.endsWith(" Sack") ? MarketMenus::sack : null);
+        SlotMarks.add(title -> c.coinReserve && c.reserve > 0 && title.equals("BIN Auction View") ? Reserve::look : null);
         AuctionDeals.register(c);
         SlotMarks.add(title -> c.readyCheck && Ready.SLAYERS.stream().anyMatch(title::startsWith) ? MarketMenus::tiers : null);
         SlotMarks.add(title -> c.wallet ? MarketMenus::wallet : null);

@@ -21,8 +21,13 @@ public final class ClearWay {
     /** A porta da sala por limpar que vale a pena antes dos secrets daqui: perto, aberta e sem ninguém. Nulo se não há: é a hora dos secrets. */
     public static DoorWay first(DungeonGrid grid, Cell me, List<Cell> team) {
         NextRoom next = NextRoom.near(grid, me, team);
-        return next == null || next.doors() > NEAR ? null : next.door(grid);
+        return near(next) ? next.door(grid) : null;
     }
+
+    private static boolean near(NextRoom next) { return next != null && next.doors() <= NEAR; }
+
+    /** A porta da sala que o plano do time deu ao jogador; nula se não há, ou se ele está pegando secrets e ela fica longe. */
+    public static DoorWay planned(DungeonGrid grid, NextRoom mine, boolean secretsWait) { return mine != null && (secretsWait || near(mine)) ? mine.door(grid) : null; }
 
     /**
      * A porta da sala por limpar mais perto em que ninguém está. Se só sobraram as dos outros, a mais perto delas; sem nenhuma ao alcance, a porta

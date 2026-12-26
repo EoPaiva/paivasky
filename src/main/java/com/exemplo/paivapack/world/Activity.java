@@ -92,6 +92,7 @@ public final class Activity {
                 full(roomSecrets) ? Colors.READY : Colors.WHITE));
         if (DungeonRoute.room() != null) rows.add(Row.of(t("Sala", "Room"), DungeonRoute.room()));
         if (DungeonMap.nextRoom() != null) rows.add(Row.of(t("Próxima sala", "Next room"), DungeonMap.nextRoom()));
+        if (DungeonMap.later() != null) rows.add(Row.of(t("Depois", "Then"), DungeonMap.later()));
         if (RoomGhost.row() != null) rows.add(RoomGhost.row());
         if (RouteRecorder.recorded() >= 0) rows.add(Row.of(t("Gravando rota", "Recording route"), RouteRecorder.recorded() + (RouteRecorder.recorded() == 1 ? " secret" : " secrets"), Colors.MYTHIC));
         else if (DungeonRoute.finished()) rows.add(Row.of(t("Rota", "Route"), t("terminada", "done"), Colors.READY));

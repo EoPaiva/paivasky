@@ -3,6 +3,7 @@ package com.exemplo.paivapack.ui;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.Wiki;
 import com.exemplo.paivapack.core.Catalog;
 import com.exemplo.paivapack.core.Cofl;
 import com.exemplo.paivapack.core.Cofl.Point;
@@ -257,7 +258,7 @@ public final class ItemScreen extends InkScreen {
         if (ItemDrawer.catalog() == null || ItemDrawer.catalog().get(key) == null) return;
         String wiki = t("Abrir a wiki", "Open the wiki");
         float wx = margin + small.width(credit) + 28 * s;
-        boolean on = spot("wiki", wx - 4 * s, y - 18 * s, small.width(wiki) + 8 * s, 26 * s, () -> link("https://wiki.hypixel.net/" + key));
+        boolean on = spot("wiki", wx - 4 * s, y - 18 * s, small.width(wiki) + 8 * s, 26 * s, () -> link(Wiki.page(ItemDrawer.name(key))));
         ink.text(small, wiki, wx, y, Colors.argb(1, on ? Colors.WHITE : 0x7C7C7C));
         float end = w - margin;
         boolean plans = PaivaPack.config().craftGoals && Crafting.crafted(key);

@@ -196,14 +196,18 @@ public final class Config {
     public boolean clocks = true;
     public boolean katReminder = true;
     public boolean dailyList = true;
+    public boolean beforeLeaving = true;
     /** As tarefas que o jogador criou no /hoje. */
     public List<String> dailyTasks = new ArrayList<>();
+    public boolean placesOn = true;
+    public List<SavedPlace> places = new ArrayList<>();
     public boolean clockPanel = false;
     public boolean partyPanel = true;
     public boolean petWheel;
     public boolean protectStars;
     public boolean protectRecomb;
     public boolean signAuction = true;
+    public boolean signAuctionFill = true;
     public boolean hourPanel;
     public boolean hourSeconds;
     public boolean hourTwelve;
@@ -215,6 +219,13 @@ public final class Config {
     public boolean craftGoals = true;
     public List<CraftGoal> crafts = new ArrayList<>();
     public boolean coinGoals = true;
+    public boolean timePlan = true;
+    public boolean priceHours = true;
+    public boolean idleItems = true;
+    public boolean goalDelay = true;
+    public boolean coinReserve = true;
+    /** Quanto o jogador não quer ver a bolsa passar; zero é sem reserva. */
+    public double reserve;
     public List<Goal> goals = new ArrayList<>();
     public boolean experiments = true;
     public boolean sellHelp = true;
@@ -413,6 +424,7 @@ public final class Config {
     public boolean gardenPanel = true;
     public boolean gardenAlerts = true;
     public boolean visitors = true;
+    public boolean visitorList = true;
     public boolean trapper = true;
     public boolean barnHelp = true;
     public boolean wandPreview = true;
@@ -429,7 +441,10 @@ public final class Config {
     public boolean roomStudy = true;
     public boolean routeRecorder = true;
     public boolean roomGhost = true;
+    public boolean raceGuide = true;
+    public boolean raceGhost = true;
     public boolean nextRoom = true;
+    public boolean teamPlan = true;
     public boolean secretHunt = true;
     public boolean runTeam = true;
     public boolean myRun = true;
@@ -466,6 +481,14 @@ public final class Config {
     public boolean outfitCheck = true;
     public boolean classCheck = true;
     public boolean teammates = true;
+    public boolean bestPartner = true;
+    public boolean bestHours = true;
+    public boolean breakHint = true;
+    public boolean loanBook = true;
+    public boolean memoBook = true;
+    public boolean dailyChallenges = true;
+    public boolean fortuneLog = true;
+    public boolean dangerRooms = true;
     public boolean deathRecap = true;
     public boolean dungeonMeter = true;
     public boolean rareRooms = true;
@@ -667,6 +690,7 @@ public final class Config {
     public List<Alias> chatHidden = new ArrayList<>();
     /** A palavra e o que aparece no lugar. */
     public boolean chatSwap = true;
+    public boolean slangHints = true;
     public List<Alias> chatWords = new ArrayList<>();
 
     /** O melhor tempo de cada parte da dungeon, como "F7:blood". */
@@ -746,6 +770,12 @@ public final class Config {
     public boolean skipBehindWalls = true;
     public boolean stillStands = true;
     public boolean fastStart = true;
+    /** O menu principal e a tela de abertura com a cara do mod. */
+    public boolean ownTitle = true;
+    public boolean ownLoading = true;
+    public boolean ownButtons = true;
+    public boolean titleJoin = true;
+    public boolean titleSoon = true;
     public boolean lowWorld;
     public boolean tinyWorld;
     public boolean minVideo;
@@ -843,6 +873,7 @@ public final class Config {
         chatWide = Math.clamp(chatWide, CHAT_WIDE[0], CHAT_WIDE[1]);
         chatTall = Math.clamp(chatTall, CHAT_TALL[0], CHAT_TALL[1]);
         panelBackground = Double.isFinite(panelBackground) ? Math.clamp(panelBackground, 0, 0.8) : 0;
+        if (!(reserve >= 0 && reserve < 1e13)) reserve = 0;
         if (carries == null) carries = new ArrayList<>();
         carries.removeIf(k -> k == null || !k.fix());
         if (signHistory == null) signHistory = new ArrayList<>();
@@ -851,6 +882,7 @@ public final class Config {
         alarms.removeIf(a -> a == null || a.text == null);
         if (priceWatches == null) priceWatches = new ArrayList<>();
         priceWatches.removeIf(w -> w == null || w.id == null || w.name == null || !(w.price > 0));
+        places = SavedPlace.clean(places);
         if (dailyTasks == null) dailyTasks = new ArrayList<>();
         dailyTasks.removeIf(k -> k == null || k.isBlank());
         if (crafts == null) crafts = new ArrayList<>();

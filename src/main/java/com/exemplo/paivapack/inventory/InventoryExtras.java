@@ -157,6 +157,9 @@ public final class InventoryExtras {
     }
 
     /** O livro de receitas aberto empurra o inventário e ocupa o lugar da coluna. */
+    /** Com o livro de receitas aberto, a esquerda do inventário é dele. */
+    static boolean book(Screen screen) { return screen instanceof InventoryScreen && ((ContainerScreenAccessor) screen).paivapack$left() != (screen.width - ((ContainerScreenAccessor) screen).paivapack$width()) / 2; }
+
     private static boolean showsColumn(InventoryScreen screen, ContainerScreenAccessor at, boolean rift) {
         return PaivaPack.config().equipment && !rift && at.paivapack$left() == (screen.width - at.paivapack$width()) / 2;
     }

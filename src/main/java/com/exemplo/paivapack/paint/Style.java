@@ -2,7 +2,7 @@ package com.exemplo.paivapack.paint;
 
 /** Os textos do pacote. Tamanho e espaço são para uma tela de 1080 pontos de altura. */
 public enum Style {
-    TITLE(Type.Family.LIGHT, 64, -2.4F), ALERT(Type.Family.LIGHT, 50, -1.6F), TITLE_SMALL(Type.Family.LIGHT, 42, -1.4F),
+    GIANT(Type.Family.LIGHT, 132, -5.6F), TITLE(Type.Family.LIGHT, 64, -2.4F), ALERT(Type.Family.LIGHT, 50, -1.6F), TITLE_SMALL(Type.Family.LIGHT, 42, -1.4F),
     HERO(Type.Family.LIGHT, 38, -1.1F), MARK(Type.Family.LIGHT, 27, -0.8F),
     ROW(Type.Family.REGULAR, 18, 0), BODY(Type.Family.REGULAR, 15, 0), DETAIL(Type.Family.REGULAR, 14, 0),
     VALUE(Type.Family.MEDIUM, 15, 0), LABEL(Type.Family.MEDIUM, 13, 0), NAV(Type.Family.MEDIUM, 12, 2);

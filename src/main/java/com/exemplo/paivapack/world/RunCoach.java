@@ -18,6 +18,7 @@ import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.RoomBook;
 import com.exemplo.paivapack.core.RoomClock;
 import com.exemplo.paivapack.core.RunFile;
+import com.exemplo.paivapack.core.Form;
 import com.exemplo.paivapack.core.RunLog;
 import com.exemplo.paivapack.core.Session;
 import com.exemplo.paivapack.core.SkyTime;
@@ -146,6 +147,7 @@ public final class RunCoach {
     private static final long STOPPED = 10 * 60_000;
     /** Alguma dungeon acabou desde o último resumo. */
     private static boolean played;
+    private static long tiredTold;
 
     /** @param now a hora; o teste adianta o relógio */
     public static void session(long now) {
@@ -155,6 +157,14 @@ public final class RunCoach {
         if (last.size() < Session.ENOUGH) return;
         String story = Session.story(last);
         Offer.line(t("Sua sessão: ", "Your session: ") + story + " ", t("[Mandar na party]", "[Send to party]"), "pc " + story);
+    }
+
+    /** Uma vez por sessão, se as últimas corridas ficaram bem mais lentas. */
+    public static void tired() {
+        String said = PaivaPack.config().breakHint ? Form.tired(log.runs()) : null;
+        if (said == null || Session.last(log.runs()).getFirst().when <= tiredTold) return;
+        tiredTold = log.last().when;
+        Offer.say(said, Colors.MOON);
     }
 
     private static void read(Config c, long now) {
@@ -312,6 +322,7 @@ public final class RunCoach {
         Teammates.finished(r);
         played = true;
         save();
+        tired();
         if (c.runReport) Offer.line(story(r, best) + " ", t("[Raio-X]", "[Report]"), "corrida");
     }
 

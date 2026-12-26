@@ -85,6 +85,11 @@ public final class Teammates {
         });
     }
 
+    /** Como o jogador vai com cada pessoa, contra as corridas sem ela; vazio com a opção desligada. */
+    public static Map<String, com.exemplo.paivapack.core.Duo> duos() {
+        return !PaivaPack.config().bestPartner ? Map.of() : com.exemplo.paivapack.core.Duo.all(RunCoach.log().runs(), Minecraft.getInstance().getUser().getName());
+    }
+
     private static boolean me(String name) { return name.equals(Minecraft.getInstance().getUser().getName()); }
 
     public static void tell(String name) {

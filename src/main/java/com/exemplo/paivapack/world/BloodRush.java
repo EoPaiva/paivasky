@@ -131,7 +131,8 @@ public final class BloodRush {
     private static void plan(Minecraft mc) {
         DungeonGrid grid = DungeonMap.seen();
         DungeonGrid.Cell me = DungeonGrid.cell(mc.player.getX(), mc.player.getZ());
-        way = grid == null ? null : rushing() ? RushWay.of(grid, me, d -> !DungeonDoors.open(d))
+        DoorWay mine = grid == null || rushing() ? null : ClearWay.planned(grid, DungeonMap.planned(grid, me), PaivaPack.config().clearMode);
+        way = grid == null ? null : rushing() ? RushWay.of(grid, me, d -> !DungeonDoors.open(d)) : mine != null ? mine
                 : !PaivaPack.config().clearMode ? ClearWay.first(grid, me, DungeonMap.team()) : ClearWay.of(grid, me, DungeonMap.team(), d -> !DungeonDoors.open(d));
         List<Vec3> found = StarredMobs.known().stream().filter(p -> together(grid, me, DungeonGrid.cell(p.x, p.z))).toList();
         // Falta um mob que ainda não apareceu: mandar para outra sala seria deixar esta pela metade

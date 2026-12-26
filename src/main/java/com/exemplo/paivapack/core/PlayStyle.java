@@ -7,7 +7,7 @@ public enum PlayStyle {
     BLOOD("Blood Rusher", "Só a rota da porta e os mobs com estrela, até o sangue abrir.", "Only the way to the door and starred mobs, until blood opens.",
             "doorRoute", "quickRoute", "dungeonDoors", "dungeonKeys", "bloodWay", "doorRooms", "glassDoors", "starredMobs", "mobsThroughWalls", "leapDoor", "clearFirst"),
     CLEAR("Clear", "Leva aos mobs com estrela e à próxima sala por limpar.", "Leads to starred mobs and to the next room to clear.",
-            "clearFirst", "clearMode", "quickRoute", "starredMobs", "mobsThroughWalls", "lastSeen", "lastSeenArrow", "nextRoom", "sameRoom", "roomPace"),
+            "clearFirst", "clearMode", "quickRoute", "starredMobs", "mobsThroughWalls", "lastSeen", "lastSeenArrow", "nextRoom", "teamPlan", "sameRoom", "roomPace"),
     SECRETS("Secrets", "Leva de um secret ao outro na sala em que você está.", "Leads from one secret to the next in the room you are in.",
             "routeAfterClear", "routeBest", "allSecrets", "clickedSecrets", "closeSecretChest", "secretChime", "secretHunt", "batLines", "roomMemory", "routeRecorder");
 

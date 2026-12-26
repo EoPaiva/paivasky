@@ -90,6 +90,12 @@ public final class Goals {
 
     public static double pace() { return PaivaPack.config().coinLedger ? Goal.pace(Notes.book(), Purse.today()) : 0; }
 
+    /** Quantos dias a mais a primeira meta leva se o jogador comprar este item; zero para o próprio item dela. */
+    static int delay(String id, double coins) {
+        if (goals().isEmpty() || goals().getFirst().id.equals(id)) return 0;
+        return Goal.delay(price(goals().getFirst()), coins(), coins, pace());
+    }
+
     public static String when(int days) {
         if (days < 0) return t("sem previsão", "no forecast");
         if (days == 0) return t("já dá", "now");

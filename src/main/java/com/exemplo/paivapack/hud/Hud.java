@@ -199,6 +199,7 @@ public final class Hud {
         Alerts.register();
         Countdown.register();
         ScreenExtras.register();
+        BeforeLeaving.register();
         VitalBars.register();
         TabPanel.register();
         Notices.register();

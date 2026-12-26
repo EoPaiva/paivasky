@@ -124,8 +124,8 @@ public final class Tooltips {
     public static void register() {
         ItemTooltipCallback.EVENT.register((item, context, type, lines) -> {
             Config c = PaivaPack.config();
-            if (!SkyBlock.active() || item.isEmpty() || Untouched.open() || !(c.itemPrice || c.beginnerTips || c.paidPrice || c.salvageValue || c.starCost || c.itemInfo || c.enchantColors || c.partyFinder || c.museum || c.masterStars || c.petNames || c.coflPrices || c.trophyValue || c.shopDeals || c.itemCompare || c.missingEnchants || c.averagePrice || c.craftCost)) return;
-            Prices now = c.itemPrice || c.averagePrice || c.craftCost || c.salvageValue || c.starCost || c.enchantColors || c.missingEnchants ? Market.prices() : null;
+            if (!SkyBlock.active() || item.isEmpty() || Untouched.open() || !(c.itemPrice || c.priceHours || c.goalDelay || c.beginnerTips || c.paidPrice || c.salvageValue || c.starCost || c.itemInfo || c.enchantColors || c.partyFinder || c.museum || c.masterStars || c.petNames || c.coflPrices || c.trophyValue || c.shopDeals || c.itemCompare || c.missingEnchants || c.averagePrice || c.craftCost)) return;
+            Prices now = c.itemPrice || c.priceHours || c.goalDelay || c.averagePrice || c.craftCost || c.salvageValue || c.starCost || c.enchantColors || c.missingEnchants ? Market.prices() : null;
             boolean held = (c.missingEnchants || c.craftCost) && Minecraft.getInstance().hasShiftDown();
             List<Row> sales = c.coflPrices && SkyBlockItem.isReal(item) ? CoflPrices.lines(item) : List.of();
             long age = now == null ? 0 : Market.minutes();
@@ -443,6 +443,10 @@ public final class Tooltips {
             cells.add(new Cell(craft.forge() ? t("Forjar", "Forge cost") : t("Craft", "Raw craft"), Prices.format(craft.coins()) + (craft.unknown() > 0 ? "+" : ""), Colors.WHITE,
                     note, craft.unknown() == 0 && buy > 0 && saved > 0 ? Colors.READY : Colors.DIM));
         }
+        String hours = !c.priceHours || buy <= 0 ? "" : com.exemplo.paivapack.world.Paces.hours(buy);
+        if (!hours.isEmpty()) market.add(row(t("No seu ritmo", "At your pace"), hours, Colors.WHITE));
+        int late = c.goalDelay && c.coinGoals && buy > 0 ? Goals.delay(id, buy) : 0;
+        if (late > 0) market.add(row(t("Atrasa sua meta", "Delays your goal"), Goals.when(late), Colors.WHITE));
         if (!c.itemPrice) return;
         double motes = Rift.here() && c.motesPrice ? ItemDrawer.motes(id) : 0;
         if (motes > 0) market.add(row("Motes", Prices.format(RiftText.price(motes, Notes.book().get("rift.burgers")) * n), Colors.MYTHIC));

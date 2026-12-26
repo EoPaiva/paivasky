@@ -23,7 +23,9 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
@@ -47,7 +49,7 @@ public final class ProfitPanel {
 
     /** Quanto a lista está maior que o normal: as medidas daqui são as dela, e não as da tela. */
     private static float size = 1;
-    private static ContainerScreen screen;
+    private static AbstractContainerScreen<?> screen;
     private static Board board;
     /** Onde cada página começa. */
     private static final List<Integer> pages = new ArrayList<>();
@@ -61,15 +63,18 @@ public final class ProfitPanel {
 
     public static void register() {
         ScreenEvents.AFTER_INIT.register((mc, opened, w, h) -> {
-            if (!(opened instanceof ContainerScreen chest) || !KeyCommands.onHypixel()) return;
-            Supplier<Board> source = source(chest, Texts.plain(chest.getTitle()));
+            if (!(opened instanceof ContainerScreen || opened instanceof InventoryScreen) || !KeyCommands.onHypixel()) return;
+            AbstractContainerScreen<?> chest = (AbstractContainerScreen<?>) opened;
+            String named = Texts.plain(chest.getTitle());
+            Supplier<Board> menu = chest instanceof ContainerScreen c ? source(c, named) : null;
+            boolean orders = menu == null && PaivaPack.config().visitorList;
+            Supplier<Board> source = orders ? () -> MenuNotes.orders(chest, named) : menu;
             if (source == null) return;
             screen = chest;
             board = null;
             page = 0;
             int[] ticks = {0};
-            String named = Texts.plain(chest.getTitle());
-            int every = named.equals(PartyFinder.TITLE) ? PartyFinder.EVERY : TradeWatch.partner(named) != null || ReforgeGuard.is(named) ? QUICK : EVERY;
+            int every = orders ? QUICK : named.equals(PartyFinder.TITLE) ? PartyFinder.EVERY : TradeWatch.partner(named) != null || ReforgeGuard.is(named) ? QUICK : EVERY;
             ScreenEvents.afterTick(opened).register(s -> { if (ticks[0]++ % every == 1) board = SkyBlock.active() ? source.get() : null; });
             ScreenEvents.afterForeground(opened).register((s, g, mx, my, delta) -> draw(g, chest, mx / size, my / size));
             ScreenEvents.remove(opened).register(s -> {
@@ -175,27 +180,28 @@ public final class ProfitPanel {
         return switch (command.substring(0, command.indexOf(' '))) {
             case "pv" -> t("ver o perfil", "see the profile");
             case "bz" -> t("abrir no Bazar", "open in the Bazaar");
+            case "gfs" -> t("pegar dos sacks", "take from your sacks");
             case "viewrecipe" -> t("abrir a receita", "open the recipe");
             default -> t("procurar na AH", "search the AH");
         };
     }
 
-    private static void place(ContainerScreen chest) {
+    private static void place(AbstractContainerScreen<?> chest) {
         ContainerScreenAccessor at = (ContainerScreenAccessor) chest;
         size = (float) PaivaPack.config().size(Size.BOARDS);
-        int edge = Math.round(at.paivapack$left() / size);
+        int edge = Math.round((at.paivapack$left() - InventoryExtras.widthLeft(chest)) / size);
         int up = Math.round(at.paivapack$top() / size);
         int high = Math.round(at.paivapack$height() / size);
         int screenH = Math.round(chest.height / size);
         if (size > 1 && edge - 2 * EDGE < LEAST) { // não cabe no tamanho pedido: o maior que cabe
-            size = Math.max(1, (at.paivapack$left() - 1F) / (LEAST + 2 * EDGE));
-            edge = Math.round(at.paivapack$left() / size);
+            size = Math.max(1, (at.paivapack$left() - InventoryExtras.widthLeft(chest) - 1F) / (LEAST + 2 * EDGE));
+            edge = Math.round((at.paivapack$left() - InventoryExtras.widthLeft(chest)) / size);
             up = Math.round(at.paivapack$top() / size);
             high = Math.round(at.paivapack$height() / size);
             screenH = Math.round(chest.height / size);
         }
         int room = edge - 2 * EDGE;
-        width = room < LEAST ? 0 : Math.min(WIDE, room);
+        width = room < LEAST || InventoryExtras.book(chest) ? 0 : Math.min(WIDE, room);
         x = edge - EDGE - width;
         int whole = HEAD + FOOT;
         for (Line l : board.lines()) whole += tall(l);
@@ -219,7 +225,7 @@ public final class ProfitPanel {
         page = Math.clamp(page, 0, Math.max(0, pages.size() - 1));
     }
 
-    private static void draw(GuiGraphicsExtractor g, ContainerScreen chest, float mx, float my) {
+    private static void draw(GuiGraphicsExtractor g, AbstractContainerScreen<?> chest, float mx, float my) {
         if (chest != screen || board == null) return;
         place(chest);
         if (width == 0) return;

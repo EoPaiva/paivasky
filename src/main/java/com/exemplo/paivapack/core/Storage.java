@@ -74,6 +74,12 @@ public final class Storage {
         return hits;
     }
 
+    /** A primeira página que guarda este item, com ou sem reforja e estrelas; nulo se nenhuma. */
+    public String holding(String name) {
+        for (var page : pages.entrySet()) for (String item : page.getValue().keySet()) if (item.contains(name)) return page.getKey();
+        return null;
+    }
+
     public String toJson() { return GSON.toJson(pages); }
 
     public static Storage fromJson(String json) {

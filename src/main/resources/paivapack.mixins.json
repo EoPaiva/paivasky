@@ -8,7 +8,7 @@
     "FireMixin", "FluidMixin", "FramerateMixin", "GlintMixin", "GlowingMixin", "GuiGraphicsMixin", "HandMixin", "SwingSpeedMixin", "BowPullMixin", "HotbarMixin", "ItemEntityMixin", "KeyMappingMixin", "LivingRenderMixin", "ItemModelMixin", "LightmapMixin", "LocalPlayerMixin", "NauseaMixin", "LoadingOverlayMixin", "MouseHandlerMixin", "NameTagMixin",
     "PacketMixin", "PingMixin", "PlayerTabAccessor",
     "SidebarMixin", "SignEditMixin", "SkyMixin", "SkyTargetMixin", "SlotMixin", "ChannelMixin", "SoundEngineMixin",
-    "SoundManagerMixin", "SuggestionListAccessor", "SuggestionsAccessor", "TextureAtlasMixin", "TooltipMixin", "VulkanCheckMixin", "WeatherMixin", "WorldScaleMixin"
+    "SoundManagerMixin", "SuggestionListAccessor", "SuggestionsAccessor", "ScreenBackMixin", "ButtonMixin", "SliderMixin", "EditBoxMixin", "TitleTextMixin", "TitleScreenMixin", "WidgetAccessor", "TextureAtlasMixin", "TooltipMixin", "VulkanCheckMixin", "WeatherMixin", "WorldScaleMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

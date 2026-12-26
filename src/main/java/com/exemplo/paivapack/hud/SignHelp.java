@@ -8,7 +8,9 @@ import com.exemplo.paivapack.core.Catalog;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Flips;
 import com.exemplo.paivapack.core.Prices;
+import com.exemplo.paivapack.core.Rivals;
 import com.exemplo.paivapack.core.SignKind;
+import com.exemplo.paivapack.inventory.AskQuote;
 import com.exemplo.paivapack.inventory.Flipper;
 import com.exemplo.paivapack.inventory.ItemDrawer;
 import com.exemplo.paivapack.inventory.Market;
@@ -52,9 +54,15 @@ public final class SignHelp {
     private static String from = "";
     /** O menu do leilão que está sendo criado; nulo fora dele. */
     private static AbstractContainerScreen<?> making;
+    /** O que se sabe do preço do item que está sendo posto à venda. */
+    private static Rivals.Quote quote;
+    private static final String BIN = "Create BIN Auction";
     private static final int SELLING = 13;
     private static int picked;
+    private static int ticks;
     private static int missing;
+    /** De onde veio esse número. */
+    private static String why = "";
 
     private SignHelp() { }
 
@@ -62,10 +70,13 @@ public final class SignHelp {
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
             if (screen instanceof AbstractContainerScreen<?> menu) {
                 from = Texts.plain(screen.getTitle());
-                making = from.equals("Create BIN Auction") || from.equals("Create Auction") ? menu : null;
+                making = from.equals(BIN) || from.equals("Create Auction") ? menu : null;
             }
+            // Pergunta pelos parecidos já aqui, para o preço estar pronto quando a placa abrir
+            if (making == screen) ScreenEvents.afterTick(screen).register(s -> { if (PaivaPack.config().signAuction && SkyBlock.active() && ++ticks % 10 == 0) AskQuote.of(selling()); });
             if (!(screen instanceof AbstractSignEditScreen)) return;
             made = null;
+            quote = null;
             picked = -1;
             spots = List.of();
             ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> {
@@ -83,19 +94,24 @@ public final class SignHelp {
     }
 
     /** Quanto faltava na ordem que o jogador acabou de cancelar. */
-    public static void missing(int amount) { missing = amount; }
+    public static void missing(int amount) { missing(amount, t("faltavam na ordem cancelada", "missing from the cancelled order")); }
+
+    public static void missing(int amount, String reason) {
+        missing = amount;
+        why = reason;
+    }
 
     private static SignKind kind(SignText sign) {
         if (!SkyBlock.active()) return SignKind.OTHER;
         SignKind kind = SignKind.of(sign.paivapack$line(2), sign.paivapack$line(3));
         Config c = PaivaPack.config();
         return kind == SignKind.SEARCH && !c.signFind || kind == SignKind.AUCTION && (!c.signAuction || making == null) || (kind == SignKind.AMOUNT || kind == SignKind.PRICE) && !c.signAmounts
-                || kind == SignKind.PRICE && !buying() && !selling() ? SignKind.OTHER : kind;
+                || kind == SignKind.PRICE && !buying() && !offering() ? SignKind.OTHER : kind;
     }
 
     private static boolean buying() { return from.equals("How much do you want to pay?"); }
 
-    private static boolean selling() { return from.equals("At what price are you selling?"); }
+    private static boolean offering() { return from.equals("At what price are you selling?"); }
 
     /** O preço para ficar na frente, e o para empatar. */
     private static List<Choice> prices() {
@@ -114,17 +130,26 @@ public final class SignHelp {
     }
 
     /** O item já saiu para a placa, mas o menu ainda sabe qual era. */
+    private static ItemStack selling() { return making == null || making.getMenu().slots.size() <= SELLING ? ItemStack.EMPTY : making.getMenu().getSlot(SELLING).getItem(); }
+
     private static List<Choice> auction() {
         Prices now = Market.prices();
         List<Choice> all = new ArrayList<>();
-        ItemStack item = making.getMenu().slots.size() > SELLING ? making.getMenu().getSlot(SELLING).getItem() : ItemStack.EMPTY;
+        ItemStack item = selling();
         String id = SkyBlockItem.price(item);
+        quote = AskQuote.of(item);
         if (now == null || id == null || id.isEmpty()) return all;
-        double lowest = now.buy(id) * item.getCount();
+        if (quote.special()) {
+            if (quote.similar() > 1) all.add(coins(quote.similar() - 1, t("1 a menos que um parecido", "1 below a similar one")));
+            if (quote.level() <= 1) all.add(coins(quote.full(), t("item mais o que há nele", "item plus what is on it")));
+            if (quote.craft() > 0 && Math.abs(quote.craft() - quote.full()) > quote.full() * 0.02) all.add(coins(quote.craft(), t("custo de fabricar igual", "cost to craft the same")));
+            if (quote.lowest() > 1) all.add(coins(quote.lowest(), quote.level() > 1 ? t("menor, de qualquer nível", "lowest, any level") : t("menor, sem melhorias", "lowest, no upgrades")));
+            return all;
+        }
         double usual = now.average(id) * item.getCount();
-        if (lowest > 1) {
-            all.add(coins(lowest - 1, t("1 a menos que o menor", "1 below the lowest")));
-            all.add(coins(lowest, t("igual ao menor", "same as the lowest")));
+        if (quote.lowest() > 1) {
+            all.add(coins(quote.lowest() - 1, t("1 a menos que o menor", "1 below the lowest")));
+            all.add(coins(quote.lowest(), t("igual ao menor", "same as the lowest")));
         }
         if (usual > 0) all.add(coins(usual, t("média de 3 dias", "3-day average")));
         return all;
@@ -196,7 +221,7 @@ public final class SignHelp {
 
     private static List<Choice> amounts() {
         List<Choice> all = new ArrayList<>();
-        if (missing > 0) all.add(new Choice(String.format(Locale.ROOT, "%,d", missing), t("faltavam na ordem cancelada", "missing from the cancelled order"), "" + missing));
+        if (missing > 0) all.add(new Choice(String.format(Locale.ROOT, "%,d", missing), why, "" + missing));
         long planned = Flipper.planned();
         if (planned > 0) all.add(new Choice(String.format(Locale.ROOT, "%,d", planned), t("do seu flip", "from your flip"), "" + planned));
         for (int amount : AMOUNTS) all.add(new Choice(String.format(Locale.ROOT, "%,d", amount), amount % 64 == 0 ? amount / 64 + (amount == 64 ? " pack" : " packs") : "", "" + amount));
@@ -213,12 +238,16 @@ public final class SignHelp {
         }
         String typed = sign.paivapack$line(0);
         Object now = Market.prices();
-        if (!typed.equals(made) || madeIn != now) {
+        boolean late = kind == SignKind.AUCTION && quote != null && quote.waiting() && !AskQuote.of(selling()).waiting();
+        if (!typed.equals(made) || madeIn != now || late) {
             made = typed;
             madeIn = now;
             picked = -1;
             choices = kind == SignKind.AMOUNT ? amounts() : kind == SignKind.PRICE ? prices() : kind == SignKind.AUCTION ? auction() : Calculator.started(typed) ? List.of() : find(typed);
         }
+        // Em um leilão com lances o número é o lance inicial, e não o preço
+        if (kind == SignKind.AUCTION && from.equals(BIN) && quote != null && quote.fill() > 0 && PaivaPack.config().signAuctionFill)
+            sign.paivapack$suggest("" + (long) quote.fill());
         var window = Minecraft.getInstance().getWindow();
         float s = Ink.scale() * Math.clamp(window.getHeight() / 760F, 1, 1.35F); // a placa fica enorme em tela grande, e a letra acompanha
         float gui = (float) window.getGuiScale();
@@ -231,7 +260,7 @@ public final class SignHelp {
         Type note = Style.DETAIL.at(s);
         List<Spot> placed = new ArrayList<>();
         ink.start();
-        String title = kind == SignKind.PRICE || kind == SignKind.AUCTION ? t("Preço de agora", "Price right now") : kind == SignKind.AMOUNT ? t("Quantidades prontas", "Quick amounts") : typed.isBlank() ? t("Últimas pesquisas", "Latest searches") : t("Tab escolhe a primeira", "Tab picks the first");
+        String title = kind == SignKind.AUCTION && quote != null && quote.waiting() ? t("Procurando itens parecidos", "Looking for similar items") : kind == SignKind.PRICE || kind == SignKind.AUCTION ? t("Preço de agora", "Price right now") : kind == SignKind.AMOUNT ? t("Quantidades prontas", "Quick amounts") : typed.isBlank() ? t("Últimas pesquisas", "Latest searches") : t("Tab escolhe a primeira", "Tab picks the first");
         if (!choices.isEmpty()) ink.shaded(label, title, x, y, Colors.argb(1, Colors.DIM));
         y += 14 * s;
         for (int i = 0; i < choices.size(); i++) {

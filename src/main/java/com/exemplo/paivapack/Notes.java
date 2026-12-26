@@ -2,7 +2,10 @@ package com.exemplo.paivapack;
 
 import com.exemplo.paivapack.core.Notebook;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -14,10 +17,27 @@ public final class Notes {
     private static Notebook book = new Notebook();
     private static Path folder;
     private static int ticks;
+    private static Notebook last;
 
     private Notes() { }
 
     public static Notebook book() { return book; }
+
+    /** O caderno do perfil em uso ou, antes de entrar no jogo, o do último usado. Só para ler. */
+    public static Notebook latest() {
+        if (Profile.id() != null) return book;
+        if (last == null) last = lastUsed();
+        return last;
+    }
+
+    private static Notebook lastUsed() {
+        try (Stream<Path> files = Files.list(folder)) {
+            Path newest = files.filter(f -> f.toString().endsWith(".json")).max(Comparator.comparingLong(f -> f.toFile().lastModified())).orElse(null);
+            return newest == null ? new Notebook() : Notebook.load(newest);
+        } catch (IOException e) {
+            return new Notebook(); // a pasta só existe depois da primeira vez no SkyBlock
+        }
+    }
 
     static void register(Path saveFolder) {
         folder = saveFolder;

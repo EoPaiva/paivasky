@@ -34,12 +34,39 @@ class CoordsTest {
         assertEquals(6, Coords.find("Ana: 1 2 3 ou 4 5 6").getLast().z());
     }
 
-    @Test void partySender() {
-        assertEquals("Ana", Coords.sharedBy("Party > [MVP++] Ana: x: 1, y: 2, z: 3"));
-        assertEquals("Bia_1", Coords.sharedBy("Co-op > Bia_1 ⚒: x: 1, y: 2, z: 3"));
-        assertNull(Coords.sharedBy("[MVP+] Ana: x: 1, y: 2, z: 3"));
-        assertNull(Coords.sharedBy("Ana: Party > Bia: x: 1, y: 2, z: 3"));
-        assertNull(Coords.sharedBy("Party > Ana: 10 20 30")); // sem x:, y:, z: só marca com clique
+    private static String by(String text) { return Coords.sharedBy(text, "Bia_1"::equals); }
+
+    @Test void whoSentItInAnyChat() {
+        for (String from : new String[] {"Party > [MVP++] Ana: ", "Co-op > Ana ⚒: ", "Guild > [VIP] Ana [Officer]: ", "Officer > Ana: ", "From [MVP+] Ana: ", "[MVP+] Ana: ", "[312] ♣ [MVP+] Ana: ", "[45] Ana: "}) {
+            assertEquals("Ana", by(from + "x: 1, y: 2, z: 3"), from);
+            assertEquals("Ana", by(from + "vem 123 439 -111"), from);
+            assertNull(by(from + "3 2 1"), from);
+        }
+        assertEquals("Bia_1", by("Bia_1: 123 70 -111")); // sem rank nem nível: só se for alguém do lobby
+        for (String t : new String[] {"To [MVP+] Ana: 123 70 -111", "[NPC] Jacob: 123 70 -111", "Fetchur: 123 70 -111", "Teleported to 123, 70, -111", "Kill Combo: x: 1, y: 2, z: 3"}) assertNull(by(t), t);
+    }
+
+    @Test void messyOnesAreRead() {
+        for (String t : new String[] {"123 439 -111", "123, 439, -111", "123,439,-111", "123/439/-111", "123 / 439 / -111", "123 | 439 | -111", "123;439;-111", "(123 439 -111)", "[123, 439, -111]",
+                "vem 123 439 -111.", "123 439 -111, rapido", "coords:123 439 -111", "123   439   -111", "123.5 439.0 -111.9", "123 439 \u2212111", "x123 y439 z-111", "x=123 y=439 z=-111",
+                "X:123/Y:439/Z:-111", "x 123 y 439 z -111", "x123y439z-111", "123x 439y -111z"}) {
+            var found = Coords.find("Party > [MVP+] Ana: " + t);
+            assertEquals(1, found.size(), t);
+            assertEquals("123 439 -111", found.getFirst().x() + " " + found.getFirst().y() + " " + found.getFirst().z(), t);
+            assertEquals("Ana", by("Party > [MVP+] Ana: " + t), t);
+        }
+    }
+
+    @Test void gluedNumbersCanBeMoney() {
+        assertEquals("512 106 623 [512,106,623]", find("Ana: 512,106,623")); // Crystal Hollows, sozinha na mensagem
+        for (String t : new String[] {"vendi por 512,106,623", "512,106,623 coins", "250,000,000", "1,234,567", "1,234,567,890", "12:30:45", "1.2.3.4", "10 20 30k", "25/12/26", "as 12:30 70 -40"}) assertNull(find("Ana: " + t), t);
+    }
+
+    @Test void aCountdownInThePartyIsNotAPlace() {
+        assertNull(by("Party > Ana: 3 2 1"));
+        assertNull(by("Party > Ana: oi"));
+        assertEquals("Ana", by("Party > Ana: x: 1, y: 2, z: 3"));
+        assertEquals("Ana", by("Party > Ana: 3 70 -40"));
     }
 
     @Test void note() {

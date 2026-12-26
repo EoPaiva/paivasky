@@ -125,7 +125,8 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "translate", "Tradutor", "Translator", "Botão Traduzir ao escrever e em cada mensagem do chat novo.", "A Translate button as you type and on each new-chat message.");
         add(c, "translateAll", "Traduzir os outros sozinho", "Translate others by itself", "Party, guild, co-op e privadas. Vão para o site MyMemory.", "Party, guild, co-op and private. Sent to the MyMemory site.");
         add(c, "compactChat", "Chat compacto", "Compact chat", "Mensagem repetida vira uma só, com [2x].", "A repeated message becomes one, with [2x].");
-        add(c, "coords", "Coordenadas", "Coordinates", "Clique para marcar. /coords manda a sua.", "Click to mark them. /coords sends yours.");
+        add(c, "placesOn", "Lugares salvos", "Saved places", "/waypoint: escreva a coordenada e ela fica marcada até excluir.", "/waypoint: type coordinates, marked until you delete them.");
+        add(c, "coords", "Coordenadas", "Coordinates", "As de qualquer chat viram marca. /coords manda a sua.", "Any chat's coordinates get marked. /coords sends yours.");
         add(c, "partyCommands", "Pedidos do grupo", "Party commands", "Alguém do grupo escreve !warp, !pt, !coords, !f7...", "Someone in the party types !warp, !pt, !coords, !f7...");
         add(c, "npcTalk", "Conversa automática com NPC", "Auto NPC dialogue", "Responde sozinho. Contra as regras: você assume o risco.", "Answers by itself. Against the rules: at your own risk.");
         add(c, "autoGg", "gg automático", "Auto GG", "Escreve gg no fim da dungeon, do Kuudra e dos jogos.", "Says gg when a dungeon, Kuudra or a game ends.");
@@ -145,6 +146,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "snoozeNags", "Calar lembretes", "Hush reminders", "O aviso que se repete ganha um botão para calar por hoje.", "A reminder that keeps coming gets a button to hush it today.");
         add(c, "chatAlert", "Meus avisos", "My alerts", "Aviso grande quando o texto aparece no chat.", "Big alert when that text shows up in chat.");
         add(c, "chatSwap", "Trocar palavras", "Replace words", "Mostra outra palavra no lugar, só para você.", "Shows another word instead, only for you.");
+        add(c, "slangHints", "Gírias explicadas", "Slang explained", "Mouse em cima de wts, lbin, s+: o que quer dizer.", "Hover wts, lbin, f7 s+ to see what it means.");
         add(c, "chatCopy", "Copiar mensagem", "Copy message", "Ctrl e clique em uma mensagem do chat.", "Ctrl and click a chat message.");
         add(c, "timestamps", "Hora no chat", "Time in chat", "Mostra a hora antes de cada mensagem.", "Shows the time before each message.");
         add(c, "dropShare", "Contar o drop raro", "Share rare drops", "Os mais raros e os de 5m ou mais: botão ou tecla Y.", "The rarest and those of 5m or more: button or Y key.");
@@ -160,11 +162,17 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "coflPrices", "Preços do SkyCofl", "SkyCofl prices", "Mediana, volume e o que o item já custou.", "Median, volume and what the item sold for.");
         add(c, "tradeGuard", "Troca protegida", "Trade guard", "Quanto vale cada lado e o que o outro tirou.", "What each side is worth and what they took out.");
         add(c, "tradeOffers", "Quanto oferecer", "What to offer", "Na troca: 10, 15 e 20% abaixo do que os itens valem.", "When trading: 10, 15 and 20% below what the items are worth.");
+        add(c, "loanBook", "Empréstimos", "Loans", "/emprestimo: quem está com o quê. Sai da lista ao devolver.", "/loan: who has what. Leaves the list when returned.");
         add(c, "reforgeHelp", "Reforge certa", "Right reforge", "Escolha uma no ferreiro. O clique para quando ela sai.", "Pick one at the blacksmith. Clicks stop when it comes.");
         add(c, "auctionAlerts", "Avisos do leilão", "Auction alerts", "Quando cobrem seu lance e quando seu item vende.", "When you are outbid and when your item sells.");
         add(c, "priceAlerts", "Aviso de preço", "Price alert", "/avisarpreco 450m valkyrie, ou na tela do item (H).", "/pricealert 450m valkyrie, or on the item screen (H).");
         add(c, "craftGoals", "Montar um item", "Craft planner", "/montar: o que falta, onde está e quanto custa.", "/craftplan: what is missing, where it is and what it costs.");
         add(c, "coinGoals", "Metas de moedas", "Coin goals", "/metas: quanto falta e em quantos dias, no seu ritmo.", "/goals: how much is left and how many days, at your pace.");
+        add(c, "fortuneLog", "Seu patrimônio no tempo", "Your worth over time", "/patrimonio: moedas e itens de cada dia, em um gráfico.", "/worth: coins and items of each day, on a chart.");
+        add(c, "goalDelay", "Quanto atrasa a meta", "How much it delays a goal", "No item: quantos dias a compra atrasa a sua meta de moedas.", "On the item: how many days buying it delays your coin goal.");
+        add(c, "coinReserve", "Reserva de moedas", "Coin reserve", "/reserva 50m: avisa quando a compra deixaria menos que isso.", "/reserve 50m: warns when a purchase would leave less.");
+        add(c, "idleItems", "Itens parados", "Idle items", "/parados: o que está no baú há dias sem uso, e quanto vale.", "/idle: what sits unused in storage for days, and its worth.");
+        add(c, "timePlan", "Tenho pouco tempo", "Short on time", "/tenho 30m: o que mais rende para você nesse tempo.", "/ihave 30m: what pays you the most in that time.");
         add(c, "coflHistory", "Itens, receitas e preços", "Items, recipes and prices", "Aperte H sobre um item, ou use /itens.", "Press H over an item, or use /items.");
         add(c, "chestValue", "Valor do baú", "Chest value", "Soma o preço de tudo o que está ali.", "Adds up the price of everything inside.");
         add(c, "itemList", "Todos os itens ao lado", "All items beside", "Em páginas, com a pesquisa logo embaixo.", "In pages, with the search right below.");
@@ -184,6 +192,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "experiments", "Mesa de experimentos", "Experimentation table", "Lembra a sequência, os números e as cartas.", "Remembers the sequence, the numbers and the cards.");
         add(c, "sellHelp", "O que vender", "What to sell", "Marca o que o bazar vai vender e o que desmontar.", "Marks what the bazaar will sell and what to salvage.");
         add(c, "itemPrice", "Preço do item", "Item price", "Bazar, leilão, NPC e o valor do que foi posto.", "Bazaar, auction, NPC and the value of what was applied.");
+        add(c, "priceHours", "Preço em horas suas", "Price in your hours", "Quantas horas do que você mais faz pagam o item.", "How many hours of what you do most pay for the item.");
         add(c, "averagePrice", "Média de 3 dias", "3-day average", "Ao lado do preço de agora, para saber se está caro.", "Next to the current price, to tell if it is high.");
         add(c, "craftCost", "Custo de craft", "Raw craft cost", "Peça por peça, comprando ou fabricando o mais barato.", "Part by part, bought or crafted, whichever is cheaper.");
         add(c, "starCost", "Custo das estrelas", "Star cost", "Quanto custa a próxima estrela e quanto falta para todas.", "The cost of the next star, and of all that are left.");
@@ -216,6 +225,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "searchSum", "Conta na pesquisa", "Sums in the search", "10x10 ou 64*1.2m na pesquisa. Enter copia o resultado.", "10x10 or 64*1.2m in the search. Enter copies the result.");
         add(c, "signFind", "Sugestões na pesquisa da AH", "AH search suggestions", "Itens enquanto você digita na AH e no Bazar. Clique ou Tab.", "Items as you type in the AH and Bazaar. Click or Tab.");
         add(c, "signAmounts", "Quantidades prontas", "Quick amounts", "64, 1.024, 71.680 e o que faltou, na placa do Bazar.", "64, 1,024, 71,680 and what was missing, on the Bazaar sign.");
+        add(c, "signAuctionFill", "Preço do BIN já escrito", "BIN price filled in", "A placa abre com o menor preço menos 1. Você confirma.", "The sign opens at the lowest price minus 1. You confirm.");
         add(c, "signAuction", "Preço do leilão pronto", "Quick auction price", "Na placa do preço: 1 a menos que o menor, igual e a média.", "On the price sign: 1 below the lowest, equal, and average.");
         add(c, "signSum", "Conta na placa", "Sums on signs", "Mostra o resultado de 64*12; Tab escreve no lugar.", "Shows the result of 64*12; Tab writes it in.");
         add(c, "bazaarOrders", "Ordens do bazar", "Bazaar orders", "Verde para pegar, dourado se passaram a sua.", "Green is ready, gold means you were beaten.");
@@ -269,6 +279,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "runReplay", "Replay da corrida", "Run replay", "/replay: assista no mapa por onde cada um andou.", "/replay: watch on the map where everyone went.");
         add(c, "roomPace", "Salas contra a melhor", "Rooms against your best", "Quantas salas prontas agora e nesta hora da sua melhor.", "Rooms done now and at this time of your best run.");
         add(c, "nextRoom", "Próxima sala", "Next room", "Sala limpa: o mapa aponta a mais perto em que ninguém está.", "Room done: the map points to the nearest one nobody is in.");
+        add(c, "teamPlan", "Plano do time", "Team plan", "Divide as salas que faltam entre o grupo. /plano mostra tudo.", "Splits the rooms left among the party. /plan shows it all.");
         add(c, "roomGhost", "Fantasma da sala", "Room ghost", "Corra contra a sua melhor passagem por cada sala.", "Race your own best pass through each room.");
         add(c, "routeRecorder", "Gravar a sua rota", "Record your route", "/rota: grava como você faz a sala e manda para amigos.", "/route: records how you do a room, to share with friends.");
         add(c, "roomStudy", "Estudo de sala", "Room study", "/salas: a rota de cada sala em 3D, um passo por vez.", "/rooms: each room's route in 3D, one step at a time.");
@@ -279,6 +290,8 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "runPanel", "Sessão de runs", "Run session", "Entre uma e outra: média, melhor, lucro e lucro por hora.", "Between runs: average, best, profit and profit per hour.");
         add(c, "runReport", "Raio-X da corrida", "Run report", "/corrida: onde foi embora o tempo, pontos, salas e mortes.", "/run: where time went, points, rooms and deaths.");
         add(c, "runTrainer", "Treinador", "Coach", "/treinador: a parte em que você mais perde tempo, por andar.", "/coach: the part where you lose the most time, per floor.");
+        add(c, "bestHours", "Quando você joga melhor", "When you play best", "No treinador: a hora do dia e a partir de quando você cansa.", "In the coach: the time of day and when you start to tire.");
+        add(c, "breakHint", "Hora de parar", "Time for a break", "Avisa quando suas últimas corridas ficam bem mais lentas.", "Tells you when your last runs get noticeably slower.");
         add(c, "runPace", "Ritmo ao vivo", "Live pace", "Quanto você está na frente ou atrás do seu recorde.", "How far ahead or behind your best run you are.");
         add(c, "scorePlan", "O que falta para o S+", "What is left for S+", "O caminho mais curto: secrets, criptas e Mimic.", "The shortest way: secrets, crypts and Mimic.");
         add(c, "secretHunt", "Onde buscar os secrets", "Where to get the secrets", "Faltam 3 para o S+? Diz em quais salas é mais rápido.", "Need 3 for S+? Tells you which rooms are quickest.");
@@ -291,8 +304,10 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "kitCheck", "Faltou no inventário", "Missing from inventory", "Ao entrar: avisa o que você sempre leva e não está lá.", "On entry: tells you what you always bring and is not there.");
         add(c, "outfitCheck", "Roupa errada", "Wrong outfit", "Ao entrar: avisa armadura ou pet que você nunca usa ali.", "On entry: warns of armor or a pet you never use there.");
         add(c, "teammates", "Memória de jogadores", "Player memory", "/gente: como foi com quem você já jogou, e as suas notas.", "/people: how it went with past teammates, and your notes.");
+        add(c, "bestPartner", "Com quem você vai melhor", "Who you do best with", "/gente: seu tempo e pontuação com e sem cada pessoa.", "/people: your time and score with and without each person.");
         add(c, "classCheck", "Classes do grupo", "Party classes", "Antes de começar: quem é o quê, classe repetida e a que falta.", "Before it starts: who plays what, doubles and what is missing.");
         add(c, "deathRecap", "Como você morreu", "How you died", "/morte: sua vida nos últimos 10 s, os golpes e as recargas.", "/morte: your health in the last 10 s, hits and cooldowns.");
+        add(c, "dangerRooms", "Onde você costuma morrer", "Where you tend to die", "Ao entrar na sala ou no boss: quantas vezes e para quem.", "On entering the room or boss: how many times and by whom.");
         add(c, "dungeonMeter", "Medidor da dungeon", "Dungeon RNG meter", "No fim da corrida: quantas faltam para o item garantido.", "After a run: how many more until the item is guaranteed.");
         add(c, "rareRooms", "Salas raras", "Rare rooms", "Avisa ao entrar em Trinity, Tomioka ou Duncan.", "Tells you when you enter Trinity, Tomioka or Duncan.");
         add(c, "terminalTraining", "Treino de terminais", "Terminal training", "/treino: os seis terminais, com o seu ping e recordes.", "/training: all six terminals, with your ping and records.");
@@ -487,6 +502,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "farmPanel", "Painel de colheita", "Farming panel", "Quanto rende por hora e a sua direção.", "What you earn per hour and your direction.");
         add(c, "gardenPanel", "Painel do Garden", "Garden panel", "Visitantes, pragas, Composter e concurso.", "Visitors, pests, Composter and contest.");
         add(c, "gardenAlerts", "Avisos do Garden", "Garden alerts", "Praga, visitante e Composter parado.", "Pests, visitors and a stopped Composter.");
+        add(c, "visitorList", "Compras dos visitantes", "Visitor shopping list", "Ao lado do inventário e do Bazar. Clique no item e ele abre.", "Beside your inventory and the Bazaar. Click an item to open it.");
         add(c, "visitors", "Pedidos dos visitantes", "Visitor requests", "Lista o que eles querem e quanto custa.", "Lists what they want and what it costs.");
         add(c, "trapper", "Trapper", "Trapper", "Onde está o animal, e contorna ao ver.", "Where the animal is, outlined once in sight.");
         add(c, "barnHelp", "Dicas do celeiro", "Barn riddles", "Treasure Hunter e Hungry Hiker.", "Treasure Hunter and Hungry Hiker.");
@@ -532,6 +548,8 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "motesOrbs", "Orbes de Motes", "Motes orbs", "Contorno no orbe que está à vista.", "Outline on the orb in sight.");
         add(c, "riftGuide", "Guia do Rift", "Rift guide", "Marca no menu o que você ainda não fez.", "Marks what is left to do in the menu.");
         c = Category.EVENTS;
+        add(c, "raceGuide", "Guia das corridas", "Race guide", "Dungeon Hub, Park, End e Jerry: o caminho e o seu melhor.", "Dungeon Hub, Park, End and Jerry: the path and your best.");
+        add(c, "raceGhost", "Fantasma nas corridas", "Race ghost", "Corra contra a sua melhor corrida. /corridas mostra os tempos.", "Race your own best run. /races shows your times.");
         add(c, "eventPanel", "Eventos", "Events", "Dark Auction, concurso do Jacob e culto.", "Dark Auction, Jacob's contest and the cult.");
         add(c, "eggHunt", "Caça aos ovos da Hoppity", "Hoppity's Hunt", "Quais ovos já dá para pegar, coelhos novos e chocolate.", "Which eggs are ready, new rabbits and chocolate.");
         add(c, "eggLocator", "Mira do Egglocator", "Egglocator guess", "Marca onde a trilha de partículas termina.", "Marks where the particle trail ends.");
@@ -547,6 +565,11 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "petPanel", "Painel do pet", "Pet panel", "O pet, com o desenho dele, e o XP, tirados do Tab.", "The pet, with its icon, and its XP, from the tab list.");
 
         c = Category.SCREEN;
+        add(c, "ownTitle", "Menu principal do PaivaSky", "PaivaSky main menu", "Os mesmos botões, até os de outros mods, com outra cara.", "The same buttons, other mods' included, with a new look.");
+        add(c, "ownLoading", "Abertura do PaivaSky", "PaivaSky loading screen", "A ilha se monta enquanto o jogo carrega.", "The island comes together while the game loads.");
+        add(c, "ownButtons", "Botões do jogo com linha fina", "Thin line game buttons", "Nas opções, mundos, servidores e Esc. Os baús não mudam.", "In options, worlds, servers and Esc. Chests stay the same.");
+        add(c, "titleJoin", "Entrar no Hypixel pelo menu", "Join Hypixel from the menu", "Um botão no menu principal entra direto no servidor.", "A main menu button takes you straight to the server.");
+        add(c, "titleSoon", "O que espera por você, no menu", "What awaits you, on the menu", "Forja, Kat e eventos no menu principal, antes de entrar.", "Forge, Kat and events on the main menu, before you join.");
         add(c, "profileViewer", "Visualizador de perfil", "Profile viewer", "Use /pv e o nome do jogador.", "Use /pv and the player name.");
         add(c, "skillPanel", "Painel de skill", "Skill panel", "XP por hora e tempo até o próximo nível.", "XP per hour and time to the next level.");
         add(c, "eventAlerts", "Aviso de eventos", "Event alerts", "Um minuto antes da Dark Auction e do Jacob.", "One minute before Dark Auction and Jacob.");
@@ -616,7 +639,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "statsPanel", "Meus números", "My stats", "Speed, Ferocity e as pilhas da armadura.", "Speed, Ferocity and armor stacks.");
         add(c, "restartAlert", "Servidor fechando", "Server closing", "Avisa quando o servidor vai reiniciar.", "Warns when the server is about to restart.");
         add(c, "rejoinTimer", "Expulso do SkyBlock", "Kicked from SkyBlock", "Avisa quando dá para entrar de novo.", "Tells you when you can join again.");
-        add(c, "dropLog", "Histórico de drops", "Drop history", "/drops: cada drop raro, com valor, lugar e Magic Find.", "/drops: every rare drop, with value, place and Magic Find.");
+        add(c, "dropLog", "Histórico de drops", "Drop history", "/drops: valor, lugar e Magic Find. /listadrops: o que falta.", "/drops: value, place and Magic Find. /droplist: what is left.");
         add(c, "mayorNews", "Prefeito e eleição", "Mayor and election", "/prefeito: bônus de agora e votos. Avisa quando ele muda.", "/mayor: current perks and votes. Tells you when it changes.");
         add(c, "fullBag", "Inventário cheio", "Inventory full", "Avisa quando não cabe mais nada. Fora da dungeon.", "Tells you when nothing else fits. Outside dungeons.");
         add(c, "coinLedger", "Extrato de moedas", "Coin ledger", "/extrato: de onde veio e para onde foi cada moeda, por dia.", "/ledger: where each coin came from and went, by day.");
@@ -628,9 +651,12 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "areaMusic", "Música por ilha", "Music by island", "Toca os seus arquivos .ogg. Use /musica para abrir a pasta.", "Plays your own .ogg files. Use /music to open the folder.");
         add(c, "carryCount", "Contador de carry", "Carry counter", "/carry Bia 5 1.2m. Conta e soma os pagamentos sozinho.", "/carry Bia 5 1.2m. Counts and adds up payments by itself.");
         add(c, "dailyList", "O que falta hoje", "Left for today", "/hoje: Fetchur, comissões, experimentos e as suas tarefas.", "/today: Fetchur, commissions, experiments and your tasks.");
+        add(c, "dailyChallenges", "Desafios do dia", "Daily challenges", "/desafios: um pouco acima do que você costuma fazer.", "/challenges: a bit above what you usually do.");
+        add(c, "beforeLeaving", "Antes de sair", "Before you leave", "No Esc: forja vazia, Kat livre e o que falta hoje.", "On Esc: empty forge, free Kat and what is left today.");
         add(c, "katReminder", "Pet na Kat", "Pet at Kat", "Avisa em qualquer ilha quando o pet fica pronto.", "Alerts on any island when the pet is ready.");
         add(c, "clocks", "Central de tempos", "Time center", "/tempos: tudo o que você espera. A forja avisa em qualquer ilha.", "/clocks: all you wait for. The forge alerts on any island.");
         add(c, "clockPanel", "Painel dos tempos", "Time panel", "As cinco esperas mais próximas, na tela.", "The five closest waits, on screen.");
+        add(c, "memoBook", "Recados por lugar", "Notes by place", "/recado hub: vender pele. Aparece quando você chegar lá.", "/memo hub: sell pelts. Shows when you get there.");
         add(c, "reminders", "Lembretes", "Reminders", "/lembrar 10m pegar minions", "/remind 10m collect minions");
 
         c = Category.PERFORMANCE;

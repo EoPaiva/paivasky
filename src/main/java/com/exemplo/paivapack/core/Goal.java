@@ -54,6 +54,22 @@ public final class Goal {
         return days > FAR ? -1 : (int) Math.ceil(days);
     }
 
+    /** Quantos dias a mais a meta leva se o jogador gastar isto agora; zero se não atrasa ou não dá para dizer. */
+    public static int delay(double price, double coins, double spend, double pace) {
+        if (price <= 0 || pace <= 0) return 0;
+        double more = Math.max(0, price - coins + spend) - Math.max(0, price - coins);
+        return more <= 0 ? 0 : Math.max(0, days(more, pace));
+    }
+
+    /** "50m" em moedas; zero desliga e -1 é o que não dá para ler. */
+    public static double reserve(String text) {
+        String clean = text.strip();
+        return clean.matches("(?i)[\\d.,]*\\d[\\d.,]*[kmb]?") ? Digits.amount(clean) : -1;
+    }
+
+    /** Se gastar isto deixa a bolsa abaixo do que o jogador quer guardar. */
+    public static boolean breaks(double purse, double spend, double reserve) { return reserve > 0 && purse > 0 && purse - spend < reserve; }
+
     /** O saldo do banco que a mensagem do jogo diz, ou -1. */
     public static double bank(String text) {
         Matcher m = BANK.matcher(text.strip());

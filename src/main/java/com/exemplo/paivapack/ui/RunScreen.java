@@ -13,6 +13,7 @@ import com.exemplo.paivapack.core.RoomBook;
 import com.exemplo.paivapack.core.RunLog;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.TeamRun;
+import com.exemplo.paivapack.core.Form;
 import com.exemplo.paivapack.core.Trainer;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.inventory.ChestValue;
@@ -22,6 +23,7 @@ import com.exemplo.paivapack.paint.Type;
 import com.exemplo.paivapack.player.PlayerSource;
 import com.exemplo.paivapack.world.RunCoach;
 import com.exemplo.paivapack.world.RunReplays;
+import java.time.ZoneId;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -72,6 +74,7 @@ public final class RunScreen extends InkScreen {
     private static int goal;
     private String taughtKey = "";
     private Trainer.Report taught;
+    private List<String> form = List.of();
     private final RunLog log = RunCoach.log();
     private final String me;
     private RunLog.Run run;
@@ -360,6 +363,7 @@ public final class RunScreen extends InkScreen {
         if (!key.equals(taughtKey)) {
             taughtKey = key;
             taught = Trainer.read(all, me);
+            form = PaivaPack.config().bestHours ? Form.lines(log.runs(), ZoneId.systemDefault()) : List.of();
         }
         Trainer.Report r = taught;
         if (r == null) {
@@ -376,6 +380,18 @@ public final class RunScreen extends InkScreen {
         if (r.best300() >= 0) row("S+", r.best300() + "%", r.best300() >= 90 ? Colors.READY : Colors.WHITE, x, width);
         row(t("Suas mortes por corrida", "Your deaths per run"), String.format(t("pt", "en").equals("pt") ? Locale.of("pt", "BR") : Locale.ENGLISH, "%.1f", (double) r.deaths() / r.runs()), r.deaths() > 0 ? Colors.DANGER : Colors.READY, x, width);
         if (!r.killer().isEmpty()) row(t("Quem mais mata você", "What kills you most"), r.killer(), Colors.WHITE, x, width);
+        if (!form.isEmpty()) {
+            y += 22 * s;
+            section(t("Quando você joga melhor", "When you play best"), x);
+            Type body = Style.BODY.at(s);
+            for (String said : form) {
+                for (String l : body.wrap(said, width)) {
+                    ink.text(body, l, x, y, Colors.argb(0.86, Colors.WHITE));
+                    y += 24 * s;
+                }
+                y += 8 * s;
+            }
+        }
         open(from, bottom);
         Trainer.Part worst = r.parts().isEmpty() ? null : r.parts().getFirst();
         if (worst != null && worst.lost() > 0) {

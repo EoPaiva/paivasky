@@ -35,11 +35,13 @@ public final class PetSitter {
             long left = millis(m.group(1) == null ? m.group(2) : m.group(1));
             if (left <= 0) return false;
             clear(book); // ela cuida de um pet por vez
+            book.remove(Leaving.KAT);
             book.set(KEY + pet, now + left);
             return true;
         }
         if (READY.matcher(text).matches()) {
             clear(book);
+            book.set(Leaving.KAT, 1);
             return true;
         }
         long skip = text.startsWith("A flower? For me?") ? FLOWER : text.startsWith("A bouquet? For me?") ? 5 * FLOWER : 0;

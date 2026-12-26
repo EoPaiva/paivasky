@@ -92,8 +92,7 @@ public final class DeathLog {
             most = Math.max(most, s.most);
         }
         points.add(new Point(0, 0));
-        Matcher killer = KILLER.matcher(how);
-        Death death = new Death(now, killer.matches() ? killer.group(1) : "", how, place, most, points, saves);
+        Death death = new Death(now, killer(how), how, place, most, points, saves);
         samples.clear();
         deaths.addFirst(death);
         if (deaths.size() > KEPT) deaths.removeLast();
@@ -102,4 +101,10 @@ public final class DeathLog {
 
     /** Da mais nova para a mais antiga. */
     public List<Death> deaths() { return List.copyOf(deaths); }
+
+    /** O mob que matou, ou "" se não foi um. */
+    public static String killer(String how) {
+        Matcher m = KILLER.matcher(how);
+        return m.matches() ? m.group(1) : "";
+    }
 }

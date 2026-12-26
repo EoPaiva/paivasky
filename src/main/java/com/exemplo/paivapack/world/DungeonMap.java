@@ -22,6 +22,7 @@ import com.exemplo.paivapack.core.RoomProgress;
 import com.exemplo.paivapack.core.RunLog;
 import com.exemplo.paivapack.core.SecretHunt;
 import com.exemplo.paivapack.core.Stack;
+import com.exemplo.paivapack.core.TeamPlan;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Hud;
 import com.exemplo.paivapack.hud.HudEditor;
@@ -113,6 +114,13 @@ public final class DungeonMap extends Panel {
     /** O quadrado de cada companheiro que aparece no mapa, pelo nome. */
     private static Map<String, Cell> places = Map.of();
     private static DungeonGrid shown;
+    /** O quadrado de cada um do grupo pelo nome, com o jogador; vazio enquanto o mapa não diz quem é quem. */
+    private static Map<String, Cell> party = Map.of();
+    private static final TeamPlan plan = new TeamPlan();
+    /** As salas que o plano deu ao jogador, na ordem. */
+    private static List<DungeonGrid.Room> mine = List.of();
+    /** Mais salas do que isto no mapa só confundem. */
+    private static final int AHEAD = 3;
     private static DungeonMap only;
     private int taped;
     /** O canto do mapa na tela, o lado dele e quantos pixels tem um ponto, sem a aproximação. */
@@ -139,13 +147,16 @@ public final class DungeonMap extends Panel {
         only = map;
         DungeonRooms.need(() -> PaivaPack.config().dungeonMap);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            if (++map.ticks % EVERY == 0 && (PaivaPack.config().dungeonMap || PaivaPack.config().roomAlerts || PaivaPack.config().nextRoom || PaivaPack.config().runReplay || PaivaPack.config().leapAdvice || PaivaPack.config().secretHunt || PaivaPack.config().dungeonDoors || PaivaPack.config().doorRoute || PaivaPack.config().runTeam || PaivaPack.config().bloodRusher || PaivaPack.config().clearMode || PaivaPack.config().clearFirst || AheadScan.on())) map.read(mc);
+            if (++map.ticks % EVERY == 0 && (PaivaPack.config().dungeonMap || PaivaPack.config().roomAlerts || PaivaPack.config().nextRoom || PaivaPack.config().teamPlan || PaivaPack.config().runReplay || PaivaPack.config().leapAdvice || PaivaPack.config().secretHunt || PaivaPack.config().dungeonDoors || PaivaPack.config().doorRoute || PaivaPack.config().runTeam || PaivaPack.config().bloodRusher || PaivaPack.config().clearMode || PaivaPack.config().clearFirst || AheadScan.on())) map.read(mc);
         });
         SkyBlock.onLeave(() -> {
             next = null;
             tape = null;
             shown = null;
             places = Map.of();
+            party = Map.of();
+            mine = List.of();
+            plan.clear();
             map.found.clear();
             map.progress.clear();
             map.mates = List.of();
@@ -237,6 +248,8 @@ public final class DungeonMap extends Panel {
             other++;
         }
         places = now;
+        party = Map.of();
+        mine = List.of();
         if (grid == null || mates.isEmpty()) return;
         Map<String, Cell> team = new LinkedHashMap<>();
         Map<String, Integer> colors = new HashMap<>();
@@ -245,7 +258,40 @@ public final class DungeonMap extends Panel {
         now.forEach((name, cell) -> { if (!name.matches("\\d")) team.put(name, cell); });
         for (Mate m : mates) colors.put(m.name, m.color);
         RunTeam.map(grid, team, colors);
+        party = team;
+        share();
     }
+
+    /** Sozinho não há o que dividir: vale a sala mais perto. */
+    private void share() {
+        if (!planning()) return;
+        plan.update(grid, party);
+        mine = plan.next(grid, mates.getFirst().name, party);
+    }
+
+    private static boolean planning() { return PaivaPack.config().teamPlan && party.size() > 1 && Dungeon.run.running() && !Dungeon.run.inBoss(); }
+
+    /** O caminho até a primeira sala que o plano deu ao jogador; nulo sem plano. */
+    static NextRoom planned(DungeonGrid grid, Cell me) { return mine.isEmpty() ? null : NextRoom.to(grid, me, mine.getFirst().cells().getFirst()); }
+
+    /** "Ana: Altar, Cages" para cada um, com a cor da classe; vazio sem plano. */
+    public static Map<String, String> plans() {
+        Map<String, String> all = new LinkedHashMap<>();
+        if (only == null || only.grid == null || !planning()) return all;
+        for (String name : plan.all().keySet()) {
+            DungeonGrid.Room here = only.grid.rooms().stream().filter(r -> party.get(name) != null && r.cells().contains(party.get(name))).findFirst().orElse(null);
+            List<String> rooms = new ArrayList<>();
+            if (here != null && plan.all().get(name).contains(here)) rooms.add(label(here));
+            plan.next(only.grid, name, party).forEach(r -> rooms.add(label(r)));
+            all.put(name, rooms.isEmpty() ? t("livre", "free") : TeamPlan.list(rooms));
+        }
+        return all;
+    }
+
+    public static int color(String name) { return only == null ? Colors.WHITE : only.mates.stream().filter(m -> m.name.equals(name)).mapToInt(m -> m.color).findFirst().orElse(Colors.WHITE); }
+
+    /** As salas do jogador depois da próxima, ou nulo. */
+    static String later() { return next == null || mine.size() < 2 ? null : TeamPlan.list(mine.stream().skip(1).limit(AHEAD - 1).map(DungeonMap::label).toList()); }
 
     /**
      * Onde está um companheiro, para o menu de pulo.
@@ -366,6 +412,9 @@ public final class DungeonMap extends Panel {
             DungeonRooms.Room seen = BloodRush.clearing() ? null : seen(r);
             return seen != null && seen.data.secrets() > 0 && !(seen.data.secrets() + "/" + seen.data.secrets()).equals(found.get(seen));
         });
+        Cell me = DungeonGrid.cell(mc.player.getX(), mc.player.getZ());
+        NextRoom planned = next == null ? null : planned(grid, me); // dentro de uma sala por limpar, ela vem antes
+        if (planned != null) next = planned;
     }
 
     /** A sala reconhecida pelos blocos, se o jogador já chegou perto dela. */
@@ -381,14 +430,18 @@ public final class DungeonMap extends Panel {
     static String nextRoom() {
         NextRoom to = next;
         if (to == null) return null;
-        DungeonRooms.Room seen = seen(to.room());
-        String name = seen != null ? RoomBook.name(seen.name()) : switch (to.room().color()) {
+        return label(to.room()) + ", " + to.doors() + (to.doors() == 1 ? t(" porta", " door") : t(" portas", " doors"));
+    }
+
+    /** O nome da sala, ou o que ela é enquanto ninguém chegou perto. */
+    private static String label(DungeonGrid.Room room) {
+        DungeonRooms.Room seen = seen(room);
+        return seen != null ? RoomBook.name(seen.name()) : switch (room.color()) {
             case 66 -> t("enigma", "puzzle");
             case 62 -> t("armadilha", "trap");
             case 74 -> t("miniboss", "miniboss");
-            default -> to.room().mark() == Mark.CLOSED ? t("sala nova", "new room") : t("sala aberta", "open room");
+            default -> room.mark() == Mark.CLOSED ? t("sala nova", "new room") : t("sala aberta", "open room");
         };
-        return name + ", " + to.doors() + (to.doors() == 1 ? t(" porta", " door") : t(" portas", " doors"));
     }
 
     /** Um mob com estrela, vivo, na sala do jogador. */
@@ -658,6 +711,7 @@ public final class DungeonMap extends Panel {
         NextRoom to = sample() ? null : next;
         if (to == null) return;
         int color = Colors.argb(0.9, map().color(MapLook.Part.PATH));
+        for (int i = 1; i < Math.min(AHEAD, mine.size()); i++) GridPaint.outline(marks, grid, mine.get(i), view, Math.max(1, 1.2F * u), Colors.argb(0.5 / i, map().color(MapLook.Part.PATH)));
         trail(grid, view, u, to.way(), color);
         GridPaint.outline(marks, grid, to.room(), view, Math.max(1.5F, 1.6F * u), color);
     }

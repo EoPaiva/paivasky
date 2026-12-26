@@ -48,6 +48,14 @@ public record NextRoom(Room room, List<Cell> way, int doors) {
         return best(grid, here, team, walk(grid, place, from), List.of(), from, NextRoom::open);
     }
 
+    /** O caminho até a sala que está neste quadrado, mesmo que haja outra mais perto. Nulo se não dá para chegar. */
+    public static NextRoom to(DungeonGrid grid, Cell me, Cell place) {
+        Room here = at(grid, me);
+        if (here == null) return null;
+        Map<Cell, Cell> from = new HashMap<>();
+        return best(grid, here, List.of(), walk(grid, me, from), List.of(), from, r -> r.cells().contains(place));
+    }
+
     /**
      * Para quem pular: o companheiro que está mais perto de uma sala livre do que o jogador.
      *

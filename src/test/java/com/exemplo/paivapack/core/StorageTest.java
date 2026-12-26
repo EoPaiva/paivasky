@@ -42,4 +42,13 @@ class StorageTest {
         assertEquals(List.of(), Storage.fromJson("{quebrado").find("dirt", null));
         assertEquals(List.of(), Storage.fromJson("{\"Backpack 2\":null,\"lixo\":{\"Dirt\":1}}").find("dirt", null));
     }
+
+    @Test
+    void saysWhereOneIsKept() {
+        Storage storage = new Storage();
+        storage.put("Backpack 3", java.util.Map.of("Heroic Shadow Fury ✪✪", 1, "Bonzo's Mask", 1));
+        assertEquals("Backpack 3", storage.holding("Shadow Fury"));
+        assertEquals("Backpack 3", storage.holding("Bonzo's Mask"));
+        assertNull(storage.holding("Bonzo's Staff"));
+    }
 }

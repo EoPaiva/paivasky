@@ -161,7 +161,8 @@ public final class RoomGhost {
         Vec3 feet = world(now).add(0, 0.05, 0);
         float alpha = (float) Math.clamp((feet.distanceTo(camera) - 1) / CLOSE, 0, 1);
         if (alpha <= 0) return;
-        figure(feet, tick, camera, alpha);
+        double[] then = best.at(Math.max(0, tick - 2));
+        figure(feet, then == null ? null : world(then).add(0, 0.05, 0), tick, camera, alpha);
         Vec3 from = feet;
         for (int i = 4; i <= TRAIL; i += 4) {
             double[] p = best.at(tick - i);
@@ -173,10 +174,9 @@ public final class RoomGhost {
         }
     }
 
-    /** Uma pessoa de pontos, virada para onde ele ia. */
-    private static void figure(Vec3 feet, double tick, Vec3 camera, float alpha) {
-        double[] then = best.at(Math.max(0, tick - 2));
-        Vec3 step = then == null ? Vec3.ZERO : feet.subtract(world(then).add(0, 0.05, 0));
+    /** Uma pessoa de pontos, virada para onde ele ia. @param before onde ele estava dois tiques atrás, ou nulo */
+    static void figure(Vec3 feet, Vec3 before, double tick, Vec3 camera, float alpha) {
+        Vec3 step = before == null ? Vec3.ZERO : feet.subtract(before);
         double fast = Math.min(1, step.horizontalDistance() / 0.5);
         if (step.horizontalDistance() > 0.05 && step.length() < 6) turn = Math.atan2(step.x, step.z);
         double swing = Math.sin(tick * STRIDE) * 0.7 * fast;

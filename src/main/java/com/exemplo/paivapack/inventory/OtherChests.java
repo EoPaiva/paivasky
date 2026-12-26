@@ -70,6 +70,12 @@ public final class OtherChests {
         });
     }
 
+    /** Onde há um destes guardado, ou nulo. */
+    public static String where(String item) {
+        String page = storage.holding(item);
+        return page == null ? null : label(page);
+    }
+
     static String label(String page) { return Words.english() ? page : page.replace("Backpack", "Mochila"); }
 
     private static void remember(String page, AbstractContainerScreen<?> chest) {

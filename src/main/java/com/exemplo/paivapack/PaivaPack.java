@@ -72,6 +72,7 @@ import com.exemplo.paivapack.ui.ChestScreen;
 import com.exemplo.paivapack.ui.ClockScreen;
 import com.exemplo.paivapack.ui.CraftScreen;
 import com.exemplo.paivapack.ui.DeathScreen;
+import com.exemplo.paivapack.ui.DropListScreen;
 import com.exemplo.paivapack.ui.DropScreen;
 import com.exemplo.paivapack.ui.LedgerScreen;
 import com.exemplo.paivapack.ui.AwayScreen;
@@ -81,6 +82,7 @@ import com.exemplo.paivapack.ui.ReadyScreen;
 import com.exemplo.paivapack.world.AreaMusic;
 import com.exemplo.paivapack.ui.MayorScreen;
 import com.exemplo.paivapack.ui.CommandScreen;
+import com.exemplo.paivapack.ui.PlaceScreen;
 import com.exemplo.paivapack.ui.TravelScreen;
 import com.exemplo.paivapack.ui.WheelScreen;
 import com.exemplo.paivapack.player.PartyArrivals;
@@ -153,6 +155,7 @@ public class PaivaPack implements ClientModInitializer {
         Path folder = FabricLoader.getInstance().getConfigDir();
         config = Startup.config();
         Startup.register();
+        com.exemplo.paivapack.ui.Opening.register();
         Notes.register(folder.resolve("paivapack/anotacoes"));
         Texts.register();
         Profile.register();
@@ -167,6 +170,10 @@ public class PaivaPack implements ClientModInitializer {
         Stash.register();
         Crafting.register();
         com.exemplo.paivapack.inventory.Goals.register();
+        com.exemplo.paivapack.inventory.Reserve.register();
+        com.exemplo.paivapack.inventory.IdleWatch.register();
+        com.exemplo.paivapack.inventory.FortuneWatch.register();
+        com.exemplo.paivapack.world.ChallengeWatch.register();
         com.exemplo.paivapack.inventory.Away.register(folder.resolve("paivapack"));
         com.exemplo.paivapack.inventory.SoulGuard.register();
         AreaMusic.register(folder.resolve("paivapack/musica"));
@@ -228,11 +235,15 @@ public class PaivaPack implements ClientModInitializer {
         DungeonRooms.register();
         DungeonRoute.register(category);
         Dungeon.register();
+        com.exemplo.paivapack.world.Paces.register();
         RunCoach.register(folder.resolve("paivapack/anotacoes"));
         RoomGhost.register(folder.resolve("paivapack/passagens"));
+        com.exemplo.paivapack.world.RaceGuide.register(folder.resolve("paivapack/corridas"));
         RunReplays.register(folder.resolve("paivapack/replays"));
         RouteRecorder.register(folder.resolve("paivapack/rotas.json"));
         RoomScan.register(folder.resolve("paivapack/salas"));
+        com.exemplo.paivapack.world.MemoWatch.register(folder.resolve("paivapack/recados.json"), screen -> next = () -> screen);
+        com.exemplo.paivapack.world.LoanWatch.register(folder.resolve("paivapack/emprestimos.json"), screen -> next = () -> screen);
         Teammates.register(folder.resolve("paivapack/pessoas.json"), screen -> next = () -> screen);
         DungeonBoss.register();
         DungeonMap.register();
@@ -396,6 +407,24 @@ public class PaivaPack implements ClientModInitializer {
                     return 1;
                 }));
             }
+            for (String name : new String[] {"desafios", "challenges"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.dailyChallenges).executes(c -> {
+                    next = com.exemplo.paivapack.ui.ChallengeScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"patrimonio", "worth"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.fortuneLog).executes(c -> {
+                    next = com.exemplo.paivapack.ui.FortuneScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"parados", "idle"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.idleItems).executes(c -> {
+                    next = com.exemplo.paivapack.ui.IdleScreen::new;
+                    return 1;
+                }));
+            }
             for (String name : new String[] {"morte", "deathrecap"}) {
                 dispatcher.register(ClientCommands.literal(name).requires(c -> config.deathRecap).executes(c -> {
                     next = DeathScreen::new;
@@ -405,6 +434,12 @@ public class PaivaPack implements ClientModInitializer {
             for (String name : new String[] {"drops", "drophistory"}) {
                 dispatcher.register(ClientCommands.literal(name).requires(c -> config.dropLog).executes(c -> {
                     next = DropScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"listadrops", "droplist"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.dropLog).executes(c -> {
+                    next = DropListScreen::new;
                     return 1;
                 }));
             }
@@ -495,6 +530,12 @@ public class PaivaPack implements ClientModInitializer {
             for (String name : new String[] {"mao", "hand"}) {
                 dispatcher.register(ClientCommands.literal(name).executes(c -> {
                     next = () -> new HandScreen(null);
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"waypoint", "waypoints"}) {
+                dispatcher.register(ClientCommands.literal(name).executes(c -> {
+                    next = PlaceScreen::new;
                     return 1;
                 }));
             }

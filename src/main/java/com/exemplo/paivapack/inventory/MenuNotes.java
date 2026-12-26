@@ -6,6 +6,7 @@ import com.exemplo.paivapack.world.Dungeon;
 import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Config;
@@ -15,11 +16,13 @@ import com.exemplo.paivapack.core.DungeonChest;
 import com.exemplo.paivapack.core.FarmText;
 import com.exemplo.paivapack.core.Fossil;
 import com.exemplo.paivapack.core.Fossil.Tile;
+import com.exemplo.paivapack.core.Orders;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.Reroll;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Row;
+import com.exemplo.paivapack.hud.SignHelp;
 import com.exemplo.paivapack.inventory.SlotMarks.Mark;
 import com.exemplo.paivapack.inventory.SlotMarks.Source;
 import com.exemplo.paivapack.paint.Colors;
@@ -36,6 +39,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -80,7 +85,7 @@ public final class MenuNotes {
     public static void register() {
         Config c = PaivaPack.config();
         SlotMarks.add(title -> c.fossil && title.equals("Fossil Excavator") ? new Dig() : null);
-        SlotMarks.add(title -> c.visitors && SkyBlock.active() && SkyBlock.area().equals("Garden") ? MenuNotes::visitor : null);
+        SlotMarks.add(title -> (c.visitors || c.visitorList) && SkyBlock.active() && SkyBlock.area().equals("Garden") ? MenuNotes::visitor : null);
         SlotMarks.add(title -> c.bingo && title.equals("Bingo Card") ? MenuNotes::card : null);
         SlotMarks.add(title -> c.dungeonRuns && DungeonChest.is(title) ? new Reward(title) : null);
         SlotMarks.add(title -> (c.dungeonRuns || c.rerollAdvice) && MenuHelp.CROESUS.matcher(title).matches() ? new Runs() : null);
@@ -167,24 +172,61 @@ public final class MenuNotes {
         if (needs.isEmpty()) return List.of();
         visitors.put(name, needs);
         Market.prices();
-        needs.forEach((item, count) -> {
+        // Com a lista ao lado do menu, as linhas no chat só repetiriam o que já está à vista
+        if (!PaivaPack.config().visitorList) needs.forEach((item, count) -> {
             if (count > have(item)) Offer.line(name + t(" quer ", " wants ") + count + " " + item + ". ", t("[Abrir no bazar]", "[Open in bazaar]"), "bz " + item);
         });
         return List.of();
     }
 
     public static List<Row> visitorRows() {
-        Map<String, Integer> all = new LinkedHashMap<>();
-        visitors.values().forEach(needs -> needs.forEach((item, count) -> all.merge(item, count, Integer::sum)));
         List<Row> rows = new ArrayList<>();
         double cost = 0;
-        for (var e : all.entrySet()) {
-            int have = have(e.getKey());
-            rows.add(Row.of(e.getKey(), Math.min(have, e.getValue()) + "/" + e.getValue(), have >= e.getValue() ? Colors.READY : Colors.WHITE));
-            cost += Math.max(0, e.getValue() - have) * worth(CODES.getOrDefault(e.getKey(), e.getKey().toUpperCase(java.util.Locale.ROOT).replace(' ', '_')));
+        for (Orders.Want w : Orders.of(visitors)) {
+            int have = have(w.item());
+            rows.add(Row.of(w.item(), Math.min(have, w.count()) + "/" + w.count(), w.left(have) == 0 ? Colors.READY : Colors.WHITE));
+            cost += w.left(have) * worth(code(w.item()));
         }
         if (cost > 0) rows.add(Row.of(t("Falta comprar", "Left to buy"), SkyTime.number(cost)));
         return rows;
+    }
+
+    private static String code(String name) {
+        String known = CODES.get(name);
+        if (known == null) known = ItemDrawer.id(name);
+        return known != null ? known : name.toUpperCase(java.util.Locale.ROOT).replace(' ', '_');
+    }
+
+    /** A lista de compras ao lado do inventário, do visitante e do Bazar; nula quando não há o que comprar ou o menu é outro. */
+    static Board orders(AbstractContainerScreen<?> menu, String title) {
+        if (visitors.isEmpty() || !SkyBlock.area().equals("Garden")) return null;
+        List<Slot> slots = menu.getMenu().slots;
+        boolean asking = slots.size() > ACCEPT && !(menu instanceof InventoryScreen) && Texts.plain(slots.get(ACCEPT).getItem().getHoverName()).equals("Accept Offer");
+        if (!(menu instanceof InventoryScreen) && !asking && !Orders.shop(title)) return null;
+        Prices now = Market.prices();
+        List<Board.Line> lines = new ArrayList<>();
+        double cost = 0;
+        for (Orders.Want w : Orders.of(visitors)) {
+            String id = code(w.item());
+            int have = have(w.item());
+            int left = w.left(have);
+            double each = worth(id);
+            cost += left * each;
+            List<Row> more = new ArrayList<>();
+            w.by().forEach((who, count) -> more.add(Row.of(who, SkyTime.number(count))));
+            if (each > 0) more.add(Row.of(t("Cada um", "Each"), SkyTime.number(each)));
+            String sub = left == 0 ? t("já está com você", "you have it") : t("tem ", "have ") + have + t(" de ", " of ") + String.format("%,d", w.count()) + (each > 0 ? ", " + SkyTime.number(left * each) : "");
+            String buy = Orders.buy(w.item(), now != null && !now.bazaar(id) && now.buy(id) > 0);
+            boolean drawn = ItemDrawer.catalog() != null && ItemDrawer.catalog().get(id) != null;
+            lines.add(new Board.Line(drawn ? ItemDrawer.of(id) : new ItemStack(Items.PAPER), w.item(), left == 0 ? Colors.DIM : Colors.WHITE, sub, left == 0 ? t("pronto", "done") : String.format("%,d", left),
+                    left == 0 ? Colors.READY : Colors.WHITE, more, buy, left == 0 ? null : "gfs " + id + " " + left, () -> {
+                SignHelp.missing(left, t("para os visitantes: ", "for visitors: ") + w.item());
+                KeyCommands.send(buy);
+            }));
+        }
+        int count = visitors.size();
+        String note = count + (count == 1 ? t(" visitante", " visitor") : t(" visitantes", " visitors")) + (cost > 0 ? t(", falta ", ", left to buy ") + SkyTime.number(cost) : "");
+        return new Board(t("Compras", "Shopping list"), note, null, lines);
     }
 
     static int have(String name) {

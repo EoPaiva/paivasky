@@ -65,9 +65,10 @@ public final class Clocks {
     }
 
     /** O que é do jogador, o mais perto primeiro. */
-    public static List<Wait> mine(long now) {
+    public static List<Wait> mine(long now) { return mine(Notes.book(), now); }
+
+    private static List<Wait> mine(Notebook book, long now) {
         Config c = PaivaPack.config();
-        Notebook book = Notes.book();
         List<Wait> all = new ArrayList<>();
         String garden = "Garden";
         if (c.clocks) ForgeClock.all(book).forEach(e -> all.add(new Wait(e.getKey(), t("Forja", "Forge"), e.getValue(), "warp forge")));
@@ -93,6 +94,13 @@ public final class Clocks {
                 new Wait(t("Culto da Fallen Star", "Fallen Star Cult"), "", now + SkyTime.cultIn(now), "warp mines"),
                 new Wait(t("Novo prefeito", "New mayor"), "", now + Election.changeIn(now), "")));
         all.sort(Comparator.comparingLong(Wait::at));
+        return all;
+    }
+
+    /** Para o menu principal: até duas coisas do jogador e, no que sobrar, os próximos eventos. */
+    public static List<Wait> front(long now, int most) {
+        List<Wait> all = new ArrayList<>(mine(Notes.latest(), now).stream().limit(2).toList());
+        events(now).stream().limit(most - all.size()).forEach(all::add);
         return all;
     }
 

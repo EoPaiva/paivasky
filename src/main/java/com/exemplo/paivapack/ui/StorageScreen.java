@@ -4,6 +4,7 @@ import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.KeyCommands;
+import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Search;
 import com.exemplo.paivapack.core.Storage;
 import com.exemplo.paivapack.inventory.StoragePreview;
@@ -40,6 +41,10 @@ public final class StorageScreen extends InkScreen {
         title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Guardado", "Storage"), margin, base, Colors.WHITE);
         float fieldW = Math.min(360 * s, w * 0.34F);
         field("find", query, t("Buscar item", "Search items"), w - margin - fieldW, base - 30 * s, fieldW, 40, text -> query = text);
+        if (PaivaPack.config().idleItems) {
+            String idle = t("Parados", "Idle");
+            pill("idle", idle, w - margin - pillWidth(idle), top - 21 * s, pillWidth(idle), 28 * s, false, () -> minecraft.gui.setScreen(new IdleScreen()));
+        }
         float from = base + 34 * s;
         float bottom = h - (tall ? 60 : 24) * s;
         Map<String, List<ItemStack>> pages = StoragePreview.all();

@@ -1,0 +1,138 @@
+# Roteiro das imagens de divulgação. Uma ordem por linha; com / na frente, é um comando do jogo.
+# Antes de "== 1" vale para todas as partes. Rodar: ./gradlew jogofotos1 -Pmapa=pasta/world.zip, com uma cópia deste arquivo na mesma pasta.
+tamanho 4
+/time set midnight
+/effect give @a night_vision infinite 0 true
+/gamemode spectator @a
+placar §712/26/26 §8m12A|| §fLate Winter 14th| §7⏣ §cThe Catacombs §7(F7)||§fTime Elapsed: §a04m 12s|§fCleared: §a62% §8(186)||§e[M] §bAna §a18,420❤|§e[H] §bBia §a22,105❤|§e[T] §bLeo §a41,870❤
+lista Dungeon: Catacombs|Time: 04m 12s|Team Deaths: 0| Secrets Found: 41| Secrets Found: 54.7%| Crypts: 5| Completed Rooms: 11| Opened Rooms: 14|Puzzles: (2)| Three Weirdos: [✔]| Quiz: [✔]|[312] $eu (Archer L)|[298] Ana (Mage XLII)|[301] Bia (Healer XXXVIII)|[276] Leo (Tank XL)
+/tp @a -120.5 75 -120.5 0 30
+diz [NPC] Mort: Here, I found this map when I first entered the dungeon.
+espera 60
+mapa 1,0+ 0,1 2,1 0,2 3,0+ 4,3 4,4 0,4 0,5 5,3 2,2+ 3,5
+opcao dungeonTimes false
+opcao map.size 1.2
+pausa 4500
+== 1
+/tp @a -82.5 69 -55.5 -112 12
+sala Gravel-6
+/setblock -69 69 -61 chest
+espera 60
+foto 01-rota-a
+/tp @a -84.5 70 -51.5 -125 14
+espera 40
+foto 01-rota-b
+opcao dungeonScore false
+opcao dungeonPanel false
+/tp @a -183.5 69 -37.5 10 -20
+sala Market-5
+espera 40
+foto 02-etherwarp-a
+/tp @a -183.5 70 -41.5 4 -12
+espera 40
+foto 02-etherwarp-b
+/setblock -186 62 -80 chest
+/tp @a -186.5 70 -88.5 -30 22
+sala Museum-5
+espera 40
+foto 03-superboom-a
+/tp @a -188.5 71 -92.5 -36 18
+espera 40
+foto 03-superboom-b
+# Mimic
+/setblock -69 69 -61 trapped_chest
+/fill -71 69 -61 -70 71 -60 air
+/tp @a -72.5 69.5 -60.5 -98 14
+sala Gravel-6
+espera 45
+foto 08-mimic-a
+# Sala limpa
+opcao dungeonPanel true
+mapa 1,0+ 0,1 2,1 0,2 3,0+ 4,3 0,5 0,4 5,3 2,2+ 3,5
+/tp @a -89.5 71 -25.5 90 5
+sala Hallway-3
+espera 20
+barra §c18,420/18,420❤     §7+ §b1/3 Secrets     §b2,100/2,100✎ Mana
+/summon husk -100.5 69 -25.5 {NoAI:1b,Silent:1b,Tags:["alvo"]}
+/summon armor_stand -100.5 69 -25.5 {Invisible:1b,Marker:1b,CustomName:"§6✯ §cZombie Soldier §a1.2M§c❤",CustomNameVisible:1b,Tags:["alvo"]}
+espera 40
+/kill @e[tag=alvo]
+espera 10
+placar §712/26/26 §8m12A|| §fLate Winter 14th| §7⏣ §cThe Catacombs §7(F7)||§fTime Elapsed: §a04m 20s|§fCleared: §a65% §8(195)||§e[M] §bAna §a18,420❤|§e[H] §bBia §a22,105❤|§e[T] §bLeo §a41,870❤
+espera 14
+conta
+foto 09-sala-limpa
+conta
+== 2
+# Mobs com estrela no corredor
+opcao dungeonPanel false
+opcao dungeonScore false
+/tp @a -89.5 70.2 -25.5 90 6
+sala Hallway-3
+/summon wither_skeleton -96.5 69 -23.5 {NoAI:1b,Silent:1b,Rotation:[-90f,0f],Tags:["alvo"],equipment:{mainhand:{id:"iron_sword",count:1},head:{id:"diamond_helmet",count:1},chest:{id:"diamond_chestplate",count:1}}}
+/summon armor_stand -96.5 69.6 -23.5 {Invisible:1b,Marker:1b,CustomName:"§6✯ §cSkeletor Prime §a3.1M§c❤",CustomNameVisible:1b,Tags:["alvo"]}
+/summon husk -99.5 69 -27.5 {NoAI:1b,Silent:1b,Rotation:[-90f,0f],Tags:["alvo"],equipment:{mainhand:{id:"iron_sword",count:1},head:{id:"iron_helmet",count:1},chest:{id:"iron_chestplate",count:1},legs:{id:"iron_leggings",count:1}}}
+/summon armor_stand -99.5 69 -27.5 {Invisible:1b,Marker:1b,CustomName:"§6✯ §cZombie Knight §a2.4M§c❤",CustomNameVisible:1b,Tags:["alvo"]}
+/summon skeleton -104.5 69 -25 {NoAI:1b,Silent:1b,Rotation:[-90f,0f],Tags:["alvo"],equipment:{mainhand:{id:"bow",count:1},head:{id:"leather_helmet",count:1}}}
+/summon armor_stand -104.5 69 -25 {Invisible:1b,Marker:1b,CustomName:"§6✯ §cSkeleton Master §a1.8M§c❤",CustomNameVisible:1b,Tags:["alvo"]}
+espera 60
+foto 04-estrela-a
+/tp @a -91.5 70.5 -24.8 93 7
+espera 40
+foto 04-estrela-b
+conta
+# Os mesmos, por trás da parede: só na Completa
+opcao mobsThroughWalls true
+/tp @a -100.5 72 -44.5 0 8
+espera 60
+foto 05-parede-a
+/tp @a -92.5 71 -50.5 15 4
+espera 60
+foto 05-parede-b
+/tp @a -96.5 71 -46.5 8 4
+espera 40
+foto 05-parede-c
+opcao mobsThroughWalls false
+/kill @e[tag=alvo]
+# Só limpar salas
+/tp @a -121.5 71 -147.5 180 10
+sala Red-Blue-4
+comando /limpar
+espera 60
+foto 10-limpar
+comando /limpar
+# Etherwarp
+/gamemode creative @a
+/tp @a -121.5 71 -147.5 180 14
+mao 0 minecraft:diamond_shovel ASPECT_OF_THE_VOID Aspect of the Void
+espera 30
+agacha sim
+espera 20
+foto 11-mira-etherwarp
+/tp @a -121.5 71 -141.5 180 9
+espera 20
+foto 11-mira-etherwarp-b
+agacha nao
+/gamemode spectator @a
+# Porta do Wither, com e sem a chave
+/tp @a -120.5 71 -116.5 0 4
+sala Fairy Room
+espera 40
+foto 06-porta-a
+/tp @a -120.5 71 -128.5 0 4
+diz §bAna§r§f §r§ehas obtained §r§a§r§8Wither Key§r§e!
+espera 60
+foto 06-porta-chave
+# O mapa
+opcao map.size 2
+opcao map.roomNames true
+espera 20
+foto 07-mapa-nomes
+opcao dungeonAhead true
+opcao doorsAhead true
+opcao doorRooms true
+espera 60
+foto 07-mapa-inteiro
+comando /mapa
+pausa 700
+foto 12-ajustes
