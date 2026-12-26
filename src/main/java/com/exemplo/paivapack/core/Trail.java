@@ -53,9 +53,21 @@ public final class Trail {
      * Um pedaço do caminho.
      *
      * @param warp   um Etherwarp: o primeiro ponto é o olho de quem está agachado, o segundo é o bloco em que mirar
+     * @param hop    teleportes em linha reta: cada ponto depois do primeiro é onde um deles deixa o jogador
      * @param points por onde passar, no mundo
      */
-    public record Leg(boolean warp, List<double[]> points) { }
+    public record Leg(boolean warp, boolean hop, List<double[]> points) {
+        public Leg(boolean warp, List<double[]> points) { this(warp, false, points); }
+    }
+
+    /**
+     * O que o jogador tem para ir mais rápido.
+     *
+     * @param warp  até onde vai o Etherwarp; zero se ele não tem, e aí só aparece onde a pé não dá
+     * @param hop   quantos blocos anda um teleporte; zero se ele não tem
+     * @param quick usar os dois sempre que poupam tempo, não só em voltas longas
+     */
+    public record Gear(int warp, int hop, boolean quick) { }
 
     /** O chão alcançado a partir de um lugar. */
     private static final class Flood {
@@ -90,12 +102,22 @@ public final class Trail {
     private static final double[] EYES = {1.27, 1.54};
     /** Um Etherwarp tem que poupar esta distância para valer mais que ir a pé. */
     private static final double WARP = 40;
+    /** Com pressa: agachar, mirar e clicar demora o mesmo que andar isto, ou isto se dá para teleportar pelo caminho. */
+    private static final double QUICK = 14;
+    private static final double QUICK_HOPS = 24;
+    /** Com pressa, até quantos seguidos. */
+    private static final int WARPS = 4;
+    /** Um teleporte só vale se ainda sobra algo para andar depois. */
+    private static final int REST = 1;
     private static final double NEAREST = 4;
     /** Quantos lugares olhar de cada lado: primeiro poucos, e muitos só se com poucos não deu. */
     private static final int FEW = 600;
     private static final int SOME = 250;
     private static final int MANY = 6000;
     private static final int LIFTS = 2;
+
+    private double warpCost = WARP;
+    private int hop;
 
     private final Square[] squares = new Square[COUNT * COUNT];
     /** Onde cada quadrado começa em {@link #stand}, em bits; -1 se não faz parte. */
@@ -284,10 +306,12 @@ public final class Trail {
     /**
      * Do jogador por cada parada, na ordem. Uma parada a que não se chega fica de fora.
      *
-     * @param range até onde vai o Etherwarp do jogador; zero se ele não tem, e aí só aparece onde a pé não dá
      * @return os pedaços até cada parada; vazio na que não tem como
      */
-    public List<List<Leg>> through(double px, double py, double pz, List<Stop> stops, int range) {
+    public List<List<Leg>> through(double px, double py, double pz, List<Stop> stops, Gear gear) {
+        warpCost = !gear.quick ? WARP : gear.hop > 0 ? QUICK_HOPS : QUICK;
+        hop = gear.quick ? gear.hop : 0;
+        int range = gear.warp;
         List<List<Leg>> all = new ArrayList<>();
         int at = near(px, py, pz);
         for (Stop stop : stops) {
@@ -299,6 +323,8 @@ public final class Trail {
         }
         return all;
     }
+
+    public List<List<Leg>> through(double px, double py, double pz, List<Stop> stops, int range) { return through(px, py, pz, stops, new Gear(range, 0, false)); }
 
     /** @return onde parou, ou -1 */
     private int to(int start, Stop stop, int range, List<Leg> legs) {
@@ -333,9 +359,18 @@ public final class Trail {
             legs.add(shot(warp.from, warp.to));
         }
         int now = warp == null ? start : warp.to;
+        for (int i = 1; warp != null && warpCost != WARP && range > 0 && i < WARPS; i++) {
+            Flood from = new Flood(places.length);
+            spread(from, List.of(new Node(now, 0)), false);
+            Warp more = warp(from, goal, reach, goal.cost[now], FEW, FEW);
+            if (more == null) break;
+            before(from, more.from, legs);
+            legs.add(shot(more.from, more.to));
+            now = more.to;
+        }
         path.add(now);
         while (goal.from[now] >= 0) path.add(now = goal.from[now]);
-        legs.add(walk(path));
+        walk(path, legs);
         return now;
     }
 
@@ -348,7 +383,7 @@ public final class Trail {
             before(f.before, f.jumped[now], legs);
             legs.add(shot(f.jumped[now], now));
         }
-        legs.add(walk(path));
+        walk(path, legs);
     }
 
     /** O par que faz o caminho mais curto: um lugar daqui que vê um lugar de onde se chega ao fim. */
@@ -358,7 +393,7 @@ public final class Trail {
         double best = walk;
         Warp found = null;
         for (int from : a) {
-            double so = here.cost[from] + WARP;
+            double so = here.cost[from] + warpCost;
             if (so >= best) break;
             for (int to : b) {
                 if (so + goal.cost[to] >= best) break;
@@ -382,7 +417,7 @@ public final class Trail {
         int[] jumped = new int[places.length];
         for (int to : b) for (int from : a) {
             if (!sees(from, to, range)) continue;
-            seeds.add(new Node(to, here.cost[from] + WARP));
+            seeds.add(new Node(to, here.cost[from] + warpCost));
             jumped[to] = from;
             break;
         }
@@ -503,15 +538,35 @@ public final class Trail {
         return best;
     }
 
-    private Leg walk(List<Integer> path) {
+    /** Junta em retas o que dá, e as compridas viram teleportes para quem tem o item. */
+    private void walk(List<Integer> path, List<Leg> legs) {
         List<int[]> straight = new ArrayList<>();
         for (int i = 0; i < path.size(); ) {
             straight.add(new int[] {x(path.get(i)), y(path.get(i)), z(path.get(i))});
             int next = i + 1;
-            for (int j = i + 2; j < path.size() && j < i + 48 && y(path.get(j)) == y(path.get(i)) && y(path.get(j - 1)) == y(path.get(i)); j++) if (clear(path.get(i), path.get(j))) next = j;
+            for (int j = i + 2; j < path.size() && j < i + (hop > 0 ? 128 : 48) && y(path.get(j)) == y(path.get(i)) && y(path.get(j - 1)) == y(path.get(i)); j++) if (clear(path.get(i), path.get(j))) next = j;
             i = next;
         }
-        return new Leg(false, Walk.soften(Walk.line(straight)));
+        List<double[]> line = Walk.line(straight);
+        List<double[]> feet = new ArrayList<>(List.of(line.getFirst()));
+        for (int i = 1; i < line.size(); i++) {
+            double[] a = line.get(i - 1);
+            double[] b = line.get(i);
+            double far = Math.hypot(b[0] - a[0], b[2] - a[2]);
+            int count = hop == 0 || a[1] != b[1] ? 0 : (int) ((far - REST) / hop);
+            if (count > 0) {
+                if (feet.size() > 1) legs.add(new Leg(false, Walk.soften(feet)));
+                List<double[]> lands = new ArrayList<>(List.of(a));
+                for (int k = 1; k <= count; k++) {
+                    double part = k * hop / far;
+                    lands.add(new double[] {a[0] + (b[0] - a[0]) * part, a[1], a[2] + (b[2] - a[2]) * part});
+                }
+                legs.add(new Leg(false, true, lands));
+                feet = new ArrayList<>(List.of(lands.getLast()));
+            }
+            feet.add(b);
+        }
+        legs.add(new Leg(false, Walk.soften(feet)));
     }
 
     /** Se dá para andar em linha reta de um ao outro, com chão embaixo e sem raspar em nada. */

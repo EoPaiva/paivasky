@@ -109,11 +109,16 @@ public final class ChestValue {
 
     private static ItemStack icon(DungeonChest.Item i) {
         ItemStack here = real.get(i.name());
-        if (here != null) return here;
-        if (i.key().startsWith("ENCHANTMENT_")) return new ItemStack(Items.ENCHANTED_BOOK);
-        if (i.key().startsWith("PET-")) return PetPanel.find(i.name().replaceFirst("^\\[Lvl \\d+] ", ""));
+        return here != null ? here : icon(i.name(), i.key());
+    }
+
+    /** O desenho de um item que já saiu de um baú; vazio quando a lista de itens não o conhece. */
+    public static ItemStack icon(String name, String key) {
+        if (key == null) return ItemStack.EMPTY;
+        if (key.startsWith("ENCHANTMENT_")) return new ItemStack(Items.ENCHANTED_BOOK);
+        if (key.startsWith("PET-")) return PetPanel.find(name.replaceFirst("^\\[Lvl \\d+] ", ""));
         Catalog all = ItemDrawer.catalog();
-        return all == null || all.get(i.key()) == null ? ItemStack.EMPTY : ItemDrawer.of(i.key());
+        return all == null || all.get(key) == null ? ItemStack.EMPTY : ItemDrawer.of(key);
     }
 
     public static void register() {

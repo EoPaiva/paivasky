@@ -12,7 +12,6 @@ import com.exemplo.paivapack.core.Attributes;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Enchants;
 import com.exemplo.paivapack.core.FishingText;
-import com.exemplo.paivapack.core.HotmCost;
 import com.exemplo.paivapack.core.ItemFacts;
 import com.exemplo.paivapack.core.PaidBook;
 import com.exemplo.paivapack.core.Uses;
@@ -125,7 +124,7 @@ public final class Tooltips {
     public static void register() {
         ItemTooltipCallback.EVENT.register((item, context, type, lines) -> {
             Config c = PaivaPack.config();
-            if (!SkyBlock.active() || item.isEmpty() || !(c.itemPrice || c.beginnerTips || c.paidPrice || c.salvageValue || c.starCost || c.itemInfo || c.enchantColors || c.partyFinder || c.museum || c.masterStars || c.petNames || c.coflPrices || c.trophyValue || c.shopDeals || c.hotmCosts || c.itemCompare || c.missingEnchants || c.averagePrice || c.craftCost)) return;
+            if (!SkyBlock.active() || item.isEmpty() || Untouched.open() || !(c.itemPrice || c.beginnerTips || c.paidPrice || c.salvageValue || c.starCost || c.itemInfo || c.enchantColors || c.partyFinder || c.museum || c.masterStars || c.petNames || c.coflPrices || c.trophyValue || c.shopDeals || c.itemCompare || c.missingEnchants || c.averagePrice || c.craftCost)) return;
             Prices now = c.itemPrice || c.averagePrice || c.craftCost || c.salvageValue || c.starCost || c.enchantColors || c.missingEnchants ? Market.prices() : null;
             boolean held = (c.missingEnchants || c.craftCost) && Minecraft.getInstance().hasShiftDown();
             List<Row> sales = c.coflPrices && SkyBlockItem.isReal(item) ? CoflPrices.lines(item) : List.of();
@@ -213,7 +212,6 @@ public final class Tooltips {
                 prices(cells, worth, rows, item, key, key, prices, c.craftCost ? Market.costs().of(key, item.getCount()) : null, c);
                 if (!worth.isEmpty()) groups.add(Group.of(t("Mercado", "Market"), worth));
             }
-            if (c.hotmCosts) powder(rows, item);
             if (c.shardMenus) shard(rows, item, prices);
             String missing = c.partyFinder && Texts.plain(item.getHoverName()).endsWith("'s Party") ? MenuHelp.missing(SkyBlockItem.lore(item)) : null;
             if (missing != null) rows.add(Row.text(missing, GOLD));
@@ -316,16 +314,6 @@ public final class Tooltips {
         ShopDeal deal = SeasonMenus.deal(item);
         if (deal == null) return;
         rows.add(row(t("Lucro por ", "Profit per ") + deal.currency(), Prices.format(deal.each()), deal.each() > 0 ? Colors.READY : Colors.DANGER));
-    }
-
-    /** O pó já gasto e o que falta em uma melhoria da montanha. */
-    private static void powder(List<Row> rows, ItemStack item) {
-        HotmCost.Cost cost = HotmCost.of(Texts.plain(item.getHoverName()), SkyBlockItem.lore(item));
-        if (cost == null) return;
-        if (cost.spent() > 0) rows.add(row(t("Pó já gasto", "Powder spent"), Prices.format(cost.spent()), Colors.WHITE));
-        if (cost.left() > 0) rows.add(row(t("Até o nível ", "To level ") + cost.max(), Prices.format(cost.left()), GOLD));
-        int ten = Math.min(cost.max(), cost.level() + 10);
-        if (cost.level() + 10 < cost.max()) rows.add(row(t("Próximos 10 níveis", "Next 10 levels"), Prices.format(HotmCost.between(Texts.plain(item.getHoverName()).strip(), cost.level(), ten)), Colors.WHITE));
     }
 
     /** Quantos shards faltam para o atributo chegar ao máximo, e quanto custam. */

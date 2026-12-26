@@ -11,6 +11,7 @@ import com.exemplo.paivapack.core.Ease;
 import com.exemplo.paivapack.core.Figures;
 import com.exemplo.paivapack.core.Input;
 import com.exemplo.paivapack.core.InventoryButton;
+import com.exemplo.paivapack.core.PlayStyle;
 import com.exemplo.paivapack.core.Search;
 import com.exemplo.paivapack.core.Shortcut;
 import com.exemplo.paivapack.core.Shortcuts;
@@ -64,6 +65,8 @@ public final class MenuScreen extends Screen implements Curtain {
     private static final String[] ALIAS_PRESETS = {"/g = /warp garden", "/h = /warp hub", "/d = /warp dungeon_hub"};
 
     private static Category category = Category.KEYS;
+    /** A página de estilo aberta dentro de Dungeon, ou nulo para todas as funções. */
+    private static PlayStyle style;
 
     private final Config config = PaivaPack.config();
     private final Ink ink = new Ink();
@@ -254,8 +257,11 @@ public final class MenuScreen extends Screen implements Curtain {
 
     private List<Feature> cards() {
         if (searching) return Feature.all().stream().filter(f -> Search.isEmpty(query) || f.matches(query)).toList();
+        if (style() != null) return Feature.of(style());
         return Feature.all().stream().filter(f -> f.category() == category).toList();
     }
+
+    private PlayStyle style() { return category == Category.DUNGEON && !searching && !editing ? style : null; }
 
     /** As duas linhas sobem de trás de um corte, uma depois da outra. @return onde a lista começa */
     private float title(float above, boolean tall) {
@@ -271,6 +277,9 @@ public final class MenuScreen extends Screen implements Curtain {
             first = query;
             int found = cards().size();
             second = found == 1 ? t("1 função", "1 feature") : found + t(" funções", " features");
+        } else if (style() != null) {
+            first = style.label;
+            second = PlayStyle.of(config) == style ? t("estilo em uso", "style in use") : t("fora de uso", "not in use");
         } else {
             List<Feature> real = cards().stream().filter(f -> !f.option().isEmpty()).toList();
             second = t(real.stream().filter(Feature::on).count() + " de " + real.size() + " ligadas",
@@ -288,7 +297,40 @@ public final class MenuScreen extends Screen implements Curtain {
             ink.noClip();
         }
         if (!searching && !editing) everything(top + (step - 34 * s) / 2);
-        return top + 2 * step + (tall ? 44 : 22) * s;
+        float end = top + 2 * step + (tall ? 44 : 22) * s;
+        if (category != Category.DUNGEON || searching || editing) return end;
+        styles(top + 2 * step + (tall ? 26 : 14) * s);
+        return end + (tall ? 50 : 44) * s;
+    }
+
+    /** Os estilos de jogo da dungeon. A bolinha mostra qual está em uso. */
+    private void styles(float y) {
+        fade(Ease.expoOut((age(entered) - 0.1F) / 0.6F));
+        Type type = Style.LABEL.at(s);
+        String name = t("Estilo de jogo", "Play style");
+        ink.text(type, name, margin, y + 21.6F * s, Colors.argb(1, Colors.DIM));
+        float x = margin + type.width(name) + 20 * s;
+        x = style("style:all", t("Tudo", "All"), null, x, y);
+        for (PlayStyle p : PlayStyle.values()) x = style("style:" + p.name(), p.label, p, x, y);
+        fade(1);
+    }
+
+    private float style(String name, String text, PlayStyle p, float x, float y) {
+        Type type = Style.LABEL.at(s);
+        boolean used = p != null && PlayStyle.of(config) == p;
+        float dot = used ? 14 * s : 0;
+        float w = type.width(text) + dot + 32 * s;
+        boolean over = spot(name, x, y, w, 34 * s, () -> {
+            style = p;
+            enterPage();
+        });
+        boolean here = style == p;
+        if (here) ink.round(x, y, w, 34 * s, 17 * s, 0xFFFFFFFF);
+        else ink.ring(x, y, w, 34 * s, 17 * s, line(), Colors.argb(over ? 1 : 0.34, Colors.WHITE));
+        int color = here ? 0xFF000000 : Colors.argb(1, over || used ? Colors.WHITE : 0xD0D0D0);
+        if (used) ink.round(x + 16 * s, y + 14 * s, 6 * s, 6 * s, 3 * s, color);
+        ink.text(type, text, x + 16 * s + dot, y + 21.6F * s, color);
+        return x + w + 10 * s;
     }
 
     /** Desligar o mod inteiro, para montar do zero, e voltar ao que era. */
@@ -715,6 +757,7 @@ public final class MenuScreen extends Screen implements Curtain {
 
     private void open(Category next) {
         category = next;
+        style = null;
         searching = editing = false;
         query = "";
         enterPage();
@@ -752,7 +795,11 @@ public final class MenuScreen extends Screen implements Curtain {
         keyboardRow = -1;
     }
 
-    private void stopSearch() { open(category); }
+    private void stopSearch() {
+        PlayStyle before = style;
+        open(category);
+        style = before;
+    }
 
     // ---- mouse e teclado
 
@@ -850,7 +897,10 @@ public final class MenuScreen extends Screen implements Curtain {
             if (searching) stopSearch();
             else if (focus != null) focus = null;
             else if (editing) leaveEditor();
-            else onClose();
+            else if (style() != null) {
+                style = null;
+                enterPage();
+            } else onClose();
             return true;
         }
         if (key == GLFW.GLFW_KEY_UP || key == GLFW.GLFW_KEY_DOWN) {

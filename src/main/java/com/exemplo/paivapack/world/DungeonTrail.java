@@ -1,11 +1,15 @@
 package com.exemplo.paivapack.world;
 
+import static com.exemplo.paivapack.core.Words.t;
+
+import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.DoorWay;
 import com.exemplo.paivapack.core.DungeonGrid;
 import com.exemplo.paivapack.core.DungeonGrid.Cell;
 import com.exemplo.paivapack.core.DungeonGrid.Room;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Trail;
+import com.exemplo.paivapack.core.Trail.Gear;
 import com.exemplo.paivapack.core.Trail.Leg;
 import com.exemplo.paivapack.core.Trail.Square;
 import com.exemplo.paivapack.core.Trail.Stop;
@@ -34,17 +38,22 @@ final class DungeonTrail {
     private record Read(Square square, int at) { }
 
     /** O que foi pedido: enquanto não muda, a rota vale. */
-    private record Ask(List<Cell> cells, List<Stop> stops, int range) { }
+    private record Ask(List<Cell> cells, List<Stop> stops, Gear gear) { }
 
     private record Answer(Ask ask, int version, List<List<Leg>> legs) { }
 
     private static final int FLOOR = 70;
+    private static final double EYE = 1.5;
     /** Uma sala é lida de novo depois disto: uma porta abriu, alguém quebrou uma parede. */
     private static final int OLD = 40;
     private static final int AGAIN = 10;
     /** Sem caminho, procurar de novo custa mais. */
     private static final int LOST = 60;
     private static final double OFF = 1.6;
+    private static final double LANDED = 4;
+    private static final int TELEPORT = 0x5FD0E6;
+    /** Onde o Hypixel não deixa teleportar. */
+    private static final List<String> STUCK = List.of("Trap", "Teleport-Pad", "Boxes-Room");
     private static final byte SOLID = 1;
     private static final byte BAD = 2;
     private static final byte CLIMB = 3;
@@ -108,7 +117,7 @@ final class DungeonTrail {
             double[] end = way.points().get(reached - 1);
             stops.add(new Stop((int) Math.floor(end[0]), FLOOR, (int) Math.floor(end[1]), 3));
         }
-        Ask next = new Ask(cells, stops, range(mc));
+        Ask next = new Ask(cells, stops, gear(mc));
         int tick = mc.player.tickCount;
         boolean same = next.equals(ask) && now != null && now.version == version;
         boolean lost = now != null && now.legs.stream().allMatch(List::isEmpty);
@@ -122,7 +131,7 @@ final class DungeonTrail {
         line.execute(() -> {
             List<List<Leg>> legs = List.of();
             try {
-                legs = new Trail(cells, squares).through(me.x, me.y, me.z, stops, next.range);
+                legs = new Trail(cells, squares).through(me.x, me.y, me.z, stops, next.gear);
             } finally {
                 ready = new Answer(next, with, legs);
             }
@@ -167,7 +176,11 @@ final class DungeonTrail {
                 List<double[]> points = new ArrayList<>(List.of(new double[] {me.x, me.y, me.z}, new double[] {best[1], best[2], best[3]}));
                 List<double[]> old = legs.getFirst().points();
                 points.addAll(old.subList(Math.min((int) best[0] + 1, old.size()), old.size()));
-                legs.set(0, new Leg(false, points));
+                boolean hop = legs.getFirst().hop();
+                if (hop) points.remove(1); // cada ponto de um teleporte é onde ele deixa o jogador
+                // O que falta é menos que um teleporte: ele já chegou
+                if (hop && points.size() > 1 && Math.hypot(points.get(1)[0] - me.x, points.get(1)[2] - me.z) < LANDED) points.remove(1);
+                legs.set(0, new Leg(false, hop && points.size() > 1, points));
             }
             out.add(legs);
         }
@@ -176,8 +189,14 @@ final class DungeonTrail {
 
     /** @param strong a linha de agora; as outras são finas */
     static void draw(List<Leg> legs, Kind kind, int color, boolean strong) {
+        boolean next = strong;
         for (Leg leg : legs) {
             List<Vec3> points = leg.points().stream().map(p -> new Vec3(p[0], p[1], p[2])).toList();
+            if (leg.hop()) {
+                hops(points, kind, color, strong, next);
+                next = false; // só o próximo tem nome: os outros vêm depois dele
+                continue;
+            }
             if (!leg.warp()) {
                 if (strong) Draw.way(kind, points, color, 5);
                 else for (int i = 1; i < points.size(); i++) Draw.line(kind, points.get(i - 1), points.get(i), color, 2);
@@ -188,6 +207,30 @@ final class DungeonTrail {
             Draw.line(kind, eye.add(0, -0.4, 0), points.getLast(), DungeonRoute.ETHERWARP, 2);
             Draw.place(Kind.ETHERWARP, BlockPos.containing(points.getLast()), DungeonRoute.ETHERWARP, "etherwarp");
         }
+    }
+
+    /** Onde cada teleporte deixa o jogador, e para onde olhar: reto, na altura do olho. */
+    private static void hops(List<Vec3> points, Kind kind, int color, boolean strong, boolean named) {
+        for (int i = 1; i < points.size(); i++) {
+            Draw.line(kind, points.get(i - 1), points.get(i), strong ? TELEPORT : color, strong ? 4 : 2);
+            if (strong) Draw.floor(Kind.TELEPORT, points.get(i), TELEPORT, i == 1 ? 1 : 0.6F);
+        }
+        if (!named || points.size() < 2) return;
+        int count = points.size() - 1;
+        Draw.name(Kind.TELEPORT, points.get(1).add(0, EYE, 0), t("teleporte", "teleport") + (count > 1 ? " ×" + count : ""), TELEPORT, false);
+    }
+
+    /** O que há na barra para ir mais rápido. */
+    private static Gear gear(Minecraft mc) {
+        DungeonRooms.Room here = DungeonRooms.here();
+        boolean stuck = here != null && STUCK.stream().anyMatch(here.name()::startsWith);
+        boolean quick = PaivaPack.config().quickRoute && !stuck;
+        int hop = 0;
+        for (int i = 0; quick && i < 9; i++) {
+            ItemStack item = mc.player.getInventory().getItem(i);
+            if (!item.isEmpty()) hop = Math.max(hop, Etherwarp.hop(item));
+        }
+        return new Gear(stuck ? 0 : range(mc), hop, quick);
     }
 
     /** O maior alcance entre os itens da barra, ou zero. */

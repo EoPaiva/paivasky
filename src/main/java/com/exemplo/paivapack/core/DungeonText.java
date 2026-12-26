@@ -11,7 +11,7 @@ public final class DungeonText {
     private static final Pattern DEAD = Pattern.compile("(?<![\\d.,])0(?:/[\\d.,]+[kKMB]?)?❤");
 
     private static final Pattern KEY = Pattern.compile("RIGHT CLICK on (the BLOOD DOOR|a WITHER door) to open it\\..*");
-    private static final Pattern FAILED = Pattern.compile("^(?:PUZZLE FAIL! |\\[STATUE] Oruo the Omniscient: )(\\w{2,16}) (?!thinks).+");
+    private static final Pattern FAILED = Pattern.compile("^(?:PUZZLE FAIL! (\\w{2,16}) .+|\\[STATUE] Oruo the Omniscient: (\\w{2,16}) chose the wrong answer!.*)");
     private static final Pattern SCORE = Pattern.compile("\\s*Team Score: (\\d+) \\(.+\\).*");
     private static final Pattern TOOK = Pattern.compile("\\s*☠ Defeated .+ in (?:(\\d+)h )?(?:(\\d+)m )?(\\d+)s.*");
 
@@ -54,7 +54,7 @@ public final class DungeonText {
     /** Quem errou um enigma, ou nulo. */
     public static String failed(String message) {
         Matcher m = FAILED.matcher(message.strip());
-        return m.find() ? m.group(1) : null;
+        return !m.find() ? null : m.group(1) != null ? m.group(1) : m.group(2);
     }
 
     /** A pontuação do fim da dungeon, ou -1. */

@@ -100,7 +100,7 @@ public final class RunCoach {
                 LoggerFactory.getLogger("PaivaPack").warn("Não consegui ler as dungeons guardadas", e);
                 log = new RunLog();
             }
-            log.merge(earlier);
+            log.me(Minecraft.getInstance().getUser().getName()).merge(earlier);
         });
         RunTeam.register();
         Hud.add(new Panel("runs", "Sessão de runs", "Run session", Stack.Side.RIGHT, () -> c.runPanel, RunCoach::today, () -> List.of(

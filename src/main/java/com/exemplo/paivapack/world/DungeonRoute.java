@@ -13,12 +13,14 @@ import com.exemplo.paivapack.core.RouteRun;
 import com.exemplo.paivapack.core.SecretTaker;
 import com.exemplo.paivapack.core.Switches;
 import com.exemplo.paivapack.core.Walk;
+import com.exemplo.paivapack.core.WholeRoute;
 import com.exemplo.paivapack.hud.Labels;
 import com.exemplo.paivapack.inventory.SkyBlockItem;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.world.DungeonRooms.Room;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -70,16 +72,31 @@ public final class DungeonRoute {
         DungeonData.Step wayTo;
         int wayAt;
         Map<DungeonData.Secret, Long> forgets;
+        /** Cada parede de superboom, com os blocos em volta dela que já foram vistos inteiros. */
+        final Map<BlockPos, Set<BlockPos>> walls = new HashMap<>();
+        final Set<BlockPos> opened = new HashSet<>();
 
         Trip(Room room) {
             this.room = room;
             this.all = DungeonRooms.data().secrets(room.name());
             this.secrets = new ArrayList<>(all);
+            for (DungeonData.Secret s : all) if (s.kind().equals("superboom")) watch(new int[] {s.x(), s.y(), s.z()});
         }
 
         BlockPos world(int[] p) { return room.world(p); }
 
         int[] inside(BlockPos p) { return room.inside(p); }
+
+        /** Esta parede já foi aberta, com superboom ou com a Dungeonbreaker. Os blocos quebrados voltam; ela continua valendo como aberta. */
+        boolean open(int[] p) {
+            BlockPos at = world(p);
+            return opened.stream().anyMatch(o -> o.distManhattan(at) <= 3);
+        }
+
+        /** As paredes que só a rota conhece. */
+        void watch() { for (DungeonData.Step s : run.steps()) if (s.tnt() != null) for (int[] p : s.tnt()) watch(p); }
+
+        void watch(int[] p) { walls.computeIfAbsent(world(p), k -> new HashSet<>()); }
     }
 
     private static final int EVERY = 5;
@@ -170,6 +187,7 @@ public final class DungeonRoute {
             }
             if (here == null) return;
             look(mc, here);
+            walls(mc, here);
             if (rose > 0 && ticks - rose >= WHY) {
                 if (rose - took > WHY * 2) done(here, SecretTaker.nearest(here.secrets, here.run, here.inside(mc.player.blockPosition())[0], mc.player.getY(), here.inside(mc.player.blockPosition())[2], ITEM));
                 rose = 0;
@@ -276,6 +294,28 @@ public final class DungeonRoute {
         }
     }
 
+    /** Uma parede abriu quando some um bloco dela, ou encostado nela, que antes estava lá. */
+    private static void walls(Minecraft mc, Trip f) {
+        for (var wall : f.walls.entrySet()) {
+            BlockPos at = wall.getKey();
+            if (f.opened.contains(at) || !mc.level.hasChunk(at.getX() >> 4, at.getZ() >> 4)) continue;
+            for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+                if (!mc.level.hasChunk(p.getX() >> 4, p.getZ() >> 4)) continue;
+                if (mc.level.getBlockState(p).isSolidRender()) wall.getValue().add(p.immutable());
+                else if (mc.level.getBlockState(p).isAir() && wall.getValue().contains(p)) {
+                    f.opened.add(at);
+                    f.wayTo = null; // agora dá para passar
+                    break;
+                }
+            }
+        }
+    }
+
+    /** As paredes de superboom que ainda estão marcadas nesta sala, para os testes. */
+    public static long booms() {
+        return here == null ? 0 : here.secrets.stream().filter(s -> s.kind().equals("superboom") && Switches.needed(here.all, here.secrets, s) && !here.open(new int[] {s.x(), s.y(), s.z()})).count();
+    }
+
     /** Os tipos que ainda estão marcados nesta sala, para os testes. */
     public static String left() { return here == null ? "" : String.join(" ", here.secrets.stream().filter(s -> !Switches.is(s.kind()) || Switches.needed(here.all, here.secrets, s)).map(DungeonData.Secret::kind).toList()); }
 
@@ -331,9 +371,15 @@ public final class DungeonRoute {
             goals.add(new Walk.Goal(p.getX(), p.getY(), p.getZ(), rest));
             if (i > 0) rest += recorded.get(i).distanceTo(recorded.get(i - 1));
         }
+        boolean walled = step.tnt() != null && !Arrays.stream(step.tnt()).allMatch(f::open);
         // Sem precisar quebrar nem abrir nada, dá para ir direto
-        if (step.tnt() == null && step.mine() == null && step.use() == null) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int dy = -2; dy <= 1; dy++) {
+        if (!walled && step.mine() == null && step.use() == null) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) for (int dy = -2; dy <= 1; dy++) {
             goals.add(new Walk.Goal(end.getX() + dx, end.getY() + dy, end.getZ() + dz, Math.abs(dx) + Math.abs(dy) + Math.abs(dz)));
+        }
+        // Só se sabe onde fica o superboom: leva até ele, e o secret está logo atrás
+        if (recorded.isEmpty() && walled) for (int[] p : step.tnt()) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) for (int dy = -2; dy <= 0; dy++) {
+            BlockPos wall = f.world(p);
+            goals.add(new Walk.Goal(wall.getX() + dx, wall.getY() + dy, wall.getZ() + dz, Math.abs(dx) + Math.abs(dz) + wall.distManhattan(end)));
         }
         Walk.Blocks blocks = Lead.blocks(mc);
         List<int[]> path = Walk.to(blocks, Lead.feet(mc, blocks), goals, LOOK);
@@ -354,13 +400,18 @@ public final class DungeonRoute {
         List<DungeonData.Step> own = RouteRecorder.of(room.name());
         if (own != null) {
             here.run = new RouteRun(own);
+            here.watch();
             here.own = true;
             return;
         }
         List<List<DungeonData.Step>> routes = DungeonRooms.data().routes(room.name());
-        if (routes.isEmpty()) return;
+        // Nas salas de enigma o baú só existe depois da resposta: a marca dele basta
+        if (routes.isEmpty() && (room.name().startsWith("Blaze-Room") || room.name().startsWith("Tic-Tac-Toe"))) return;
         int[] p = here.inside(mc.player.blockPosition());
-        here.run = new RouteRun(Switches.into(DungeonData.nearest(routes, p[0], p[1], p[2]), DungeonRooms.data().secrets(room.name())));
+        List<DungeonData.Step> whole = WholeRoute.of(routes.isEmpty() ? List.of() : DungeonData.nearest(routes, p[0], p[1], p[2]), here.all);
+        if (whole.isEmpty()) return;
+        here.run = new RouteRun(Switches.into(whole, here.all));
+        here.watch();
     }
 
     // ---- desenho
@@ -371,7 +422,13 @@ public final class DungeonRoute {
         DungeonData.Step step = f.run == null || !PaivaPack.config().secretRoute || f.run.collected() ? null : f.run.current();
         if (PaivaPack.config().allSecrets || f.run == null) {
             for (DungeonData.Secret s : f.secrets) {
-                if (Switches.is(s.kind()) && !Switches.needed(f.all, f.secrets, s)) continue;
+                boolean wall = s.kind().equals("superboom");
+                if ((wall || Switches.is(s.kind())) && !Switches.needed(f.all, f.secrets, s)) continue;
+                if (wall && (f.open(new int[] {s.x(), s.y(), s.z()}) || step != null && marks(step.tnt(), s))) continue;
+                if (wall) { // tem a mesma marca da rota, para o jogador poder tirar as duas de uma vez
+                    Draw.place(Kind.BOOM, f.world(new int[] {s.x(), s.y(), s.z()}), step == null ? BOOM : OTHER, "superboom");
+                    continue;
+                }
                 if (s.kind().equals("bat") && f.world(new int[] {s.x(), s.y(), s.z()}).distToCenterSqr(camera) > BAT_NEAR * BAT_NEAR) continue;
                 long forgets = PaivaPack.config().roomMemory ? forgotten(f, s) : 0;
                 if (forgets > 0) {
@@ -386,11 +443,17 @@ public final class DungeonRoute {
         path(f, step);
         boxes(f, Kind.ETHERWARP, step.ether(), ETHERWARP, "etherwarp");
         boxes(f, Kind.CLICK, step.use(), CLICK, t("clicar", "click"));
-        boxes(f, Kind.BOOM, step.tnt(), BOOM, "superboom");
+        if (step.tnt() != null) for (int[] p : step.tnt()) if (!f.open(p)) Draw.place(Kind.BOOM, f.world(p), BOOM, "superboom");
         breaks(f, step);
         if (step.pearl() != null) for (double[] p : step.pearl()) pearl(f, p);
         boolean opens = Switches.is(step.type());
         Draw.place(opens ? Kind.CLICK : Kind.SECRET, f.world(step.at()), opens ? CLICK : SECRET, name(step.type()));
+    }
+
+    /** O passo de agora já marca esta parede. */
+    private static boolean marks(int[][] tnt, DungeonData.Secret s) {
+        if (tnt != null) for (int[] p : tnt) if (Math.abs(p[0] - s.x()) <= 1 && Math.abs(p[1] - s.y()) <= 1 && Math.abs(p[2] - s.z()) <= 1) return true;
+        return false;
     }
 
     /** A conta é feita uma vez por sala: isto roda a cada quadro. */

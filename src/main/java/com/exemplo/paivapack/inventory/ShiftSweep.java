@@ -39,7 +39,7 @@ public final class ShiftSweep {
 
     public static void register() {
         ScreenEvents.AFTER_INIT.register((mc, opened, width, height) -> {
-            if (!(opened instanceof AbstractContainerScreen<?> chest) || opened instanceof CreativeModeInventoryScreen) return;
+            if (!(opened instanceof AbstractContainerScreen<?> chest) || opened instanceof CreativeModeInventoryScreen || Untouched.is(opened)) return;
             ShiftSweep sweep = new ShiftSweep(chest);
             // O primeiro item é do clique normal do jogo; se outra função usou o clique, aqui não chega
             ScreenMouseEvents.afterMouseClick(opened).register((s, event, used) -> {

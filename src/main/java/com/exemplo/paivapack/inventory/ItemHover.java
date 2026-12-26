@@ -55,7 +55,7 @@ public final class ItemHover {
     public static void register(KeyMapping.Category category) {
         KeyMapping key = Keys.add("comparar", InputConstants.KEY_K, category);
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
-            if (!(screen instanceof AbstractContainerScreen<?>)) return;
+            if (!(screen instanceof AbstractContainerScreen<?>) || Untouched.is(screen)) return;
             over(null);
             int size = PaivaPack.config().tooltipSize;
             ScreenMouseEvents.afterMouseScroll(screen).register((s, x, y, across, turn, used) -> {

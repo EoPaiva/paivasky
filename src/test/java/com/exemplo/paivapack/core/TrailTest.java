@@ -180,4 +180,57 @@ class TrailTest {
         assertEquals(1, at[4], 1e-9);
         assertEquals(1, Walk.closest(line, 11, 0, 6)[0]);
     }
+
+    private List<Leg> quick(double x, double y, double z, Stop to, int warp, int hop) {
+        return new Trail(CELLS, List.of(a, b)).through(x, y, z, List.of(to), new Trail.Gear(warp, hop, true)).getFirst();
+    }
+
+    /** Com o item, uma reta comprida vira teleportes: cada um cai em chão de verdade, à distância exata do item. */
+    @Test void aLongStraightBecomesTeleports() {
+        rooms();
+        List<Leg> legs = quick(-198.5, 70, -184.5, new Stop(-140, 70, -185, 0), 0, 12);
+        List<Leg> hops = legs.stream().filter(Leg::hop).toList();
+        assertFalse(hops.isEmpty());
+        int count = 0;
+        for (Leg h : hops) for (int i = 1; i < h.points().size(); i++, count++) {
+            double[] p = h.points().get(i - 1);
+            double[] q = h.points().get(i);
+            assertEquals(12, Math.hypot(p[0] - q[0], p[2] - q[2]), 1e-6);
+            assertEquals(p[1], q[1], 1e-6);
+        }
+        assertEquals(4, count, "58 blocos: quatro de 12 e o resto a pé");
+        for (int i = 1; i < legs.size(); i++) assertArrayEquals(legs.get(i - 1).points().getLast(), legs.get(i).points().getFirst(), 1e-6, "sem buraco entre um pedaço e outro");
+        assertEquals(-139.5, legs.getLast().points().getLast()[0], 1);
+        assertTrue(quick(-198.5, 70, -184.5, new Stop(-140, 70, -185, 0), 0, 0).stream().noneMatch(Leg::hop), "sem o item, a pé");
+        assertTrue(quick(-198.5, 70, -184.5, new Stop(-190, 70, -185, 0), 0, 12).stream().noneMatch(Leg::hop), "perto, a pé");
+    }
+
+    @Test void neverTeleportsOverAHoleOrIntoAWall() {
+        rooms();
+        fill(-190, 70, -200, -190, 90, -172);
+        for (Leg h : quick(-198.5, 70, -198.5, DOOR, 0, 12)) for (int i = 1; h.hop() && i < h.points().size(); i++) {
+            double[] p = h.points().get(i - 1);
+            double[] q = h.points().get(i);
+            for (int k = 0; k <= 60; k++) {
+                int x = (int) Math.floor(p[0] + (q[0] - p[0]) * k / 60);
+                int z = (int) Math.floor(p[2] + (q[2] - p[2]) * k / 60);
+                Trail t = new Trail(CELLS, List.of(a, b));
+                assertFalse(t.solid(x, 70, z) || t.solid(x, 71, z), "parede em " + x + " " + z);
+                assertTrue(t.solid(x, 69, z), "sem chão em " + x + " " + z);
+            }
+        }
+    }
+
+    /** Quem quer ir rápido aceita um Etherwarp que poupa menos, e mais de um se cada um ajuda. */
+    @Test void quickUsesWarpsThatSaveLess() {
+        rooms();
+        Stop end = new Stop(-174, 70, -172, 1);
+        assertTrue(go(-198.5, 70, -198.5, end, 57).stream().noneMatch(Leg::warp), "sem pressa, a pé");
+        assertTrue(quick(-198.5, 70, -198.5, end, 57, 0).stream().anyMatch(Leg::warp));
+        fill(-190, 70, -200, -190, 157, -173); // duas paredes, uma aberta em cada ponta: um só não vê o fim
+        fill(-180, 70, -196, -180, 157, -169);
+        Stop far = new Stop(-174, 70, -172, 1);
+        List<Leg> legs = quick(-198.5, 70, -198.5, far, 57, 0);
+        assertTrue(legs.stream().filter(Leg::warp).count() >= 2, "usou " + legs.stream().filter(Leg::warp).count());
+    }
 }

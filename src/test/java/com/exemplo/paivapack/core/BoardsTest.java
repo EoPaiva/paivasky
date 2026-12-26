@@ -81,6 +81,36 @@ class BoardsTest {
         assertArrayEquals(new int[] {1, 2}, Boards.ticTacToe(new char[][] {{'X', 'X', 0}, {'O', 'O', 0}, {'X', 0, 0}}));
     }
 
+    /** Contra qualquer jogada do outro lado, da primeira à última: nunca perde. */
+    @Test
+    void ticTacToeNeverLoses() {
+        int[] games = {0};
+        play(new char[3][3], 0, games);
+        assertTrue(games[0] > 50, "jogos: " + games[0]);
+    }
+
+    private static void play(char[][] board, int count, int[] games) {
+        char won = Boards.winner(board);
+        if (won != 0 || count == 9) {
+            assertTrue(won != 'X', "perdeu");
+            games[0]++;
+            return;
+        }
+        if (count % 2 == 1) {
+            int[] m = Boards.ticTacToe(board);
+            board[m[0]][m[1]] = 'O';
+            play(board, count + 1, games);
+            board[m[0]][m[1]] = 0;
+            return;
+        }
+        for (int i = 0; i < 9; i++) {
+            if (board[i / 3][i % 3] != 0) continue;
+            board[i / 3][i % 3] = 'X';
+            play(board, count + 1, games);
+            board[i / 3][i % 3] = 0;
+        }
+    }
+
     @Test
     void beamsPassThroughTheCreeper() {
         List<int[]> pairs = Boards.beams(new double[] {0.5, 5.5, 0.5}, List.of(new int[] {-10, 5, 0}, new int[] {0, 5, -10}, new int[] {10, 5, 0},

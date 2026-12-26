@@ -1,5 +1,7 @@
 package com.exemplo.paivapack.core;
 
+import static com.exemplo.paivapack.core.Words.t;
+
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import java.io.IOException;
@@ -63,6 +65,26 @@ public final class RunLog {
         public List<Loot> chests = new ArrayList<>();
 
         public double profit() { return chests.stream().mapToDouble(Loot::profit).sum(); }
+
+        /** O que esta pessoa fez, ou nulo se o mod não sabe. */
+        public TeamRun.Part of(String name) { return team.stream().filter(p -> p.name.equals(name)).findFirst().orElse(null); }
+
+        /** Os drops que valem a pena mostrar, do mais caro ao mais barato. */
+        public List<Thing> good() {
+            if (chests.isEmpty()) return List.of();
+            return chests.stream().flatMap(c -> c.items.stream()).filter(i -> i.worth() >= GOOD).sorted(Comparator.comparingDouble(Thing::worth).reversed()).toList();
+        }
+
+        /** "12 secrets, 6 salas, 2 mortes do grupo"; sem saber o do jogador, ficam os secrets do time. */
+        public String about(String me) {
+            List<String> all = new ArrayList<>();
+            TeamRun.Part mine = of(me);
+            if (mine != null && mine.secrets >= 0) all.add(mine.found());
+            else if (secrets > 0) all.add(Math.round(secrets) + t("% dos secrets do time", "% of the team's secrets"));
+            if (mine != null) all.add(mine.rooms() + (mine.rooms() == 1 ? t(" sala", " room") : t(" salas", " rooms")));
+            if (deaths > 0) all.add(deaths + (deaths == 1 ? t(" morte do grupo", " team death") : t(" mortes do grupo", " team deaths")));
+            return String.join(", ", all);
+        }
     }
 
     /** @param than quanto a mesma parte durou na corrida comparada, ou -1 */
@@ -81,6 +103,8 @@ public final class RunLog {
         List<List<String>> worn = new ArrayList<>();
     }
 
+    /** A partir de quantas moedas um item é um drop bom. */
+    public static final double GOOD = 1_000_000;
     private static final Gson GSON = new Gson();
     private static final int KEPT = 3000;
     /** Das mais antigas que isto ficam o tempo, os pontos e os baús; as salas e o time não, para o arquivo continuar leve. */
@@ -98,6 +122,18 @@ public final class RunLog {
     private static final int OUTFITS = 12;
 
     private File file = new File();
+    /** O jogador: o que ele fez fica guardado também nas corridas antigas. */
+    private String me = "";
+
+    public RunLog me(String name) {
+        me = name;
+        return this;
+    }
+
+    /** Quantos secrets este jogador pega em média, ou -1 sem nenhuma corrida em que se saiba. */
+    public static double secrets(List<Run> runs, String name) {
+        return runs.stream().map(r -> r.of(name)).filter(p -> p != null && p.secrets >= 0).mapToInt(p -> p.secrets).average().orElse(-1);
+    }
 
     public static RunLog load(Path path) throws IOException {
         RunLog log = new RunLog();
@@ -143,10 +179,10 @@ public final class RunLog {
         if (file.runs.size() > DETAILED) slim(file.runs.get(file.runs.size() - 1 - DETAILED));
     }
 
-    private static void slim(Run r) {
+    private void slim(Run r) {
         r.rooms.clear();
         r.falls.clear();
-        r.team.clear();
+        r.team.removeIf(p -> !p.name.equals(me));
     }
 
     // ---- os baús

@@ -7,8 +7,8 @@ import java.util.regex.Pattern;
 
 /** As perguntas do Oruo e os três baús, respondidos pelo texto do chat. */
 public final class Quiz {
-    private static final Pattern CHOICE = Pattern.compile("([ⓐⓑⓒ]) (.+)");
-    private static final Pattern DONE = Pattern.compile("\\[STATUE] Oruo the Omniscient: (?:.* answered Question #\\d correctly!|I bestow upon you.*|Yikes.*)");
+    private static final Pattern CHOICE = Pattern.compile("([ⓐⓑⓒ])\\s*(.+)");
+    private static final Pattern DONE = Pattern.compile("\\[STATUE] Oruo the Omniscient: (?:.* answered .+ correctly!|I am Oruo.*|.*chose the wrong answer!.*|I bestow upon you.*|Yikes.*)");
     private static final Pattern HONEST = Pattern.compile("\\[NPC] ([A-Z][a-z]+): (?:The reward is(?: not in my chest!|n't in any of our chests\\.?)"
             + "|My chest (?:doesn't have the reward\\. We are all telling the truth\\.?|has the reward and I'm telling the truth!)"
             + "|At least one of them is lying, and the reward is not in [A-Z][a-z]+'s chest[.!]?"
@@ -63,6 +63,11 @@ public final class Quiz {
     private List<String> right = List.of();
     private char choice;
     private String answer = "";
+    /** Quantas opções desta pergunta já passaram. */
+    private int read;
+    /** O ano esperado, só na pergunta do ano; e quanto a melhor opção até agora erra dele. */
+    private int year;
+    private int off;
 
     /** @param year o ano do SkyBlock */
     public void message(String line, int year) {
@@ -73,30 +78,44 @@ public final class Quiz {
         }
         Matcher m = CHOICE.matcher(text);
         if (m.matches()) {
-            if (!right.contains(m.group(2).strip())) return;
+            if (right.isEmpty()) return;
+            read++;
+            String option = m.group(2).strip();
+            int far = this.year == 0 ? 0 : Math.abs(Digits.whole(option.replaceAll("\\D", "")) - this.year);
+            if (this.year == 0 ? right.stream().noneMatch(r -> plain(r).equals(plain(option))) : choice != 0 && far >= off) return;
+            off = far;
             choice = m.group(1).charAt(0);
-            answer = m.group(2).strip();
+            answer = option;
             return;
         }
         List<String> found = text.equals("What SkyBlock year is it?") ? List.of("Year " + year) : null;
         for (var e : ANSWERS.entrySet()) if (found == null && plain(text).contains(plain(e.getKey()))) found = e.getValue();
         if (found == null) return;
+        clear();
         right = found;
-        choice = 0;
+        this.year = text.equals("What SkyBlock year is it?") ? year : 0;
     }
 
     /** 'ⓐ', 'ⓑ', 'ⓒ' ou 0 se não sabe. */
     public char choice() { return choice; }
 
+    /** As três opções desta pergunta já passaram. */
+    public boolean complete() { return read >= 3; }
+
+    /** A pergunta é conhecida, mas nenhuma das três opções é a resposta que se sabe: o jogo mudou. */
+    public boolean lost() { return complete() && choice == 0; }
+
     /** O texto da resposta escolhida. */
     public String answer() { return answer; }
 
     /** O jogo ora escreve "Spider's", ora "Spiders". */
-    private static String plain(String text) { return text.replaceAll("['’]", "").toLowerCase(java.util.Locale.ROOT); }
+    private static String plain(String text) { return text.replaceAll("['’]", "").strip().toLowerCase(java.util.Locale.ROOT); }
 
     public void clear() {
         right = List.of();
         choice = 0;
+        read = 0;
+        year = 0;
     }
 
     /** O nome de quem tem o baú certo, se a frase entrega isso; senão nulo. */

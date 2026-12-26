@@ -81,6 +81,18 @@ class SwitchesTest {
         assertFalse(Switches.needed(secrets, List.of(secrets.get(0), lever), lever));
     }
 
+    @Test void aWallIsForgottenWithItsLastSecret() {
+        Secret wall = new Secret("superboom", 4, 70, 0, 6);
+        Secret one = new Secret("chest", 5, 70, 0, 2);
+        Secret two = new Secret("item", 9, 70, 0, 4);
+        Secret other = new Secret("chest", 40, 70, 0, 8);
+        List<Secret> all = List.of(wall, one, two, other);
+        assertTrue(Switches.needed(all, all, wall));
+        assertTrue(Switches.needed(all, List.of(wall, two, other), wall), "ainda falta um atrás dela");
+        assertFalse(Switches.needed(all, List.of(wall, other), wall));
+        assertTrue(Switches.needed(List.of(wall, other), List.of(wall, other), wall), "sem saber o que ela abre, fica");
+    }
+
     /** Nos dados de verdade, toda alavanca que abre um secret da rota está nela, e antes dele. */
     @Test void everyRealLeverIsInItsRoute() {
         int levers = 0;

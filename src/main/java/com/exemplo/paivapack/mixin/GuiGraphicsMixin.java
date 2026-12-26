@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.mixin;
 
+import com.exemplo.paivapack.inventory.Untouched;
 import com.exemplo.paivapack.inventory.ItemCooldowns;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -16,6 +17,6 @@ abstract class GuiGraphicsMixin {
     @Inject(method = "itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V",
             at = @At("TAIL"))
     private void paivapack$cooldown(Font font, ItemStack item, int x, int y, String text, CallbackInfo ci) {
-        ItemCooldowns.draw((GuiGraphicsExtractor) (Object) this, font, item, x, y);
+        if (!Untouched.open()) ItemCooldowns.draw((GuiGraphicsExtractor) (Object) this, font, item, x, y);
     }
 }

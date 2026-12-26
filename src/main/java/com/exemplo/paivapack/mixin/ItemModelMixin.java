@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.mixin;
 
+import com.exemplo.paivapack.inventory.Untouched;
 import com.exemplo.paivapack.PaivaPack;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -20,6 +21,6 @@ abstract class ItemModelMixin {
             target = "Lnet/minecraft/world/item/ItemStack;get(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;"))
     private Object paivapack$plain(ItemStack item, DataComponentType<?> type, Operation<Object> get) {
         Object model = get.call(item, type);
-        return PaivaPack.config().noHypixelTextures && model instanceof Identifier id && id.getNamespace().equals(PAIVAPACK$PACK) ? item.getPrototype().get(type) : model;
+        return PaivaPack.config().noHypixelTextures && model instanceof Identifier id && id.getNamespace().equals(PAIVAPACK$PACK) && !Untouched.open() ? item.getPrototype().get(type) : model;
     }
 }

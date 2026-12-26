@@ -20,7 +20,7 @@ public final class ItemKey {
     public static void register(KeyMapping.Category category) {
         KeyMapping key = Keys.add("item", InputConstants.KEY_H, category);
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
-            if (!(screen instanceof AbstractContainerScreen<?>)) return;
+            if (!(screen instanceof AbstractContainerScreen<?>) || Untouched.is(screen)) return;
             ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {
                 if (!PaivaPack.config().coflHistory || !key.matches(event) || screen.getFocused() instanceof EditBox) return true;
                 Slot slot = ((ContainerScreenAccessor) screen).paivapack$hovered();

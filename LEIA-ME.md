@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-0.3.1-alpha.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-0.3.2-alpha.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -67,8 +67,9 @@ dungeon; de fábrica elas vêm sem tecla.
 | `/morte` ou `/deathrecap` | Como foi a sua última morte na dungeon. |
 | `/hoje` ou `/today` | O que falta fazer hoje, com as suas tarefas junto. |
 | `/avisarpreco 450m valkyrie` ou `/pricealert` | Avisa quando o item chegar nesse preço. |
+| Menu, Dungeon, Estilo de jogo | Blood Rusher, Clear ou Secrets: cada um com a sua página, só com as funções dele. Usar um desliga o outro. |
 | `/bloodrush` | Liga e desliga o Blood rusher. |
-| `/limpar` ou `/clearmode` | Liga e desliga o modo de só limpar salas, sem secrets. |
+| `/limpar` ou `/clearmode` | Liga e desliga o modo de só limpar salas, sem secrets. `/limpar primeiro` faz o mesmo, mas os secrets voltam quando as salas de perto estiverem limpas. |
 | `/carry` | Seus clientes de carry. `/carry Bia 5 1.2m` anota o nome, quantas e o preço de cada. |
 | `/drops` | Cada drop raro que já caiu para você, com valor, lugar, Magic Find e de quanto em quanto tempo ele vem. |
 | `/prefeito` ou `/mayor` | Os bônus do prefeito e do ministro, quando ele sai e os votos da próxima eleição. |
@@ -275,7 +276,8 @@ para pets no nível 1 e só entram os que tiveram preço nos últimos três dias
 
 **Minhas ordens:** o painel mostra as ordens abertas e avisa quando uma completa ou quando alguém passa a sua.
 
-**Histórico de runs (`/runs`):** cada dungeon e cada Kuudra, com tempo, pontos, baús abertos, custo e lucro. Dá para filtrar por andar e por dias, ordenar e
+**Histórico de runs (`/runs`):** cada dungeon e cada Kuudra, com os seus secrets, as suas salas, tempo, pontos, baús abertos, custo e lucro. Se um baú seu deu um item
+de 1M ou mais, o desenho dele aparece na frente da run; passe o mouse para ver os outros. Dá para filtrar por andar e por dias, ordenar e
 procurar um item em todos os baús. O baú aberto no Croesus entra na corrida certa quando o mod viu essa corrida. "Salvar em planilha" cria um arquivo para o
 Excel. Se você usava o Dungeon Run Tracker, um botão traz o histórico dele. Tudo fica só no seu computador.
 
@@ -314,7 +316,7 @@ Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não gua
 
 ## Funções
 
-São 531, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
+São 532, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 ### Atalhos
 
@@ -471,6 +473,8 @@ São 531, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Caminho até a porta | Com a chave na mão, uma linha no mundo e no mapa leva até ela. |
 | Blood rusher * | Só a rota da porta e os mobs com estrela, até o sangue abrir. |
 | Só limpar salas * | Ignora os secrets: leva aos mobs e à próxima sala por limpar. |
+| Limpar primeiro * | Leva aos mobs e às salas por limpar; depois voltam os secrets. |
+| Rota com teleporte | As rotas entre salas mostram onde usar Etherwarp e teleporte. |
 | Mobs com estrela | Contorna os que você vê, e morcegos. |
 | Mobs através da parede * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
 | Revelar invisíveis * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
@@ -673,7 +677,6 @@ São 531, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Caminho feito * | Uma linha por onde você andou nas Hollows. |
 | Mapa das Dwarven Mines * | Você e os lugares das comissões. |
 | Scatha | Quantas vieram, a sequência e a próxima. |
-| Custo da montanha | Pó já gasto e o que falta em cada melhoria. |
 | Alcance do Pickobulus | O que a explosão pega antes de você jogar. |
 | Flowstate | Blocos seguidos, velocidade extra e quando zera. |
 | Portal do Mineshaft | Quanto falta para o garantido e a sua média. |
@@ -989,7 +992,7 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 ## Licença e créditos
 
 PaivaSky Pack, Copyright (C) 2026 uPaiva e os autores dos projetos abaixo. A licença é a GPL-3.0 (arquivo `LICENSE`), sem nenhuma garantia. Quem
-repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.1-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
+repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.2-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
 e desde quando.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,
@@ -1002,14 +1005,14 @@ e desde quando.
   **SkyHanni-REPO (MIT):** o nível máximo de cada encantamento, os caminhos das Dwarven Mines e dos túneis de gelo, os lugares das relíquias do
   Spider's Den e das Enigma Souls, as moedas do prestígio e os itens que sobem encantamento.
 - **[NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) (LGPL-3.0):** páginas do visualizador de perfil e a fórmula do peso
-  de Senither. **NotEnoughUpdates-REPO (MIT):** receitas, encantamentos, atributos, acessórios, desenhos dos pets, custos do Heart of the Mountain, medidor de slayer e
+  de Senither. **NotEnoughUpdates-REPO (MIT):** receitas, encantamentos, atributos, acessórios, desenhos dos pets, medidor de slayer e
   lugares das Fairy Souls e dos NPCs, reforges do ferreiro, pedras de poder, estrelas e gemas, o que a Kat cobra por pet, e as tabelas do servidor de perfis.
 - **[SkyHelper-Networth](https://github.com/Altpapier/SkyHelper-Networth) (MIT), de Altpapier:** como o jogo guarda o que foi posto em cada item e a pedra de cada reforge.
 - **[Riccio Fishing Utils](https://github.com/Ricciow/RiccioFishingUtils-Modern) (GPL-3.0) e feesh (Apache-2.0):** funções e textos de pesca.
 - **[NoammAddons](https://github.com/Noamm9/NoammAddons) (GPL-3.0):** mapa da dungeon, tempos do andar 7 e do Watcher, falas dos bosses, vida dos bosses na barra, portões e pilares do andar 7, dragões do M7, portas de vidro, mobs através da parede e invisíveis, mão, câmera e sons do seu jeito, pets em roda, painel do grupo, exceções da conversa com NPC (de quoi, GPL-3.0) e lugares
-  das relíquias, dos cristais e das lanternas.
+  das relíquias, dos cristais e das lanternas, e onde o teleporte não funciona.
 - **[Odin](https://github.com/odtheking/Odin) (BSD-3-Clause):** lugares e regras do Kuudra, textos da dungeon, respostas dos enigmas (caixas,
-  lanternas do Creeper e perguntas), regras do Livid, voo dos mobs do Watcher e ideias de desempenho. O texto da
+  lanternas do Creeper e perguntas), nomes e assinaturas das salas de enigma, regras do Livid, voo dos mobs do Watcher e ideias de desempenho. O texto da
   licença vai dentro do `.jar`.
 - **[Wiki do Hypixel SkyBlock](https://hypixelskyblock.minecraft.wiki/):** consultada para regras, fórmulas, números soltos e nomes de comandos do jogo. Nenhum texto
   e nenhuma tabela dela vão no mod, porque a licença dela (CC BY-NC-SA 3.0) não combina com a GPL-3.0.

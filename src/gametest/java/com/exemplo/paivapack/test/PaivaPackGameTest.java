@@ -426,6 +426,31 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ok("chat compacto");
     }
 
+    /** Dungeon > Estilo de jogo: cada um com a sua página, e usar um tira o outro. */
+    private void playStyles() {
+        spot("tab:DUNGEON");
+        look("menu-dungeon");
+        spot("style:BLOOD");
+        spot("feature:style:BLOOD");
+        look("menu-estilo-blood");
+        check(is(mc -> cfg().bloodRusher && !cfg().clearFirst), "Blood Rusher não ficou em uso");
+        spot("style:CLEAR");
+        check(is(mc -> cfg().bloodRusher), "só abrir a página não pode trocar o estilo");
+        spot("feature:style:CLEAR");
+        look("menu-estilo-clear");
+        check(is(mc -> cfg().clearFirst && !cfg().bloodRusher), "Clear não tomou o lugar do Blood Rusher");
+        spot("feature:quickRoute");
+        check(is(mc -> !cfg().quickRoute), "a função não respondeu na página do estilo");
+        spot("feature:quickRoute");
+        spot("style:SECRETS");
+        spot("feature:style:SECRETS");
+        look("menu-estilo-secrets");
+        check(is(mc -> cfg().secretRoute && !cfg().clearFirst && !cfg().clearMode && !cfg().bloodRusher), "Secrets não ficou em uso");
+        ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); // volta para a categoria inteira
+        ctx.waitTicks(3);
+        check(is(mc -> mc.gui.screen() instanceof MenuScreen m && m.spot("feature:style:SECRETS") == null), "Esc não voltou para Dungeon");
+    }
+
     private void menu() {
         command("/ps");
         check(is(mc -> mc.gui.screen() instanceof MenuScreen), "/ps não abriu o menu");
@@ -472,6 +497,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
         ctx.waitTicks(2);
         check(is(mc -> cfg().fishing), "Enter não ligou de volta");
+        playStyles();
         spot("tab:KEYS");
 
         spot("add:/warp garden");
@@ -1196,6 +1222,10 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         if (!now.equals(order)) failed.add("blazes, " + why + ": " + now);
     }
 
+    private boolean shotStops() {
+        return is(mc -> net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.invoker().onClientPlayerPreAttack(mc, mc.player, 1));
+    }
+
     private void green(String name, int least) { seen(name, 0x9BE8BF, least); }
 
     private void seen(String name, int color, int least) {
@@ -1208,6 +1238,37 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         for (String c : new String[] {"gamemode spectator @a", "fill -8 90 -8 22 90 22 glass", "setblock -8 90 -8 blue_terracotta", "fill -8 69 -8 22 69 22 stone",
                 "tp @a 7.5 74 -4.5 0 35"}) server(c);
         ctx.waitTicks(10);
+    }
+
+    /** O tabuleiro são mapas em molduras: o X do jogo em cima, o O no meio, e falta fechar a linha de cima. */
+    private void ticTacToe() {
+        puzzle("Tic-Tac-Toe-1", "fill -1 70 7 -1 72 9 stone", "tp @a 7.5 71 8.5 90 0");
+        ctx.runOnClient(mc -> cfg().wrongPuzzle = true);
+        board(0, 'X');
+        board(1, 'X');
+        board(4, 'O');
+        server("setblock 0 72 7 stone_button[face=wall,facing=east]");
+        server("setblock 0 70 9 stone_button[face=wall,facing=east]");
+        green("enigma-velha", 30);
+        check(!stops(0, 72, 7) && stops(0, 70, 9), "a jogada certa era a que fecha a linha de cima");
+        // Uma casa cujo desenho ainda não chegou: melhor calar do que errar
+        server("summon item_frame 0 70 8 {Facing:5b,Item:{id:\"minecraft:filled_map\",count:1,components:{\"minecraft:map_id\":9999}}}");
+        ctx.waitTicks(20);
+        check(!stops(0, 70, 9), "respondeu com o tabuleiro pela metade");
+    }
+
+    private void board(int at, char who) {
+        server("summon item_frame 0 " + (72 - at / 3) + " " + (9 - at % 3) + " {Facing:5b,Tags:[\"casa" + at + "\"]}");
+        world.getServer().runOnServer(s -> {
+            var level = s.overworld();
+            var id = level.getFreeMapId();
+            var data = net.minecraft.world.level.saveddata.maps.MapItemSavedData.createFresh(0, 0, (byte) 0, false, false, level.dimension());
+            data.setColor(64, 64, (byte) (who == 'X' ? 114 : 33));
+            level.setMapData(id, data);
+            ItemStack map = new ItemStack(Items.FILLED_MAP);
+            map.set(DataComponents.MAP_ID, id);
+            for (var e : level.getAllEntities()) if (e instanceof net.minecraft.world.entity.decoration.ItemFrame f && f.entityTags().contains("casa" + at)) f.setItem(map);
+        });
     }
 
     private void puzzles() {
@@ -1228,12 +1289,81 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         check(!stops(6, 69, 16), "a trava segurou o baú certo");
         check(stops(8, 69, 17) && stops(10, 69, 16), "a trava deixou passar um baú errado");
 
-        puzzle("Trivia-Room");
+        // A fala chega antes de a sala ser reconhecida e de o nome de quem falou aparecer
+        puzzle("Sala-Teste");
+        tell("[NPC] Hope: The reward is not in my chest!");
+        ctx.runOnClient(mc -> cfg().wrongPuzzle = false);
+        puzzle("Three-Chests", "setblock 8 69 17 chest");
+        server("summon armor_stand 7.5 69 17.5 {CustomName:'Hope',CustomNameVisible:1b,NoGravity:1b}");
+        green("enigma-tres-baus-antes", 60);
+        ctx.runOnClient(mc -> cfg().wrongPuzzle = true);
+        check(!stops(8, 69, 17) && stops(6, 69, 16), "a fala de antes não valeu nos três baús");
+
+        ticTacToe();
+
+        // Uma sala sem rota gravada, com um baú atrás de uma parede de superboom
+        puzzle("Sala-Sem-Rota");
+        int core = RoomPrint.hash(90, y -> y == 90 ? "minecraft:glass" : y == 69 ? "minecraft:stone" : "minecraft:air");
+        ctx.runOnClient(mc -> DungeonRooms.use(DungeonData.load(new StringReader(("{\"rooms\":[{\"name\":\"Sem-Rota-1\",\"cores\":[%d],\"secrets\":1}],"
+                + "\"secrets\":{\"sem-rota-1\":[[\"superboom\",15,70,20,2],[\"chest\",15,70,24,2]]},\"routes\":{}}").formatted(core)))));
+        for (int i = 0; i < 20 && !is(mc -> "Sem-Rota-1".equals(DungeonRoute.room())); i++) ctx.waitTicks(5);
+        ctx.waitTicks(20);
+        check(is(mc -> DungeonRoute.progress() != null), "a sala sem rota gravada ficou sem rota");
+        server("fill -8 69 12 22 74 12 stone"); // a parede, com o baú do outro lado
+        server("tp @a 7.5 78 -4.5 0 35");
+        ctx.waitTicks(30);
+        int line = pixels("rota-completada", 0xC9B8FF);
+        int boom = pixels("rota-completada-superboom", 0xFF8A8A);
+        ctx.runOnClient(mc -> cfg().secretRoute = false);
+        ctx.waitTicks(10);
+        int none = pixels("rota-completada-desligada", 0xC9B8FF);
+        ctx.runOnClient(mc -> cfg().secretRoute = true);
+        if (line < none + 200) failed.add("a rota completada não aparece: " + line + ", desligada " + none);
+        if (boom < 60) failed.add("a parede do superboom não aparece: " + boom);
+        // Aberta com a Dungeonbreaker, por um bloco ao lado: some, e não volta quando o bloco volta
+        check(is(mc -> DungeonRoute.booms() == 1), "a parede devia estar marcada");
+        server("setblock 8 70 12 air");
+        ctx.waitTicks(15);
+        check(is(mc -> DungeonRoute.booms() == 0), "a parede aberta continua marcada");
+        int gone = pixels("superboom-aberto", 0xFF8A8A);
+        if (gone > 20) failed.add("o aviso do superboom ficou na tela: " + gone);
+        server("setblock 8 70 12 stone");
+        ctx.waitTicks(15);
+        check(is(mc -> DungeonRoute.booms() == 0), "o bloco voltou e o aviso voltou junto");
+        // Com a parede inteira, mas o secret pego por outro lado
+        puzzle("Sala-Teste");
+        for (String c : new String[] {"fill -8 69 12 22 74 12 stone", "setblock 7 70 16 chest"}) server(c);
+        ctx.runOnClient(mc -> DungeonRooms.use(DungeonData.load(new StringReader(("{\"rooms\":[{\"name\":\"Sem-Rota-2\",\"cores\":[%d],\"secrets\":2}],"
+                + "\"secrets\":{\"sem-rota-2\":[[\"superboom\",15,70,20,2],[\"chest\",15,70,24,2],[\"chest\",2,70,2,4]]},\"routes\":{}}").formatted(core)))));
+        for (int i = 0; i < 20 && !is(mc -> "Sem-Rota-2".equals(DungeonRoute.room())); i++) ctx.waitTicks(5);
+        ctx.waitTicks(20);
+        check(is(mc -> DungeonRoute.booms() == 1), "a segunda parede devia estar marcada");
+        server("setblock 7 70 16 air");
+        ctx.waitTicks(20);
+        check(is(mc -> DungeonRoute.booms() == 0 && !DungeonRoute.left().isEmpty()), "peguei o secret dela e o aviso ficou: " + ctx.computeOnClient(mc -> DungeonRoute.left()));
+
+        // A pergunta chega antes de a sala ser reconhecida
+        puzzle("Sala-Teste");
         tell("                 What is the status of Livid?");
         tell("     ⓐ Professor");
         tell("     ⓑ Master Necromancer");
         tell("     ⓒ Stalker");
+        ctx.waitTicks(5);
+        check(lastChat().contains("Quiz: B, Master Necromancer"), "a resposta do Quiz não foi para o chat: " + lastChat());
+        puzzle("Trivia-Room");
         green("enigma-perguntas", 60);
+        check(beat().contains("B") && beat().contains("Master Necromancer"), "a resposta do Quiz não está grande na tela: " + beat());
+        ctx.runOnClient(mc -> cfg().draftButton = true);
+        tell("[STATUE] Oruo the Omniscient: " + ctx.computeOnClient(mc -> mc.getUser().getName()) + " answered Question #1 correctly!");
+        ctx.waitTicks(5);
+        check(!lastChat().contains("errou"), "acertou e o mod disse que errou: " + lastChat());
+        check(beat().isEmpty(), "a resposta antiga ficou na tela: " + beat());
+        tell("                 How many total Fairy Souls are there?");
+        tell("     ⓐ 1 Fairy Souls");
+        tell("     ⓑ 2 Fairy Souls");
+        tell("     ⓒ 3 Fairy Souls");
+        ctx.waitTicks(5);
+        check(lastChat().contains("não conheço"), "o Quiz não avisou que não sabe: " + lastChat());
         tell("PUZZLE SOLVED! Ana wasn't fooled by Baxter! Good job!");
         ctx.waitTicks(5);
         check(is(mc -> Puzzles.solving()), "alguém resolveu o de outra sala e este sumiu");
@@ -1275,7 +1405,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         int left = pixels("enigma-silverfish-sem-saida", 0x9BE8BF);
         if (left > 20) failed.add("o tabuleiro mudou e a rota antiga ficou: " + left);
 
-        puzzle("Blaze-Room-1-High");
+        puzzle("Blaze-Room-1-Low");
         int[] life = {900, 300, 600};
         for (int i = 0; i < 3; i++) {
             server("summon blaze " + (3 + 4 * i) + ".5 71 8.5 {NoAI:1b,Silent:1b}");
@@ -1283,8 +1413,18 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         }
         server("tp @a 7.5 71 -2.5 0 0");
         green("enigma-blaze", 60);
-        blazes("[300, 600, 900]", "acima da porta, primeiro o de menos vida");
-        // Na lista de salas os nomes são trocados: "Low" é a de cima. Os do poço ficam muito abaixo das outras salas
+        blazes("[300, 600, 900]", "na torre, primeiro o de menos vida");
+        // Com a trava ligada, o tiro no errado não sai: o de 900 está em x 3,5 e o de 300 em 7,5
+        server("tp @a 7.5 71 -2.5 0 0");
+        ctx.waitTicks(10);
+        check(!shotStops(), "a trava segurou o tiro no blaze certo");
+        server("tp @a 3.5 71 -2.5 0 0");
+        ctx.waitTicks(10);
+        check(shotStops(), "o tiro no blaze errado passou");
+        ctx.runOnClient(mc -> cfg().wrongPuzzle = false);
+        check(!shotStops(), "desligada, a trava não segura tiro");
+        ctx.runOnClient(mc -> cfg().wrongPuzzle = true);
+        // Os do poço ficam muito abaixo das outras salas
         puzzle("Blaze-Room-1-High");
         server("fill -8 20 -8 22 68 22 air");
         for (int i = 0; i < 3; i++) {
@@ -2586,6 +2726,15 @@ public class PaivaPackGameTest implements FabricClientGameTest {
                 run.secrets = 100;
                 run.parts.put("blood", 60_000L);
                 run.parts.put("end", 270_000L);
+                for (String who : new String[] {"Ana", mc.getUser().getName()}) {
+                    var part = new com.exemplo.paivapack.core.TeamRun.Part();
+                    part.name = who;
+                    part.alone = 4;
+                    part.shared = 2;
+                    part.secrets = who.equals("Ana") ? 3 : 12 + i;
+                    run.team.add(part);
+                }
+                run.deaths = i;
                 log.add(run);
             }
         });
@@ -2639,6 +2788,11 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         look("runs-todas");
         ctx.getInput().resizeWindow(1920, 1080);
         ctx.waitTicks(3);
+        tap("order:SECRETS");
+        settle(300);
+        ctx.takeScreenshot("runs-secrets");
+        check(is(mc -> log.runs("M7").getFirst().about(mc.getUser().getName()).equals("12 secrets, 6 salas")), "o que eu fiz: " + ctx.computeOnClient(mc -> log.runs("M7").getFirst().about(mc.getUser().getName())));
+        check(is(mc -> log.runs("M7").getFirst().good().getFirst().key().equals("NECRON_HANDLE")), "o drop bom não foi reconhecido");
         tap("order:PROFIT");
         tap("span:1");
         settle(500);
@@ -2693,6 +2847,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.waitTicks(10);
         check(ctx.computeOnClient(mc -> log.runs("F7").size()) == before + 1, "a corrida não ficou guardada");
         var last = ctx.computeOnClient(mc -> log.last());
+        System.out.println("[TESTE] o time guardado: " + ctx.computeOnClient(mc -> last.team.stream().map(p -> p.name + " " + p.secrets).toList()));
         check(last.score == 307 && last.crypts == 5 && last.xp == 31450.5, "guardou: " + last.score + ", " + last.crypts + ", " + last.xp);
         check(last.parts.size() >= 5, "partes guardadas: " + last.parts);
         String met = ctx.computeOnClient(mc -> com.exemplo.paivapack.world.Teammates.people().list("").stream().map(p -> p.name + " " + p.runs + " " + p.deaths + " " + p.scoreEach()).toList().toString());
@@ -3166,6 +3321,21 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             long took = System.currentTimeMillis() - start;
             alert("Dois na mesma sala");
             check(took >= 11_500, "avisou cedo demais: " + took + " ms");
+            // Com "O que cada um fez" desligado, o histórico ainda guarda o que o jogador fez, e só isso
+            var run = new com.exemplo.paivapack.core.RunLog.Run();
+            var finish = com.exemplo.paivapack.world.RunTeam.class.getDeclaredMethod("finish", com.exemplo.paivapack.core.RunLog.Run.class, Runnable.class);
+            finish.setAccessible(true);
+            ctx.runOnClient(mc -> {
+                mc.gui.hud.getChat().clearMessages(false);
+                try {
+                    finish.invoke(null, run, (Runnable) () -> { });
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            settle(1500);
+            check(run.team.size() == 1 && run.team.getFirst().name.equals(me), "o histórico guardou: " + run.team.stream().map(p -> p.name).toList());
+            check(!written().contains("Mandar o resumo"), "desligado, o resumo do time saiu no chat: " + written());
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
@@ -7903,7 +8073,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         String how = ctx.computeOnClient(mc -> {
             StringBuilder all = new StringBuilder();
             for (var leg : now.get()) {
-                all.append(leg.warp() ? "etherwarp " : "a pé ");
+                all.append(leg.warp() ? "etherwarp " : leg.hop() ? "teleporte " : "a pé ");
                 for (int i = 1; i < leg.points().size(); i++) {
                     double[] a = leg.points().get(i - 1);
                     double[] b = leg.points().get(i);
@@ -7968,6 +8138,16 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         check(is(mc -> com.exemplo.paivapack.world.BloodRush.door() == null), "a sala ainda não está limpa: a linha devia esperar");
         command("/limpar");
         check(is(mc -> !cfg().clearMode && !com.exemplo.paivapack.world.BloodRush.active()), "/limpar não desligou");
+        // Limpar primeiro: a sala ainda tem mobs, então os secrets esperam. Sem nenhum à vista, a rota passa pelos cantos
+        command("/limpar primeiro");
+        ctx.waitTicks(50);
+        check(is(mc -> cfg().clearFirst && com.exemplo.paivapack.world.BloodRush.active()), "limpar primeiro não ligou na sala por limpar");
+        check(is(mc -> !com.exemplo.paivapack.world.BloodRush.corners().isEmpty()), "sem mob à vista, faltou dizer onde procurar");
+        trail(true, "a rota pelos cantos");
+        pixels("limpar-primeiro-cantos", 0xC9B8FF);
+        command("/limpar primeiro");
+        ctx.waitTicks(10);
+        check(is(mc -> !com.exemplo.paivapack.world.BloodRush.active() && com.exemplo.paivapack.world.BloodRush.corners().isEmpty()), "limpar primeiro não desligou");
         command("/bloodrush");
         ctx.waitTicks(10);
         ok("Blood rusher");
@@ -7985,9 +8165,29 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         trail(true, "a rota até a próxima sala");
         int seen = pixels("so-limpar", 0x9BE8BF);
         check(seen > 300, "a rota até a próxima sala não apareceu: " + seen);
+        // Com a Aspect of the Void na barra, a mesma rota mostra os teleportes
+        world.getServer().runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().setItem(0, tagged(real(Items.DIAMOND_SHOVEL, "Aspect of the Void", "ASPECT_OF_THE_VOID", 1), t -> t.putInt("tuned_transmission", 2))));
+        String quick = "";
+        for (int i = 0; i < 20 && !quick.contains("teleporte"); i++) {
+            ctx.waitTicks(10);
+            quick = trail(true, "a rota com teleporte");
+        }
+        check(quick.contains("teleporte"), "a rota não usou o teleporte: " + quick);
+        int hops = pixels("limpar-teleporte", 0x5FD0E6);
+        check(hops > 200, "o teleporte não está desenhado: " + hops);
+        ctx.runOnClient(mc -> cfg().quickRoute = false);
+        ctx.waitTicks(40);
+        check(!trail(true, "a rota sem teleporte").contains("teleporte"), "desligada, a rota ainda usa o teleporte");
+        ctx.runOnClient(mc -> cfg().quickRoute = true);
+        world.getServer().runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().setItem(0, ItemStack.EMPTY));
         command("/limpar");
         ctx.waitTicks(10);
         check(is(mc -> !cfg().clearMode && com.exemplo.paivapack.world.BloodRush.door() == null), "/limpar não desligou");
+        // Aqui as que sobram são dos outros ou estão trancadas: é a hora dos secrets
+        command("/limpar primeiro");
+        ctx.waitTicks(20);
+        check(is(mc -> cfg().clearFirst && !com.exemplo.paivapack.world.BloodRush.active()), "tudo limpo por perto, e os secrets não voltaram");
+        command("/limpar primeiro");
         server("fill -138 69 -154 -136 72 -152 air");
         server("time set noon");
         ctx.waitTicks(10);
@@ -8031,6 +8231,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         settle(700);
         shots("corrida-do-time");
         check(is(mc -> com.exemplo.paivapack.world.RunCoach.log().last().team.stream().anyMatch(p -> p.name.equals(me) && p.secrets == 9)), "os meus secrets não foram guardados");
+        check(is(mc -> com.exemplo.paivapack.world.RunCoach.log().last().about(me).startsWith("9 secrets, 1 sala")), "o /runs não diz o que eu fiz: " + ctx.computeOnClient(mc -> com.exemplo.paivapack.world.RunCoach.log().last().about(me)));
         esc();
     }
 
@@ -8971,10 +9172,30 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         tell("    Enchanted Diamond x8");
         tell("▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬▬");
         row("nucleus", "Valor por vez", "10.2k");
-        chest("Heart of the Mountain", Map.of(13, lore(Items.EMERALD, "Mining Speed", "Level 3/50", "", "Grants +60 Mining Speed")));
-        check(tooltip(13).contains("Pó já gasto  35"), "montanha: " + tooltip(13));
-        hovered("montanha", 13);
-        esc();
+        // O menu da montanha fica como o Hypixel mandou: outros mods leem o que está nele. Com outro título, o mod age
+        boolean[] was = ctx.computeOnClient(mc -> new boolean[] {cfg().search, cfg().rarity, cfg().itemPrice});
+        ctx.runOnClient(mc -> cfg().search = cfg().rarity = cfg().itemPrice = true);
+        ItemStack gem = lore(real(Items.DIAMOND, "Enchanted Diamond", "ENCHANTED_DIAMOND", 1), "Level 3/50", "UNCOMMON");
+        for (boolean mountain : new boolean[] {false, true}) {
+            chest(mountain ? "Heart of the Mountain" : "Fulano", Map.of(13, gem));
+            ctx.waitTicks(5);
+            boolean box = is(mc -> mc.gui.screen().children().stream().anyMatch(c -> c instanceof net.minecraft.client.gui.components.EditBox));
+            check(box != mountain, (mountain ? "a busca entrou no menu da montanha" : "contraprova: faltou a busca"));
+            boolean shiny = ctx.computeOnClient(mc -> {
+                ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+                boolean before = cfg().noGlint;
+                cfg().noGlint = true;
+                boolean foil = book.hasFoil();
+                cfg().noGlint = before;
+                return foil;
+            });
+            check(shiny == mountain, "o brilho dos itens: " + shiny + (mountain ? " na montanha" : " na contraprova"));
+            String said = tooltip(13);
+            check(said.endsWith("UNCOMMON][]") == mountain, "a dica " + (mountain ? "da montanha mudou: " : "comum não ganhou nada: ") + said);
+            hovered(mountain ? "montanha" : "montanha-contraprova", 13);
+            esc();
+        }
+        ctx.runOnClient(mc -> { cfg().search = was[0]; cfg().rarity = was[1]; cfg().itemPrice = was[2]; });
         chest("SkyMart", Map.of(10, lore(real(Items.DIAMOND, "Enchanted Diamond", "ENCHANTED_DIAMOND", 1), "Cost", "10 Copper", "", "Click to trade!"),
                 11, lore(real(Items.COBBLESTONE, "Cobblestone", "COBBLESTONE", 64), "Cost", "2 Copper", "", "Click to trade!")));
         ctx.waitTicks(5);

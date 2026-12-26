@@ -25,6 +25,9 @@ class RunTextTest {
         assertEquals("Ana_1", DungeonText.failed("PUZZLE FAIL! Ana_1 killed a Blaze in the wrong order! Yikes!"));
         assertEquals("Bia", DungeonText.failed("[STATUE] Oruo the Omniscient: Bia chose the wrong answer! I shall never forget this moment of misrememberance."));
         assertNull(DungeonText.failed("PUZZLE SOLVED! Ana wasn't fooled by Benson! Good job!"));
+        assertNull(DungeonText.failed("[STATUE] Oruo the Omniscient: Ana answered Question #1 correctly!"), "acertar não é errar");
+        assertNull(DungeonText.failed("[STATUE] Oruo the Omniscient: Ana answered the final question correctly!"));
+        assertNull(DungeonText.note("[STATUE] Oruo the Omniscient: Ana answered Question #2 correctly!"));
         assertTrue(RunText.kicked("You were kicked while joining that server!"));
         assertFalse(RunText.kicked("Ana: You were kicked while joining that server!"));
         assertTrue(RunText.over("                             > EXTRA STATS <"));

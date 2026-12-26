@@ -15,6 +15,7 @@ import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.TeamRun;
 import com.exemplo.paivapack.core.Trainer;
 import com.exemplo.paivapack.hud.Alerts;
+import com.exemplo.paivapack.inventory.ChestValue;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
@@ -30,18 +31,23 @@ import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** /corrida: o raio-x da última dungeon ou Kuudra, o histórico com filtros, os baús, o tempo em cada sala e quanto falta para o próximo nível. */
 public final class RunScreen extends InkScreen {
     public enum Page { RUN, COACH, HISTORY, LOOT, ROOMS, LEVEL }
 
-    private enum Order { NEW, FAST, SCORE, PROFIT }
+    private enum Order { NEW, FAST, SCORE, PROFIT, SECRETS }
 
     private static final long DAY = 86_400_000L;
     /** Zero é tudo; um é hoje, desde a meia-noite. */
     private static final int[] SPANS = {0, 1, 7, 30};
 
     private static final int CHART = 30;
+    /** A altura de uma corrida no histórico, e quantos drops cabem nela. */
+    private static final int TALL = 62;
+    private static final int DROPS = 4;
     private static final int[] GOALS = {1, 5, 0};
     private static Page page = Page.RUN;
     /** A comparação dos andares é por moedas, e não por XP. */
@@ -56,6 +62,8 @@ public final class RunScreen extends InkScreen {
     private String sortedKey = "";
     private final boolean tracker = RunCoach.hasTracker();
     private List<RunLog.Run> sorted = List.of();
+    /** Alguma corrida da lista teve um drop bom: todas abrem espaço para o desenho, e as datas ficam alinhadas. */
+    private boolean prized;
     private final Map<String, Long> bests = new java.util.HashMap<>();
     private String lootKey = "";
     private List<RunLog.Loot> loots = List.of();
@@ -278,6 +286,9 @@ public final class RunScreen extends InkScreen {
         row(t("Bônus", "Bonus"), "+" + run.bonus, Colors.WHITE, x, width);
         y += 12 * s;
         row("Secrets", Math.round(run.secrets) + "%", run.secrets >= 100 ? Colors.READY : Colors.WHITE, x, width);
+        TeamRun.Part mine = run.of(me);
+        if (mine != null && mine.secrets >= 0) row(t("Seus secrets", "Your secrets"), (mine.guess ? "~" : "") + mine.secrets, Colors.WHITE, x, width);
+        if (mine != null) row(t("Suas salas", "Your rooms"), "" + mine.rooms(), Colors.WHITE, x, width);
         row(t("Criptas", "Crypts"), run.crypts + "/5", run.crypts >= 5 ? Colors.READY : Colors.WHITE, x, width);
         row(t("Mortes do grupo", "Team deaths"), "" + run.deaths, run.deaths > 0 ? Colors.DANGER : Colors.WHITE, x, width);
         if (run.lag >= RunCoach.NOTICED) row(t("Servidor atrasou", "Server lag"), SkyTime.clock(run.lag), Colors.DANGER, x, width);
@@ -416,6 +427,8 @@ public final class RunScreen extends InkScreen {
         long looted = all.stream().filter(r -> !r.chests.isEmpty()).count();
         double each = looted > 0 ? profit / looted : one ? FloorMoney.each(Notes.book(), floor) : 0;
         if (each != 0) row(t("Lucro por corrida", "Profit per run"), Prices.format(each), each > 0 ? Colors.READY : Colors.DANGER, x, width);
+        double found = RunLog.secrets(all, me);
+        if (found >= 0) row(t("Seus secrets por corrida", "Your secrets per run"), String.format(Locale.ROOT, "%.1f", found), Colors.WHITE, x, width);
         List<RunLog.Run> scored = all.stream().filter(r -> r.score > 0).toList();
         if (!scored.isEmpty()) row("S+", Math.round(100F * scored.stream().filter(r -> r.score >= 300).count() / scored.size()) + "%", Colors.WHITE, x, width);
         List<Map.Entry<String, Integer>> killers = log.killers(floor, me);
@@ -430,7 +443,7 @@ public final class RunScreen extends InkScreen {
         open(from, bottom);
         List<RunLog.Run> recent = all.subList(Math.max(0, all.size() - CHART), all.size());
         if (one && recent.size() > 1) chart(recent, table, right);
-        String[] names = {t("Mais novas", "Newest"), t("Mais rápidas", "Fastest"), t("Mais pontos", "Best score"), t("Mais lucro", "Most profit")};
+        String[] names = {t("Mais novas", "Newest"), t("Mais rápidas", "Fastest"), t("Mais pontos", "Best score"), t("Mais lucro", "Most profit"), t("Mais secrets", "Most secrets")};
         float at = table;
         for (Order o : Order.values()) at = word("order:" + o, names[o.ordinal()], at, y, o == order, () -> order = o) + 22 * s;
         y += 40 * s;
@@ -442,29 +455,61 @@ public final class RunScreen extends InkScreen {
             if (order == Order.FAST) sorted.sort(Comparator.comparingLong(r -> r.time));
             else if (order == Order.SCORE) sorted.sort(Comparator.comparingInt((RunLog.Run r) -> r.score).reversed());
             else if (order == Order.PROFIT) sorted.sort(Comparator.comparingDouble(RunLog.Run::profit).reversed());
+            else if (order == Order.SECRETS) sorted.sort(Comparator.comparingInt((RunLog.Run r) -> r.of(me) == null ? -1 : r.of(me).secrets).reversed());
+            prized = sorted.stream().anyMatch(r -> !r.good().isEmpty());
         }
         for (RunLog.Run r : sorted) {
-            if (y - 25 * s > bottom || y + 24 * s < from - 25 * s) { // milhares de linhas, e só as da tela são desenhadas
-                y += 44 * s;
+            if (y - 25 * s > bottom || y + (TALL - 20) * s < from - 25 * s) { // milhares de linhas, e só as da tela são desenhadas
+                y += TALL * s;
                 continue;
             }
             float top = y - 25 * s;
-            boolean over = spot("run:" + r.when, table, top, right - table, 44 * s, () -> {
+            boolean over = spot("run:" + r.when, table, top, right - table, TALL * s, () -> {
                 run = r;
                 look(Page.RUN);
             });
-            if (over) ink.rect(table, top, right - table, 44 * s, Colors.argb(0.05, Colors.WHITE));
+            if (over) ink.rect(table, top, right - table, TALL * s, Colors.argb(0.05, Colors.WHITE));
             String gain = r.chests.isEmpty() ? "" : Prices.format(r.profit());
             Type body = Style.BODY.at(s);
             ink.text(body, gain, right - 240 * s - body.width(gain), y, Colors.argb(1, r.profit() < 0 ? Colors.DANGER : Colors.READY));
-            line(new SimpleDateFormat("dd/MM HH:mm").format(new Date(r.when)) + (one ? "" : "   " + r.floor), r.score == 0 ? "" : DungeonRun.grade(r.score) + " " + r.score, grade(r.score), SkyTime.clock(r.time),
-                    (float) (one ? best.time : Math.min(r.time, bests.computeIfAbsent(r.floor, f -> log.best(f, null).time))) / r.time, table, right);
+            float left = table + (prized ? 44 * s : 0);
+            Type small = Style.DETAIL.at(s);
+            String when = new SimpleDateFormat("dd/MM HH:mm").format(new Date(r.when)) + (one ? "" : "   " + r.floor);
+            ink.text(small, small.fit(r.about(me), right - 130 * s - left), left, y + 20 * s, Colors.argb(1, Colors.DIM));
+            drops(r.good(), table, left + body.width(when) + 22 * s, right - 250 * s - body.width(gain), over);
+            String points = r.score == 0 ? "" : DungeonRun.grade(r.score) + " " + r.score;
+            Type number = Style.VALUE.at(s);
+            String clock = SkyTime.clock(r.time);
+            ink.text(body, when, left, y, 0xFFFFFFFF);
+            ink.text(body, points, right - 130 * s - body.width(points), y, Colors.argb(1, grade(r.score)));
+            ink.text(number, clock, right - number.width(clock), y, 0xFFFFFFFF);
+            long record = one ? best.time : Math.min(r.time, bests.computeIfAbsent(r.floor, f -> log.best(f, null).time));
+            bar(table, y + 31 * s, right - table, (float) record / r.time, Colors.WHITE, 0.55);
+            y += TALL * s;
         }
         if (!fits) {
             y += 10 * s;
             tools(table);
         }
         close(from, bottom, right);
+    }
+
+    /** O melhor drop na frente da corrida, com o nome; os outros em seguida, menores. */
+    private void drops(List<RunLog.Thing> good, float front, float x, float end, boolean over) {
+        if (good.isEmpty()) return;
+        item(icon(good.getFirst()), front, y - 15 * s, 34 * s, false);
+        Type small = Style.DETAIL.at(s);
+        int more = Math.min(DROPS, good.size()) - 1;
+        String name = small.fit(good.getFirst().name(), Math.max(0, end - x - more * 26 * s));
+        ink.text(small, name, x, y, Colors.argb(1, Colors.READY));
+        x += small.width(name) + 10 * s;
+        for (int i = 1; i <= more && x + 20 * s < end; i++, x += 26 * s) item(icon(good.get(i)), x, y - 15 * s, 20 * s, false);
+        if (over) tip(good.stream().map(i -> i.name() + "  " + Prices.format(i.worth())).toList());
+    }
+
+    private static ItemStack icon(RunLog.Thing i) {
+        ItemStack here = ChestValue.icon(i.name(), i.key());
+        return here.isEmpty() ? new ItemStack(Items.CHEST) : here;
     }
 
     /** O tempo de cada corrida, da mais antiga à mais nova: quanto mais baixo, mais rápida. */

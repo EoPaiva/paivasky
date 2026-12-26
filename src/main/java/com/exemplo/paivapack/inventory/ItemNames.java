@@ -26,7 +26,7 @@ public final class ItemNames {
 
     public static void register() {
         ItemTooltipCallback.EVENT.register((item, context, type, lines) -> {
-            Component mine = lines.isEmpty() ? null : of(item);
+            Component mine = lines.isEmpty() || Untouched.open() ? null : of(item);
             if (mine != null) lines.set(0, mine);
         });
     }

@@ -52,7 +52,7 @@ public final class OtherChests {
         Profile.onChange(OtherChests::load);
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
             if (!PaivaPack.config().storageSearch || !(screen instanceof AbstractContainerScreen<?> chest)
-                    || screen instanceof CreativeModeInventoryScreen || !KeyCommands.onHypixel()) return;
+                    || screen instanceof CreativeModeInventoryScreen || Untouched.is(screen) || !KeyCommands.onHypixel()) return;
             String page = Storage.page(Texts.plain(chest.getTitle()));
             if (page != null) {
                 int[] ticks = {0};

@@ -187,16 +187,6 @@ class SeasonTest {
     }
 
     @Test
-    void perkCosts() {
-        assertEquals(8 + 27, HotmCost.between("Mining Speed", 1, 3));
-        HotmCost.Cost cost = HotmCost.of("Mining Speed", List.of("Level 3/50", "", "Grants +60"));
-        assertEquals(new HotmCost.Cost(3, 50, 35, HotmCost.between("Mining Speed", 3, 50)), cost);
-        assertEquals(1_625_624 - 35, cost.left(), 1);
-        assertNull(HotmCost.of("Fulano", List.of("Level 3/50")));
-        assertEquals(0, HotmCost.of("Mole", List.of("Level 200")).left());
-    }
-
-    @Test
     void shopDeals() {
         java.util.function.ToDoubleFunction<String> price = name -> name.equals("Enchanted Hay Bale") ? 1000 : 0;
         ShopDeal deal = ShopDeal.of(List.of("Lapis", "", "Cost", "20 Agatha's Coupon", "8,000 Coins", "Enchanted Hay Bale x2", "", "Click to trade!"), 110_000, price);

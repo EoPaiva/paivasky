@@ -78,7 +78,8 @@ public final class EstimatePanel {
         ink.show(g);
     }
 
-    private static void hide() {
+    /** Devolve aos painéis o lugar que ocupava. */
+    public static void hide() {
         if (on == null) return;
         on = null;
         Hud.make(null);

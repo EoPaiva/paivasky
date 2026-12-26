@@ -68,4 +68,23 @@ class ClearWayTest {
         assertFalse(ClearWay.left(grid, cell(0)), "a entrada não tem o que limpar");
         assertFalse(ClearWay.left(grid, cell(9)));
     }
+
+    // ---- limpar primeiro, secrets depois
+
+    private static int first(DungeonGrid grid, int me, Integer... team) {
+        DoorWay way = ClearWay.first(grid, cell(me), java.util.Arrays.stream(team).map(ClearWayTest::cell).toList());
+        return way == null ? -1 : way.door().to().col();
+    }
+
+    @Test void onlyTheRoomsNearbyHoldTheSecrets() {
+        assertEquals(2, first(row(OPEN, Mark.NONE, Mark.DONE, Mark.NONE), 1));
+        assertEquals(-1, first(row(OPEN, Mark.NONE, Mark.DONE, Mark.DONE, Mark.DONE, Mark.NONE), 0), "a quatro portas: antes, os secrets daqui");
+        assertEquals(4, first(row(OPEN, Mark.NONE, Mark.DONE, Mark.DONE, Mark.DONE, Mark.NONE), 1));
+    }
+
+    @Test void aFriendsRoomOrALockedDoorDoNotHoldThem() {
+        assertEquals(-1, first(row(OPEN, Mark.NONE, Mark.DONE, Mark.NONE), 1, 2));
+        assertEquals(-1, first(row(new byte[] {BROWN, DungeonGrid.WITHER}, Mark.NONE, Mark.DONE, Mark.CLOSED), 1));
+        assertEquals(-1, first(row(OPEN, Mark.NONE, Mark.DONE, Mark.PERFECT), 1), "tudo limpo");
+    }
 }

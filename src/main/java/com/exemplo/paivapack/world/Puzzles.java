@@ -1,16 +1,26 @@
 package com.exemplo.paivapack.world;
 
+import static com.exemplo.paivapack.core.Words.t;
+
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.hud.Countdown;
+import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.PuzzleBook;
+import com.exemplo.paivapack.core.Quiz;
+import com.exemplo.paivapack.core.SkyTime;
+import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.world.DungeonRooms.Room;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.phys.Vec3;
 
 /** Mostra a resposta do enigma da sala em que o jogador está. Uma vez resolvido, some. */
@@ -18,6 +28,10 @@ public final class Puzzles {
     private static final int EVERY = 4;
     /** Valor nulo: a sala não tem enigma. */
     private static final Map<Room, Puzzle> known = new IdentityHashMap<>();
+    /** As perguntas chegam no chat antes de o jogador entrar na sala, ou antes de ela ser reconhecida: escuta na dungeon inteira. */
+    static final Quiz quiz = new Quiz();
+    /** O que os três dos baús já disseram nesta dungeon. */
+    static final java.util.Set<String> weirdos = new java.util.LinkedHashSet<>();
     private static Puzzle here;
     private static int ticks;
 
@@ -41,6 +55,8 @@ public final class Puzzles {
         DungeonRooms.need(Puzzles::on);
         SkyBlock.onLeave(() -> {
             known.clear();
+            quiz.clear();
+            weirdos.clear();
             here = null;
         });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -50,7 +66,10 @@ public final class Puzzles {
                 return;
             }
             char state = PuzzleBook.state(room.name(), SkyBlock.tab().lines());
-            if (state == '✖') known.remove(room); // se voltar a valer, começa do zero
+            if (state == '✖') { // se voltar a valer, começa do zero, com o prêmio em outro baú
+                known.remove(room);
+                weirdos.clear();
+            }
             if (state == '✔' || state == '✖') {
                 here = null;
                 return;
@@ -68,11 +87,38 @@ public final class Puzzles {
             return InteractionResult.PASS; // só olha; o clique segue igual
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (overlay || here == null) return;
+            if (overlay || !on()) return;
+            if (SkyBlock.inDungeon()) for (String line : Texts.plain(message).split("\n")) ask(line);
+            if (here == null) return;
             // "PUZZLE SOLVED!" vale para a sala de qualquer pessoa do grupo: quem diz se é esta é a lista do Tab
             for (String line : Texts.plain(message).split("\n")) here.message(line);
         });
-        Countdown.source(() -> here != null && PaivaPack.config().waterCount ? here.beat() : null);
+        // Quem erra um blaze perde o enigma do grupo: o tiro que ia no errado não sai
+        UseItemCallback.EVENT.register((player, level, hand) ->
+                level.isClientSide() && player.getItemInHand(hand).getItem() instanceof BowItem && wrongShot(player) ? Devices.stop() : InteractionResult.PASS);
+        ClientPreAttackCallback.EVENT.register((mc, player, clicks) -> {
+            if (!wrongShot(player)) return false;
+            Devices.stop();
+            return true;
+        });
+        Countdown.source(() -> here != null ? here.beat() : null);
         WorldDrawing.add(camera -> { if (here != null) here.draw(); });
     }
+
+    private static boolean wrongShot(Player player) {
+        return here != null && PaivaPack.config().wrongPuzzle && !player.isShiftKeyDown() && here.wrongShot(player);
+    }
+
+    /** A resposta também fica no chat: vale para quem ainda está no corredor. */
+    private static void ask(String line) {
+        if (Quiz.rewardOwner(line) != null || Quiz.emptyOwner(line) != null) weirdos.add(line);
+        boolean before = quiz.complete();
+        quiz.message(line, SkyTime.year(System.currentTimeMillis()));
+        if (before || !quiz.complete()) return; // no meio das opções ela separaria uma da outra
+        if (!quiz.lost()) Offer.say("Quiz: " + letter(quiz.choice()) + ", " + quiz.answer(), Colors.READY);
+        else Offer.say(t("Quiz: esta resposta eu não conheço. Confira antes de clicar.", "Quiz: I do not know this one. Check before clicking."), Colors.DANGER);
+    }
+
+    /** De 'ⓐ' para "A". */
+    static String letter(char choice) { return String.valueOf((char) ('A' + choice - 'ⓐ')); }
 }
