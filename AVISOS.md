@@ -13,6 +13,24 @@ published by the Free Software Foundation. It is distributed in the hope that it
 warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the `LICENSE` file. The source code of each version sits next to the `.jar`, in
 `paivapack-<version>-sources.jar`.
 
+## Termos adicionais do material próprio do PaivaSky / Additional terms for PaivaSky's own material
+
+Permitidos pela seção 7 da GPL-3.0, itens b, c, d e e. Valem para o que uPaiva escreveu e desenhou para o PaivaSky, a partir da versão 0.3.3-alpha, e não mudam a
+licença do material de outros projetos.
+
+1. Mantenha os avisos de autoria e os créditos deste arquivo e do `LEIA-ME.md`.
+2. Marque versões modificadas como diferentes da original e não esconda de onde vieram.
+3. Não use o nome uPaiva para divulgar versões modificadas sem autorização por escrito.
+4. Esta licença não dá nenhum direito de marca sobre o nome PaivaSky, a logo ou a identidade visual.
+
+Permitted by section 7 of GPL-3.0, items b, c, d, and e. They apply to what uPaiva wrote and drew for PaivaSky, starting with version 0.3.3-alpha, and do not change
+the license of material from other projects.
+
+1. Preserve the author attributions and the credits in this file and in `LEIA-ME.md`.
+2. Mark modified versions as different from the original, and do not misrepresent their origin.
+3. Do not use the name uPaiva to publicize modified versions without written permission.
+4. This license grants no trademark rights in the PaivaSky name, logo, or visual identity.
+
 ## O que veio de outros projetos, modificado / Modified material from other projects
 
 O PaivaSky não é a versão original de nenhum destes projetos. O material foi modificado: reescrito em Java, reduzido e convertido para os formatos
