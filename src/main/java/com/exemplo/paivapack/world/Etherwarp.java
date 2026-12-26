@@ -58,5 +58,11 @@ final class Etherwarp {
         return tag.getIntOr("ethermerge", 0) == 1 ? RANGE + tag.getIntOr("tuned_transmission", 0) : 0;
     }
 
+    /** Quantos blocos anda o teleporte simples do item, ou zero se ele não tem. */
+    static int hop(ItemStack item) {
+        String id = SkyBlockItem.id(item);
+        return id.equals("ASPECT_OF_THE_VOID") || id.equals("ASPECT_OF_THE_END") ? 8 + SkyBlockItem.tag(item).getIntOr("tuned_transmission", 0) : 0;
+    }
+
     private static boolean free(Minecraft mc, BlockPos pos) { return mc.level.getBlockState(pos).getCollisionShape(mc.level, pos).isEmpty(); }
 }

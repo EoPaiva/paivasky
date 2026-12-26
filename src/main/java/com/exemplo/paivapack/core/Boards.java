@@ -199,7 +199,8 @@ public final class Boards {
         return moved ? best : 0;
     }
 
-    static char winner(char[][] b) {
+    /** 'X', 'O' ou 0. */
+    public static char winner(char[][] b) {
         for (int i = 0; i < 3; i++) {
             if (b[i][0] != 0 && b[i][0] == b[i][1] && b[i][1] == b[i][2]) return b[i][0];
             if (b[0][i] != 0 && b[0][i] == b[1][i] && b[1][i] == b[2][i]) return b[0][i];

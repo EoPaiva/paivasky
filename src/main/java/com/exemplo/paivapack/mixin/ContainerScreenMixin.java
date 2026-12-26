@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.mixin;
 
+import com.exemplo.paivapack.inventory.Untouched;
 import com.exemplo.paivapack.inventory.ChestValue;
 import com.exemplo.paivapack.inventory.EstimatePanel;
 import com.exemplo.paivapack.inventory.ItemSearch;
@@ -23,6 +24,10 @@ abstract class ContainerScreenMixin {
 
     @Inject(method = "extractSlots", at = @At("TAIL"))
     private void paivapack$highlight(GuiGraphicsExtractor g, int mouseX, int mouseY, CallbackInfo ci) {
+        if (Untouched.is((AbstractContainerScreen<?>) (Object) this)) {
+            EstimatePanel.hide();
+            return;
+        }
         EstimatePanel.draw(g, (AbstractContainerScreen<?>) (Object) this);
         ChestValue.draw(g, (AbstractContainerScreen<?>) (Object) this);
         SlotMarks.draw(g, (AbstractContainerScreen<?>) (Object) this);

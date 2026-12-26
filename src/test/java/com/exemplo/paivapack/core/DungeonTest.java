@@ -40,8 +40,8 @@ class DungeonTest {
 
     @Test void everyRoomPrintIsUnique() {
         assertTrue(DATA.rooms().size() >= 140);
-        for (DungeonData.Room r : DATA.rooms()) for (int core : r.cores()) assertSame(r, DATA.byCore(core), r.name());
-        assertNull(DATA.byCore(12345));
+        for (DungeonData.Room r : DATA.rooms()) for (int core : r.cores()) assertTrue(DATA.byCore(core).contains(r), r.name());
+        assertTrue(DATA.byCore(12345).isEmpty());
     }
 
     @Test void routesOrSecretsCoverAlmostEveryRoom() {
@@ -95,4 +95,17 @@ class DungeonTest {
     private static DungeonData.Step step(String type, int x, int y, int z) {
         return new DungeonData.Step(null, null, null, null, null, null, type, new int[] {x, y, z});
     }
+
+    /** Conferido com as assinaturas do Odin: trocar as duas salas de gelo põe um enigma no lugar do outro. */
+    @Test
+    void theTwoIceRoomsAreNotSwapped() {
+        assertEquals("[Ice-Silverfish-Room]", names(-145184586), "a do silverfish, que o jogo chama de Ice Path");
+        for (int core : new int[] {-1871216735, 72131612, -1936614296, 1408903757, 1631109472}) assertEquals("[Ice-Path]", names(core), "a de preencher, Ice Fill");
+        assertEquals("[Ice-Path, Withermancers-4]", names(1140917779), "esta coluna aparece nas duas");
+        for (int core : new int[] {-738945309, 29612250}) assertEquals("[Tic-Tac-Toe-1]", names(core));
+        assertEquals("[Layers-8]", names(-91111782));
+        assertEquals("[Redstone-Skull-3]", names(47559182));
+    }
+
+    private static String names(int core) { return DATA.byCore(core).stream().map(DungeonData.Room::name).sorted().toList().toString(); }
 }

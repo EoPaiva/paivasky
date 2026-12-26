@@ -42,8 +42,8 @@ public final class Livid {
             new Shadow(Blocks.WOOL.purple(), "Purple", "roxo", "purple", 0xC07AF0),
             new Shadow(Blocks.WOOL.gray(), "Doctor", "cinza", "gray", 0xB8B8B8),
             new Shadow(Blocks.WOOL.white(), "Vendetta", "branco", "white", 0xFFFFFF));
-    /** A lã aparece nestes dois lugares do teto. */
-    private static final List<BlockPos> CEILING = List.of(new BlockPos(5, 108, 43), new BlockPos(5, 110, 42));
+    /** A lã do teto; cada mod olha um lugar dela, e o primeiro que tiver uma cor conhecida vale. */
+    private static final List<BlockPos> CEILING = List.of(new BlockPos(5, 108, 43), new BlockPos(5, 110, 42), new BlockPos(5, 108, 40));
     private static final String LAST = " Livid";
     private static final int EVERY = 4;
     /** Os últimos segundos sem dano vão para o meio da tela. */

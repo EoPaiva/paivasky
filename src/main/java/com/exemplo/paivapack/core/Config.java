@@ -341,7 +341,6 @@ public final class Config {
     public boolean phantomleaf = true;
     public boolean sprays = true;
     public boolean shopDeals = true;
-    public boolean hotmCosts = true;
     public boolean pickobulus = true;
     public boolean flowstate = true;
     public boolean shaftPity = true;
@@ -447,6 +446,10 @@ public final class Config {
     public boolean bloodRusher;
     /** Troca a rota dos secrets pela dos mobs e da próxima sala por limpar, a dungeon inteira. */
     public boolean clearMode;
+    /** O mesmo, mas os secrets voltam quando não há mais sala por limpar por perto. */
+    public boolean clearFirst;
+    /** As rotas entre salas usam o Etherwarp e o teleporte da Aspect of the Void sempre que poupam tempo. */
+    public boolean quickRoute = true;
     public boolean partyBack = true;
     public boolean runChests = true;
     public boolean rerollGuard = true;

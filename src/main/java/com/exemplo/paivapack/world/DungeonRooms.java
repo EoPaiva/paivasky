@@ -199,8 +199,22 @@ public final class DungeonRooms {
     private static DungeonData.Room roomAt(ClientLevel level, Cell c) {
         if (!level.hasChunk(c.x >> 4, c.z >> 4)) return null;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        return data.byCore(RoomPrint.hash(roof(level, c),
+        List<DungeonData.Room> found = data.byCore(RoomPrint.hash(roof(level, c),
                 y -> BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos.set(c.x, y, c.z)).getBlock()).toString()));
+        if (found.size() < 2) return found.isEmpty() ? null : found.getFirst();
+        // Só uma coluna é igual em duas salas, e uma delas é a do gelo
+        boolean ice = iced(level, c);
+        return found.stream().filter(r -> r.name().startsWith("Ice-") == ice).findFirst().orElse(found.getFirst());
+    }
+
+    /** O chão de gelo do Ice Fill, em três andares. */
+    private static boolean iced(ClientLevel level, Cell c) {
+        int ice = 0;
+        for (BlockPos p : BlockPos.betweenClosed(c.x - 15, 69, c.z - 15, c.x + 15, 71, c.z + 15)) {
+            BlockState state = level.getBlockState(p);
+            if ((state.is(Blocks.ICE) || state.is(Blocks.PACKED_ICE)) && ++ice > 12) return true;
+        }
+        return false;
     }
 
     /** O nome da sala que tem o centro aqui; vazio se não está na lista. */

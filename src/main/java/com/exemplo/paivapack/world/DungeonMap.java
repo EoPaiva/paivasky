@@ -139,7 +139,7 @@ public final class DungeonMap extends Panel {
         only = map;
         DungeonRooms.need(() -> PaivaPack.config().dungeonMap);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            if (++map.ticks % EVERY == 0 && (PaivaPack.config().dungeonMap || PaivaPack.config().roomAlerts || PaivaPack.config().nextRoom || PaivaPack.config().runReplay || PaivaPack.config().leapAdvice || PaivaPack.config().secretHunt || PaivaPack.config().dungeonDoors || PaivaPack.config().doorRoute || PaivaPack.config().runTeam || PaivaPack.config().bloodRusher || PaivaPack.config().clearMode || AheadScan.on())) map.read(mc);
+            if (++map.ticks % EVERY == 0 && (PaivaPack.config().dungeonMap || PaivaPack.config().roomAlerts || PaivaPack.config().nextRoom || PaivaPack.config().runReplay || PaivaPack.config().leapAdvice || PaivaPack.config().secretHunt || PaivaPack.config().dungeonDoors || PaivaPack.config().doorRoute || PaivaPack.config().runTeam || PaivaPack.config().bloodRusher || PaivaPack.config().clearMode || PaivaPack.config().clearFirst || AheadScan.on())) map.read(mc);
         });
         SkyBlock.onLeave(() -> {
             next = null;
@@ -363,7 +363,7 @@ public final class DungeonMap extends Panel {
     private void guide(Minecraft mc) {
         if (grid == null || !PaivaPack.config().nextRoom || !Dungeon.run.started()) return;
         next = NextRoom.of(grid, DungeonGrid.cell(mc.player.getX(), mc.player.getZ()), List.copyOf(places.values()), r -> {
-            DungeonRooms.Room seen = PaivaPack.config().clearMode ? null : seen(r);
+            DungeonRooms.Room seen = BloodRush.clearing() ? null : seen(r);
             return seen != null && seen.data.secrets() > 0 && !(seen.data.secrets() + "/" + seen.data.secrets()).equals(found.get(seen));
         });
     }

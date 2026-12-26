@@ -69,7 +69,7 @@ public final class ItemList {
     public static void register() {
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
             columns = 0;
-            if (!(screen instanceof AbstractContainerScreen<?> container) || screen instanceof CreativeModeInventoryScreen) return;
+            if (!(screen instanceof AbstractContainerScreen<?> container) || screen instanceof CreativeModeInventoryScreen || Untouched.is(screen)) return;
             ScreenEvents.afterForeground(screen).register((s, g, mx, my, delta) -> draw(g, container, mx / size, my / size));
             ScreenEvents.remove(screen).register(s -> {
                 columns = 0;

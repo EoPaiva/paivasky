@@ -3,6 +3,7 @@ package com.exemplo.paivapack.ui;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Edition;
+import com.exemplo.paivapack.core.PlayStyle;
 import com.exemplo.paivapack.core.Search;
 import com.exemplo.paivapack.core.Words;
 import com.exemplo.paivapack.performance.Performance;
@@ -19,8 +20,19 @@ import net.minecraft.client.Minecraft;
  */
 record Feature(Category category, String option, String portuguese, String english, String detailPt, String detailEn) {
     private static final List<Feature> ALL = new ArrayList<>();
+    private static final String STYLE = "style:";
 
     static List<Feature> all() { return ALL; }
+
+    /** A página de um estilo de jogo: a linha que o escolhe e as funções dele que existem nesta edição. */
+    static List<Feature> of(PlayStyle p) {
+        List<Feature> page = new ArrayList<>();
+        page.add(new Feature(Category.DUNGEON, STYLE + p.name(), "Usar este estilo", "Use this style", p.portuguese, p.english));
+        for (String o : p.options) ALL.stream().filter(f -> f.option.equals(o)).forEach(page::add);
+        return page;
+    }
+
+    private PlayStyle style() { return option.startsWith(STYLE) ? PlayStyle.valueOf(option.substring(STYLE.length())) : null; }
 
     String name() { return Words.t(portuguese, english); }
 
@@ -33,6 +45,7 @@ record Feature(Category category, String option, String portuguese, String engli
 
     boolean on() {
         if (option.isEmpty()) return ALL.stream().filter(this::sibling).allMatch(Feature::on);
+        if (style() != null) return PlayStyle.of(PaivaPack.config()) == style();
         try {
             return Config.class.getField(option).getBoolean(PaivaPack.config());
         } catch (ReflectiveOperationException e) {
@@ -43,6 +56,9 @@ record Feature(Category category, String option, String portuguese, String engli
     void set(boolean value) {
         if (option.isEmpty()) {
             ALL.stream().filter(this::sibling).forEach(f -> f.set(value));
+        } else if (style() != null) {
+            if (value) style().use(PaivaPack.config());
+            else style().leave(PaivaPack.config());
         } else if (option.equals("lightVideo")) {
             Performance.setVideo(value, PaivaPack.config().minVideo);
         } else if (option.equals("minVideo")) {
@@ -229,6 +245,8 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "doorRoute", "Caminho até a porta", "Route to the door", "Com a chave na mão, uma linha no mundo e no mapa leva até ela.", "With the key picked up, a line in the world and map leads there.");
         add(c, "bloodRusher", "Blood rusher", "Blood rusher", "Só a rota da porta e os mobs com estrela, até o sangue abrir.", "Only the way to the door and starred mobs, until blood opens.");
         add(c, "clearMode", "Só limpar salas", "Clear mode", "Ignora os secrets: leva aos mobs e à próxima sala por limpar.", "Skips secrets: leads to mobs, then the next room to clear.");
+        add(c, "clearFirst", "Limpar primeiro", "Clear first", "Leva aos mobs e às salas por limpar; depois voltam os secrets.", "Leads to mobs and rooms to clear; then secrets come back.");
+        add(c, "quickRoute", "Rota com teleporte", "Teleport route", "As rotas entre salas mostram onde usar Etherwarp e teleporte.", "Routes between rooms show where to Etherwarp and teleport.");
         add(c, "starredMobs", "Mobs com estrela", "Starred mobs", "Contorna os que você vê, e morcegos.", "Outlines the ones you can see, and bats.");
         if (Edition.FULL) add(c, "mobsThroughWalls", "Mobs através da parede", "Mobs through walls", "Contra as regras do Hypixel: pode dar ban. Você assume o risco.", "Against Hypixel rules: it can get you banned. At your own risk.");
         if (Edition.FULL) add(c, "hiddenMobs", "Revelar invisíveis", "Reveal invisible mobs", "Contra as regras do Hypixel: pode dar ban. Você assume o risco.", "Against Hypixel rules: it can get you banned. At your own risk.");
@@ -426,7 +444,6 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "breadcrumbs", "Caminho feito", "Your trail", "Uma linha por onde você andou nas Hollows.", "A line where you walked in the Hollows.");
         add(c, "dwarvenMap", "Mapa das Dwarven Mines", "Dwarven Mines map", "Você e os lugares das comissões.", "You and the commission places.");
         add(c, "scatha", "Scatha", "Scatha", "Quantas vieram, a sequência e a próxima.", "How many came, the streak and the next one.");
-        add(c, "hotmCosts", "Custo da montanha", "HotM costs", "Pó já gasto e o que falta em cada melhoria.", "Powder spent and still needed on each perk.");
         add(c, "pickobulus", "Alcance do Pickobulus", "Pickobulus preview", "O que a explosão pega antes de você jogar.", "What the blast will take before you throw it.");
         add(c, "flowstate", "Flowstate", "Flowstate", "Blocos seguidos, velocidade extra e quando zera.", "Block streak, extra speed and when it resets.");
         add(c, "shaftPity", "Portal do Mineshaft", "Mineshaft portal", "Quanto falta para o garantido e a sua média.", "How far the guaranteed one is and your average.");

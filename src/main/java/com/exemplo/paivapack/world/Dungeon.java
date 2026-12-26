@@ -100,7 +100,7 @@ public final class Dungeon {
         ScorePlan plan = PaivaPack.config().scorePlan ? run.plan() : null;
         if (plan != null && !plan.done()) {
             rows.add(plan.possible() ? Row.of(t("Para o ", "For ") + DungeonRun.grade(plan.goal()), plan.text(), Colors.MOON) : Row.of(t("Para o S", "For S"), t("não dá mais", "out of reach"), Colors.DANGER));
-            String where = PaivaPack.config().secretHunt && !PaivaPack.config().clearMode && plan.possible() && plan.secrets() > 0 ? DungeonMap.hunt(plan.secrets()) : "";
+            String where = PaivaPack.config().secretHunt && !BloodRush.clearing() && plan.possible() && plan.secrets() > 0 ? DungeonMap.hunt(plan.secrets()) : "";
             if (!where.isEmpty()) rows.add(Row.of(t("Onde buscar", "Where to look"), where));
             long spare = run.spare(System.currentTimeMillis());
             if (spare > 0 && spare < SOON) rows.add(Row.of(t("Tempo sem perder ponto", "Time before losing points"), SkyTime.clock(spare)));

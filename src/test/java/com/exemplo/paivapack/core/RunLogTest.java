@@ -80,6 +80,50 @@ class RunLogTest {
         assertEquals(List.of(Map.entry("Lost Adventurer", 2)), log.killers("F7", "Eu"));
     }
 
+    private static TeamRun.Part part(String name, int secrets, int rooms) {
+        TeamRun.Part p = new TeamRun.Part();
+        p.name = name;
+        p.secrets = secrets;
+        p.alone = rooms;
+        return p;
+    }
+
+    @Test
+    void tellsWhatThePlayerDid() {
+        RunLog.Run r = run("F7", 0, 1, 1);
+        r.secrets = 92;
+        assertEquals("92% dos secrets do time", r.about("Eu"));
+        r.team.add(part("Ana", 3, 9));
+        r.team.add(part("Eu", 12, 1));
+        r.deaths = 2;
+        assertEquals("12 secrets, 1 sala, 2 mortes do grupo", r.about("Eu"));
+        r.of("Eu").guess = true;
+        assertEquals("~12 secrets, 1 sala, 2 mortes do grupo", r.about("Eu"));
+        assertEquals(12, RunLog.secrets(List.of(r, run("F7", 5, 1, 1)), "Eu"));
+        assertEquals(-1, RunLog.secrets(List.of(r), "Beto"));
+    }
+
+    @Test
+    void goodDropsComeFirstAndCheapOnesDoNot() {
+        RunLog.Run r = run("M7", 0, 1, 1);
+        assertTrue(r.good().isEmpty());
+        for (int i = 0; i < 2; i++) r.chests.add(new RunLog.Loot());
+        r.chests.get(0).items.add(new RunLog.Thing("Wither Essence x100", "ESSENCE_WITHER", 300_000));
+        r.chests.get(0).items.add(new RunLog.Thing("Recombobulator 3000", "RECOMBOBULATOR_3000", 7_000_000));
+        r.chests.get(1).items.add(new RunLog.Thing("Necron's Handle", "NECRON_HANDLE", 420_000_000));
+        assertEquals(List.of("NECRON_HANDLE", "RECOMBOBULATOR_3000"), r.good().stream().map(RunLog.Thing::key).toList());
+    }
+
+    @Test
+    void oldRunsKeepOnlyWhatThePlayerDid() {
+        log.me("Eu");
+        RunLog.Run old = run("F7", 0, 1, 1);
+        old.team.add(part("Ana", 3, 9));
+        old.team.add(part("Eu", 12, 1));
+        for (int i = 1; i <= 300; i++) run("F7", i, 1, 1);
+        assertEquals(List.of("Eu"), old.team.stream().map(p -> p.name).toList());
+    }
+
     @Test
     void savesAndSurvivesABadFile(@TempDir Path folder) throws Exception {
         RunLog.Run r = run("F7", 5, 60_000, 200_000);

@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.mixin;
 
+import com.exemplo.paivapack.inventory.Untouched;
 import com.exemplo.paivapack.inventory.ItemHover;
 import com.exemplo.paivapack.inventory.Tooltips;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
@@ -25,7 +26,7 @@ abstract class TooltipMixin {
     private void paivapack$scroll(Font font, List<ClientTooltipComponent> lines, int x, int y, ClientTooltipPositioner positioner, Identifier style,
                                   Operation<Void> original) {
         ItemHover.Place p = null;
-        if (Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> s) {
+        if (Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> s && !Untouched.is(s)) {
             Slot slot = ((ContainerScreenAccessor) s).paivapack$hovered();
             ClientTooltipComponent footer = slot == null ? null : Tooltips.footer(slot.getItem());
             if (footer != null) {

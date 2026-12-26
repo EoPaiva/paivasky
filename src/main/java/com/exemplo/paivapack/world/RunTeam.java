@@ -131,16 +131,18 @@ public final class RunTeam {
 
     /** @param saved guarda a corrida de novo, quando os secrets chegam */
     static void finish(RunLog.Run run, Runnable saved) {
-        if (!PaivaPack.config().runTeam || team.parts().isEmpty()) return;
+        if (team.parts().isEmpty()) return;
+        boolean all = PaivaPack.config().runTeam; // sem ele, só o que o próprio jogador fez entra no histórico
         boolean sure = share.sure();
         Map<String, Integer> found = share.result(me());
         for (TeamRun.Part p : team.parts()) {
+            if (!all && !p.name.equals(me())) continue;
             p.secrets = found.getOrDefault(p.name, -1);
             p.guess = !(sure && p.name.equals(me()));
             run.team.add(p);
         }
         long now = System.currentTimeMillis();
-        endings.add(new Ending(run, now, Math.max(now + SETTLED, asked == 0 ? 0 : asked + kept), saved));
+        if (all) endings.add(new Ending(run, now, Math.max(now + SETTLED, asked == 0 ? 0 : asked + kept), saved));
         clear();
     }
 

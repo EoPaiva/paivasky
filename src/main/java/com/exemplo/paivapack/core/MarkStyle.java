@@ -11,7 +11,7 @@ public final class MarkStyle {
         BLOOD_MOB(0, 0x9BE8BF, Shape.CORNERS), LAST_SEEN(0, 0xFFC08A, Shape.CORNERS), MATE(0, 0x9BE8BF, Shape.BODY), THORN(0, 0xFF8A8A, Shape.BODY), SPIRIT_BEAR(0, 0xD0A6FF, Shape.BODY), SPIRIT_BOW(0, 0x5FD0E6, Shape.CORNERS),
         DRAGON(0, 0xFF8A8A, Shape.EDGES), DRAGON_LINE(0, 0xFF8A8A, Shape.LINE),
         WITHER_DOOR(1, 0xC9B8FF, Shape.CORNERS), BLOOD_DOOR(1, 0xFF6B6B, Shape.CORNERS), OPEN_DOOR(1, 0x9BE8BF, Shape.CORNERS), DOOR_ROUTE(1, 0x9BE8BF, Shape.LINE), GATE(1, 0xFFD58A, Shape.EDGES),
-        ROUTE(2, 0xC9B8FF, Shape.LINE), SECRET(2, 0x9BE8BF, Shape.CORNERS), OTHER_SECRET(2, 0xB4B4B4, Shape.CORNERS), ETHERWARP(2, 0x8FB8FF, Shape.CORNERS),
+        ROUTE(2, 0xC9B8FF, Shape.LINE), SECRET(2, 0x9BE8BF, Shape.CORNERS), OTHER_SECRET(2, 0xB4B4B4, Shape.CORNERS), ETHERWARP(2, 0x8FB8FF, Shape.CORNERS), TELEPORT(2, 0x5FD0E6, Shape.CORNERS),
         CLICK(2, 0xFFD58A, Shape.CORNERS), BOOM(2, 0xFF8A8A, Shape.CORNERS), BREAK(2, 0xFFD58A, Shape.EDGES), PEARL(2, 0x5FD0E6, Shape.CORNERS), NOTE(2, 0xC9B8FF, Shape.CORNERS), MIMIC(2, 0xFF8A8A, Shape.CORNERS),
         NOW(3, 0x9BE8BF, Shape.CORNERS), SOON(3, 0xFFFFFF, Shape.CORNERS), WRONG(3, 0xFF8A8A, Shape.EDGES), PUZZLE_LINE(3, 0x9BE8BF, Shape.LINE),
         OTHER(4, 0xFFFFFF, Shape.CORNERS), OTHER_LINE(4, 0xFFFFFF, Shape.LINE);
@@ -72,6 +72,7 @@ public final class MarkStyle {
                 case SECRET -> t("Próximo secret", "Next secret");
                 case OTHER_SECRET -> t("Outros secrets", "Other secrets");
                 case ETHERWARP -> "Etherwarp";
+                case TELEPORT -> t("Teleporte", "Teleport");
                 case CLICK -> t("Alavancas e botões", "Levers and buttons");
                 case BOOM -> "Superboom";
                 case BREAK -> t("Blocos para quebrar", "Blocks to break");

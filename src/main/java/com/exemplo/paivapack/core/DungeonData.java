@@ -26,13 +26,13 @@ public final class DungeonData {
     private record File(List<Room> rooms, Map<String, List<List<Step>>> routes, Map<String, List<List<Object>>> secrets) { }
 
     private final File file;
-    private final Map<Integer, Room> byCore = new HashMap<>();
+    private final Map<Integer, List<Room>> byCore = new HashMap<>();
     private final Map<String, Room> byName = new HashMap<>();
 
     private DungeonData(File file) {
         this.file = file;
         for (Room r : file.rooms) byName.put(r.name, r);
-        for (Room r : file.rooms) for (int core : r.cores) byCore.put(core, r);
+        for (Room r : file.rooms) for (int core : r.cores) byCore.computeIfAbsent(core, c -> new java.util.ArrayList<>()).add(r);
     }
 
     public static DungeonData load() {
@@ -48,14 +48,14 @@ public final class DungeonData {
 
     public List<Room> rooms() { return file.rooms; }
 
-    /** Nulo se nenhuma sala tem essa coluna no centro. */
     /** Quantos secrets tem a sala deste nome. */
     public int count(String name) {
         Room r = byName.get(name);
         return r == null ? 0 : r.secrets;
     }
 
-    public Room byCore(int core) { return byCore.get(core); }
+    /** As salas que têm essa coluna no centro: quase sempre uma, ou nenhuma. */
+    public List<Room> byCore(int core) { return byCore.getOrDefault(core, List.of()); }
 
     public List<List<Step>> routes(String room) { return file.routes.getOrDefault(room.toLowerCase(Locale.ROOT), List.of()); }
 

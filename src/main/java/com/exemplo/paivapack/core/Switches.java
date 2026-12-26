@@ -34,8 +34,12 @@ public final class Switches {
         return s.group() | OPENS | (s.kind().equals("skull") ? SKULL : s.kind().equals("place") ? PLACE : 0);
     }
 
-    /** Ainda falta algo que esta alavanca abre. @param all todos os da sala @param left os que faltam */
+    /** Ainda falta algo que esta alavanca ou esta parede de superboom abre. @param all todos os da sala @param left os que faltam */
     public static boolean needed(List<Secret> all, List<Secret> left, Secret s) {
+        if (s.kind().equals("superboom")) {
+            java.util.function.Predicate<Secret> behind = o -> !is(o.kind()) && !o.kind().equals("superboom") && (o.group() & s.group()) != 0;
+            return all.stream().noneMatch(behind) || left.stream().anyMatch(behind);
+        }
         boolean known = false;
         for (Secret o : all) known |= before(flags(s), flags(o));
         if (!known) return true;

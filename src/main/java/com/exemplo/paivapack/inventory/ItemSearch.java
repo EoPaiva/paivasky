@@ -46,7 +46,7 @@ public final class ItemSearch {
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
             // Estas duas telas já têm um campo de texto próprio
             if (!PaivaPack.config().search || !(screen instanceof AbstractContainerScreen<?> container)
-                    || screen instanceof CreativeModeInventoryScreen || screen instanceof AnvilScreen) return;
+                    || screen instanceof CreativeModeInventoryScreen || screen instanceof AnvilScreen || Untouched.is(screen)) return;
             attach(mc, container);
         });
     }
@@ -127,7 +127,7 @@ public final class ItemSearch {
     /** Chamado com a origem no canto do baú. */
     public static void highlight(GuiGraphicsExtractor g, AbstractContainerScreen<?> screen) {
         if (!PaivaPack.config().search || Search.isEmpty(query)
-                || screen instanceof CreativeModeInventoryScreen || screen instanceof AnvilScreen) return;
+                || screen instanceof CreativeModeInventoryScreen || screen instanceof AnvilScreen || Untouched.is(screen)) return;
         for (Slot slot : screen.getMenu().slots) {
             if (!slot.isActive()) continue;
             if (slot.hasItem() && found(slot.getItem())) {

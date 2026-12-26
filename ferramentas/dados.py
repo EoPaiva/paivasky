@@ -1,6 +1,6 @@
 """Junta os dados de salas, rotas e criaturas em arquivos pequenos para o mod.
 Uso: python -I ferramentas/dados.py PASTA_SecretRoutes PASTA_Skyblocker"""
-import json, pathlib, re, sys
+import json, math, pathlib, re, sys
 
 routes_dir, blocker = map(pathlib.Path, sys.argv[1:3])
 out = pathlib.Path(__file__).resolve().parent.parent / "src/main/resources/assets/paivapack/dados"
@@ -35,21 +35,46 @@ def group(name):
     return sum({1 << int(n) for n in m[1].split("/") if n}) if m else 0
 
 
-routes = {}
-for name in ("fowroutes", "routes"):  # a segunda só preenche as salas que faltam na primeira
-    found = {}
-    for key, steps in load(routes_dir / f"{name}.json").items():
-        room = key.lower().split(":")[0]
-        if not isinstance(steps, list) or room == "f7boss": continue
-        found.setdefault(room, []).append([step(s) for s in steps])
-    for room, variants in found.items(): routes.setdefault(room, variants)
-
 secrets = {}
 for room, all_ in load(assets / "secretlocations.json").items():
     if isinstance(all_, list):
         secrets[room.lower()] = [[kind(s), s["x"], s["y"], s["z"], group(s["secretName"])] for s in all_ if s["category"].lower() in
                                  ("chest", "item", "bat", "wither", "lever", "superboom")]
+
+
+def left(variant, room):
+    """Quantos secrets da lista esta rota não pega. Baús batem no bloco; itens e morcegos mudam de lugar entre as fontes."""
+    of = {"chest": "interact", "wither": "interact", "item": "item", "bat": "bat"}
+    want = [(of[s[0]], s[1:4]) for s in secrets.get(room, []) if s[0] in of]
+    pairs = sorted((math.dist(s["at"], w[1]), i, j) for i, s in enumerate(variant) for j, w in enumerate(want) if s["type"] == w[0])
+    steps, got = set(), set()
+    for d, i, j in pairs:
+        if i in steps or j in got or want[j][0] == "interact" and d > 2: continue
+        steps.add(i), got.add(j)
+    return len(want) - len(got)
+
+
+# De cada sala fica a gravação que pega mais secrets; no empate, a primeira destas
+routes, best = {}, {}
+for name in ("fowroutes", "routes", "3ppopkaroutes", "pearlroutes"):
+    found = {}
+    for key, steps in load(routes_dir / f"{name}.json").items():
+        room = key.lower().split(":")[0]
+        if not isinstance(steps, list) or room == "f7boss" or not all(s.get("secret") for s in steps): continue
+        found.setdefault(room, []).append([step(s) for s in steps])
+    for room, variants in found.items():
+        least = min(left(v, room) for v in variants)
+        if room in best and best[room] <= least: continue
+        routes[room], best[room] = [v for v in variants if left(v, room) == least], least
+
 rooms = [{"name": r["name"], "cores": r["cores"], "secrets": r.get("secrets", 0)} for r in load(assets / "rooms.json")]
+# Correções conferidas com as assinaturas do Odin (BSD-3-Clause, rooms.json): os nomes das duas salas de gelo estavam trocados e faltavam variações
+SWAP = {"Ice-Silverfish-Room": "Ice-Path", "Ice-Path": "Ice-Silverfish-Room"}
+MORE = {"Ice-Path": [1140917779, -1936614296, 1408903757, 1631109472], "Tic-Tac-Toe-1": [29612250], "Layers-8": [-91111782],
+        "Redstone-Skull-3": [47559182, -1978791555]}
+for r in rooms:
+    r["name"] = SWAP.get(r["name"], r["name"])
+    r["cores"] = r["cores"] + MORE.get(r["name"], [])
 data = {"credits": "Rotas e salas: SecretRoutes (GPL-3.0) - yourboykyle, wyannnnn, Itplays, FlameOfWar; secrets: Quantizr (GPL-3.0)",
         "rooms": rooms, "routes": routes, "secrets": secrets}
 (out / "dungeon.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.chat;
 
+import com.exemplo.paivapack.inventory.Untouched;
 import com.exemplo.paivapack.Keys;
 import com.exemplo.paivapack.PaivaPack;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -21,7 +22,7 @@ public final class ChatPeek {
         KeyMapping key = Keys.add("espiar", InputConstants.KEY_Z, category);
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
             held = false;
-            if (!(screen instanceof AbstractContainerScreen<?>)) return;
+            if (!(screen instanceof AbstractContainerScreen<?>) || Untouched.is(screen)) return;
             ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {
                 if (!PaivaPack.config().chatPeek || !ChatView.on() || !key.matches(event) || screen.getFocused() instanceof EditBox) return true;
                 if (!held) ChatView.peekStart();

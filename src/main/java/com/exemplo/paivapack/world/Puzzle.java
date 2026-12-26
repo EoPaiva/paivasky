@@ -5,12 +5,12 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.hud.Countdown;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.BlazeOrder;
+import com.exemplo.paivapack.core.BlazeWatch;
 import com.exemplo.paivapack.core.Boards;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.PadMaze;
 import com.exemplo.paivapack.core.PuzzleBook;
 import com.exemplo.paivapack.core.Quiz;
-import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.SlideRoute;
 import com.exemplo.paivapack.core.Water;
 import com.exemplo.paivapack.hud.Labels;
@@ -41,6 +41,7 @@ import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Silverfish;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -109,6 +110,9 @@ abstract class Puzzle {
 
     /** Se clicar neste bloco é errar com certeza. Na dúvida, não é. */
     boolean wrong(BlockPos pos) { return false; }
+
+    /** Se atirar agora acerta com certeza o alvo errado. */
+    boolean wrongShot(Player player) { return false; }
 
     /** O jogador clicou em um bloco. */
     void clicked(int[] at) { }
@@ -261,14 +265,14 @@ abstract class Puzzle {
 
         @Override
         void look(Minecraft mc) {
-            if (!whole(mc.level) || pairs.size() >= 4) return;
+            if (!whole(mc.level)) return;
             List<BlockPos[]> found = new ArrayList<>();
             for (int[] p : PuzzleBook.BEAMS) {
                 BlockPos a = room.world(p[0], p[1], p[2]);
                 BlockPos b = room.world(p[3], p[4], p[5]);
                 if (lamp(mc.level, a) && lamp(mc.level, b)) found.add(new BlockPos[] {a, b});
             }
-            if (found.size() < 3) found = guess(mc.level);
+            if (found.size() < 3 && pairs.size() < 3) found = guess(mc.level);
             if (found.size() > pairs.size()) pairs = found;
         }
 
@@ -318,61 +322,95 @@ abstract class Puzzle {
         /** A sala é um poço fundo ou uma torre: os blazes vão muito além da altura das outras. */
         private static final int BOTTOM = 0;
         private static final int TOP = 200;
+        private static final int ALL = 10;
+        private static final double REACH = 60;
         /** @param body nulo se só o nome chegou */
-        private record Mob(ArmorStand name, Entity body, long health) {
+        private record Mob(ArmorStand name, Entity body) {
             AABB box() { return body != null ? Entities.box(body).inflate(0.1) : Entities.box(name).inflate(0.4, 0.9, 0.4).move(0, -1.1, 0); }
 
-            boolean seen() { return body != null ? body.isAlive() && Entities.visible(body) : name.isAlive() && Entities.sight(name); }
+            boolean seen() { return body != null ? Entities.visible(body) : Entities.sight(name); }
         }
+        private final BlazeWatch watch;
+        /** Na ordem de matar. */
         private List<Mob> order = List.of();
-        private boolean below;
-        private int most;
 
-        Blazes(Room room) { super(room); }
+        Blazes(Room room) {
+            super(room);
+            // Conferido com o Odin e com a construção: "High" é o poço, "Low" é a torre
+            watch = new BlazeWatch(room.name().endsWith("High") ? Boolean.TRUE : room.name().endsWith("Low") ? Boolean.FALSE : null);
+        }
 
+        /** A cada batida: com quatro de atraso, quem atira rápido já estaria mirando no morto. */
         @Override
-        void look(Minecraft mc) {
-            List<Mob> found = new ArrayList<>();
-            for (ArmorStand s : mc.level.getEntitiesOfClass(ArmorStand.class, new AABB(room.world(0, BOTTOM, 0)).minmax(new AABB(room.world(30, TOP, 30))))) {
-                long health = s.hasCustomName() ? BlazeOrder.health(Texts.plain(s.getCustomName())) : -1;
-                if (health < 0) continue;
-                Entity body = body(mc.level, s);
-                if (body == null || body.isAlive()) found.add(new Mob(s, body, health)); // o morto não segura a vez do próximo
+        void tick() {
+            ClientLevel level = Minecraft.getInstance().level;
+            Map<Integer, Mob> mobs = new HashMap<>();
+            List<ArmorStand> alone = new ArrayList<>();
+            Set<Entity> taken = new HashSet<>();
+            for (ArmorStand s : level.getEntitiesOfClass(ArmorStand.class, new AABB(room.world(0, BOTTOM, 0)).minmax(new AABB(room.world(30, TOP, 30))))) {
+                if (!s.hasCustomName() || BlazeOrder.health(Texts.plain(s.getCustomName())) < 0) continue;
+                // O nome é sempre o seguinte ao mob
+                if (level.getEntity(s.getId() - 1) instanceof Blaze b && b.distanceToSqr(s) < 16) {
+                    mobs.put(s.getId(), new Mob(s, b));
+                    taken.add(b);
+                } else {
+                    alone.add(s);
+                }
             }
-            // Vale o lado de quando havia mais deles: no fim, um só fora do lugar enganaria
-            if (found.size() > most) {
-                most = found.size();
-                below = BlazeOrder.below(found.stream().mapToDouble(m -> m.name.getY()).toArray());
+            for (ArmorStand s : alone) {
+                // Um blaze que já tem nome não pode ser confundido com o deste
+                Entity near = null;
+                for (Blaze b : level.getEntitiesOfClass(Blaze.class, s.getBoundingBox().inflate(0.4, 0.5, 0.4).expandTowards(0, -2, 0))) {
+                    if (!taken.contains(b) && (near == null || b.distanceToSqr(s) < near.distanceToSqr(s))) near = b;
+                }
+                if (near != null) taken.add(near);
+                mobs.put(s.getId(), new Mob(s, near));
             }
-            order = Arrays.stream(BlazeOrder.of(below, found.stream().mapToLong(Mob::health).toArray())).mapToObj(found::get).toList();
+            watch.look(mobs.values().stream().map(m -> new BlazeWatch.Seen(m.name.getId(), m.body == null ? 0 : m.body.getId(),
+                    m.body == null || m.body.isAlive(), Texts.plain(m.name.getCustomName()), m.name.getY())).toList());
+            order = watch.order().stream().map(mobs::get).toList();
         }
 
         @Override
-        String answer() { return order.stream().map(m -> String.valueOf(m.health)).toList().toString(); }
+        String answer() { return order.stream().map(m -> String.valueOf(watch.health(m.name.getId()))).toList().toString(); }
 
-        /** O nome é sempre o seguinte ao mob. O de um blaze que passa por perto não pode ser confundido com o dele. */
-        private static Entity body(ClientLevel level, ArmorStand name) {
-            Entity before = level.getEntity(name.getId() - 1);
-            if (before instanceof Blaze) return before;
-            return StarredMobs.under(name) instanceof Blaze near ? near : null;
+        /** O primeiro blaze na mira não é o da vez. */
+        @Override
+        boolean wrongShot(Player player) {
+            if (!watch.settled()) return false;
+            Vec3 eye = player.getEyePosition();
+            Vec3 end = eye.add(player.getLookAngle().scale(REACH));
+            Mob first = null;
+            double least = Double.MAX_VALUE;
+            for (Mob m : order) {
+                var hit = m.box().clip(eye, end);
+                if (hit.isEmpty() || hit.get().distanceToSqr(eye) >= least) continue;
+                least = hit.get().distanceToSqr(eye);
+                first = m;
+            }
+            return first != null && first != order.getFirst() && first.seen();
         }
 
         @Override
         void draw() {
+            // Enquanto chegam mais blazes a ordem ainda pode mudar: apontar cedo é apontar errado
+            if (!watch.settled()) return;
             Mob last = null;
-            for (int i = 0; i < Math.min(3, order.size()); i++) {
+            for (int i = 0; i < order.size(); i++) {
                 Mob m = order.get(i);
-                boolean seen = m.seen();
                 Vec3 top = m.box().getCenter().add(0, 1.9, 0);
                 if (i == 0) {
                     // O jogo já mostra o nome dele por trás dos blocos: o da vez nunca fica sem marca
-                    Labels.add(top, order.size() == 1 ? t("o último", "the last one") : t("este", "this one"), NEXT, false);
+                    String text = order.size() == 1 && watch.seen() >= ALL ? t("o último", "the last one") : t("este", "this one");
+                    Labels.add(top, watch.seen() >= ALL ? text : text + t(", vi ", ", seen ") + watch.seen() + t(" de ", " of ") + ALL, NEXT, false);
                     Labels.arrow(top, NEXT, 1);
                 }
+                boolean seen = m.seen();
                 if (seen) {
-                    frame(m.box(), i == 0 ? NEXT : LATER);
-                    if (i > 0) Labels.note(top, String.valueOf(i + 1), LATER);
-                    if (last != null) line(last.box().getCenter(), m.box().getCenter(), LATER, i == 1 ? 4 : 2);
+                    // Um errado na frente do certo perde o enigma: todos os outros ficam marcados como tal
+                    frame(m.box(), i == 0 ? NEXT : i == 1 ? LATER : Colors.DANGER);
+                    if (i == 1) Labels.note(top, t("depois", "next"), LATER);
+                    if (i == 1 && last != null) line(last.box().getCenter(), m.box().getCenter(), LATER, 4);
                 }
                 last = seen ? m : null;
             }
@@ -476,12 +514,13 @@ abstract class Puzzle {
 
     private static final class Trivia extends Puzzle {
         private static final Map<Character, int[]> PLACES = Map.of('ⓐ', new int[] {20, 70, 6}, 'ⓑ', new int[] {15, 70, 9}, 'ⓒ', new int[] {10, 70, 6});
-        private final Quiz quiz = new Quiz();
+        private static final Quiz quiz = Puzzles.quiz;
 
         Trivia(Room room) { super(room); }
 
+        /** A letra grande no meio da tela enquanto a pergunta vale. */
         @Override
-        void message(String line) { quiz.message(line, SkyTime.year(System.currentTimeMillis())); }
+        Countdown.Beat beat() { return quiz.choice() == 0 ? null : new Countdown.Beat(quiz.answer(), Puzzles.letter(quiz.choice()), NEXT, 1); }
 
         /** Os botões ficam um pouco à frente de cada letra. */
         @Override
@@ -496,7 +535,7 @@ abstract class Puzzle {
             int[] at = PLACES.get(quiz.choice());
             if (at == null) return;
             BlockPos pos = room.world(at);
-            now(pos, quiz.answer());
+            now(pos, Puzzles.letter(quiz.choice()) + ", " + quiz.answer());
             line(Vec3.atCenterOf(pos), Vec3.atCenterOf(pos.above(12)), NEXT, 6);
         }
     }
@@ -566,8 +605,11 @@ abstract class Puzzle {
 
         Chests(Room room) { super(room); }
 
+        /** A fala pode chegar antes de a sala ser reconhecida, ou antes de o nome de quem falou aparecer. */
         @Override
-        void message(String line) {
+        void look(Minecraft mc) { if (right < 0) for (String line : Puzzles.weirdos) learn(line); }
+
+        private void learn(String line) {
             String owner = Quiz.rewardOwner(line);
             String empty = Quiz.emptyOwner(line);
             int person = owner != null ? person(owner) : empty != null ? person(empty) : -1;
@@ -623,18 +665,24 @@ abstract class Puzzle {
         void look(Minecraft mc) {
             char[][] board = new char[3][3];
             int count = 0;
+            int mine = 0;
             for (ItemFrame f : all(ItemFrame.class)) {
                 int[] p = room.inside(f.blockPosition());
                 int row = 72 - p[1];
                 int column = 17 - p[2];
+                if (row < 0 || row > 2 || column < 0 || column > 2 || !(f.getItem().getItem() instanceof MapItem)) continue;
                 var map = MapItem.getSavedData(f.getItem(), mc.level);
-                if (row < 0 || row > 2 || column < 0 || column > 2 || map == null) continue;
+                if (map == null) { // o desenho desta casa ainda não chegou: com o tabuleiro pela metade a conta sairia errada
+                    move = null;
+                    return;
+                }
                 byte color = map.colors[PIXEL];
                 if (color != 114 && color != 33) continue;
                 board[row][column] = color == 114 ? 'X' : 'O';
                 count++;
+                if (color != 114) mine++;
             }
-            move = count % 2 == 1 && count < 9 ? Boards.ticTacToe(board) : null; // o X começa; número ímpar é a vez do jogador
+            move = count == 2 * mine + 1 && count < 9 && Boards.winner(board) == 0 ? Boards.ticTacToe(board) : null; // o X começa; número ímpar é a vez do jogador
         }
 
         @Override
@@ -811,7 +859,7 @@ abstract class Puzzle {
         /** Antes da água, a alavanca e quantas faltam; depois, o tempo até a próxima. */
         @Override
         Countdown.Beat beat() {
-            if (plan == null || done) return null;
+            if (plan == null || done || !PaivaPack.config().waterCount) return null;
             List<Water.Pull> next = left();
             if (next.isEmpty()) return null;
             Water.Pull first = next.getFirst();
