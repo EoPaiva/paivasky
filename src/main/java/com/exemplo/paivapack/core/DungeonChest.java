@@ -134,6 +134,8 @@ public final class DungeonChest {
             String base = id(book.group(1)) + "_" + ROMAN.getOrDefault(book.group(2), 1);
             return new Found((prices.of("ENCHANTMENT_" + base) > 0 ? "ENCHANTMENT_" : "ENCHANTMENT_ULTIMATE_") + base, count);
         }
+        // "Fine Onyx Gemstone" é FINE_ONYX_GEM
+        if (text.matches("(?:Rough|Flawed|Fine|Flawless|Perfect) \\w+ Gemstone")) return new Found(id(text.substring(0, text.length() - 5)), count);
         if (text.endsWith(" Shard")) return new Found("SHARD_" + id(text.substring(0, text.length() - 6)), count);
         return new Found(ODD.getOrDefault(text, id(text)), count);
     }

@@ -20,7 +20,7 @@ class FeatureTest {
                 .map(java.lang.reflect.Field::getName).collect(Collectors.toSet());
         // A edição do Modrinth não tem o que mostra algo através dos blocos
         Set<String> through = Set.of("mobsThroughWalls", "batsThroughWalls", "matesThroughWalls", "dungeonAhead", "doorsAhead", "freeCamera", "cameraLook",
-                "hiddenMobs", "doorRooms", "glassDoors", "glassPillars");
+                "hiddenMobs", "doorRooms", "glassDoors", "glassPillars", "shaftEsp", "hollowsScan");
         if (!Edition.FULL) assertTrue(options.removeAll(through));
         List<String> shown = Feature.all().stream().map(Feature::option).filter(o -> !o.isEmpty()).toList();
         assertEquals(options, new HashSet<>(shown));

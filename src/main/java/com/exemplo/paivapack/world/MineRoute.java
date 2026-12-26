@@ -51,7 +51,7 @@ public final class MineRoute {
 
     private static boolean here() {
         Config c = PaivaPack.config();
-        return (c.mineRoute || c.commissionPlaces || c.mineEvents && c.mineEventRoute || !MineEventWatch.following().isEmpty()) && SkyBlock.area().equals("Dwarven Mines");
+        return (c.mineRoute || c.commissionPlaces || c.tunnels || c.mineEvents && c.mineEventRoute || !MineEventWatch.following().isEmpty() || ShaftRoute.portal() != null) && SkyBlock.area().equals("Dwarven Mines");
     }
 
     /** Para onde a linha vai, ou vazio. Usado pelo teste. */
@@ -88,13 +88,30 @@ public final class MineRoute {
         Config c = PaivaPack.config();
         List<TabInfo.Commission> commissions = SkyBlock.tab().commissions();
         // Um evento dura pouco: a linha é dele até você chegar, e depois volta para as comissões
-        MineEventWatch.Goal wanted = MineEventWatch.goal();
+        MineEventWatch.Goal shaft = ShaftRoute.goal(), tour = shaft == null ? Tunnels.goal(me) : null;
+        MineEventWatch.Goal wanted = shaft != null ? shaft : tour != null ? tour : MineEventWatch.goal();
         target = wanted == null ? null : guide.visit(wanted.name(), wanted.at(), wanted.garry(), MineEventWatch.inside(wanted), me.x, me.y, me.z);
         event = target == null ? null : wanted;
-        if (wanted != null && target == null) MineEventWatch.arrived();
-        if (target == null) target = c.mineRoute ? guide.choose(commissions, !pigeon, me.x, me.y, me.z) : null;
-        goal = target == null ? null : block(target.way().goal());
+        if (wanted != null && target == null && shaft == null && tour == null) MineEventWatch.arrived();
+        if (target == null && shaft == null && tour == null) {
+            target = c.mineRoute ? guide.choose(commissions, !pigeon, me.x, me.y, me.z) : null;
+            String ore = target == null || target.hand() ? "" : Tunnels.ore(target.name());
+            // Nos túneis, a comissão segue de veio em veio em vez de parar no mais perto
+            if (!ore.isEmpty() && Tunnels.next(ore, me) instanceof MineEventWatch.Goal vein) {
+                target = guide.visit(vein.name(), vein.at(), false, false, me.x, me.y, me.z);
+                event = target == null ? null : vein;
+            }
+        }
+        goal = shaft != null ? ShaftRoute.portal() : target == null ? null : block(target.way().goal());
         way = target == null ? List.of() : near(target.way().points());
+        if (shaft != null) {
+            // O mapa acaba perto do portal; o último pedaço é direto até ele
+            if (target == null) way = List.of(me.add(0, 0.15, 0));
+            if (target == null || target.way().length() < SIGHT) {
+                way = new ArrayList<>(way);
+                way.addAll(ShaftRoute.end());
+            }
+        }
         if (target == null) told = "";
         else if (!target.warp().isEmpty() && !told.equals(target.name() + target.warp())) {
             told = target.name() + target.warp();
@@ -130,11 +147,16 @@ public final class MineRoute {
 
     private static void draw() {
         for (Mark m : marks) Draw.place(m.at, Colors.MOON, m.name);
+        if (ShaftRoute.portal() != null && goal != null) {
+            Draw.way(Kind.OTHER_LINE, Lead.ahead(Lead.player(), way), Colors.READY, 5);
+            Draw.place(goal, Colors.READY, ShaftRoute.label());
+            return;
+        }
         if (target == null || goal == null) return;
-        int color = event != null ? MineEventWatch.GOLD : target.hand() ? Colors.READY : Colors.WHITE;
+        int color = event != null ? Tunnels.now().isEmpty() ? MineEventWatch.GOLD : Tunnels.color(Tunnels.now()) : target.hand() ? Colors.READY : Colors.WHITE;
         Vec3 me = Lead.player();
         Draw.way(Kind.OTHER_LINE, Lead.ahead(me, way), color, 5);
         String name = event != null && target.name().equals(MineGuide.GARRY) ? t("Garry leva até ", "Garry takes you to ") + event.place() : target.name();
-        Draw.place(goal, color, (target.hand() ? t("entregar: ", "hand in: ") : "") + name + "  " + Math.round(me.distanceTo(Vec3.atCenterOf(goal))) + "m");
+        Draw.place(goal, color, (target.hand() ? t("entregar: ", "hand in: ") : "") + name);
     }
 }

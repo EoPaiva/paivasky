@@ -50,13 +50,20 @@ public final class PartyChat {
 
     private PartyChat() { }
 
-    static boolean inParty() { return party.inParty(); }
+    public static boolean inParty() { return party.inParty(); }
 
     /** Fala no grupo sem clique. Sem saber se há um, tenta uma vez só: a resposta do servidor ensina ao mod. Falso se não falou. */
     public static boolean tell(String text) {
         if (!KeyCommands.onHypixel() || !party.inParty() && (party.outside() || tried)) return false;
         tried = !party.inParty();
         KeyCommands.send("pc " + text);
+        return true;
+    }
+
+    /** Traz o grupo sem clique. Só quando é certo que o líder sou eu; falso se não trouxe. */
+    public static boolean warp() {
+        if (!KeyCommands.onHypixel() || !party.inParty() || !party.leads(Minecraft.getInstance().getUser().getName())) return false;
+        KeyCommands.send("p warp");
         return true;
     }
 

@@ -151,6 +151,9 @@ public final class HudEditor extends Screen {
         s.percent(t("Fundo de todos", "Background of all"), 0, 0.8, () -> c.panelBackground, v -> c.panelBackground = v);
         s.head(t("Menus", "Menus"));
         for (Size k : new Size[] {Size.MENUS, Size.BOARDS, Size.ITEMS, Size.TOOLTIPS, Size.SLOTS, Size.CARDS}) size(s, k);
+        s.head(t("Baús e inventário", "Chests and inventory")).percent(t("Fundo", "Background"), 0.2, 1, () -> c.chestDark, v -> c.chestDark = v);
+        s.percent(t("Linhas dos espaços", "Slot lines"), 0, 1, () -> c.chestLines, v -> c.chestLines = v);
+        s.color(t("Cor do fundo", "Background color"), Colors.BLACK, () -> c.chestColor, v -> c.chestColor = v);
         s.head(t("Na tela", "On screen"));
         for (Size k : new Size[] {Size.ALERTS, Size.VITALS, Size.LABELS, Size.TAB}) size(s, k);
         s.percent(t("Altura dos avisos", "Alert height"), 0.02, 0.85, () -> c.alertHeight, v -> {
@@ -174,6 +177,9 @@ public final class HudEditor extends Screen {
             c.fades.clear();
             c.tints.clear();
             c.menuDark = normal.menuDark;
+            c.chestDark = normal.chestDark;
+            c.chestLines = normal.chestLines;
+            c.chestColor = normal.chestColor;
             c.textShadow = normal.textShadow;
             c.alertTime = normal.alertTime;
             c.alertHeight = normal.alertHeight;

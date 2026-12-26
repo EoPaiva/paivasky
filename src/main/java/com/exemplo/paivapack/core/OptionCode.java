@@ -21,7 +21,7 @@ public final class OptionCode {
     /** O maior que um código aberto pode ser; muito acima do que um de verdade usa. */
     private static final int LIMIT = 256 * 1024;
     /** O visual. Nenhum destes campos guarda nome, comando, mensagem ou lugar por onde o jogador passou. */
-    private static final List<String> LOOKS = List.of("panels", "looks", "map", "debug", "marks", "sizes", "fades", "tints", "menuDark", "textShadow", "alertTime", "alertHeight",
+    private static final List<String> LOOKS = List.of("panels", "looks", "map", "debug", "marks", "sizes", "fades", "tints", "menuDark", "chestDark", "chestLines", "chestColor", "textShadow", "alertTime", "alertHeight",
             "panelBackground", "chatSize", "chatWide", "chatTall", "darkness", "backgroundFps");
     private static final Gson GSON = new Gson();
 

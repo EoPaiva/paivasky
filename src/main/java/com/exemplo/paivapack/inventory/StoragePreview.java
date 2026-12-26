@@ -49,11 +49,11 @@ public final class StoragePreview {
         Profile.onChange(next -> { if (Profile.id() != null) pages.clear(); version++; });
         SlotMarks.add(title -> title.equals("Storage") ? StoragePreview::names : null);
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
-            if (!PaivaPack.config().storagePreview || !(screen instanceof ContainerScreen chest)) return;
+            if (!(PaivaPack.config().storagePreview || PaivaPack.config().storageBoard) || !(screen instanceof ContainerScreen chest)) return;
             String title = Texts.plain(chest.getTitle());
             String page = Storage.page(title);
             if (page != null) ScreenEvents.remove(screen).register(s -> remember(page, chest));
-            if (title.equals("Storage")) ScreenEvents.afterForeground(screen).register((s, g, mx, my, delta) -> draw(g, chest));
+            if (title.equals("Storage") && PaivaPack.config().storagePreview) ScreenEvents.afterForeground(screen).register((s, g, mx, my, delta) -> draw(g, chest));
         });
     }
 

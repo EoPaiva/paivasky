@@ -8,7 +8,9 @@ import com.exemplo.paivapack.inventory.Protect;
 import com.exemplo.paivapack.inventory.ReforgeGuard;
 import com.exemplo.paivapack.inventory.SlotLocks;
 import com.exemplo.paivapack.inventory.SlotMarks;
+import com.exemplo.paivapack.inventory.StorageBoard;
 import com.exemplo.paivapack.inventory.TerminalGuard;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.ContainerInput;
@@ -35,6 +37,10 @@ abstract class ContainerScreenMixin {
         SlotLocks.draw(g, (AbstractContainerScreen<?>) (Object) this);
         ItemSearch.highlight(g, (AbstractContainerScreen<?>) (Object) this);
     }
+
+    /** Com todas as páginas na tela, nada fica fora da janela: um clique entre elas não joga o item da mão no chão. */
+    @ModifyReturnValue(method = "hasClickedOutside", at = @At("RETURN"))
+    private boolean paivapack$outside(boolean outside) { return outside && !StorageBoard.on((AbstractContainerScreen<?>) (Object) this); }
 
     /** O clique segue igual, a não ser que jogue fora um item protegido, mexa em um espaço trancado ou troque a reforge que o próprio jogador escolheu. */
     @Inject(method = "slotClicked", at = @At("HEAD"), cancellable = true)

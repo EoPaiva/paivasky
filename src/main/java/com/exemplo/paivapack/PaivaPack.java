@@ -175,6 +175,7 @@ public class PaivaPack implements ClientModInitializer {
         com.exemplo.paivapack.inventory.FortuneWatch.register();
         com.exemplo.paivapack.world.ChallengeWatch.register();
         com.exemplo.paivapack.inventory.Away.register(folder.resolve("paivapack"));
+        com.exemplo.paivapack.inventory.StorageBoard.register();
         com.exemplo.paivapack.inventory.SoulGuard.register();
         AreaMusic.register(folder.resolve("paivapack/musica"));
         com.exemplo.paivapack.inventory.Paid.register(folder.resolve("paivapack/pagos.txt"));
@@ -253,6 +254,7 @@ public class PaivaPack implements ClientModInitializer {
         SkyChanger.register();
         BlockOverlay.register();
         Mining.register();
+        com.exemplo.paivapack.world.Shaft.register(folder.resolve("paivapack/anotacoes"));
         Fishing.register();
         Hud.register();
         ChatHelp.register();
@@ -458,6 +460,24 @@ public class PaivaPack implements ClientModInitializer {
             for (String name : new String[] {"tempos", "clocks"}) {
                 dispatcher.register(ClientCommands.literal(name).requires(c -> config.clocks).executes(c -> {
                     next = ClockScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"mineshaft", "shafts"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.mineshaft).executes(c -> {
+                    next = com.exemplo.paivapack.ui.ShaftScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"hollows", "cristais", "crystals"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.hollows).executes(c -> {
+                    next = com.exemplo.paivapack.ui.HollowsScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"tuneis", "tunnels"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.tunnels).executes(c -> {
+                    next = com.exemplo.paivapack.ui.TunnelScreen::new;
                     return 1;
                 }));
             }

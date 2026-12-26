@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-0.3.5-alpha.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-0.3.6-alpha.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -378,7 +378,7 @@ Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não gua
 
 ## Funções
 
-São 558, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
+São 586, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 ### Atalhos
 
@@ -491,6 +491,8 @@ São 558, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Acessório repetido | Marca os iguais na bolsa e no inventário. |
 | Shift arrastando | Segure Shift e o clique e passe pelos itens: todos vão. |
 | Renomear itens | /renomear: nome, cores e degradê. Só você vê. |
+| Tudo guardado em uma tela | /ec ou /bp: todas as páginas e mochilas juntas. Clique abre. |
+| Fazer o Ender Chest caber | Diminui a interface só nessa tela, para caber sem rolar. |
 | Ver dentro da mochila | No /storage, passe o mouse. /mochila 3 Nome. |
 | Guarda-roupa | Você com cada conjunto. Teclas 1 a 9. Editar abre o normal. |
 | Museu | Diz no item se ainda falta doar. |
@@ -734,10 +736,21 @@ São 558, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Lugar das comissões | Marca aonde ir e onde entregar. |
 | Pó | Quanto você tem e quanto ganha por hora. |
 | Forja | O que falta, e avisa quando termina. |
-| Mapa das Crystal Hollows | Guarda os lugares por onde você passou. |
+| Mapa das Crystal Hollows | Guarda cada lugar achado neste lobby. Tudo em /hollows. |
 | Detector de metal | Acha o baú das Mines of Divan. |
 | Fetchur e Puzzler | Diz o item e marca o bloco certo. |
-| Mineshaft | Frio, calor e os corpos que você já viu. |
+| Mineshaft | Tipo, frio, tempo até congelar, corpos e lucro da visita. |
+| ESP do Mineshaft * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
+| Onde pode haver corpo | Os lugares deste tipo de Mineshaft; some o que você já olhou. |
+| Linha até os corpos | O caminho a pé, em volta das paredes, na ordem mais curta. |
+| Fóssil do Mineshaft | Marca onde fica o fóssil nos tipos que têm um. |
+| Saída do Mineshaft | Marca por onde você entrou. |
+| Resumo ao entrar | O tipo, quais corpos há e as chaves que faltam. |
+| Quanto o Mineshaft rendeu | Em cada corpo e ao sair. O histórico fica em /mineshaft. |
+| Avisar os corpos na party * | Manda o lugar de cada corpo que você vê. |
+| Levar a party ao Mineshaft * | Você lidera e entrou em um: o /p warp sai sozinho, uma vez. |
+| Lucro dos corpos | Quanto cada corpo rende, por hora e já sem a chave. |
+| Lucro da escavação | Quanto rende cada fóssil, já sem o preço do Scrap. |
 | Avisos de mineração | Goblin, portal, habilidade pronta e frio. |
 | Eventos das minas | Qual é, onde, até quando e o que fazer. O guia é o /minas. |
 | Rota até o evento | Linha a pé, ou pelo Garry, que teleporta até lá. |
@@ -751,11 +764,22 @@ São 558, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Peças do robô | Na cidade dos robôs, o que falta juntar. |
 | Crystal Hollows fechando | Avisa 10 min antes de o lobby trancar e de fechar. |
 | Marcas nas Crystal Hollows | Os lugares já vistos, no mundo. |
+| Todos os lugares das Hollows | Também Odawa, King Yolkar, Corleone, grutas e os outros. |
+| Lugares ditos no chat | Alguém manda "divan 610 90 300" e o lugar entra no mapa. |
+| Mandar o que achar na party * | Cada lugar novo vai para o chat da party com a coordenada. |
+| Buscar os lugares das Hollows * | Acha tudo nos blocos já carregados. Risco de ban. |
 | Caminho feito * | Uma linha por onde você andou nas Hollows. |
 | Mapa das Dwarven Mines * | Você e os lugares das comissões. |
 | Scatha | Quantas vieram, a sequência e a próxima. |
 | Alcance do Pickobulus | O que a explosão pega antes de você jogar. |
+| Melhor bloco para minerar | Marca o que mais rende com o seu Mining Spread. |
+| Blocos que quebram junto | Contorna os vizinhos que devem sair com o marcado. |
+| Blocos por hora | Quantos você quebra por hora, contando os vizinhos. |
 | Flowstate | Blocos seguidos, velocidade extra e quando zera. |
+| Avisar o Mineshaft | Achou o portal: o lugar e a rota vão na party. |
+| Rota até o Mineshaft | Alguém da party avisou: uma linha leva até o portal. |
+| Glacite Tunnels | Linha ao próximo veio cheio. Escolha o minério em /tuneis. |
+| Voltar quando esfriar | Com 80 de frio, a linha leva ao acampamento. |
 | Portal do Mineshaft | Quanto falta para o garantido e a sua média. |
 | Lucro da mineração | Por hora e por lugar. Tudo em /lucro. |
 | Sky Mall 10x Goblin | Aviso grande só nesse dia. Os outros bônus não avisam. |
@@ -886,6 +910,8 @@ São 558, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Menu principal do PaivaSky | Os mesmos botões, até os de outros mods, com outra cara. |
 | Abertura do PaivaSky | A ilha se monta enquanto o jogo carrega. |
 | Botões do jogo com linha fina | Nas opções, mundos, servidores e Esc. Os baús não mudam. |
+| Baús com a cara do mod * | Baús, menus e inventário. Cor e fundo em /paiva, visual. |
+| Tirar o vidro dos menus | Some com o vidro preto que só enche os menus. |
 | Entrar no Hypixel pelo menu | Um botão no menu principal entra direto no servidor. |
 | O que espera por você, no menu | Forja, Kat e eventos no menu principal, antes de entrar. |
 | Visualizador de perfil | Use /pv e o nome do jogador. |
@@ -897,6 +923,8 @@ São 558, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Veneno de flecha | Quanto resta de Toxic e Twilight, em Meus bônus. |
 | Aviso de bônus acabando | Biscoito, bolos e flechas no fim. |
 | Aviso de drop raro | O nome e quanto vale, como Warden Heart [+54m]. |
+| Animação do drop raro | Os itens correm na tela e param no que caiu. |
+| Animação nos baús | Também ao abrir um baú de dungeon com item raro. |
 | Sem fogo na tela | Tira o fogo que tapa a visão. |
 | Tudo claro | Nenhum lugar escuro, nem de noite nem em caverna. |
 | Sem náusea | A tela não gira. |
@@ -1081,7 +1109,7 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 ## Licença e créditos
 
 PaivaSky Pack, Copyright (C) 2026 uPaiva e os autores dos projetos abaixo. A licença é a GPL-3.0 (arquivo `LICENSE`), sem nenhuma garantia. Quem
-repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.5-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
+repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.6-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
 e desde quando.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,
@@ -1116,5 +1144,10 @@ e desde quando.
 - **[SkyCofl](https://sky.coflnet.com):** histórico de preços e anúncios parecidos. **Hypixel:** bazar e lista de itens, com as essências e a força da magia de cada arma. **[MyMemory](https://mymemory.translated.net):** traduções.
 - **Fonte Inter** (SIL Open Font License 1.1), de The Inter Project Authors. O texto da licença vai dentro do `.jar`.
 - Os textos das licenças vão dentro do `.jar`, em `META-INF/licencas`.
+- **[Surveyor](https://github.com/forenick/Surveyor) (LGPL-3.0), de forenick, e [waypointer](https://github.com/ethanrjs/waypointer) (GPL-3.0), de ethanrjs:** onde
+  podem estar os corpos e os fósseis de cada Glacite Mineshaft. Do Surveyor também vem a medida do frio.
+- **[Stray](https://github.com/camberX/Stray) (CC0-1.0), de camberX, e Odin (BSD-3-Clause):** os blocos que identificam cada lugar das Crystal Hollows.
+- **[SkyOcean](https://github.com/meowdding/SkyOcean) (MIT):** a ideia da animação de drop raro. **[NoFrills](https://github.com/WhatYouThing/NoFrills) (GPL-3.0):** quanto tempo o portal
+  do Mineshaft fica aberto. Nenhum código e nenhuma textura foram copiados.
 - **SkyBlock Overhaul (Apache-2.0):** regras da Diana e as respostas da esfinge.
 - **Ideias de função, sem código copiado:** SkyblockExtras, Adrift, Enhanced Storage e outros mods do Modrinth.

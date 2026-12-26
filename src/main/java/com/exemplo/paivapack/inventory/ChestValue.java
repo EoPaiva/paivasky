@@ -31,9 +31,11 @@ import com.exemplo.paivapack.paint.Ink;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
 import com.exemplo.paivapack.world.SkyBlock;
+import com.exemplo.paivapack.hud.DropReel;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -87,6 +89,8 @@ public final class ChestValue {
 
     /** Os itens que estão mesmo no baú, pelo nome escrito: o desenho deles é o certo. */
     private static final Map<String, ItemStack> real = new HashMap<>();
+    /** Um item de baú a partir disto merece a animação. */
+    private static final double RARE = 5_000_000;
     private static Prices market;
     private static Prices kept;
     private static String keptAs = "";
@@ -402,6 +406,15 @@ public final class ChestValue {
     /** O baú que o jogador está abrindo. */
     static DungeonChest.Chest opened(String title, List<Slot> slots) { return open(title, slots); }
 
+    /** O item mais caro do baú que acabou de ser aberto passa na fita, se for raro. */
+    static void celebrate(DungeonChest.Chest chest) {
+        DungeonChest.Item best = chest.items().stream().filter(i -> !i.key().isEmpty()).max(java.util.Comparator.comparingDouble(DungeonChest.Item::worth)).orElse(null);
+        ItemStack icon = best == null ? null : real.get(best.name());
+        if (icon == null || best.worth() < RARE) return;
+        String name = best.name().replaceFirst(" x\\d+$", "");
+        DropReel.start(name, "", icon.copy(), best.name() + " [+" + Prices.format(best.worth()).toLowerCase(Locale.ROOT) + "]");
+    }
+
     /** O baú pago do Kuudra pede a chave do tier, que não tem preço no menu. */
     private static DungeonChest.Chest keyed(DungeonChest.Chest chest, List<String> lore, Prices now) {
         double key = KuudraKey.cost(MenuNotes.floor(), now);
@@ -453,8 +466,8 @@ public final class ChestValue {
         float size = (float) PaivaPack.config().size(Size.BOARDS);
         Type type = Style.VALUE.at(Ink.scale());
         ink.start(Size.BOARDS);
-        ink.text(type, text, (at.paivapack$width() - 8) * gui - type.width(text), (at.paivapack$height() - 86) * gui, 0xFF2B2B2B);
-        if (EstimatePanel.showing()) { // o item com o mouse em cima usa o mesmo lugar
+        ink.text(type, text, (at.paivapack$width() - 8) * gui - type.width(text), (at.paivapack$height() - 86) * gui, ChestLook.ink(drawn));
+        if (EstimatePanel.showing() || StorageBoard.on(drawn)) { // o item com o mouse em cima usa o mesmo lugar
             ink.show(g);
             return;
         }

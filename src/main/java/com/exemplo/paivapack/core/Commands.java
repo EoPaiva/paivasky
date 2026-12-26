@@ -247,6 +247,9 @@ public final class Commands {
         add(run(g, "tempos", "clocks", "Forja, ovos, eventos: tudo o que você espera", "Forge, eggs, events: all you are waiting for"));
         add(run(g, "flip", "flipper flips bzflip", "O que comprar e revender no Bazar, suas ordens e o lucro", "What to buy and resell on the Bazaar, your orders and profit"));
         add(run(g, "upgrade", "upgrades melhorar", "O que comprar para ficar mais forte com o seu dinheiro", "What to buy to get stronger with your money"));
+        add(run(g, "mineshaft", "shafts", "O que cada Mineshaft e cada corpo rendeu", "What each Mineshaft and corpse earned"));
+        add(run(g, "tuneis", "tunnels", "Mapa dos Glacite Tunnels e linha até o próximo veio", "Glacite Tunnels map and line to the next vein"));
+        add(run(g, "hollows", "cristais crystals", "Tudo o que há nas Crystal Hollows e o que falta achar", "Everything in the Crystal Hollows and what is left to find"));
         add(run(g, "minas", "mines", "Eventos das Dwarven Mines: guia, lugares e rota", "Dwarven Mines events: guide, places and route"));
         add(run(g, "f3", "", "Ajustar o F3: lado, ordem e cor de cada parte", "Adjust F3: side, order and color of each part"));
         add(run(g, "prefeito", "mayor", "Prefeito, ministro e eleição", "Mayor, minister and election"));

@@ -23,8 +23,12 @@ public final class MineMap {
     /** O jogador entra no caminho por um destes pontos: o mais perto pode estar do outro lado de uma parede. */
     private static final int STARTS = 6;
     private static final double OFF_ROAD = 2;
+    private static final int AROUND = 3;
+    /** Um veio é visto de até esta distância. */
+    private static final double PASS = 9;
     /** O portão do acampamento de gelo. */
     private static final int ICE = 190;
+    private static final String TUNNELS = ":Glacite Tunnels";
 
     private final int[][] at;
     private final int[][] links;
@@ -129,6 +133,24 @@ public final class MineMap {
         return List.copyOf(best.values());
     }
 
+    /** O que se minera nos túneis de gelo, do nome que o jogo usa na comissão: "Umber", "Ruby Gemstone". */
+    public List<String> ores() {
+        return Arrays.stream(tags).filter(t -> t.startsWith("o:") && t.endsWith(TUNNELS)).map(t -> t.substring(2, t.length() - TUNNELS.length())).distinct()
+                .sorted(java.util.Comparator.comparing((String o) -> o.endsWith("Gemstone")).thenComparing(o -> o)).toList();
+    }
+
+    /** Os veios deste minério nos túneis de gelo. */
+    public List<Integer> veins(String ore) { return tagged("o:" + ore + TUNNELS); }
+
+    /** Os trechos para desenhar os túneis de gelo vistos de cima: pares de pontos vizinhos. */
+    public List<int[]> tunnels() {
+        List<int[]> all = new ArrayList<>();
+        for (int i = 0; i < at.length; i++) for (int to : links[i]) if (at[i][2] > ICE && at[to][2] > ICE && (i < to || Arrays.stream(links[to]).noneMatch(back(i)))) all.add(new int[] {i, to});
+        return all;
+    }
+
+    private static java.util.function.IntPredicate back(int node) { return n -> n == node; }
+
     public List<Integer> emissaries() { return tagged("e:"); }
 
     public String name(int node) { return tags[node].substring(tags[node].indexOf(':') + 1); }
@@ -168,6 +190,8 @@ public final class MineMap {
             }
         }
 
+        public double far(int node) { return far[node]; }
+
         /** O mais perto andando, ou nulo se não há nenhum. */
         public Way to(List<Integer> goals) {
             int best = -1;
@@ -188,6 +212,33 @@ public final class MineMap {
         int best = -1;
         for (int g : goals) if (best < 0 || off(g, x, y, z) < off(best, x, y, z)) best = g;
         return best;
+    }
+
+    /** Os pontos do caminho mais perto deste lugar. */
+    public List<Integer> around(double x, double y, double z) {
+        return java.util.stream.IntStream.range(0, at.length).boxed().sorted(java.util.Comparator.comparingDouble(i -> off(i, x, y, z))).limit(AROUND).toList();
+    }
+
+    /** Os veios e as áreas por onde este caminho passa, em ordem. O mithril está em todo lugar e não diz nada. */
+    public List<String> passes(Way way) {
+        List<String> names = new ArrayList<>();
+        for (double[] p : way.points()) {
+            String name = landmark(p[0], p[1], p[2]);
+            if (name.isEmpty()) continue;
+            names.remove(name); // vale a última vez que se passa
+            names.add(name);
+        }
+        return names;
+    }
+
+    /** O veio ou a área que se vê deste lugar, ou vazio. */
+    public String landmark(double x, double y, double z) {
+        int best = -1;
+        for (int i = 0; i < tags.length; i++) {
+            if (!(tags[i].startsWith("a:") || tags[i].startsWith("o:") && !tags[i].startsWith("o:Mithril")) || off(i, x, y, z) > PASS * PASS) continue;
+            if (best < 0 || off(i, x, y, z) < off(best, x, y, z)) best = i;
+        }
+        return best < 0 ? "" : tags[best].substring(2).split(":")[0].replace(" Gemstone", "");
     }
 
     /** Em linha reta, até o ponto mais perto destes. */

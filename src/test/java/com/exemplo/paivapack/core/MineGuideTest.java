@@ -103,4 +103,13 @@ class MineGuideTest {
         int[] bridge = MAP.floor(MAP.area("Palace Bridge").getFirst());
         assertEquals("Raffle: Royal Palace", guide.visit("Raffle: Royal Palace", palace, true, false, bridge[0], bridge[1], bridge[2]).name());
     }
+
+    @Test void theNextVeinWithTheSameNameIsAnotherPlace() {
+        List<Integer> umber = MAP.veins("Umber");
+        int one = umber.getFirst();
+        int[] at = MAP.floor(one);
+        int near = umber.stream().filter(v -> v != one).min(java.util.Comparator.comparingDouble(v -> MAP.straight(List.of(v), at[0], at[1], at[2]))).get();
+        assertNull(guide.visit("Umber", List.of(one), false, false, at[0], at[1], at[2]), "minerando");
+        assertNotNull(guide.visit("Umber", List.of(near), false, false, at[0], at[1], at[2]), "o próximo está perto, e a linha tem de aparecer");
+    }
 }

@@ -3,7 +3,7 @@
   "package": "com.exemplo.paivapack.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "AvatarRenderMixin", "BlockDebrisMixin", "BlockEntityRenderMixin", "BossBarAccessor", "BossBarMixin", "SectionRegionMixin", "SodiumSliceMixin", "CameraMixin", "CameraTypeMixin", "ChatComponentMixin", "ChatScreenMixin", "ClientLevelMixin", "ClockMixin", "CrashReportMixin", "ContainerScreenAccessor", "ContainerScreenMixin", "EditBoxAccessor", "DebugOverlayMixin",
+    "AvatarRenderMixin", "BlockDebrisMixin", "BlockEntityRenderMixin", "BossBarAccessor", "BossBarMixin", "SectionRegionMixin", "SodiumSliceMixin", "CameraMixin", "CameraTypeMixin", "ChatComponentMixin", "ChatScreenMixin", "ClientLevelMixin", "ClockMixin", "CrashReportMixin", "ContainerScreenAccessor", "ContainerScreenMixin", "SlotAccessor", "ContainerLookMixin", "ContainerLabelMixin", "EditBoxAccessor", "DebugOverlayMixin",
     "EffectFogMixin", "EffectsMixin", "EntityRenderMixin", "EntityRendererMixin", "LevelExtractorMixin",
     "FireMixin", "FluidMixin", "FramerateMixin", "GlintMixin", "GlowingMixin", "GuiGraphicsMixin", "HandMixin", "SwingSpeedMixin", "BowPullMixin", "HotbarMixin", "ItemEntityMixin", "KeyMappingMixin", "LivingRenderMixin", "ItemModelMixin", "LightmapMixin", "LocalPlayerMixin", "NauseaMixin", "LoadingOverlayMixin", "MouseHandlerMixin", "NameTagMixin",
     "PacketMixin", "PingMixin", "PlayerTabAccessor",

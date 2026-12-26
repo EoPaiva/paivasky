@@ -50,7 +50,7 @@ public final class SlotMarks {
     private SlotMarks() { }
 
     /** @param maker recebe o título do menu e devolve quem marca, ou nulo */
-    static void add(Function<String, Source> maker) { makers.add(maker); }
+    public static void add(Function<String, Source> maker) { makers.add(maker); }
 
     public static void register() {
         ScreenEvents.AFTER_INIT.register((mc, opened, width, height) -> {

@@ -105,6 +105,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx = context;
         ctx.runOnClient(mc -> {
             PaivaPack.config().profileServer = "off"; // nenhum teste chama o servidor de verdade sem querer
+            PaivaPack.config().storageBoard = false; // os testes de baú clicam no lugar de sempre; ela tem o seu
             PaivaPack.config().eggHunt = false; // na primavera do SkyBlock, que vem pela hora de verdade, o aviso dos ovos entraria no meio dos outros
         });
         if (System.getProperty("paivapack.parte", "").equals("R")) {
@@ -275,6 +276,22 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             if (part.equals("compras")) {
                 brand("Hypixel BungeeCord (teste)");
                 each(this::visitorList);
+            }
+            if (part.equals("roleta")) {
+                brand("Hypixel BungeeCord (teste)");
+                each(this::reel);
+            }
+            if (part.equals("baus")) {
+                brand("Hypixel BungeeCord (teste)");
+                each(this::storageBoard, this::chestLook);
+            }
+            if (part.equals("mineshaft")) {
+                brand("Hypixel BungeeCord (teste)");
+                each(this::mineshaftVisit, this::tunnels, this::hollowsTracker, this::shaftWarp);
+            }
+            if (part.equals("minerio")) {
+                brand("Hypixel BungeeCord (teste)");
+                each(this::bestBlock, this::shaftCall);
             }
             if (part.equals("lugares")) {
                 brand("Hypixel BungeeCord (teste)");
@@ -4101,6 +4118,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         esc();
         ctx.getInput().resizeWindow(1920, 1080);
         ctx.runOnClient(mc -> Market.set(Prices.parse("{\"products\":{}}", "{\"WARDEN_HEART\":54000000,\"PET-BABY_YETI-EPIC\":2400000,\"NECRON_HANDLE\":420000000}")));
+        ctx.runOnClient(mc -> cfg().dropReel = false);
         String me = ctx.computeOnClient(mc -> mc.getUser().getName());
         tell("§5§lINSANE DROP! §7(§6Warden Heart§7) §b(+§b312% §b✯ Magic Find§b)");
         ctx.waitTicks(3);
@@ -5815,6 +5833,9 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         alert("Muito frio!");
         board();
         tab("Area: Crystal Hollows");
+        // Dentro da ilha de verdade: fora dela o mapa não aceita lugar nenhum
+        server("effect give @a slow_falling 60 0 true");
+        server("tp @a 300.5 150 300.5");
         board("⏣ Jungle Temple");
         ctx.waitTicks(25);
         check(is(mc -> Hud.rows("hollows").getFirst().label().endsWith("Jungle Temple")), "lugares: " + rows("hollows"));
@@ -5824,6 +5845,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.waitTicks(2);
         check(is(mc -> Hud.bounds("hollows")[0] < 60), "depois de mudar a janela, o mapa ficou longe da borda");
         shots("hollows");
+        server("effect clear @a slow_falling");
         // O Keeper of Gold põe o centro em 3,-33 a partir dele; o baú do teste é o primeiro da lista
         server("summon armor_stand 0.5 70 0.5 {CustomName:\"Keeper of Gold\",CustomNameVisible:1b,NoGravity:1b,Tags:[\"alvo\"]}");
         ctx.waitTicks(10);
@@ -6408,6 +6430,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> options(1));
         ctx.runOnClient(mc -> {
             cfg().dropAlert = true;
+            cfg().dropReel = false;
             Market.set(Prices.parse(resource("precos_bazar.json"), "{\"WARDEN_HEART\": 54000000, \"FOUL_FLESH\": 20000}"));
         });
         tell("INSANE DROP! (Warden Heart) (+300% ✯ Magic Find)");
@@ -11400,6 +11423,710 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         }
     }
 
+    /** Um bloco sozinho de um lado e nove juntos do outro: o melhor é sempre conhecido. */
+    private void bestBlock() {
+        ctx.getInput().resizeWindow(1920, 1080);
+        board("⏣ Royal Mines", "Purse: 60,000,000");
+        String[] stats = {"Area: Dwarven Mines", "Stats:", " Mining Speed: ⸕2,000", " Mining Spread: ▚259", " Gemstone Spread: ▚50"};
+        tab(stats);
+        hold(lore(real(Items.DIAMOND_PICKAXE, "Titanium Pickaxe", "TITANIUM_PICKAXE", 1), "Breaking Power 6"));
+        platform(420.5, 80, 420.5, 0);
+        // As gemas usam o outro atributo
+        server("setblock 418 81 423 red_stained_glass");
+        server("fill 422 80 423 424 82 423 red_stained_glass_pane");
+        server("tp @a 420.5 80 420.5 -34 5");
+        ctx.waitTicks(20);
+        check(picked().blocks() == 1.5 && picked().pos().getX() >= 422, "gema: " + picked());
+        server("fill 418 80 423 424 82 423 air");
+        ctx.waitTicks(10);
+        check(ctx.computeOnClient(mc -> com.exemplo.paivapack.world.BlockPicker.pick()) == null, "sem minério ainda marca");
+        // Mithril
+        server("setblock 418 81 423 prismarine");
+        server("fill 422 80 423 424 82 423 prismarine");
+        ctx.waitTicks(20);
+        server("tp @a 420.5 80 420.5 0 5");
+        ctx.waitTicks(20);
+        check(Math.abs(picked().blocks() - 3.59) < 0.001 && picked().pos().getX() >= 422 && picked().with().size() >= 3, "mithril: " + picked());
+        inWorld("melhor-bloco", 0x9BE8BF, 300);
+        inWorld("melhor-bloco-vizinhos", 0xFFFFFF, 200);
+        long[] cost = ctx.computeOnClient(mc -> {
+            try {
+                var search = com.exemplo.paivapack.world.BlockPicker.class.getDeclaredMethod("search", Minecraft.class);
+                search.setAccessible(true);
+                for (int i = 0; i < 300; i++) search.invoke(null, mc);
+                long start = System.nanoTime();
+                for (int i = 0; i < 300; i++) search.invoke(null, mc);
+                return new long[] {(System.nanoTime() - start) / 300_000};
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            }
+        });
+        System.out.println("[minerio] cada busca leva " + cost[0] + " microssegundos");
+        check(cost[0] < 2000, "a busca pesa: " + cost[0]);
+        // Uma parede na frente dos nove: sobra o que dá para ver
+        server("fill 421 80 421 425 84 421 stone");
+        ctx.waitTicks(20);
+        check(picked().pos().getX() == 418 && picked().blocks() == 1, "atrás da parede: " + picked());
+        server("fill 421 80 421 425 84 421 air");
+        ctx.waitTicks(20);
+        check(picked().pos().getX() >= 422, "sem a parede: " + picked());
+        // Titânio só passa na frente com a comissão aberta
+        server("setblock 418 81 423 polished_diorite");
+        ctx.waitTicks(20);
+        check(picked().pos().getX() >= 422, "titânio sem comissão: " + picked());
+        tab("Area: Dwarven Mines", "Commissions:", " Upper Mines Titanium: 40%");
+        ctx.waitTicks(30);
+        check(picked().pos().getX() == 418, "titânio com comissão: " + picked());
+        tab("Area: Dwarven Mines", "Commissions:", " Upper Mines Titanium: DONE");
+        ctx.waitTicks(30);
+        check(picked().pos().getX() >= 422, "titânio com a comissão feita: " + picked());
+        // Sem o atributo no Tab, ele é medido: cada batida leva mais dois
+        ctx.runOnClient(mc -> com.exemplo.paivapack.Notes.book().set("minerar.Mining Spread", 0));
+        server("setblock 418 81 423 air");
+        server("tp @a 420.5 80 420.5 -40 5");
+        for (int i = 0; i < 11; i++) {
+            server("fill 422 80 423 424 82 423 prismarine");
+            ctx.waitTicks(8);
+            ctx.getInput().holdMouseFor(GLFW.GLFW_MOUSE_BUTTON_LEFT, 2);
+            server("fill 422 81 423 424 81 423 bedrock");
+            ctx.waitTicks(6);
+        }
+        double measured = ctx.computeOnClient(mc -> com.exemplo.paivapack.world.BlockPicker.spread(false));
+        check(measured == 200, "medido: " + measured);
+        shows("melhorbloco", "~200");
+        shots("melhor-bloco-painel");
+        // Com a mão em outra coisa ou desligado, nada aparece
+        server("fill 422 80 423 424 82 423 prismarine");
+        hold(named(Items.STICK, "Stick"));
+        ctx.waitTicks(10);
+        check(ctx.computeOnClient(mc -> com.exemplo.paivapack.world.BlockPicker.pick()) == null, "marca sem a picareta");
+        ok("melhor bloco");
+    }
+
+    /** Uma página como o Hypixel manda: a primeira linha são os botões, o resto é o que está guardado. */
+    private static Map<Integer, ItemStack> page(int seed, int rows, int filled, boolean next) {
+        Item[] kinds = {Items.DIAMOND_SWORD, Items.EMERALD, Items.GOLDEN_HELMET, Items.ENDER_PEARL, Items.BLAZE_ROD, Items.DIAMOND_CHESTPLATE, Items.BOOK, Items.BOW, Items.NETHER_STAR, Items.COAL};
+        String[] tiers = {"COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"};
+        Map<Integer, ItemStack> all = new java.util.HashMap<>();
+        for (int i = 0; i < 9; i++) all.put(i, named(Items.STAINED_GLASS_PANE.black(), " "));
+        all.put(0, named(Items.ARROW, "Go Back"));
+        if (next) all.put(8, named(Items.PLAYER_HEAD, "Next Page"));
+        java.util.Random random = new java.util.Random(seed);
+        for (int i = 0; i < filled; i++) {
+            int kind = random.nextInt(kinds.length);
+            all.put(9 + (i * 7 + seed) % (rows * 9), lore(count(kinds[kind], "Coisa " + seed + "-" + i, kinds[kind].getDefaultMaxStackSize() == 1 ? 1 : 1 + random.nextInt(64)), tiers[random.nextInt(6)]));
+        }
+        return all;
+    }
+
+    private void sized(String title, int rows, Map<Integer, ItemStack> items) {
+        world.getServer().runOnServer(s -> {
+            SimpleContainer content = new SimpleContainer(rows * 9);
+            items.forEach((at, item) -> { if (at < rows * 9) content.setItem(at, item.copy()); });
+            var type = switch (rows) { case 2 -> net.minecraft.world.inventory.MenuType.GENERIC_9x2; case 4 -> net.minecraft.world.inventory.MenuType.GENERIC_9x4; default -> net.minecraft.world.inventory.MenuType.GENERIC_9x6; };
+            s.getPlayerList().getPlayers().getFirst().openMenu(new SimpleMenuProvider((id, inv, p) -> new ChestMenu(type, id, inv, content, rows), Component.literal(title)));
+        });
+        ctx.waitTicks(12);
+    }
+
+    private void pressAt(double[] at) {
+        ctx.getInput().setCursorPos(at[0], at[1]);
+        ctx.waitTicks(2);
+        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.waitTicks(4);
+    }
+
+    /** Todas as páginas do Ender Chest e as mochilas na mesma tela, com a aberta funcionando como um baú comum. */
+    private void storageBoard() {
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(3);
+        board("Hub");
+        tab("Area: Hub", "Profile: Apple");
+        ctx.waitTicks(25);
+        ctx.runOnClient(mc -> cfg().storageBoard = true);
+        tell("Profile ID: 0a1b2c3d-1111-2222-3333-444455556666");
+        java.util.function.Supplier<List<String>> pages = () -> ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.StorageBoard.pages());
+        java.util.function.BiFunction<String, Integer, double[]> spot = (page, slot) -> ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.StorageBoard.middle(page, slot));
+        sized("Ender Chest (1/4)", 6, page(1, 5, 30, true));
+        check(pages.get().equals(List.of("Ender Chest 1", "Ender Chest 2")), "a página seguinte existe e não apareceu: " + pages.get());
+        settle(300);
+        shots("guardados-primeira-vez");
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(3);
+        esc();
+        for (int i = 2; i <= 4; i++) {
+            sized("Ender Chest (" + i + "/4)", 6, page(i, 5, 12 + 9 * i, i < 4));
+            esc();
+        }
+        sized("Jumbo Backpack (Slot #1)", 6, page(11, 5, 41, false));
+        esc();
+        sized("Greater Backpack (Slot #2)", 4, page(12, 3, 9, false));
+        esc();
+        sized("Small Backpack (Slot #5)", 2, page(13, 1, 4, false));
+        esc();
+        ctx.getInput().setCursorPos(5, 5);
+        sized("Ender Chest (1/4)", 6, page(1, 5, 30, true));
+        List<String> all = List.of("Ender Chest 1", "Ender Chest 2", "Ender Chest 3", "Ender Chest 4", "Backpack 1", "Backpack 2", "Backpack 5");
+        check(pages.get().equals(all), "as páginas: " + pages.get());
+        settle(500);
+        check(is(mc -> mc.getWindow().getGuiScale() == 3), "as quatro páginas não couberam: escala " + ctx.computeOnClient(mc -> mc.getWindow().getGuiScale()));
+        shots("guardados");
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(5);
+        // A aberta é um baú de verdade: pegar, não jogar fora ao clicar entre as páginas, guardar no lugar
+        int slot = ctx.computeOnClient(mc -> { for (int i = 9; i < 54; i++) if (!slot(mc, i).isEmpty()) return i; return -1; });
+        String name = ctx.computeOnClient(mc -> slot(mc, slot).getHoverName().getString());
+        pressAt(spot.apply("Ender Chest 1", slot - 9));
+        check(is(mc -> mc.player.containerMenu.getCarried().getHoverName().getString().equals(name)), "o clique na página aberta não pegou " + name);
+        double[] gap = spot.apply("Ender Chest 1", 8);
+        double gui = ctx.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
+        pressAt(new double[] {gap[0] + 16 * gui, gap[1]});
+        pressAt(new double[] {4, 500});
+        check(is(mc -> mc.player.containerMenu.getCarried().getHoverName().getString().equals(name)), "o item da mão foi jogado fora");
+        sent.clear();
+        pressAt(spot.apply("Ender Chest 2", 3));
+        check(sent.isEmpty(), "trocou de página com um item na mão: " + sent);
+        pressAt(spot.apply("Ender Chest 1", slot - 9));
+        check(is(mc -> mc.player.containerMenu.getCarried().isEmpty() && slot(mc, slot).getHoverName().getString().equals(name)), "não guardou de volta");
+        settle(500); // dois cliques seguidos no mesmo espaço são um clique duplo
+        // Do baú para o inventário: o espaço desenhado é o espaço que recebe
+        pressAt(spot.apply("Ender Chest 1", slot - 9));
+        settle(500);
+        pressAt(ctx.computeOnClient(mc -> {
+            var to = mc.player.containerMenu.getSlot(54 + 13);
+            double g = mc.getWindow().getGuiScale();
+            return new double[] {(field(mc, "leftPos") + to.x + 8) * g, (field(mc, "topPos") + to.y + 8) * g};
+        }));
+        check(is(mc -> slot(mc, slot).isEmpty() && mc.player.containerMenu.getCarried().isEmpty() && slot(mc, 54 + 13).getHoverName().getString().equals(name)), "o item não foi para o inventário");
+        // Uma fechada: a descrição do item aparece, e um clique abre só ela, com um comando só
+        double[] closed = spot.apply("Ender Chest 2", 9);
+        ctx.getInput().setCursorPos(closed[0], closed[1]);
+        settle(200);
+        ctx.takeScreenshot("guardados-mouse");
+        sent.clear();
+        pressAt(closed);
+        check(sent.equals(List.of("echest 2")), "o clique na página 2: " + sent);
+        sized("Ender Chest (2/4)", 6, page(2, 5, 30, true));
+        ctx.takeScreenshot("guardados-abriu");
+        check(pages.get().equals(all), "depois de trocar: " + pages.get());
+        // Rolar leva às mochilas; a aberta sai de vista sem deixar item solto na tela
+        double[] middle = spot.apply("Ender Chest 2", 20);
+        ctx.getInput().setCursorPos(middle[0], middle[1]);
+        for (int i = 0; i < 12; i++) ctx.getInput().scroll(-1);
+        settle(700);
+        shots("guardados-fim");
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(5);
+        check(is(mc -> mc.player.containerMenu.slots.stream().allMatch(x -> x.y < -9000 || x.y >= 0 && x.y < field(mc, "imageHeight"))), "um espaço ficou para fora do quadro");
+        sent.clear();
+        pressAt(spot.apply("Backpack 5", 4));
+        check(sent.equals(List.of("backpack 5")), "o clique na mochila 5: " + sent);
+        // Pesquisar acende o item em todas
+        ctx.runOnClient(mc -> box(mc).setValue("Coisa 11-4"));
+        settle(400);
+        ctx.takeScreenshot("guardados-pesquisa");
+        ctx.runOnClient(mc -> box(mc).setValue(""));
+        esc();
+        // O menu Storage diz o que existe: a mochila 5 saiu, e a 7 nunca foi aberta
+        Map<Integer, ItemStack> menu = new java.util.HashMap<>();
+        for (int i = 1; i <= 4; i++) menu.put(8 + i, named(Items.ENDER_CHEST, "Ender Chest Page " + i));
+        menu.put(13, named(Items.STAINED_GLASS_PANE.red(), "Ender Chest Page 5"));
+        for (int i : new int[] {1, 2, 7}) menu.put(26 + i, named(Items.PLAYER_HEAD, "Backpack Slot " + i));
+        menu.put(31, named(Items.STAINED_GLASS_PANE.brown(), "Empty Backpack Slot 5"));
+        sized("Storage", 6, menu);
+        esc();
+        sized("Ender Chest (3/4)", 6, page(3, 5, 39, true));
+        check(pages.get().equals(List.of("Ender Chest 1", "Ender Chest 2", "Ender Chest 3", "Ender Chest 4", "Backpack 1", "Backpack 2", "Backpack 7")), "depois do menu Storage: " + pages.get());
+        esc();
+        check(is(mc -> mc.getWindow().getGuiScale() == mc.getWindow().calculateScale(mc.options.guiScale().get(), mc.isEnforceUnicode())), "a escala não voltou ao fechar");
+        // Outro mod cuidando da textura do baú: três quadros sem ela, e a tela volta a ser a do jogo
+        sized("Ender Chest (1/4)", 6, page(1, 5, 30, true));
+        ctx.runOnClient(mc -> {
+            try {
+                var give = com.exemplo.paivapack.inventory.StorageBoard.class.getDeclaredMethod("giveUp", net.minecraft.client.gui.screens.inventory.ContainerScreen.class);
+                give.setAccessible(true);
+                give.invoke(null, mc.gui.screen());
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            }
+        });
+        ctx.waitTicks(5);
+        check(is(mc -> field(mc, "imageHeight") == 222 && mc.player.containerMenu.getSlot(0).x == 8 && mc.player.containerMenu.getSlot(0).y == 18 && mc.player.containerMenu.getSlot(54).x == 8
+                && mc.getWindow().getGuiScale() == mc.getWindow().calculateScale(mc.options.guiScale().get(), mc.isEnforceUnicode())), "com outro mod no baú, os espaços ficaram fora do lugar");
+        ctx.takeScreenshot("guardados-desistiu");
+        esc();
+        ctx.runOnClient(mc -> cfg().storageBoard = false);
+        sized("Ender Chest (1/4)", 6, page(1, 5, 30, true));
+        check(is(mc -> field(mc, "imageHeight") == 222 && mc.player.containerMenu.getSlot(0).x == 8), "desligada, o baú mudou de lugar");
+        esc();
+        ok("tudo em uma tela");
+    }
+
+    private void corpse(String helmet, double x, int y, double z) {
+        server("summon armor_stand " + x + " " + y + " " + z + " {NoGravity:1b,Tags:[\"corpo\"],equipment:{head:{id:\"minecraft:diamond_helmet\",count:1,components:{\"minecraft:custom_data\":{id:\"" + helmet + "\"}}}}}");
+    }
+
+    /** Uma visita inteira ao Mineshaft: o tipo, os corpos vistos e os escondidos, a ordem, a chave que falta, o prêmio e o resumo. */
+    private void mineshaftVisit() {
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.runOnClient(mc -> {
+            cfg().dropReel = false;
+            Market.set(Prices.parse("{\"products\":{\"FINE_ONYX_GEM\":{\"quick_status\":{\"sellPrice\":50000,\"buyPrice\":51000}},\"UMBER_KEY\":{\"quick_status\":{\"sellPrice\":300000,\"buyPrice\":310000}},"
+                    + "\"SUSPICIOUS_SCRAP\":{\"quick_status\":{\"sellPrice\":100000,\"buyPrice\":110000}}}}", "{}"));
+        });
+        // O lugar (-160, 4, -157) da lista fica 12 blocos à frente
+        platform(-159.5, 5, -169.5, 8);
+        server("kill @e[type=armor_stand]");
+        server("clear @a");
+        server("give @a tripwire_hook[custom_data={id:\"UMBER_KEY\"}]");
+        corpse("LAPIS_ARMOR_HELMET", -156.5, 5, -163.5);
+        corpse("ARMOR_OF_YOG_HELMET", -163.5, 5, -160.5);
+        corpse("VANGUARD_HELMET", -153.5, 5, -166.5);
+        // Atrás de um muro que vai até o teto da visão
+        server("fill -170 5 -156 -150 12 -156 stone");
+        corpse("LAPIS_ARMOR_HELMET", -157.5, 5, -153.5);
+        tab("Area: Mineshaft", "Profile: Apple", "Frozen Corpses:", " Lapis: NOT LOOTED", " Lapis: NOT LOOTED", " Umber: NOT LOOTED", " Vanguard: NOT LOOTED", "Stats:", " Cold Resistance: 50");
+        ctx.waitTicks(20); // o placar chega depois do Tab
+        check(is(mc -> !Alerts.last().startsWith("Mineshaft")), "o resumo não esperou o placar: " + ctx.computeOnClient(mc -> Alerts.last()));
+        board("12/26/26 m12AB TOPA_1", "Cold: -20❄");
+        for (int i = 0; i < 40 && !is(mc -> Alerts.last().equals("Mineshaft Topaz 1")); i++) ctx.waitTicks(3);
+        alert("Mineshaft Topaz 1");
+        check(ctx.computeOnClient(mc -> Alerts.detail()).equals("Corpos: 2 Lapis, Umber, Vanguard. Sem a chave de Vanguard"), "resumo: " + ctx.computeOnClient(mc -> Alerts.detail()));
+        ctx.takeScreenshot("mineshaft-entrada");
+        ctx.waitTicks(80);
+        row("mineshaft", "Tipo", "Topaz 1");
+        row("mineshaft", "Frio", "20");
+        check(is(mc -> Hud.rows("mineshaft").stream().anyMatch(r -> r.label().equals("Congela em") && r.value().matches("[6-9]:\\d\\d|10:\\d\\d"))), "tempo até congelar: " + rows("mineshaft"));
+        check(is(mc -> Hud.rows("mineshaft").stream().anyMatch(r -> r.label().equals("Vanguard") && r.value().startsWith("sem chave  "))), "o Vanguard sem chave: " + rows("mineshaft"));
+        check(is(mc -> Hud.rows("mineshaft").stream().filter(r -> r.label().equals("Lapis")).map(com.exemplo.paivapack.hud.Row::value).toList().getLast().equals("falta")), "o corpo atrás do muro já aparece: " + rows("mineshaft"));
+        check(is(mc -> com.exemplo.paivapack.world.Shaft.route().size() == 2), "os que dá para abrir: " + ctx.computeOnClient(mc -> com.exemplo.paivapack.world.Shaft.route()));
+        // O lugar à frente foi olhado e está vazio; os outros quatro não
+        check(is(mc -> com.exemplo.paivapack.world.Shaft.unseen() == 4), "lugares ainda possíveis: " + ctx.computeOnClient(mc -> com.exemplo.paivapack.world.Shaft.unseen()));
+        ctx.waitTicks(40);
+        inWorld("mineshaft-1080", 0x7C9CFF, 200);
+        shots("mineshaft");
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(3);
+        if (Edition.FULL) {
+            ctx.runOnClient(mc -> cfg().shaftEsp = true);
+            ctx.waitTicks(15);
+            check(is(mc -> com.exemplo.paivapack.world.Shaft.route().size() == 3 && com.exemplo.paivapack.world.Shaft.unseen() == 0), "com o ESP: " + rows("mineshaft"));
+            ctx.takeScreenshot("mineshaft-esp");
+            ctx.runOnClient(mc -> cfg().shaftEsp = false);
+        }
+        // Abrir o Umber: a chave entra na conta, e ele sai da rota
+        server("tp @a -163.5 5 -162.5");
+        ctx.waitTicks(10);
+        for (String line : new String[] {"▬▬▬▬▬▬▬▬▬▬", "  UMBER CORPSE LOOT! ", "  REWARDS", "    Fine Onyx Gemstone x20", "▬▬▬▬▬▬▬▬▬▬"}) tell(line);
+        tab("Area: Mineshaft", "Profile: Apple", "Frozen Corpses:", " Lapis: NOT LOOTED", " Lapis: NOT LOOTED", " Umber: LOOTED", " Vanguard: NOT LOOTED");
+        ctx.waitTicks(20);
+        row("mineshaft", "Umber", "saqueado");
+        row("mineshaft", "Rendeu", "700k");
+        row("corpos", "Lucro", "700k");
+        row("corpos", "Umber  1x", "700k");
+        check(is(mc -> Hud.rows("corpos").stream().anyMatch(r -> r.label().equals("Chaves") && r.value().startsWith("-"))), "sem o gasto em chaves: " + rows("corpos"));
+        check(is(mc -> Hud.rows("corpos").getLast().label().equals("Fine Onyx Gemstone  20x")), "o que mais rendeu: " + rows("corpos"));
+        shots("corpos-lucro");
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(5);
+        check(is(mc -> com.exemplo.paivapack.world.Shaft.route().size() == (Edition.FULL ? 2 : 1)), "o corpo aberto continua na rota");
+        // Quase congelando
+        board("12/26/26 m12AB TOPA_1", "Cold: -97❄");
+        ctx.waitTicks(20);
+        check(is(mc -> Hud.rows("mineshaft").stream().anyMatch(r -> r.label().equals("Congela em") && r.value().startsWith("0:"))), "perto de congelar: " + rows("mineshaft"));
+        check(is(mc -> List.of("Muito frio!", "Saia do Mineshaft!").contains(Alerts.last())), "sem aviso para sair: " + ctx.computeOnClient(mc -> Alerts.last()));
+        ctx.takeScreenshot("mineshaft-frio");
+        // Uma escavação, na outra ilha
+        tell("  EXCAVATION COMPLETE ");
+        tell("    Fine Onyx Gemstone x6");
+        tell("▬▬▬▬▬▬▬▬▬▬");
+        ctx.waitTicks(10);
+        row("escavacao", "Lucro por vez", "200k");
+        ctx.runOnClient(mc -> com.exemplo.paivapack.world.Shaft.end());
+        ctx.waitTicks(4);
+        expectLastStart("Mineshaft Topaz 1: 1 corpo, +700k em 0:");
+        check(is(mc -> com.exemplo.paivapack.world.Shaft.log().visits().getLast().corpses.size() == 1), "a visita não foi guardada");
+        server("kill @e[tag=corpo]");
+        ok("visita ao mineshaft");
+    }
+
+    /** Entrar em um Mineshaft traz o grupo: uma vez, só do líder, e só com a opção ligada. */
+    private void shaftWarp() {
+        String me = ctx.computeOnClient(mc -> mc.getUser().getName());
+        check(is(mc -> !cfg().shaftWarp), "o warp sozinho veio ligado");
+        tell("The party was transferred to " + me + " by [VIP] Ana");
+        check(enterShaft().isEmpty(), "levou a party com a opção desligada: " + sent);
+        ctx.runOnClient(mc -> cfg().shaftWarp = true);
+        check(enterShaft().equals(List.of("p warp")), "o líder entrou: " + sent);
+        ctx.waitTicks(60);
+        check(sent.size() == 1, "o warp saiu mais de uma vez: " + sent);
+        tell("The party was transferred to [VIP] Ana by " + me);
+        check(enterShaft().isEmpty(), "quem não lidera mandou o warp: " + sent);
+        tell("[VIP] Ana has disbanded the party!");
+        check(enterShaft().isEmpty(), "mandou o warp sem party: " + sent);
+        ctx.runOnClient(mc -> cfg().shaftWarp = false);
+        ok("warp do mineshaft");
+    }
+
+    /** Chega a um Mineshaft como em um mundo novo. @return o que o mod mandou */
+    private List<String> enterShaft() {
+        tab("Area: Hub");
+        ctx.waitTicks(25);
+        sent.clear();
+        ctx.runOnClient(mc -> {
+            com.exemplo.paivapack.world.Shaft.end();
+            mc.player.tickCount = 0;
+        });
+        tab("Area: Mineshaft", "Frozen Corpses:", " Lapis: NOT LOOTED");
+        ctx.waitTicks(65);
+        return sent;
+    }
+
+    /** Os Glacite Tunnels: escolher um minério, ir de veio em veio, voltar quando esfria, e as telas. */
+    private void tunnels() {
+        ctx.getInput().resizeWindow(1920, 1080);
+        tab("Area: Dwarven Mines");
+        board("⏣ Glacite Tunnels", "Cold: -10❄");
+        platform(0.5, 128, 200.5, 5);
+        ctx.waitTicks(20);
+        command("/tuneis");
+        ctx.waitTicks(20);
+        settle(700);
+        shots("tuneis");
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(5);
+        tap("ore:Umber");
+        settle(400);
+        ctx.takeScreenshot("tuneis-umber");
+        check(is(mc -> cfg().tunnelOre.equals("Umber")), "o clique não escolheu o Umber");
+        esc();
+        ctx.waitTicks(30);
+        check(is(mc -> com.exemplo.paivapack.world.MineRoute.to().equals("Umber") && com.exemplo.paivapack.world.MineRoute.way().size() > 5), "sem linha até o Umber: " + ctx.computeOnClient(mc -> com.exemplo.paivapack.world.MineRoute.to()));
+        check(is(mc -> Hud.rows("tuneis").size() == 2 && Hud.rows("tuneis").getLast().value().equals("56 / 56")), "painel: " + rows("tuneis"));
+        double yaw = ctx.computeOnClient(mc -> {
+            var to = com.exemplo.paivapack.world.MineRoute.way().get(4).subtract(mc.player.position());
+            return Math.toDegrees(Math.atan2(-to.x, to.z));
+        });
+        server("tp @a 0.5 128 200.5 " + yaw + " 15");
+        ctx.waitTicks(10);
+        inWorld("tuneis-linha", 0xE0A060, 300);
+        // No veio: sem linha, e ele descansa. Saindo dali, o próximo é outro
+        int first = ctx.computeOnClient(mc -> com.exemplo.paivapack.world.Tunnels.vein());
+        int[] at = ctx.computeOnClient(mc -> com.exemplo.paivapack.world.MineRoute.map().floor(first));
+        platform(at[0] + 0.5, at[1] + 1, at[2] + 0.5, 5);
+        ctx.waitTicks(20);
+        row("tuneis", "Umber", "aqui");
+        check(is(mc -> !com.exemplo.paivapack.world.MineRoute.to().equals("Umber")), "minerando, a linha continua");
+        // Longe do primeiro e de qualquer outro, para haver linha
+        double[] away = ctx.computeOnClient(mc -> {
+            var map = com.exemplo.paivapack.world.MineRoute.map();
+            for (int far = 18; far < 60; far += 4) for (int i = 0; i < 8; i++) {
+                double x = at[0] + 0.5 + far * Math.cos(i * Math.PI / 4), z = at[2] + 0.5 + far * Math.sin(i * Math.PI / 4);
+                if (z > 200 && map.straight(map.veins("Umber"), x, at[1] + 1, z) > 14) return new double[] {x, z};
+            }
+            return null;
+        });
+        platform(away[0], at[1] + 1, away[1], 5);
+        ctx.waitTicks(25);
+        check(is(mc -> com.exemplo.paivapack.world.Tunnels.vein() != first && com.exemplo.paivapack.world.MineRoute.to().equals("Umber")), "não foi para o próximo veio: " + ctx.computeOnClient(mc -> first + " " + com.exemplo.paivapack.world.Tunnels.vein() + " " + com.exemplo.paivapack.world.MineRoute.to()) + rows("tuneis"));
+        ctx.takeScreenshot("tuneis-proximo");
+        // Frio demais: de volta ao acampamento
+        board("⏣ Glacite Tunnels", "Cold: -84❄");
+        ctx.waitTicks(20);
+        alert("Volte para se aquecer");
+        check(is(mc -> com.exemplo.paivapack.world.MineRoute.to().equals("Acampamento")), "com frio, a linha vai para " + ctx.computeOnClient(mc -> com.exemplo.paivapack.world.MineRoute.to()));
+        board("⏣ Glacite Tunnels", "Cold: -10❄");
+        ctx.waitTicks(20);
+        check(is(mc -> com.exemplo.paivapack.world.MineRoute.to().equals("Umber")), "aquecido, a linha não voltou ao Umber");
+        ctx.runOnClient(mc -> cfg().tunnelOre = "");
+        command("/mineshaft");
+        ctx.waitTicks(10);
+        settle(700);
+        shots("mineshaft-historico");
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(5);
+        tap("items");
+        settle(500);
+        ctx.takeScreenshot("mineshaft-itens");
+        tap("session");
+        settle(500);
+        ctx.takeScreenshot("mineshaft-sessao");
+        check(is(mc -> !com.exemplo.paivapack.world.Shaft.session().isEmpty()), "a sessão está vazia");
+        tap("reset");
+        settle(300);
+        check(is(mc -> com.exemplo.paivapack.world.Shaft.session().isEmpty() && !com.exemplo.paivapack.world.Shaft.all().isEmpty()), "zerar a sessão não zerou, ou apagou o histórico");
+        tap("all");
+        esc();
+        command("/menus");
+        ctx.waitTicks(10);
+        settle(700);
+        shots("menus-cinco");
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(5);
+        esc();
+        ok("túneis");
+    }
+
+    /** As Crystal Hollows: o placar, o chat, o nome das pessoas, os blocos, a tela, a linha, e a volta ao mesmo lobby. */
+    private void hollowsTracker() {
+        ctx.getInput().resizeWindow(1920, 1080);
+        tab("Area: Crystal Hollows", "Crystals:", " Jade: ✖ Not Found", " Amber: ✖ Not Placed", " Topaz: ✔ Placed");
+        board("12/26/26 m77CK", "⏣ Jungle Temple");
+        platform(300.5, 100, 300.5, 5);
+        ctx.waitTicks(30);
+        check(is(mc -> Hud.rows("hollows").getFirst().label().equals("1  Jungle Temple")), "placar: " + rows("hollows"));
+        tell("Party > Ana: divan 700 90 300 | queen 300 90 700");
+        ctx.waitTicks(15);
+        check(is(mc -> Hud.rows("hollows").size() == 3), "o que disseram no chat não entrou: " + rows("hollows"));
+        alert("Achado: Goblin Queen's Den");
+        tell("Party > Ana: xalx 700 90 300");
+        ctx.waitTicks(15);
+        check(is(mc -> Hud.rows("hollows").size() == 3), "aceitou um lugar do outro lado do mapa: " + rows("hollows"));
+        // Atrás de um muro, o nome não conta; à vista, conta
+        server("fill 296 100 306 305 106 306 stone");
+        server("summon armor_stand 300.5 100 310.5 {CustomName:\"Odawa\",CustomNameVisible:1b,NoGravity:1b,Tags:[\"alvo\"]}");
+        ctx.waitTicks(25);
+        check(is(mc -> Hud.rows("hollows").size() == 3), "marcou alguém atrás do muro: " + rows("hollows"));
+        server("fill 296 100 306 305 106 306 air");
+        ctx.waitTicks(25);
+        check(is(mc -> Hud.rows("hollows").getLast().label().equals("4  Odawa")), "não marcou quem está à vista: " + rows("hollows"));
+        // Uma coluna do King Yolkar e uma Fairy Grotto nos blocos: só com a busca ligada
+        platform(300.5, 100, 600.5, 5);
+        server("setblock 310 101 610 red_wool");
+        for (int i = 2; i < 5; i++) server("setblock 310 10" + i + " 610 dark_oak_stairs");
+        server("setblock 292 101 612 magenta_stained_glass");
+        ctx.waitTicks(40);
+        check(is(mc -> Hud.rows("hollows").size() == 4), "leu os blocos com a busca desligada: " + rows("hollows"));
+        ctx.runOnClient(mc -> cfg().hollowsScan = com.exemplo.paivapack.core.Edition.FULL);
+        boolean full = is(mc -> com.exemplo.paivapack.core.Edition.FULL);
+        for (int i = 0; i < 40 && full && !is(mc -> Hud.rows("hollows").size() == 6); i++) ctx.waitTicks(5);
+        check(is(mc -> Hud.rows("hollows").size() == (com.exemplo.paivapack.core.Edition.FULL ? 6 : 4)), "a busca nos blocos: " + rows("hollows"));
+        if (full) check(is(mc -> com.exemplo.paivapack.world.HollowsMap.finds().all().stream().anyMatch(f -> f.place() == com.exemplo.paivapack.core.HollowsPlace.KING && f.x() == 311.5 && f.y() == 100 && f.z() == 612.5)),
+                "o ponto do King: " + ctx.computeOnClient(mc -> com.exemplo.paivapack.world.HollowsMap.finds().all().toString()));
+        command("/hollows");
+        ctx.waitTicks(10);
+        settle(700);
+        shots("hollows-tela");
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(5);
+        tap("place:QUEEN");
+        settle(300);
+        ctx.takeScreenshot("hollows-escolhido");
+        check(is(mc -> com.exemplo.paivapack.world.HollowsMap.goal() != null), "o clique não pôs a linha");
+        esc();
+        server("tp @a 300.5 100 600.5 0 5");
+        ctx.waitTicks(15);
+        inWorld("hollows-linha", 0xFFB35C, 60);
+        // Outro lobby começa vazio; de volta ao primeiro, está tudo lá
+        int known = ctx.computeOnClient(mc -> com.exemplo.paivapack.world.HollowsMap.finds().all().size());
+        ctx.runOnClient(mc -> cfg().hollowsScan = false);
+        server("kill @e[tag=alvo]");
+        tab("Area: Hub");
+        ctx.waitTicks(30);
+        board("12/26/26 m88AA", "⏣ Magma Fields");
+        tab("Area: Crystal Hollows");
+        ctx.waitTicks(30);
+        check(is(mc -> com.exemplo.paivapack.world.HollowsMap.finds().all().isEmpty()), "o lobby novo já veio com lugares");
+        tab("Area: Hub");
+        ctx.waitTicks(30);
+        board("12/26/26 m77CK", "⏣ Magma Fields");
+        tab("Area: Crystal Hollows");
+        ctx.waitTicks(30);
+        check(is(mc -> com.exemplo.paivapack.world.HollowsMap.finds().all().size() == known), "de volta ao mesmo lobby, os lugares sumiram");
+        ok("Crystal Hollows");
+    }
+
+    private void expectLastStart(String text) {
+        String last = ctx.computeOnClient(mc -> ((GuiMessage) chatList(mc, "allMessages").getFirst()).content().getString());
+        check(last.startsWith(text), "última mensagem: " + last);
+    }
+
+    /** Os baús com a cara do mod: a textura some, os espaços e o clique ficam, e o que é de outro mod ou do servidor não muda. */
+    private void chestLook() {
+        ctx.getInput().resizeWindow(1920, 1080);
+        board("Hub");
+        tab("Area: Hub");
+        ctx.waitTicks(25);
+        ctx.runOnClient(mc -> cfg().ownChests = true);
+        int stone = 0xC6C6C6;
+        Map<Integer, ItemStack> menu = new java.util.HashMap<>();
+        for (int i = 0; i < 54; i++) menu.put(i, named(Items.STAINED_GLASS_PANE.black(), " "));
+        String[] names = {"Your Skills", "Collections", "Recipe Book", "SkyBlock Leveling", "Quests & Chapters", "Calendar and Events", "Storage"};
+        Item[] kinds = {Items.DIAMOND_SWORD, Items.PAINTING, Items.BOOK, Items.NETHER_STAR, Items.WRITABLE_BOOK, Items.CLOCK, Items.ENDER_CHEST};
+        for (int i = 0; i < 7; i++) menu.put(19 + i, lore(named(kinds[i], names[i]), "Click to view!"));
+        menu.put(49, named(Items.BARRIER, "Close"));
+        menu.put(50, named(Items.STAINED_GLASS_PANE.lime(), " "));
+        menu.put(51, named(Items.STAINED_GLASS_PANE.black(), "Locked"));
+        chest("SkyBlock Menu", menu);
+        settle(400);
+        int left = pixels("bau-menu", stone);
+        check(left < 8000, "a textura do jogo ainda aparece: " + left);
+        shots("bau-menu");
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(3);
+        check(is(mc -> com.exemplo.paivapack.inventory.ChestLook.on(mc.gui.screen())), "o menu ficou de fora");
+        check(ctx.computeOnClient(mc -> ((net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen()).getMenu().slots.stream()
+                .filter(x -> com.exemplo.paivapack.inventory.ChestLook.filler(mc.gui.screen(), x)).count()) == 54 - 10, "o vidro que some não é só o preto sem nome");
+        esc();
+        ctx.runOnClient(mc -> cfg().ownChestsGlass = false);
+        chest("SkyBlock Menu", menu);
+        settle(300);
+        ctx.takeScreenshot("bau-com-vidro");
+        esc();
+        ctx.runOnClient(mc -> cfg().ownChestsGlass = true);
+        // Um baú comum, cheio pela metade, e o clique nele
+        Map<Integer, ItemStack> things = new java.util.HashMap<>();
+        Item[] loot = {Items.DIAMOND, Items.EMERALD, Items.GOLD_INGOT, Items.ENDER_PEARL, Items.BLAZE_ROD, Items.DIAMOND_CHESTPLATE};
+        for (int i = 0; i < 16; i++) things.put(i, lore(count(loot[i % 6], "Item " + i, i % 6 == 5 ? 1 : 1 + i * 4), i % 3 == 0 ? "LEGENDARY" : i % 3 == 1 ? "EPIC" : "RARE"));
+        chest("Ender Chest (2/9)", things);
+        settle(300);
+        shots("bau-ender");
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(3);
+        clickSlot(1);
+        ctx.waitTicks(4);
+        check(is(mc -> !mc.player.containerMenu.getCarried().isEmpty()), "o clique no espaço não pegou o item");
+        clickSlot(1);
+        ctx.waitTicks(4);
+        esc();
+        // Cor, fundo e linhas escolhidos pela pessoa
+        ctx.runOnClient(mc -> {
+            cfg().chestColor = 0x2A1E4A;
+            cfg().chestDark = 1;
+            cfg().chestLines = 1;
+        });
+        chest("Ender Chest (2/9)", things);
+        settle(300);
+        int own = pixels("bau-cor", 0x2A1E4A);
+        check(own > 20000, "a cor escolhida não apareceu: " + own);
+        esc();
+        ctx.runOnClient(mc -> {
+            cfg().chestColor = -1;
+            cfg().chestDark = Config.CHEST_DARK;
+            cfg().chestLines = 0.5;
+        });
+        open(InventoryScreen.class);
+        settle(300);
+        int grey = pixels("inventario", stone);
+        check(grey < 20000, "o inventário ficou com a textura do jogo: " + grey);
+        shots("inventario");
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(3);
+        esc();
+        // Os que não mudam: o que outros mods leem, um título desenhado pelo servidor, e tudo com a opção desligada
+        for (String title : new String[] {"Heart of the Mountain", "\uE001\uE002"}) {
+            chest(title, menu);
+            settle(300);
+            check(pixels("bau-fora", stone) > 20000, "este deveria ficar como veio: " + title);
+            esc();
+        }
+        ctx.runOnClient(mc -> cfg().ownChests = false);
+        chest("SkyBlock Menu", menu);
+        settle(300);
+        check(pixels("bau-desligado", stone) > 20000, "desligado e mudou");
+        esc();
+        ok("baus");
+    }
+
+    /** A fita de um drop raro para no item certo, só então o aviso sai, e nada fica preso na tela. */
+    private void reel() {
+        ctx.getInput().resizeWindow(1920, 1080);
+        board("⏣ Crimson Isle");
+        tab("Area: Crimson Isle");
+        ctx.waitTicks(25);
+        ctx.runOnClient(mc -> {
+            String[] kinds = {"DIAMOND_SWORD", "NETHER_STAR", "GOLDEN_APPLE", "EYE_OF_ENDER", "BLAZE_ROD", "EMERALD", "BOOK", "DIAMOND_CHESTPLATE", "GHAST_TEAR", "MAGMA_CREAM"};
+            String[] tiers = {"RARE", "EPIC", "LEGENDARY", "MYTHIC"};
+            StringBuilder all = new StringBuilder();
+            int n = 0;
+            for (var section : com.exemplo.paivapack.core.DropList.sections()) for (var t : section.things()) if (!t.pet() && !t.book())
+                all.append(t.name().toUpperCase().replaceAll("[^A-Z0-9]+", "_")).append('\t').append(t.name()).append('\t').append(kinds[n % kinds.length]).append("\t0\t\t-1\t0\t").append(tiers[n++ % 4]).append("\t\t0\t0\n");
+            ItemDrawer.set(items(all.toString()));
+            Market.set(Prices.parse("{\"products\":{}}", "{\"WARDEN_HEART\":54000000,\"NECRON_S_HANDLE\":420000000}"));
+        });
+        noPanels();
+        tell("§5§lINSANE DROP! §7(§6Warden Heart§7) §b(+§b312% §b✯ Magic Find§b)");
+        ctx.waitTicks(4);
+        java.util.function.Supplier<String> showing = () -> ctx.computeOnClient(mc -> com.exemplo.paivapack.hud.DropReel.showing());
+        check(showing.get().equals("Warden Heart"), "a fita não começou: " + showing.get());
+        check(!is(mc -> Alerts.last().contains("Warden Heart")), "o aviso contou antes da fita parar");
+        settle(500);
+        ctx.takeScreenshot("roleta-correndo");
+        settle(1300);
+        ctx.takeScreenshot("roleta-freando");
+        for (int i = 0; i < 100 && !is(mc -> com.exemplo.paivapack.hud.DropReel.stopped()); i++) ctx.waitTicks(1);
+        settle(250);
+        ctx.takeScreenshot("roleta-parou-agora");
+        check(is(mc -> Alerts.last().equals("Warden Heart [+54m]")), "o aviso depois da fita: " + ctx.computeOnClient(mc -> Alerts.last()));
+        settle(450);
+        shots("roleta-parou");
+        ctx.getInput().resizeWindow(1920, 1080);
+        settle(1800);
+        check(showing.get().isEmpty(), "a fita ficou na tela: " + showing.get());
+        // Um baú de dungeon com um item caro, com a tela dele aberta
+        chest("Bedrock Chest", Map.of(11, real(Items.STICK, "Necron's Handle", "NECRON_S_HANDLE", 1), 31, lore(named(Items.CHEST, "Open Reward Chest"), "Cost", "2,000,000 Coins")));
+        clickSlot(31);
+        ctx.waitTicks(4);
+        check(showing.get().equals("Necron's Handle"), "o baú não fez a fita: " + showing.get());
+        settle(900);
+        ctx.takeScreenshot("roleta-bau");
+        esc();
+        settle(4600);
+        check(showing.get().isEmpty(), "a fita do baú ficou na tela");
+        // Desligada, volta o aviso de sempre
+        ctx.runOnClient(mc -> cfg().dropReel = false);
+        tell("§5§lINSANE DROP! §7(§6Warden Heart§7) §b(+§b312% §b✯ Magic Find§b)");
+        ctx.waitTicks(3);
+        alert("Warden Heart [+54m]");
+        check(showing.get().isEmpty(), "desligada e apareceu");
+        ctx.runOnClient(mc -> cfg().dropReel = true);
+        ok("roleta");
+    }
+
+    /** Quem acha o portal conta ao grupo; quem recebe ganha a linha até ele. */
+    private void shaftCall() {
+        ctx.getInput().resizeWindow(1920, 1080);
+        tab("Area: Dwarven Mines", "Commissions:", " Upper Mines Titanium: 40%");
+        board("⏣ Glacite Tunnels", "Purse: 60,000,000");
+        platform(91.5, 123, 397.5, 5);
+        tell("[VIP] Ana joined the party.");
+        sent.clear();
+        tell("WOW! You found a Glacite Mineshaft portal!");
+        ctx.waitTicks(10);
+        check(sent.size() == 1 && sent.getFirst().equals("pc x: 91, y: 123, z: 397 | Mineshaft | /warp base > Jade > Umber > Peridot (260 m)"), "aviso do portal: " + sent);
+        check(is(mc -> chatList(mc, "allMessages").stream().anyMatch(m -> ((GuiMessage) m).content().getString().equals("O grupo foi avisado do portal. [Trazer o grupo]"))), "faltou oferecer trazer o grupo");
+        check(is(mc -> com.exemplo.paivapack.world.MineRoute.way().isEmpty() || !com.exemplo.paivapack.world.MineRoute.to().equals("Mineshaft")), "rota até o próprio portal");
+        // Na base, o aviso de outra pessoa
+        platform(0.5, 128, 200.5, 0);
+        tell("Party > [VIP] Ana: x: 91, y: 123, z: 397 | Mineshaft | /warp base > Jade > Umber > Peridot (260 m)");
+        alert("Mineshaft de Ana");
+        ctx.waitTicks(20);
+        check(is(mc -> com.exemplo.paivapack.world.MineRoute.to().equals("Mineshaft") && com.exemplo.paivapack.world.MineRoute.way().size() > 5), "sem rota até o portal: "
+                + ctx.computeOnClient(mc -> com.exemplo.paivapack.world.MineRoute.to() + " " + com.exemplo.paivapack.world.MineRoute.way().size()));
+        double yaw = ctx.computeOnClient(mc -> {
+            var to = com.exemplo.paivapack.world.MineRoute.way().get(4).subtract(mc.player.position());
+            return Math.toDegrees(Math.atan2(-to.x, to.z));
+        });
+        server("tp @a 0.5 128 200.5 " + yaw + " 15");
+        ctx.waitTicks(10);
+        inWorld("rota-mineshaft", 0x9BE8BF, 300);
+        // Perto dele, a linha termina no portal, e na chegada a rota volta para a comissão
+        platform(91.5, 123, 385.5, 5);
+        ctx.waitTicks(20);
+        check(is(mc -> com.exemplo.paivapack.world.MineRoute.way().getLast().distanceTo(new net.minecraft.world.phys.Vec3(91.5, 123, 397.5)) < 1), "a linha não chega no portal");
+        inWorld("portal-mineshaft", 0x9BE8BF, 200);
+        server("tp @a 91.5 123 396.5 0 5");
+        ctx.waitTicks(30);
+        check(is(mc -> !com.exemplo.paivapack.world.MineRoute.to().equals("Mineshaft")), "chegou e a rota continua");
+        ok("mineshaft");
+    }
+
+    private com.exemplo.paivapack.world.BlockPicker.Pick picked() {
+        var pick = ctx.computeOnClient(mc -> com.exemplo.paivapack.world.BlockPicker.pick());
+        if (pick == null) throw new AssertionError("nenhum bloco marcado");
+        return pick;
+    }
+
     /** Um chão novo longe do começo do mundo. */
     private void platform(double x, int y, double z, int pitch) {
         server("gamemode spectator @a");
@@ -12669,7 +13396,10 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         return count.get();
     }
 
-    private static void ok(String what) { System.out.println("[TESTE] OK: " + what); }
+    private static void ok(String what) {
+        check(com.exemplo.paivapack.world.WorldDrawing.broken() == 0, "uma marca no mundo deu erro ao desenhar; veja o registro");
+        System.out.println("[TESTE] OK: " + what);
+    }
 
     private static void check(boolean ok, String message) {
         if (!ok) throw new AssertionError("[TESTE] FALHOU: " + message);

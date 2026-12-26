@@ -26,7 +26,8 @@ class TabInfoTest {
     @Test void readsPowderForgesAndCorpses() {
         assertEquals(Map.of("Mithril", 1_234_567L, "Gemstone", 89L, "Glacite", 0L), TAB.powder());
         assertEquals(List.of(new TabInfo.Forge("Refined Diamond", ""), new TabInfo.Forge("Drill Motor", "3h 5m")), TAB.forges());
-        assertEquals(Map.of("Lapis", false, "Umber", true), TAB.corpses());
+        assertEquals(List.of(new TabInfo.Corpse("Lapis", false), new TabInfo.Corpse("Umber", true)), TAB.corpses());
+        assertEquals(2, TabInfo.parse(List.of("Frozen Corpses:", " Lapis: LOOTED", " Lapis: NOT LOOTED")).corpses().size(), "dois do mesmo tipo são dois");
         assertEquals(1, TAB.emptyForges());
         assertEquals(-1, TabInfo.parse(List.of("Area: Hub")).emptyForges(), "fora das minas não se sabe");
     }

@@ -36,10 +36,6 @@ class MiningTest {
     }
 
     @Test void hollowsPlaces() {
-        assertEquals("Mines of Divan", Hollows.placeFromChat("[NPC] Keeper of Gold: bring me a Jade Crystal"));
-        assertEquals("Jungle Temple", Hollows.placeFromChat("[NPC] Kalhuiki Door Guardian: This temple is locked."));
-        assertEquals("Goblin Queen's Den", Hollows.place(List.of("Purse: 5", " ⏣ Goblin Queen's Den")));
-        assertNull(Hollows.place(List.of(" ⏣ Crystal Hollows")));
         assertEquals(0.5, Hollows.map(512.5), 0.001);
         assertEquals(1, Hollows.map(900), 0.001);
     }

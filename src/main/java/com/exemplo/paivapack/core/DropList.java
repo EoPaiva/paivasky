@@ -70,7 +70,8 @@ public final class DropList {
         else notes.set(NOTE + t.number, now);
     }
 
-    private static Thing find(String name, String tier) {
+    /** O item da lista com este nome, ou nulo. */
+    public static Thing find(String name, String tier) {
         if (name == null) return null;
         String bare = key(COUNT.matcher(name).replaceFirst(""), tier);
         Thing t = NAMED.get(bare);

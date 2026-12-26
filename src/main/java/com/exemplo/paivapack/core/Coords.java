@@ -74,10 +74,10 @@ public record Coords(int x, int y, int z, int start, int end) {
         return found.stream().anyMatch(c -> labeled || Math.abs(c.x) >= FAR || Math.abs(c.z) >= FAR) ? line.name() : null;
     }
 
-    /** O que vem depois de uma barra, como em "x: 1, y: 2, z: 3 | Boss de slayer". */
+    /** O que vem depois de uma barra, como em "x: 1, y: 2, z: 3 | Boss de slayer". O que vier depois de outra é só para ler no chat. */
     public String note(String text) {
         String rest = text.substring(end).strip();
-        return rest.startsWith("|") ? rest.substring(1).strip() : "";
+        return rest.startsWith("|") ? rest.substring(1).split("\\|", 2)[0].strip() : "";
     }
 
     public static String format(int x, int y, int z) { return "x: " + x + ", y: " + y + ", z: " + z; }

@@ -244,6 +244,8 @@ public final class Config {
     public boolean levels = true;
     public boolean duplicates = true;
     public boolean storagePreview = true;
+    public boolean storageBoard = true;
+    public boolean storageBoardFit = true;
     public boolean wardrobe = true;
     public boolean museum = true;
     public boolean petMarks = true;
@@ -354,7 +356,12 @@ public final class Config {
     public boolean shopDeals = true;
     public boolean pickobulus = true;
     public boolean flowstate = true;
+    public boolean bestBlock = true;
+    public boolean bestBlockNear = true;
+    public boolean bestBlockRate = true;
     public boolean shaftPity = true;
+    public boolean shaftShare = true;
+    public boolean shaftRoute = true;
     public boolean nucleusLoot = true;
     public boolean mineProfit = true;
     public boolean mallGoblin = true;
@@ -406,6 +413,22 @@ public final class Config {
     public boolean metalDetector = true;
     public boolean mineSolvers = true;
     public boolean mineshaft = true;
+    /** Mostra os corpos, o Littlefoot e o cristal antes de o jogador os ver. Só na Completa. */
+    public boolean shaftEsp;
+    public boolean shaftPlaces = true;
+    public boolean shaftLine = true;
+    public boolean shaftFossil = true;
+    public boolean shaftExit = true;
+    public boolean shaftIntro = true;
+    public boolean shaftSummary = true;
+    public boolean shaftTell;
+    public boolean shaftWarp;
+    public boolean excavationProfit = true;
+    public boolean corpseProfit = true;
+    public boolean tunnels = true;
+    public boolean tunnelCamp = true;
+    /** O minério escolhido em /tuneis, ou vazio. */
+    public String tunnelOre = "";
     public boolean miningAlerts = true;
     public boolean mineEvents = true;
     public boolean mineEventRoute = true;
@@ -417,6 +440,10 @@ public final class Config {
     public boolean titanium = true;
     public boolean fossil = true;
     public boolean hollowsMarks = true;
+    public boolean hollowsOthers = true;
+    public boolean hollowsChat = true;
+    public boolean hollowsTell;
+    public boolean hollowsScan;
     public boolean breadcrumbs;
     public boolean robotParts = true;
     public boolean dwarvenMap;
@@ -551,6 +578,8 @@ public final class Config {
     public boolean petPanel;
     public boolean eventPanel;
     public boolean dropAlert = true;
+    public boolean dropReel = true;
+    public boolean dropReelChests = true;
     public boolean statusPanel;
     public boolean statusAlerts = true;
     public boolean eventAlerts;
@@ -776,6 +805,14 @@ public final class Config {
     public boolean ownTitle = true;
     public boolean ownLoading = true;
     public boolean ownButtons = true;
+    public boolean ownChests;
+    public boolean ownChestsGlass = true;
+    public static final double CHEST_DARK = 0.86;
+    /** O fundo, as linhas e a cor das janelas de baú. */
+    public double chestDark = CHEST_DARK;
+    public double chestLines = 0.5;
+    /** Negativo é o preto de sempre. */
+    public int chestColor = -1;
     public boolean titleJoin = true;
     public boolean titleSoon = true;
     public boolean lowWorld;
@@ -930,6 +967,8 @@ public final class Config {
         menuDark = Double.isFinite(menuDark) ? Math.clamp(menuDark, 0.3, 1) : MENU_DARK;
         textShadow = PanelLook.within(textShadow, 0, 1);
         alertTime = PanelLook.within(alertTime, 0.4, 3);
+        chestDark = Double.isFinite(chestDark) ? Math.clamp(chestDark, 0.2, 1) : CHEST_DARK;
+        chestLines = Double.isFinite(chestLines) ? Math.clamp(chestLines, 0, 1) : 0.5;
         alertHeight = Double.isFinite(alertHeight) ? Math.clamp(alertHeight, 0.02, 0.85) : ALERT_HEIGHT;
         if (pageNames == null) pageNames = new LinkedHashMap<>();
         if (itemNames == null) itemNames = new LinkedHashMap<>();

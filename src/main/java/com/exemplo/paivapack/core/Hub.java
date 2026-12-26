@@ -9,7 +9,7 @@ import java.util.List;
 
 /** Todas as telas do mod, por assunto. Cada uma abre pelo próprio comando, então a lista e o que você mais usa são os mesmos do /comandos. */
 public final class Hub {
-    public enum Group { DUNGEON, MONEY, DAY, LOOK }
+    public enum Group { DUNGEON, MONEY, MINE, DAY, LOOK }
 
     /** @param pt o nome curto; o que ela mostra vem do comando */
     public record Door(Group group, Command command, String pt, String en) {
@@ -38,10 +38,16 @@ public final class Hub {
         add(g, "extrato", "Extrato", "Coin ledger");
         add(g, "montar", "Montar item", "Craft an item");
         add(g, "upgrade", "Melhorias", "Upgrades");
-        add(g, "lucro", "Lucro da mineração", "Mining profit");
         add(g, "drops", "Drops raros", "Rare drops");
         add(g, "guardado", "Itens guardados", "Stored items");
         add(g, "novidades", "Novidades", "What's new");
+
+        g = Group.MINE;
+        add(g, "lucro", "Lucro da mineração", "Mining profit");
+        add(g, "mineshaft", "Mineshaft", "Mineshaft");
+        add(g, "tuneis", "Glacite Tunnels", "Glacite Tunnels");
+        add(g, "hollows", "Crystal Hollows", "Crystal Hollows");
+        add(g, "minas", "Eventos das minas", "Mining events");
 
         g = Group.DAY;
         add(g, "hoje", "Hoje", "Today");
@@ -50,7 +56,6 @@ public final class Hub {
         add(g, "comparar", "Comparar", "Compare");
         add(g, "pronto", "Dá para passar?", "Can I beat it?");
         add(g, "tempos", "Tempos", "Clocks");
-        add(g, "minas", "Eventos das minas", "Mining events");
         add(g, "prefeito", "Prefeito", "Mayor");
         add(g, "viagem", "Viagem", "Travel");
         add(g, "pv", "Seu perfil", "Your profile");
@@ -82,6 +87,7 @@ public final class Hub {
         return switch (g) {
             case DUNGEON -> "Dungeon";
             case MONEY -> t("Dinheiro e itens", "Money and items");
+            case MINE -> t("Mineração", "Mining");
             case DAY -> t("Dia a dia", "Day to day");
             case LOOK -> t("Ajustes", "Settings");
         };

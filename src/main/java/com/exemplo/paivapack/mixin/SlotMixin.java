@@ -1,6 +1,9 @@
 package com.exemplo.paivapack.mixin;
 
 import com.exemplo.paivapack.inventory.Untouched;
+import com.exemplo.paivapack.inventory.ChestLook;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.inventory.RarityBack;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -22,6 +25,14 @@ abstract class SlotMixin {
     private void paivapack$rarity(GuiGraphicsExtractor g, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
         if (!Untouched.is((AbstractContainerScreen<?>) (Object) this)) RarityBack.draw(g, slot.getItem(), slot.x, slot.y);
     }
+
+    /** O vidro preto que só enche o menu não aparece. Ele continua lá, e o clique nele também. */
+    @WrapWithCondition(method = "extractSlots", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;II)V"))
+    private boolean paivapack$filler(AbstractContainerScreen<?> self, GuiGraphicsExtractor g, Slot slot, int mouseX, int mouseY) { return !ChestLook.filler(self, slot); }
+
+    @ModifyExpressionValue(method = {"extractSlotHighlightBack", "extractSlotHighlightFront"}, require = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/Slot;isHighlightable()Z"))
+    private boolean paivapack$lit(boolean lit) { return lit && !ChestLook.filler((AbstractContainerScreen<?>) (Object) this, ((ContainerScreenAccessor) this).paivapack$hovered()); }
 
     /** Cabeças maiores: o desenho delas ocupa só metade do espaço. */
     @WrapOperation(method = "extractSlot", require = 0, at = @At(value = "INVOKE",

@@ -37,6 +37,8 @@ public final class Combat {
         Carnival.register(PaivaPack.config());
         Greenhouse.register(PaivaPack.config());
         MiningMore.register(PaivaPack.config());
+        BlockPicker.register(PaivaPack.config());
+        ShaftRoute.register(PaivaPack.config());
         MineProfit.register(PaivaPack.config());
         Fights.register(PaivaPack.config());
         DungeonKeys.register();

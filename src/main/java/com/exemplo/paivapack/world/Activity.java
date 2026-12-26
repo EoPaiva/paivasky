@@ -14,6 +14,7 @@ import com.exemplo.paivapack.core.SlayerLog;
 import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.core.TabInfo;
 import com.exemplo.paivapack.hud.Alerts;
+import com.exemplo.paivapack.hud.DropReel;
 import com.exemplo.paivapack.hud.Hud;
 import com.exemplo.paivapack.hud.Panel;
 import com.exemplo.paivapack.hud.Row;
@@ -68,7 +69,7 @@ public final class Activity {
                 return;
             }
             slayer.message(text, now);
-            if (!c.dropAlert && !c.dropShare && !c.dropLog || !text.contains("DROP!") && !text.contains("REWARD!") && !text.startsWith("WOW!")) return;
+            if (!c.dropAlert && !c.dropReel && !c.dropShare && !c.dropLog || !text.contains("DROP!") && !text.contains("REWARD!") && !text.startsWith("WOW!")) return;
             DropText drop = DropText.read(text, Texts.coded(message), Minecraft.getInstance().getUser().getName());
             if (drop != null) dropped(c, drop, now);
         });
@@ -81,7 +82,8 @@ public final class Activity {
         if (!loot.rarest() && worth < WORTH_TELLING) return;
         String name = loot.count() > 1 ? loot.count() + "x " + loot.name() : loot.name();
         String value = worth > 0 ? " [+" + Prices.format(worth).toLowerCase(Locale.ROOT) + "]" : "";
-        if (c.dropAlert) Alerts.drop(name + (value.isEmpty() ? "!" : value));
+        String said = name + (value.isEmpty() ? "!" : value);
+        if (!(c.dropReel && DropReel.start(loot.name(), loot.tier(), null, said)) && c.dropAlert) Alerts.drop(said);
         if (loot.rarest() || worth >= WORTH_SHARING) PartyChat.drop(name + value);
     }
 

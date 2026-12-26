@@ -95,8 +95,10 @@ public final class MineGuide {
      */
     public Target visit(String name, List<Integer> goals, boolean garry, boolean inside, double x, double y, double z) {
         if (goals.isEmpty()) return null;
-        if (!name.equals(visiting)) {
-            visiting = name;
+        // O mesmo nome em outro lugar é outro destino: o próximo veio pode estar perto deste
+        String where = name + goals;
+        if (!where.equals(visiting)) {
+            visiting = where;
             there = false;
         }
         double far = map.straight(goals, x, y, z);

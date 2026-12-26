@@ -95,12 +95,14 @@ public final class TabInfo {
         return list;
     }
 
-    /** Corpos do Mineshaft: verdadeiro se já foi saqueado. */
-    public Map<String, Boolean> corpses() {
-        Map<String, Boolean> all = new LinkedHashMap<>();
+    public record Corpse(String name, boolean looted) { }
+
+    /** Os corpos do Mineshaft. Pode haver mais de um do mesmo tipo. */
+    public List<Corpse> corpses() {
+        List<Corpse> all = new ArrayList<>();
         for (String line : section("Frozen Corpses")) {
             Matcher m = PAIR.matcher(line);
-            if (m.matches()) all.put(m.group(1), m.group(2).equals("LOOTED"));
+            if (m.matches()) all.add(new Corpse(m.group(1), m.group(2).equals("LOOTED")));
         }
         return all;
     }

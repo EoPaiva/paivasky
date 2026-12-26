@@ -330,6 +330,7 @@ public final class MenuNotes {
             DungeonChest.Chest chest = ChestValue.opened(title, slots);
             double profit = chest.profit();
             Counters.chest(profit);
+            if (PaivaPack.config().dropReelChests) ChestValue.celebrate(chest);
             String from = floor();
             if (from == null || from.isEmpty() || now == null) return;
             if (PaivaPack.config().runLoot) RunCoach.loot(SkyBlock.inDungeon() || Kuudra.floor() != null ? null : chosen, from, chest, feather);

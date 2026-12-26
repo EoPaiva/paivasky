@@ -57,6 +57,9 @@ formats, starting on the date in each row, and changed again in later versions. 
 | Minion_Calculator, Herodirk | GPL-3.0 | 2026-12-23 |
 | CritterMod; Divine-Golem | MIT | 2026-12-23 |
 | GanKura | LGPL-3.0 | 2026-12-23 |
+| [Surveyor](https://github.com/forenick/Surveyor), forenick | LGPL-3.0 | 2026-12-26 |
+| [waypointer](https://github.com/ethanrjs/waypointer), ethanrjs | GPL-3.0 | 2026-12-26 |
+| [Stray](https://github.com/camberX/Stray), camberX | CC0-1.0 | 2026-12-26 |
 
 O que veio sob LGPL-2.1 é usado aqui sob a GPL-3.0, como a seção 3 da LGPL-2.1 permite. / Material received under LGPL-2.1 is used here under GPL-3.0, as
 section 3 of LGPL-2.1 allows.

@@ -5,7 +5,7 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Compass;
 import com.exemplo.paivapack.core.Config;
-import com.exemplo.paivapack.core.Hollows;
+import com.exemplo.paivapack.core.HollowsPlace;
 import com.exemplo.paivapack.core.MiningText;
 import com.exemplo.paivapack.core.Rate;
 import com.exemplo.paivapack.core.SkyTime;
@@ -169,7 +169,7 @@ final class MiningTools {
 
     /** Só na cidade dos robôs: o que ainda não está no inventário. */
     private static List<Row> partRows() {
-        if (!Mining.inHollows() || !"Lost Precursor City".equals(Hollows.place(SkyBlock.board()))) return List.of();
+        if (!Mining.inHollows() || HollowsPlace.here(SkyBlock.board()) != HollowsPlace.CITY) return List.of();
         Set<String> have = new HashSet<>();
         for (ItemStack item : Minecraft.getInstance().player.getInventory().getNonEquipmentItems()) have.add(SkyBlockItem.id(item));
         List<Row> rows = new ArrayList<>();
@@ -188,6 +188,7 @@ final class MiningTools {
             double[] found = compass.particle(p.getX(), p.getY(), p.getZ());
             if (found != null) {
                 target = BlockPos.containing(found[0], found[1], found[2]);
+                HollowsMap.compass(found[0], found[1], found[2]);
                 Alerts.show(t("Lugar achado", "Place found"), Colors.READY);
             } else if (!before && compass.waiting()) {
                 Alerts.quiet(t("Ande um pouco e use a bússola de novo", "Walk a bit and use the compass again"));

@@ -12,6 +12,7 @@ import com.exemplo.paivapack.core.SeaCreatures;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.hud.Alerts;
+import com.exemplo.paivapack.hud.DropReel;
 import com.exemplo.paivapack.hud.Hud;
 import com.exemplo.paivapack.hud.Labels;
 import com.exemplo.paivapack.hud.Panel;
@@ -149,7 +150,7 @@ final class FishingKit {
             book.set("dry." + drop.name(), 0);
             book.add("got." + drop.name(), 1);
             String after = tries == 0 ? "" : t(" depois de ", " after ") + tries;
-            if (c.rareLog && !Alerts.join(drop.name(), after)) Alerts.show(drop.name() + after, Colors.MYTHIC);
+            if (!DropReel.join(drop.name(), c.rareLog ? after : "") && c.rareLog && !Alerts.join(drop.name(), after)) Alerts.show(drop.name() + after, Colors.MYTHIC);
         }
         if (!c.fishNews) return;
         if (text.startsWith("NEW DISCOVERY: ")) Alerts.show(text.substring(15), Colors.MYTHIC);

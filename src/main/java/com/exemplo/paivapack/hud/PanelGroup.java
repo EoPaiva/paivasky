@@ -8,7 +8,7 @@ import java.util.Set;
 enum PanelGroup {
     GENERAL, DUNGEON("dungeon", "dungeons", "pontos", "tempos", "mapa", "marcos", "dragoes", "shield", "vida", "setimo", "terminais", "sangue", "gelo", "mascaras", "bausdarun", "runs"),
     COMBAT("slayer", "slayertempos", "boss", "medidor", "bestiario", "end", "crimson", "pedidos", "diana", "arachne", "fantasmas", "efeitos", "kuudra"),
-    MINING("po", "forja", "comissoes", "mineshaft", "portal", "nucleus", "pecas", "tesouros", "rei", "scatha", "ferramenta", "gecko", "pickobulus", "flowstate", "dwarven", "hollows", "lucromina", "eventominas"),
+    MINING("po", "forja", "comissoes", "mineshaft", "corpos", "portal", "escavacao", "tuneis", "nucleus", "pecas", "tesouros", "rei", "scatha", "ferramenta", "gecko", "pickobulus", "flowstate", "melhorbloco", "dwarven", "hollows", "lucromina", "eventominas"),
     FISHING("pesca", "tempopesca", "trofeus", "raras", "chefesmar", "dourado"), FARMING("colheita", "garden", "visitantes", "pragas", "trapper"),
     FORAGING("arvore", "floresta", "caca", "laco", "safari", "crux"), EVENTS("rift", "ovos", "halloween", "presentes", "frutas", "bingo", "almas", "enigma", "reliquias");
 
