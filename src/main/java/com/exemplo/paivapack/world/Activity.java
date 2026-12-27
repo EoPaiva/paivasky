@@ -5,6 +5,7 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.PartyChat;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.DropNews;
 import com.exemplo.paivapack.core.DropText;
 import com.exemplo.paivapack.core.DungeonText;
 import com.exemplo.paivapack.core.Prices;
@@ -14,7 +15,7 @@ import com.exemplo.paivapack.core.SlayerLog;
 import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.core.TabInfo;
 import com.exemplo.paivapack.hud.Alerts;
-import com.exemplo.paivapack.hud.DropReel;
+import com.exemplo.paivapack.hud.DropShow;
 import com.exemplo.paivapack.hud.Hud;
 import com.exemplo.paivapack.hud.Panel;
 import com.exemplo.paivapack.hud.Row;
@@ -73,7 +74,7 @@ public final class Activity {
             int before = slayer.count();
             slayer.message(text, now);
             if (slayer.count() > before) slain(now);
-            if (!c.dropAlert && !c.dropReel && !c.dropShare && !c.dropLog && !c.luckLog && !c.momentLog || !text.contains("DROP!") && !text.contains("REWARD!") && !text.startsWith("WOW!")) return;
+            if (c.rngAsked && !c.rngPost && !c.dropAlert && !c.dropReel && !c.dropShow && !c.dropShare && !c.dropLog && !c.luckLog && !c.momentLog || !text.contains("DROP!") && !text.contains("REWARD!") && !text.startsWith("WOW!")) return;
             DropText drop = DropText.read(text, Texts.coded(message), Minecraft.getInstance().getUser().getName());
             if (drop != null) dropped(c, drop, now);
         });
@@ -93,9 +94,10 @@ public final class Activity {
         if (!loot.rarest() && worth < WORTH_TELLING) return;
         String name = loot.count() > 1 ? loot.count() + "x " + loot.name() : loot.name();
         String value = worth > 0 ? " [+" + Prices.format(worth).toLowerCase(Locale.ROOT) + "]" : "";
-        String said = name + (value.isEmpty() ? "!" : value);
-        if (!(c.dropReel && DropReel.start(loot.name(), loot.tier(), null, said)) && c.dropAlert) Alerts.drop(said);
-        if (loot.rarest() || worth >= WORTH_SHARING) PartyChat.drop(name + value);
+        DropShow.tell(new DropNews(loot.name(), loot.tier(), name, worth));
+        if (!loot.rarest() && worth < WORTH_SHARING) return;
+        PartyChat.drop(name + value);
+        RngFeed.drop(loot, worth, now);
     }
 
     private static List<Row> dungeonRows() {

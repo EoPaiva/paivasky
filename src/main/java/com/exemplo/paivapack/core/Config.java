@@ -21,7 +21,11 @@ import org.slf4j.LoggerFactory;
 /** Tudo que o jogador escolheu no menu. */
 public final class Config {
     /** Sete em cima e sete embaixo do inventário. */
+    /** Os lugares fixos, em cima e embaixo do inventário. */
     public static final int BUTTONS = 14;
+    /** Os que o jogador cria, à direita do inventário. */
+    public static final int OWN_BUTTONS = 12;
+    public static final String OWN_ICON = "nether_star";
     private static final Logger LOG = LoggerFactory.getLogger("PaivaPack");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -577,6 +581,7 @@ public final class Config {
     public boolean masterStars;
     public boolean petNames;
     public boolean hideBossBar;
+    public boolean deadBossBar = true;
     public boolean lavaAsWater;
     public boolean bigItems;
     public boolean bigHeads;
@@ -611,6 +616,9 @@ public final class Config {
     public boolean zealotCount = true;
     public boolean protectorPhase = true;
     public boolean enderNodes = true;
+    /** Mostra os Ender Nodes atrás dos blocos. Só na Completa. */
+    public boolean enderNodeEsp;
+    public boolean enderNodeLine;
     public boolean crimson = true;
     public boolean kuudra = true;
     public boolean dojo = true;
@@ -626,6 +634,7 @@ public final class Config {
     public boolean eventPanel;
     public boolean dropAlert = true;
     public boolean dropReel = true;
+    public boolean dropShow = true;
     public boolean dropReelChests = true;
     public boolean statusPanel;
     public boolean statusAlerts = true;
@@ -768,6 +777,10 @@ public final class Config {
     public boolean timestamps;
     public boolean dropShare = true;
     public boolean dropShareAuto;
+    /** Manda os drops raros para o canal do Discord; só depois de o jogador dizer que sim. */
+    public boolean rngPost;
+    /** Se ele já respondeu. */
+    public boolean rngAsked;
     public boolean spookHelp = true;
     /** O texto procurado e o que mostrar no aviso; vazio mostra a mensagem. */
     public boolean chatAlert = true;
@@ -1046,6 +1059,12 @@ public final class Config {
             if (b == null) b = defaults.get(i);
             if (b.command == null) b.command = "";
             if (b.icon == null || b.icon.isEmpty()) b.icon = defaults.get(i).icon;
+            inventory.add(b);
+        }
+        for (int i = BUTTONS; i < mine.size() && inventory.size() < BUTTONS + OWN_BUTTONS; i++) {
+            InventoryButton b = mine.get(i);
+            if (b == null || b.command == null || b.command.isBlank()) continue; // criado e deixado vazio
+            if (b.icon == null || b.icon.isEmpty()) b.icon = OWN_ICON;
             inventory.add(b);
         }
     }

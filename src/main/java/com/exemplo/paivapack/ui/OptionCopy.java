@@ -22,14 +22,14 @@ import org.slf4j.LoggerFactory;
 /** Suas opções em um código para um amigo: o que está ligado, tamanhos, cores e lugares. Nada de nomes, atalhos ou mensagens. */
 public final class OptionCopy {
     /** O que cada um precisa ligar por conta própria. */
-    private static final Pattern RISK = Pattern.compile("regras do Hypixel|risco|\\bban\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern RISK = Pattern.compile("\\bregras?\\b|risco|\\bban\\b", Pattern.CASE_INSENSITIVE);
 
     /** Agem ou falam pelo jogador, ou mandam texto para fora: nunca mudam por um código. */
-    private static final Set<String> OWN = Set.of("partyCommands", "partyAuto", "partyAutoStrangers", "partyBack", "translate", "translateAll", "autoGg", "autoTip", "scoreTell", "mimicTell", "melodyTell", "simonTell", "leapTell", "bossBornShare", "bossKillShare", "miniBornShare", "miniKillShare", "maddoxAuto",
-            "npcTalk", "shiftSweep", "shaftTell", "shaftWarp", "shaftShare", "hollowsTell", "dropShareAuto", "freeCamera", "cameraLook", "lightVideo", "minVideo", "clipVideo", "clipClean",
+    private static final Set<String> OWN = Set.of("partyCommands", "partyAuto", "partyAutoStrangers", "partyBack", "translate", "translateAll", "translateNpc", "autoGg", "autoTip", "scoreTell", "mimicTell", "melodyTell", "simonTell", "leapTell", "bossBornShare", "bossKillShare", "miniBornShare", "miniKillShare", "maddoxAuto",
+            "npcTalk", "shiftSweep", "shaftTell", "shaftWarp", "shaftShare", "hollowsTell", "dropShareAuto", "rngPost", "freeCamera", "cameraLook", "lightVideo", "minVideo", "clipVideo", "clipClean",
             "luckLog", "momentLog", "shareNoNick", "shareNoMoney", "shareNoDate");
     /** Protegem o jogador: um código pode ligar, mas não desligar. */
-    private static final Set<String> GUARDS = Set.of("scamNotice", "tradeGuard", "protectItems", "protectStars", "protectRecomb", "slotLocks", "rerollGuard", "reforgeHelp", "priceWarning", "coinReserve", "outfitCheck", "soulGuard", "clipPanel");
+    static final Set<String> GUARDS = Set.of("scamNotice", "tradeGuard", "protectItems", "protectStars", "protectRecomb", "slotLocks", "rerollGuard", "reforgeHelp", "priceWarning", "coinReserve", "outfitCheck", "soulGuard", "clipPanel");
 
     private OptionCopy() { }
 
@@ -81,6 +81,8 @@ public final class OptionCopy {
         }
         return 1;
     }
+
+    static boolean valid(String text) { return OptionCode.read(text) != null; }
 
     static boolean apply(String text) {
         OptionCode.Read read = OptionCode.read(text);

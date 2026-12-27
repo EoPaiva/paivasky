@@ -158,6 +158,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "timestamps", "Hora no chat", "Time in chat", "Mostra a hora antes de cada mensagem.", "Shows the time before each message.");
         add(c, "dropShare", "Contar o drop raro", "Share rare drops", "Os mais raros e os de 5m ou mais: botão ou tecla Y.", "The rarest and those of 5m or more: button or Y key.");
         add(c, "dropShareAuto", "Contar sozinho", "Share by itself", "Manda sem você apertar nada. O risco é seu.", "Sends without a press. The risk is yours.");
+        add(c, "rngPost", "Drops no canal RNG", "Drops on the RNG channel", "Manda seus drops raros ao nosso Discord, com o seu nick.", "Sends your rare drops to our Discord, with your name.");
         add(c, "scamNotice", "Alerta de golpe", "Scam warning", "Avisa quando a mensagem parece golpe.", "Warns when a message looks like a scam.");
         add(c, "spookHelp", "Perguntas do Great Spook", "Great Spook questions", "Mostra a resposta da conta e um botão.", "Shows the math answer and a button.");
         add(c, "chatPeek", "Espiar o chat", "Peek at chat", "Segure Z com um menu aberto para ler o chat.", "Hold Z with a menu open to read chat.");
@@ -222,7 +223,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "wardrobe", "Guarda-roupa", "Wardrobe", "Você com cada conjunto. Teclas 1 a 9. Editar abre o normal.", "You in each set. Keys 1 to 9. Edit opens the normal menu.");
         add(c, "museum", "Museu", "Museum", "Diz no item se ainda falta doar.", "Tells on the item if it is not donated yet.");
         add(c, "equipment", "Equipamentos e pet", "Equipment and pet", "Abra /equipment e /pets uma vez.", "Open /equipment and /pets once.");
-        add(c, "buttons", "Botões no inventário", "Inventory buttons", "Até 14 atalhos em volta do inventário.", "Up to 14 shortcuts around the inventory.");
+        add(c, "buttons", "Botões no inventário", "Inventory buttons", "14 atalhos em volta do inventário, e até 12 criados por você.", "14 shortcuts around the inventory, and up to 12 of your own.");
         add(c, "itemCompare", "Comparar itens", "Compare items", "K em um item; os outros mostram a diferença.", "K on an item; the others show the difference.");
         add(c, "missingEnchants", "Encantamentos que faltam", "Missing enchantments", "Shift mostra o que falta e o que sobe, com o preço.", "Shift shows what is missing or can go up, with prices.");
         add(c, "tooltipScroll", "Rolar descrições", "Scroll tooltips", "Roda: sobe e desce. Shift: para os lados. Ctrl: tamanho.", "Wheel: up and down. Shift: sideways. Ctrl: size.");
@@ -416,7 +417,9 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "endPanel", "Painel do End", "End panel", "Zealots, olhos e o Protector.", "Zealots, eyes and the Protector.");
         add(c, "zealotCount", "Contador de zealots", "Zealot counter", "Conta espada, arco e habilidade, e a sua parte no Protector.", "Counts sword, bow and ability, and your Protector share.");
         add(c, "protectorPhase", "Fase do Protector", "Protector phase", "Avisa a fase quando você entra no lobby e quando ela muda.", "Tells the phase when you join a lobby and when it changes.");
-        add(c, "enderNodes", "Ender Nodes", "Ender Nodes", "Contorna os que estão à vista.", "Outlines the ones you can see.");
+        add(c, "enderNodes", "Ender Nodes", "Ender Nodes", "Contorna os que estão à vista e diz o tipo do mais perto.", "Outlines the ones you can see and names the nearest type.");
+        if (Edition.FULL) add(c, "enderNodeEsp", "ESP dos Ender Nodes", "Ender Node ESP", "Contra as regras do Hypixel: pode dar ban. Você assume o risco.", "Against Hypixel rules: it can get you banned. At your own risk.");
+        add(c, "enderNodeLine", "Linha até o Ender Node", "Line to the Ender Node", "Vai da sua mira até o node mais perto.", "Goes from your crosshair to the nearest node.");
         add(c, "crimson", "Tempos da Crimson Isle", "Crimson Isle timers", "Quando cada miniboss volta e o Ashfang.", "When each miniboss is back, and Ashfang.");
         add(c, "kuudra", "Kuudra", "Kuudra", "Suprimentos, vida, perigo e veneno.", "Supplies, health, danger and poison.");
         add(c, "kuudraSpots", "Entregas do Kuudra", "Kuudra drop-offs", "Onde pôr cada caixa e para onde jogar a pérola.", "Where each supply goes and where to throw the pearl.");
@@ -630,6 +633,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "arrowPoison", "Veneno de flecha", "Arrow poison", "Quanto resta de Toxic e Twilight, em Meus bônus.", "How much Toxic and Twilight is left, in My buffs.");
         add(c, "statusAlerts", "Aviso de bônus acabando", "Buff alerts", "Biscoito, bolos e flechas no fim.", "Cookie, cakes and arrows running out.");
         add(c, "dropAlert", "Aviso de drop raro", "Rare drop notice", "O nome e quanto vale, como Warden Heart [+54m].", "The name and its value, like Warden Heart [+54m].");
+        add(c, "dropShow", "Drop raro no centro", "Rare drop in the center", "O item que caiu, animado, com o nome e o +valor.", "The item you got, animated, with its name and +value.");
         add(c, "dropReel", "Animação do drop raro", "Rare drop animation", "Os itens correm na tela e param no que caiu.", "Items roll across the screen and stop on your drop.");
         add(c, "dropReelChests", "Animação nos baús", "Chest animation", "Também ao abrir um baú de dungeon com item raro.", "Also when a dungeon chest you open has a rare item.");
         add(c, "noFire", "Sem fogo na tela", "No fire on screen", "Tira o fogo que tapa a visão.", "Removes the fire that covers your view.");
@@ -654,6 +658,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "f3Move", "F3 com movimento", "F3 motion", "O F3 entra e sai deslizando.", "F3 slides in and out.");
         add(c, "f3Always", "F3 sempre aberto", "F3 always open", "Abre o F3 sozinho ao entrar em um mundo ou servidor.", "Opens F3 by itself when you join a world or server.");
         add(c, "hideBossBar", "Esconder a barra do topo", "Hide the top bar", "A barra de boss do Minecraft, no SkyBlock.", "The Minecraft boss bar, in SkyBlock.");
+        add(c, "deadBossBar", "Tirar a barra do boss morto", "Remove dead boss bars", "Quando ele morre e a barra do topo fica presa na tela.", "When it dies and the top bar gets stuck on your screen.");
         add(c, "smallHand", "Item menor na mão", "Smaller held item", "O item na mão tapa menos a tela.", "The held item covers less of the screen.");
         add(c, "handLook", "Mão do seu jeito", "Your own hand", "Tamanho, lugar, giro e golpe do item. /mao ajusta.", "Size, place, turn and swing of the item. /hand to adjust.");
         add(c, "noBowPull", "Arco curto sem puxar", "No shortbow pull", "O arco que atira na hora fica parado na mão.", "Bows that shoot instantly stay still in your hand.");

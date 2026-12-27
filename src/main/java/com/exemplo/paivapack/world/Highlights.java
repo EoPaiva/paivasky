@@ -16,6 +16,7 @@ import com.exemplo.paivapack.core.Moments.Moment;
 import com.exemplo.paivapack.core.RunLog;
 import com.exemplo.paivapack.core.SafeFile;
 import com.exemplo.paivapack.hud.Alerts;
+import com.exemplo.paivapack.hud.DropShow;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.video.Recorder;
 import java.io.IOException;
@@ -184,7 +185,7 @@ public final class Highlights {
             boolean fresh = kept == m;
             if (kept.clip.isEmpty()) Recorder.mark(kept.id, kept.when);
             changed();
-            if (fresh && PaivaPack.config().momentNotice) Alerts.quiet(t("Guardado nos destaques: ", "Saved to highlights: ") + MomentText.title(kept));
+            if (fresh && PaivaPack.config().momentNotice) DropShow.later(t("Guardado nos destaques: ", "Saved to highlights: ") + MomentText.title(kept));
         });
     }
 

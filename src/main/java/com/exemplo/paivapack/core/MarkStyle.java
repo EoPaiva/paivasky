@@ -14,7 +14,7 @@ public final class MarkStyle {
         ROUTE(2, 0xC9B8FF, Shape.LINE), SECRET(2, 0x9BE8BF, Shape.CORNERS), OTHER_SECRET(2, 0xB4B4B4, Shape.CORNERS), ETHERWARP(2, 0x8FB8FF, Shape.CORNERS), TELEPORT(2, 0x5FD0E6, Shape.CORNERS),
         CLICK(2, 0xFFD58A, Shape.CORNERS), BOOM(2, 0xFF8A8A, Shape.CORNERS), BREAK(2, 0xFFD58A, Shape.EDGES), PEARL(2, 0x5FD0E6, Shape.CORNERS), NOTE(2, 0xC9B8FF, Shape.CORNERS), MIMIC(2, 0xFF8A8A, Shape.CORNERS),
         NOW(3, 0x9BE8BF, Shape.CORNERS), SOON(3, 0xFFFFFF, Shape.CORNERS), WRONG(3, 0xFF8A8A, Shape.EDGES), PUZZLE_LINE(3, 0x9BE8BF, Shape.LINE),
-        BEST_ORE(4, 0x9BE8BF, Shape.EDGES), NEAR_ORE(4, 0xFFFFFF, Shape.CORNERS), CORPSE(4, 0x7C9CFF, Shape.CORNERS), OTHER(4, 0xFFFFFF, Shape.CORNERS), OTHER_LINE(4, 0xFFFFFF, Shape.LINE);
+        BEST_ORE(4, 0x9BE8BF, Shape.EDGES), NEAR_ORE(4, 0xFFFFFF, Shape.CORNERS), CORPSE(4, 0x7C9CFF, Shape.CORNERS), NODE(4, 0x5FD0E6, Shape.EDGES), OTHER(4, 0xFFFFFF, Shape.CORNERS), OTHER_LINE(4, 0xFFFFFF, Shape.LINE);
 
         /** Em qual grupo da tela de marcas. */
         public final int group;
@@ -31,7 +31,7 @@ public final class MarkStyle {
         }
 
         // O que se procura agora continua forte atrás da parede. Aqui, e não na criação: ali as marcas ainda não existem
-        static { for (Kind k : new Kind[] {SECRET, NOW, OPEN_DOOR, WITHER_DOOR, BLOOD_DOOR, KEY, ROUTE, MIMIC, CORPSE}) k.normal.behind = 0.85; BEST_ORE.normal.width = 1.6; }
+        static { for (Kind k : new Kind[] {SECRET, NOW, OPEN_DOOR, WITHER_DOOR, BLOOD_DOOR, KEY, ROUTE, MIMIC, CORPSE, NODE}) k.normal.behind = 0.85; BEST_ORE.normal.width = 1.6; }
 
         public boolean line() { return shape == Shape.LINE; }
 
@@ -85,6 +85,7 @@ public final class MarkStyle {
                 case BEST_ORE -> t("Melhor bloco para minerar", "Best block to mine");
                 case NEAR_ORE -> t("Blocos que quebram junto", "Blocks that break along");
                 case CORPSE -> t("Corpos e achados do Mineshaft", "Mineshaft corpses and finds");
+                case NODE -> "Ender Nodes";
                 case OTHER -> t("Fora da dungeon", "Outside dungeons");
                 case OTHER_LINE -> t("Linhas fora da dungeon", "Lines outside dungeons");
             };

@@ -350,6 +350,10 @@ contar quando você instala esta versão. Tudo fica só no seu computador.
 **Pet na Kat:** quando você deixa um pet com ela, o tempo entra em `/tempos` e no painel "Esperando", e um aviso aparece em qualquer ilha quando ele
 fica pronto. A Kat Flower e o Kat Bouquet também contam.
 
+**Importar e exportar:** `/configuracao`, ou o botão no topo do `/ps`, salva tudo em um arquivo e traz de volta, neste ou em outro PC. Dá para arrastar o
+arquivo para a tela. Antes de trocar, ela mostra o que muda, e você escolhe se vêm os atalhos, os lugares e as opções que pedem cuidado. Dá para desfazer.
+Recordes, histórico, vídeo e quem você procurou ficam de fora.
+
 **Suas opções para um amigo:** `/copiaropcoes` copia um código; seu amigo copia esse código e usa `/colaropcoes`. As opções com risco de ban não vão
 junto. `/colaropcoes desfazer` volta como era.
 
@@ -382,7 +386,7 @@ Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não gua
 
 ## Funções
 
-São 628, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
+São 633, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 ### Atalhos
 
@@ -446,6 +450,7 @@ São 628, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Hora no chat * | Mostra a hora antes de cada mensagem. |
 | Contar o drop raro | Os mais raros e os de 5m ou mais: botão ou tecla Y. |
 | Contar sozinho * | Manda sem você apertar nada. O risco é seu. |
+| Drops no canal RNG * | Manda seus drops raros ao nosso Discord, com o seu nick. |
 | Alerta de golpe | Avisa quando a mensagem parece golpe. |
 | Perguntas do Great Spook | Mostra a resposta da conta e um botão. |
 | Espiar o chat | Segure Z com um menu aberto para ler o chat. |
@@ -513,7 +518,7 @@ São 628, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Guarda-roupa | Você com cada conjunto. Teclas 1 a 9. Editar abre o normal. |
 | Museu | Diz no item se ainda falta doar. |
 | Equipamentos e pet | Abra /equipment e /pets uma vez. |
-| Botões no inventário | Até 14 atalhos em volta do inventário. |
+| Botões no inventário | 14 atalhos em volta do inventário, e até 12 criados por você. |
 | Comparar itens | K em um item; os outros mostram a diferença. |
 | Encantamentos que faltam | Shift mostra o que falta e o que sobe, com o preço. |
 | Rolar descrições | Roda: sobe e desce. Shift: para os lados. Ctrl: tamanho. |
@@ -712,7 +717,9 @@ São 628, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Painel do End | Zealots, olhos e o Protector. |
 | Contador de zealots | Conta espada, arco e habilidade, e a sua parte no Protector. |
 | Fase do Protector | Avisa a fase quando você entra no lobby e quando ela muda. |
-| Ender Nodes | Contorna os que estão à vista. |
+| Ender Nodes | Contorna os que estão à vista e diz o tipo do mais perto. |
+| ESP dos Ender Nodes * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
+| Linha até o Ender Node * | Vai da sua mira até o node mais perto. |
 | Tempos da Crimson Isle | Quando cada miniboss volta e o Ashfang. |
 | Kuudra | Suprimentos, vida, perigo e veneno. |
 | Entregas do Kuudra | Onde pôr cada caixa e para onde jogar a pérola. |
@@ -952,6 +959,7 @@ São 628, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Veneno de flecha | Quanto resta de Toxic e Twilight, em Meus bônus. |
 | Aviso de bônus acabando | Biscoito, bolos e flechas no fim. |
 | Aviso de drop raro | O nome e quanto vale, como Warden Heart [+54m]. |
+| Drop raro no centro | O item que caiu, animado, com o nome e o +valor. |
 | Animação do drop raro | Os itens correm na tela e param no que caiu. |
 | Animação nos baús | Também ao abrir um baú de dungeon com item raro. |
 | Sem fogo na tela | Tira o fogo que tapa a visão. |
@@ -975,6 +983,7 @@ São 628, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | F3 com movimento | O F3 entra e sai deslizando. |
 | F3 sempre aberto * | Abre o F3 sozinho ao entrar em um mundo ou servidor. |
 | Esconder a barra do topo * | A barra de boss do Minecraft, no SkyBlock. |
+| Tirar a barra do boss morto | Quando ele morre e a barra do topo fica presa na tela. |
 | Item menor na mão * | O item na mão tapa menos a tela. |
 | Mão do seu jeito * | Tamanho, lugar, giro e golpe do item. /mao ajusta. |
 | Arco curto sem puxar * | O arco que atira na hora fica parado na mão. |
@@ -1123,6 +1132,11 @@ item, as estrelas, se foi recombobulado e o nível do pet. O seu nome e o seu in
 O nome de quem você procura no `/pv` e o de quem entra no seu grupo vão para o nosso servidor de perfis (`paivasky.vercel.app`), que guarda a
 resposta na memória por alguns minutos e nada em disco. Para não buscar quem entra no grupo, desligue "Quem entrou no grupo". Para não buscar
 ninguém, feche o jogo e ponha `"profileServer": "off"` em `config/paivapack/opcoes.json`.
+
+**Canal RNG do Discord:** no seu primeiro drop raro, o mod pergunta se pode mostrá-lo no Discord do PaivaSky. Nada é enviado antes do sim. Depois dele,
+cada drop raro manda ao nosso servidor o seu nick, o item, o valor, o Magic Find, o lugar, quantos deles você já teve e a versão do mod, e isso
+aparece em um canal público. Para provar que a conta é sua, o jogo se apresenta à Mojang como faz ao entrar em um servidor; o nosso servidor não
+recebe a sua sessão nem a sua senha. Para parar, use `/canalrng`. O que já foi publicado fica no canal: peça a remoção no próprio Discord.
 
 O tradutor usa o MyMemory (`api.mymemory.translated.net`), um serviço grátis de fora. Nada é enviado até você clicar em Traduzir ou ligar
 "Traduzir os outros sozinho". Vai só o texto da mensagem, sem o nome de quem escreveu, e o serviço pode guardar o que recebe: não traduza senhas nem dados

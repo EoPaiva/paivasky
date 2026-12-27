@@ -20,6 +20,7 @@ import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Attributes;
 import com.exemplo.paivapack.core.CroesusRun;
+import com.exemplo.paivapack.core.DropNews;
 import com.exemplo.paivapack.core.DungeonChest;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.Reroll;
@@ -433,7 +434,7 @@ public final class ChestValue {
         ItemStack icon = best == null ? null : real.get(best.name());
         if (icon == null || best.worth() < RARE) return;
         String name = best.name().replaceFirst(" x\\d+$", "");
-        DropReel.start(name, "", icon.copy(), best.name() + " [+" + Prices.format(best.worth()).toLowerCase(Locale.ROOT) + "]");
+        DropReel.start(new DropNews(name, "", best.name(), best.worth()), icon.copy());
     }
 
     /** O baú pago do Kuudra pede a chave do tier, que não tem preço no menu. */

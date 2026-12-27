@@ -370,6 +370,11 @@ public final class MenuScreen extends Screen implements Curtain {
             });
             x -= 12 * s;
         }
+        String move = t("Importar e exportar", "Import and export");
+        float wide = type.width(move) + 34 * s;
+        x -= wide;
+        pill("config", move, x, y, wide, 34 * s, false, () -> minecraft.gui.setScreen(new ConfigScreen(this)));
+        x -= 12 * s;
         if (config.turnedOff.isEmpty()) return;
         String back = t("Voltar como estava", "Restore what was on");
         float w = type.width(back) + 34 * s;
@@ -754,12 +759,13 @@ public final class MenuScreen extends Screen implements Curtain {
         return (k.ctrl ? "Ctrl + " : "") + (k.shift ? "Shift + " : "") + (k.alt ? "Alt + " : "") + name;
     }
 
-    // ---- os 14 botões do inventário
+    // ---- os botões do inventário: 14 de lugar fixo e os criados
 
     private float buttons(float y) {
         float shift = enter(listTop, 1);
         float cell = Math.min(60 * s, (listWidth - 6 * 8 * s) / 7);
-        for (int i = 0; i < Config.BUTTONS; i++) {
+        if (selected >= config.inventory.size()) selected = 0; // apagado ou trocado por uma importação
+        for (int i = 0; i < config.inventory.size(); i++) {
             InventoryButton b = config.inventory.get(i);
             int index = i;
             float x = margin + i % 7 * (cell + 8 * s);
@@ -769,10 +775,34 @@ public final class MenuScreen extends Screen implements Curtain {
                 focus = null;
             });
         }
-        y += 2 * (cell + 8 * s) + 10 * s;
+        int size = config.inventory.size();
+        int shown = size;
+        if (size < Config.BUTTONS + Config.OWN_BUTTONS) {
+            float x = margin + shown % 7 * (cell + 8 * s);
+            float at = y + shift + shown / 7 * (cell + 8 * s);
+            float below = at + cell + 66 * s - listBottom; // o campo do comando, logo embaixo desta linha
+            cell("new", x, at, cell, false, null, () -> {
+                InventoryButton b = new InventoryButton(Config.OWN_ICON, "");
+                config.inventory.add(b);
+                selected = size;
+                focus = new Field(b, 0, new Input("", TEXT_LIMIT), v -> b.command = v);
+                if (below > 0) scrollTo = scroll + below;
+            });
+            float half = cell * 0.16F, thick = Math.max(1, Math.round(2 * s));
+            ink.rect(x + cell / 2 - half, at + cell / 2 - thick / 2, 2 * half, thick, 0xFFFFFFFF);
+            ink.rect(x + cell / 2 - thick / 2, at + cell / 2 - half, thick, 2 * half, 0xFFFFFFFF);
+            shown++;
+            if (config.inventory.size() == Config.BUTTONS) ink.text(Style.DETAIL.at(s), t("Criar um botão", "Create a button"), x + cell + 14 * s, at + cell / 2 + 5 * s, Colors.argb(1, Colors.DIM));
+        }
+        y += (shown + 6) / 7 * (cell + 8 * s) + 10 * s;
         InventoryButton chosen = config.inventory.get(selected);
         field("command", chosen, 0, chosen.command, t("Vazio: este botão não aparece", "Empty: this button is not shown"),
-                margin, y + shift, listWidth, false, v -> chosen.command = v);
+                margin, y + shift, selected < Config.BUTTONS ? listWidth : listWidth - DEL * s, false, v -> chosen.command = v);
+        if (selected >= Config.BUTTONS) cross("delete", margin + listWidth - DEL * s, y + shift, () -> {
+            config.inventory.remove(chosen);
+            selected = Math.max(0, selected - 1);
+            focus = null;
+        });
         y += 58 * s;
         int columns = 12;
         float small = Math.min(46 * s, (listWidth - (columns - 1) * 6 * s) / columns);
@@ -785,7 +815,10 @@ public final class MenuScreen extends Screen implements Curtain {
         Type type = Style.LABEL.at(s);
         String reset = resetArmed ? t("Clique de novo para confirmar", "Click again to confirm") : t("Voltar ao padrão", "Restore defaults");
         pill("reset", reset, margin, y + shift, type.width(reset) + 34 * s, 36 * s, true, () -> {
-            if (resetArmed) config.inventory = Config.defaultButtons();
+            if (resetArmed) {
+                config.inventory = Config.defaultButtons();
+                selected = 0;
+            }
             resetArmed = !resetArmed;
             focus = null;
         });

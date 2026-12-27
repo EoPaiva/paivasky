@@ -236,6 +236,7 @@ public final class Commands {
         add(run(g, "destaques", "highlights", "Os seus melhores momentos, com card e vídeo", "Your best moments, with card and video"));
         add(run(g, "mes", "month", "Como foi o seu mês no SkyBlock", "How your month in SkyBlock went"));
         add(run(g, "drops", "drophistory", "Seus drops raros", "Your rare drops"));
+        add(run(g, "canalrng", "rngchannel", "Mandar ou não os seus drops raros para o canal RNG do Discord", "Whether your rare drops go to the Discord RNG channel"));
         add(run(g, "listadrops", "droplist", "Os drops raros que você já tem e os que faltam", "The rare drops you have and the ones you lack"));
         add(run(g, "metas", "goals", "Quanto falta para o que você quer comprar", "How much is left for what you want to buy"));
         add(ask(g, "tenho ", t2("30m", "30m"), "ihave", "O que mais rende para você nesse tempo", "What pays you the most in that time"));
@@ -276,6 +277,7 @@ public final class Commands {
         add(ask(g, "ir ", t2("NPC", "NPC"), "goto", "O caminho a pé até um NPC", "The walking path to an NPC"));
         add(run(g, "travarmouse", "lockmouse", "Segura a câmera para plantar", "Holds the camera still for farming"));
         add(run(g, "recompensa", "dailyreward", "Abre a recompensa diária do Hypixel", "Opens Hypixel's daily reward"));
+        add(run(g, "configuracao", "psconfig", "Exporta ou importa a configuração do mod", "Exports or imports the mod's settings"));
         add(run(g, "copiaropcoes", "copyoptions", "Suas opções em um código para os amigos", "Your options as a code for friends"));
         add(run(g, "colaropcoes", "pasteoptions", "Usa o código de um amigo", "Uses a friend's code"));
         add(run(g, "coords", "", "Manda onde você está no chat", "Sends where you are to chat"));

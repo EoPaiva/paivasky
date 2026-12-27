@@ -1,6 +1,6 @@
 package com.exemplo.paivapack.core;
 
-/** Botão em volta do inventário. Sem comando, não aparece. */
+/** Botão em volta do inventário. Sem comando, não aparece. Os 14 primeiros têm lugar fixo; os outros são os que o jogador criou. */
 public final class InventoryButton {
     public String icon = "";
     public String command = "";

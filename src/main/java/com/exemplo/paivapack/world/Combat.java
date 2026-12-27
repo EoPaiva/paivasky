@@ -11,6 +11,7 @@ public final class Combat {
         SlayerHelp.register();
         KillShare.register();
         BossHealth.register();
+        BossBars.register();
         EndIsland.register();
         Crimson.register();
         Kuudra.register();

@@ -32,6 +32,9 @@ public final class InventoryExtras {
     private static final int ROW = Config.BUTTONS / 2;
     private static final int TAB_STEP = 25;
     private static final int TAB_VISIBLE = 28;
+    /** Quantos dos criados cabem em cada coluna da direita, e onde ela começa para ficar no meio do inventário. */
+    private static final int OWN_ROWS = 6;
+    private static final int OWN_TOP = 9;
     /** Lado do quadradinho de cada botão. */
     private static final int TILE = 23;
     private static final int RADIUS = 7;
@@ -59,27 +62,30 @@ public final class InventoryExtras {
     /** O mesmo, do lado esquerdo. */
     static int widthLeft(Screen screen) { return screen instanceof InventoryScreen && PaivaPack.config().equipment && onSkyBlock() ? COLUMN_WIDTH : 0; }
 
+    /** Do lado direito: a lista de itens começa depois dos botões que o jogador criou. */
+    public static int widthRight(Screen screen) {
+        if (!(screen instanceof InventoryScreen) || !PaivaPack.config().buttons || !onSkyBlock()) return 0;
+        List<InventoryButton> all = PaivaPack.config().inventory;
+        for (int i = all.size() - 1; i >= Config.BUTTONS; i--) if (!all.get(i).command.isBlank()) return 3 + ((i - Config.BUTTONS) / OWN_ROWS + 1) * TAB_STEP;
+        return 0;
+    }
+
     private static void draw(InventoryScreen screen, GuiGraphicsExtractor g, int mx, int my, boolean rift) {
         ContainerScreenAccessor at = (ContainerScreenAccessor) screen;
         int left = at.paivapack$left();
         int top = at.paivapack$top();
         boolean column = showsColumn(screen, at, rift);
-        int hovered = PaivaPack.config().buttons ? buttonAt(at, mx, my) : -1;
+        int hovered = PaivaPack.config().buttons ? buttonAt(screen, at, mx, my) : -1;
         int gear = column ? gearAt(left - COLUMN_WIDTH, top, mx, my) : -1;
         List<InventoryButton> buttons = PaivaPack.config().inventory;
         ink.start(); // todos os quadradinhos em um desenho só; os itens vêm por cima
         if (PaivaPack.config().buttons) {
-            for (int i = 0; i < Config.BUTTONS; i++) {
-                if (!buttons.get(i).command.isBlank()) tile(left + i % ROW * TAB_STEP + 1, buttonY(at, i), i == hovered);
-            }
+            for (int i = 0; i < buttons.size(); i++) if (shows(screen, at, i)) tile(buttonX(at, i), buttonY(at, i), i == hovered);
         }
         if (column) for (int i = 0; i <= PET; i++) tile(left - COLUMN_WIDTH, top + gearY(i), i == gear);
         ink.show(g);
         if (PaivaPack.config().buttons) {
-            for (int i = 0; i < Config.BUTTONS; i++) {
-                InventoryButton b = buttons.get(i);
-                if (!b.command.isBlank()) g.item(Icons.get(b.icon), left + i % ROW * TAB_STEP + 1 + (TILE - 16) / 2, buttonY(at, i) + (TILE - 16) / 2);
-            }
+            for (int i = 0; i < buttons.size(); i++) if (shows(screen, at, i)) g.item(Icons.get(buttons.get(i).icon), buttonX(at, i) + (TILE - 16) / 2, buttonY(at, i) + (TILE - 16) / 2);
             if (hovered >= 0) g.setTooltipForNextFrame(Component.literal("/" + Shortcuts.command(buttons.get(hovered).command)), mx, my);
         }
         if (column) drawGear(g, left - COLUMN_WIDTH, top, gear, mx, my);
@@ -92,7 +98,18 @@ public final class InventoryExtras {
     }
 
     private static int buttonY(ContainerScreenAccessor at, int i) {
+        if (i >= Config.BUTTONS) return at.paivapack$top() + OWN_TOP + (i - Config.BUTTONS) % OWN_ROWS * TAB_STEP;
         return i < ROW ? at.paivapack$top() - TILE - 3 : at.paivapack$top() + at.paivapack$height() + 3;
+    }
+
+    private static int buttonX(ContainerScreenAccessor at, int i) {
+        if (i >= Config.BUTTONS) return at.paivapack$left() + at.paivapack$width() + 3 + (i - Config.BUTTONS) / OWN_ROWS * TAB_STEP;
+        return at.paivapack$left() + i % ROW * TAB_STEP + 1;
+    }
+
+    /** Com o livro de receitas aberto em tela pequena, a segunda coluna pode não caber. */
+    private static boolean shows(Screen screen, ContainerScreenAccessor at, int i) {
+        return !PaivaPack.config().inventory.get(i).command.isBlank() && buttonX(at, i) + TILE <= screen.width;
     }
 
     private static void drawGear(GuiGraphicsExtractor g, int x, int y, int hovered, int mx, int my) {
@@ -129,7 +146,7 @@ public final class InventoryExtras {
     private static boolean click(InventoryScreen screen, double x, double y, boolean rift) {
         ContainerScreenAccessor at = (ContainerScreenAccessor) screen;
         String command = null;
-        int button = PaivaPack.config().buttons ? buttonAt(at, x, y) : -1;
+        int button = PaivaPack.config().buttons ? buttonAt(screen, at, x, y) : -1;
         if (button >= 0) {
             command = PaivaPack.config().inventory.get(button).command;
         } else if (showsColumn(screen, at, rift)) {
@@ -147,9 +164,13 @@ public final class InventoryExtras {
         return true;
     }
 
-    private static int buttonAt(ContainerScreenAccessor at, double x, double y) {
-        for (int i = 0; i < Config.BUTTONS; i++) {
-            if (PaivaPack.config().inventory.get(i).command.isBlank()) continue;
+    private static int buttonAt(Screen screen, ContainerScreenAccessor at, double x, double y) {
+        for (int i = 0; i < PaivaPack.config().inventory.size(); i++) {
+            if (!shows(screen, at, i)) continue;
+            if (i >= Config.BUTTONS) {
+                if (inside(x, y, buttonX(at, i), buttonY(at, i), TILE, TILE)) return i;
+                continue;
+            }
             int tabY = i < ROW ? at.paivapack$top() - TAB_VISIBLE : at.paivapack$top() + at.paivapack$height();
             if (inside(x, y, at.paivapack$left() + i % ROW * TAB_STEP, tabY, TAB_STEP, TAB_VISIBLE)) return i;
         }

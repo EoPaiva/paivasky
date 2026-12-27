@@ -21,15 +21,19 @@ public final class Main {
     private static final long MINUTE = 60_000;
     /** Abrir um perfil inteiro, com todos os inventários, são uns trinta pedidos. */
     private static final int PER_MINUTE = 120;
+    /** Um drop inteiro, com o nick. */
+    private static final int MOST = 4096;
     private static final String ABOUT = "PaivaSky: perfis do SkyBlock para o mod. Not affiliated with or endorsed by Hypixel. https://github.com/EoPaiva/paivasky\n";
 
     private final Profiles profiles;
+    private final Rng rng;
     private final Limits limits;
     /** Na Vercel, é ela quem escreve o endereço de verdade de cada pedido. Fora dela, o cabeçalho poderia ser inventado. */
     private final boolean behind;
 
-    Main(Profiles profiles, LongSupplier clock, boolean behind) {
+    Main(Profiles profiles, Rng rng, LongSupplier clock, boolean behind) {
         this.profiles = profiles;
+        this.rng = rng;
         this.behind = behind;
         limits = new Limits(PER_MINUTE, MINUTE, clock);
     }
@@ -40,11 +44,17 @@ public final class Main {
         Path tables = Path.of(args.length > 0 ? args[0] : "servidor/dados/tabelas.json");
         LongSupplier clock = System::currentTimeMillis;
         var hypixel = new Hypixel("https://api.hypixel.net", new Hypixel.Mojang("https://api.minecraftservices.com", "https://api.mojang.com", "https://sessionserver.mojang.com"), key, clock);
+        String channel = System.getenv().getOrDefault("DISCORD_RNG", "").strip();
+        if (!channel.isEmpty() && !Rng.discord(channel)) {
+            System.out.println("DISCORD_RNG não é um webhook do Discord; o canal RNG fica desligado");
+            channel = "";
+        }
+        var rng = new Rng(hypixel, channel, clock);
         boolean vercel = System.getenv("VERCEL") != null;
         // No PC de quem desenvolve, só o próprio PC entra
-        HttpServer server = new Main(new Profiles(hypixel, new Tables(tables), clock), clock, vercel)
+        HttpServer server = new Main(new Profiles(hypixel, new Tables(tables), clock), rng, clock, vercel)
                 .start(vercel ? new InetSocketAddress(port) : new InetSocketAddress("127.0.0.1", port));
-        System.out.println("Servidor de perfis na porta " + server.getAddress().getPort() + (key.isEmpty() ? ", SEM CHAVE" : ", com a chave de marca " + mark(key)));
+        System.out.println("Servidor de perfis na porta " + server.getAddress().getPort() + (key.isEmpty() ? ", SEM CHAVE" : ", com a chave de marca " + mark(key)) + (rng.open() ? ", com o canal RNG" : ", sem o canal RNG"));
     }
 
     /** Oito letras que mudam se a chave mudar e não deixam descobri-la: servem para saber qual chave está no ar. */
@@ -80,9 +90,20 @@ public final class Main {
                 return;
             }
             try {
-                if (!e.getRequestMethod().equals("GET")) throw new Answer(405, "só leitura");
+                boolean drop = path.equals("/v1/rng") && e.getRequestMethod().equals("POST");
+                if (!drop && !e.getRequestMethod().equals("GET")) throw new Answer(405, "só leitura");
                 if (!String.valueOf(e.getRequestHeaders().getFirst("User-Agent")).startsWith("PaivaSkyPack/")) throw new Answer(403, "este servidor é só do mod PaivaSky");
                 limits.count(who(e));
+                if (drop) {
+                    byte[] body = e.getRequestBody().readNBytes(MOST + 1);
+                    if (body.length > MOST) throw new Answer(400, "isto não é um drop");
+                    ScopedValue.where(Hypixel.WHO, who(e)).call(() -> {
+                        rng.take(new String(body, StandardCharsets.UTF_8));
+                        return null;
+                    });
+                    send(e, 200, "application/json; charset=utf-8", "{}".getBytes(StandardCharsets.UTF_8), false);
+                    return;
+                }
                 send(e, 200, "application/json; charset=utf-8", ScopedValue.where(Hypixel.WHO, who(e)).call(() -> find(List.of(path.substring(1).split("/")))), true);
             } catch (Answer a) {
                 if (a.status == Answer.BROKEN || a.status == Answer.CLOSED) System.out.println("Pedido sem resposta: " + a.getMessage());

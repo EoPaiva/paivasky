@@ -237,7 +237,10 @@ public final class HudEditor extends Screen {
         if (guideX) ink.rect(w / 2F, 0, 1, h, Colors.argb(0.6, Colors.WHITE));
         if (guideY) ink.rect(0, h / 2F, w, 1, Colors.argb(0.6, Colors.WHITE));
         List<Panel> together = all.stream().filter(p -> panels.contains(p) || PanelGroup.of(p.id) == PanelGroup.GENERAL).toList();
-        Hud.layout(together, w, h);
+        if (!Hud.layout(together, w, h)) { // na tela pequena, os de outra categoria dão lugar aos que estão sendo arrumados
+            together = panels;
+            Hud.layout(together, w, h);
+        }
         for (Panel p : together) if (!panels.contains(p)) p.draw(ink, 0.32F);
         Panel over = held != null ? held : at(px(mouseX), px(mouseY));
         for (Panel p : panels) {

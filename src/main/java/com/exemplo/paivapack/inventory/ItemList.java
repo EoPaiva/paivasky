@@ -159,7 +159,7 @@ public final class ItemList {
     private static void place(AbstractContainerScreen<?> screen) {
         ContainerScreenAccessor at = (ContainerScreenAccessor) screen;
         size = (float) PaivaPack.config().size(Size.ITEMS);
-        int free = screen.width - at.paivapack$left() - at.paivapack$width();
+        int free = screen.width - at.paivapack$left() - at.paivapack$width() - InventoryExtras.widthRight(screen);
         size = Math.min(size, Math.max(1, free / (float) (LEAST * CELL + 3 * EDGE))); // não some por ser grande demais
         int screenW = Math.round(screen.width / size);
         int screenH = Math.round(screen.height / size);

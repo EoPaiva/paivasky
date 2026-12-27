@@ -31,6 +31,22 @@ class ConfigTest {
         assertEquals("", back.inventory.getFirst().command);
     }
 
+    @Test void ownButtonsSurviveAndEmptyOnesDoNot() {
+        Config c = load();
+        c.inventory.add(new InventoryButton("bow", "/warp end"));
+        c.inventory.add(new InventoryButton("clock", " "));
+        c.inventory.add(new InventoryButton("", "/warp mines"));
+        c.save();
+        Config back = load();
+        assertEquals(Config.BUTTONS + 2, back.inventory.size());
+        assertEquals("/warp end", back.inventory.get(Config.BUTTONS).command);
+        assertEquals("bow", back.inventory.get(Config.BUTTONS).icon);
+        assertEquals(Config.OWN_ICON, back.inventory.getLast().icon);
+        for (int i = 0; i < 50; i++) back.inventory.add(new InventoryButton("bow", "/pets"));
+        back.save();
+        assertEquals(Config.BUTTONS + Config.OWN_BUTTONS, load().inventory.size());
+    }
+
     @Test void everyFunctionCanStayOff() {
         Config c = load();
         c.keys = c.compactChat = c.search = c.buttons = c.equipment = false;

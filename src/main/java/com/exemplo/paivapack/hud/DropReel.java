@@ -3,6 +3,7 @@ package com.exemplo.paivapack.hud;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Catalog;
 import com.exemplo.paivapack.core.DropList;
+import com.exemplo.paivapack.core.DropNews;
 import com.exemplo.paivapack.core.Ease;
 import com.exemplo.paivapack.core.Rarity;
 import com.exemplo.paivapack.core.Reel;
@@ -29,7 +30,7 @@ import net.minecraft.world.item.Items;
 
 /** A animação de um drop raro: os itens correm no alto da tela e param no que caiu. Não cobre a mira nem segura clique nenhum. */
 public final class DropReel {
-    private record Slot(String name, ItemStack icon, int color) {
+    record Slot(String name, ItemStack icon, int color) {
         @Override
         public boolean equals(Object o) { return o instanceof Slot s && s.name.equals(name); }
 
@@ -52,7 +53,9 @@ public final class DropReel {
     private static final Ink ink = new Ink();
 
     private static Reel<Slot> reel;
-    private static String text = "";
+    private static DropNews news;
+    /** O item já saiu daqui para o centro da tela: o resto só termina de sumir. */
+    private static boolean gone;
     private static long from;
     private static boolean landed;
     private static int passed;
@@ -67,19 +70,21 @@ public final class DropReel {
     public static boolean stopped() { return reel != null && landed; }
 
     /**
-     * Começa a animação; o aviso escrito sai quando ela para.
+     * Começa a animação; quando ela para, o item vai para o centro da tela, ou sai o aviso escrito.
      *
-     * @param icon o desenho do item, se já se sabe @param tier a raridade de um pet, ou ""
+     * @param icon o desenho do item, se já se sabe
      * @return falso se não deu: outra ainda está na tela, ou a lista de itens não chegou
      */
-    public static boolean start(String name, String tier, ItemStack icon, String said) {
-        if (reel != null) return showing().equals(name);
+    public static boolean start(DropNews said, ItemStack icon) {
+        String name = said.name(), tier = said.tier();
+        if (reel != null && !gone) return showing().equals(name);
         Slot winner = icon == null ? slot(name, tier, DropList.find(name, tier)) : new Slot(name, icon, color(name, tier));
         if (winner == null) return false;
         List<Slot> others = others(name, tier);
         if (others.size() < FEWEST) return false;
         reel = new Reel<>(winner, others, ThreadLocalRandom.current());
-        text = said;
+        news = said;
+        gone = false;
         from = System.currentTimeMillis();
         landed = false;
         passed = 0;
@@ -89,7 +94,7 @@ public final class DropReel {
     /** Completa o que será escrito quando ela parar. @return se é este o item que está nela */
     public static boolean join(String name, String end) {
         if (reel == null || landed || !showing().equals(name)) return false;
-        text = (text.endsWith("!") ? text.substring(0, text.length() - 1) : text) + end;
+        news = news.with(end);
         return true;
     }
 
@@ -109,7 +114,7 @@ public final class DropReel {
         return made;
     }
 
-    private static Slot slot(String name, String tier, DropList.Thing thing) {
+    static Slot slot(String name, String tier, DropList.Thing thing) {
         ItemStack icon;
         if (thing != null && thing.book()) icon = new ItemStack(Items.ENCHANTED_BOOK);
         else if (!tier.isEmpty()) icon = PetPanel.find(name);
@@ -146,16 +151,11 @@ public final class DropReel {
         long now = System.currentTimeMillis();
         double time = PaivaPack.config().alertTime;
         long spin = Math.round(SPIN * time), age = now - from, after = age - spin;
-        long show = Math.round(SHOW * time);
-        if (after >= 0 && !landed) {
-            landed = true;
-            Alerts.drop(text);
-        }
-        if (after > show) {
+        if (gone && after > LEAVE) {
             reel = null;
             return;
         }
-        if (!Hud.visible()) return;
+        long show = gone ? LEAVE : Math.round(SHOW * time);
         double at = reel.at(age / (double) spin);
         if (!landed && (int) (at + 0.5) != passed && now - ticked > TICK) {
             passed = (int) (at + 0.5);
@@ -169,6 +169,17 @@ public final class DropReel {
         // Embaixo de onde o nome vai aparecer
         float y = Math.max(window.getHeight() * (float) PaivaPack.config().alertHeight, Hud.busy() + 52 * s) + 78 * s;
         if (over) y = 108 * s;
+        if (after >= 0 && !landed) {
+            landed = true;
+            gone = DropShow.start(news, reel.winner(), middle, y, ICON * 1.35F * s);
+            if (gone) return;
+            Alerts.drop(news.text());
+        }
+        if (after > show) {
+            reel = null;
+            return;
+        }
+        if (!Hud.visible()) return;
         float in = Ease.expoOut(age / 450F);
         float out = Math.clamp((show - after) / (float) LEAVE, 0, 1);
         float won = landed ? Ease.expoOut(after / 420F) : 0;
@@ -184,7 +195,7 @@ public final class DropReel {
         int color = landed ? reel.winner().color : Colors.WHITE;
         ink.rect(Math.round(middle - thick / 2), y - gap - 9 * s, thick, 9 * s, Colors.argb(0.9, color));
         ink.rect(Math.round(middle - thick / 2), y + gap, thick, 9 * s, Colors.argb(0.9, color));
-        if (landed && after < PULSE) {
+        if (landed && !gone && after < PULSE) {
             float open = Ease.expoOut(after / (float) PULSE);
             float r = (34 + 70 * open) * s;
             ink.ring(middle - r, y - r, 2 * r, 2 * r, r, Math.max(1, Math.round(2 * s)), Colors.argb(0.7 * (1 - open), color));
@@ -195,7 +206,7 @@ public final class DropReel {
         for (int i = first; i <= last; i++) {
             double off = Math.abs(i - at) / SIDE;
             float size = (float) (ICON * (1 - off * off) * (1 + 0.35 * Math.max(0, 1 - Math.abs(i - at)))) * s * in * out;
-            sizes[i - first] = size * (i == Reel.BEFORE ? 1 + 0.45F * won : 1 - won);
+            sizes[i - first] = size * (i == Reel.BEFORE ? gone ? 0 : 1 + 0.45F * won : 1 - won);
             float x = middle + (float) (i - at) * STEP * s;
             float line = sizes[i - first] * 0.62F;
             if (line > 2) ink.rect(x - line / 2, y + sizes[i - first] / 2 + 5 * s, line, thick, Colors.argb(0.85 * (1 - off), all.get(i).color));

@@ -38,6 +38,7 @@ import com.exemplo.paivapack.ui.PlayerScreen;
 import com.exemplo.paivapack.world.Dungeon;
 import com.exemplo.paivapack.world.DungeonRooms;
 import com.exemplo.paivapack.world.DungeonRoute;
+import com.exemplo.paivapack.world.EnderNodes;
 import com.exemplo.paivapack.world.Mining;
 import com.exemplo.paivapack.world.Puzzles;
 import com.exemplo.paivapack.world.StarredMobs;
@@ -73,6 +74,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -282,6 +284,10 @@ public class PaivaPackGameTest implements FabricClientGameTest {
                 brand("Hypixel BungeeCord (teste)");
                 each(this::reel);
             }
+            if (part.equals("rng")) {
+                brand("Hypixel BungeeCord (teste)");
+                each(this::rngChannel);
+            }
             if (part.equals("baus")) {
                 brand("Hypixel BungeeCord (teste)");
                 each(this::storageBoard, this::chestLook);
@@ -293,6 +299,14 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             if (part.equals("achar")) {
                 brand("Hypixel BungeeCord (teste)");
                 each(this::islandChests, this::savedPlaceAlert, this::barelySells, this::whyItFroze, this::collectionProgress);
+            }
+            if (part.equals("config")) {
+                brand("Hypixel BungeeCord (teste)");
+                each(this::configMove);
+            }
+            if (part.equals("nodes")) {
+                brand("Hypixel BungeeCord (teste)");
+                each(this::enderNodes);
             }
             if (part.equals("croesus")) {
                 brand("Hypixel BungeeCord (teste)");
@@ -579,9 +593,29 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         spot("button:3");
         spot("icon:bone");
         check(is(mc -> cfg().inventory.get(3).icon.equals("bone")), "não trocou o ícone");
+        check(is(mc -> com.exemplo.paivapack.inventory.Icons.ALL.stream().noneMatch(i -> com.exemplo.paivapack.inventory.Icons.get(i).is(Items.BARRIER))), "ícone que o jogo não tem");
+        spot("new");
+        ctx.getInput().typeChars("/warp end");
+        ctx.waitTicks(2);
+        spot("icon:ender_pearl");
+        check(is(mc -> cfg().inventory.size() == 15 && cfg().inventory.getLast().command.equals("/warp end") && cfg().inventory.getLast().icon.equals("ender_pearl")), "não criou o botão");
+        look("menu-botao-novo");
+        spot("new");
+        ctx.getInput().typeChars("/warp mines");
+        ctx.waitTicks(2);
+        spot("button:14");
+        spot("delete");
+        check(is(mc -> cfg().inventory.size() == 15 && cfg().inventory.getLast().command.equals("/warp mines")), "apagou o botão errado");
+        ctx.getInput().scroll(20);
+        settle(400);
+        spot("button:3");
+        check(is(mc -> ((MenuScreen) mc.gui.screen()).spot("delete") == null), "um botão de lugar fixo não se apaga");
+        for (int i = 0; i < 11; i++) spot("new");
+        check(is(mc -> cfg().inventory.size() == 26 && ((MenuScreen) mc.gui.screen()).spot("new") == null), "passou do limite de criados");
+        look("menu-botoes-cheio");
         spot("reset");
         spot("reset");
-        check(is(mc -> cfg().inventory.get(3).icon.equals("armor")), "não voltou ao padrão");
+        check(is(mc -> cfg().inventory.get(3).icon.equals("armor") && cfg().inventory.size() == 14), "não voltou ao padrão");
         ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE); // sai só da página dos botões
         ctx.waitTicks(3);
         check(is(mc -> mc.gui.screen() instanceof MenuScreen), "Esc na página dos botões fechou o menu");
@@ -914,6 +948,22 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         expect(Items.EMERALD, 1, "mandou comando com item na mão");
         check(is(mc -> mc.player.containerMenu.getCarried().is(Items.DIRT)), "o clique largou o item da mão");
         ctx.runOnClient(mc -> mc.player.containerMenu.setCarried(ItemStack.EMPTY));
+        esc();
+        String[] own = {"ender_pearl", "bow", "clock", "wheat", "book", "tnt", "cod"};
+        ctx.runOnClient(mc -> {
+            for (int i = 0; i < own.length; i++) cfg().inventory.add(new InventoryButton(own[i], i == 5 ? "/give @s emerald 1" : "/pets"));
+        });
+        open(InventoryScreen.class);
+        shots("inventario-criados");
+        container(190, 9 + 5 * 25 + 11);
+        expect(Items.EMERALD, 2, "o botão criado não mandou o comando");
+        container(112, 69);
+        ctx.waitTicks(3);
+        shots("inventario-criados-livro");
+        container(112, 69);
+        esc();
+        ctx.runOnClient(mc -> cfg().inventory.subList(14, cfg().inventory.size()).clear());
+        open(InventoryScreen.class);
         container(112, 69); // livro de receitas
         ctx.waitTicks(3);
         shots("inventario-livro");
@@ -924,7 +974,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> cfg().buttons = cfg().equipment = false);
         open(InventoryScreen.class);
         container(12, -12);
-        expect(Items.EMERALD, 1, "botões desligados mandaram comando");
+        expect(Items.EMERALD, 2, "botões desligados mandaram comando");
         ctx.takeScreenshot("inventario-desligado");
         esc();
         ctx.runOnClient(mc -> cfg().buttons = cfg().equipment = true);
@@ -6691,7 +6741,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> options(1));
         ctx.runOnClient(mc -> {
             cfg().dropAlert = true;
-            cfg().dropReel = false;
+            cfg().dropReel = cfg().dropShow = false;
             Market.set(Prices.parse(resource("precos_bazar.json"), "{\"WARDEN_HEART\": 54000000, \"FOUL_FLESH\": 20000}"));
         });
         tell("INSANE DROP! (Warden Heart) (+300% ✯ Magic Find)");
@@ -8355,7 +8405,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         esc();
         ctx.runOnClient(mc -> {
             cfg().momentNotice = false;
-            cfg().dropReel = false;
+            cfg().dropReel = cfg().dropShow = false;
             Market.set(Prices.parse("{\"products\":{\"ESSENCE_WITHER\":{\"quick_status\":{\"sellPrice\":10000,\"buyPrice\":10100}}}}", "{\"WARDEN_HEART\":54000000,\"WITHER_BLOOD\":1000000,\"NECRON_HANDLE\":500000000}"));
             var luck = com.exemplo.paivapack.world.LuckKeeper.book();
             luck.follow("Necron's Handle", System.currentTimeMillis());
@@ -9189,6 +9239,11 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         noPanels();
     }
 
+    /** As barras que o jogo vai desenhar no topo. */
+    private String bars() {
+        return ctx.computeOnClient(mc -> String.join(", ", com.exemplo.paivapack.world.BossBars.alive(((com.exemplo.paivapack.mixin.BossBarAccessor) mc.gui.hud.getBossOverlay()).paivapack$events().values()).stream().map(b -> b.getName().getString()).toList()));
+    }
+
     private void bossNumbers() {
         ctx.runOnClient(mc -> options(1));
         floor("F7");
@@ -9206,6 +9261,35 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         shots("barra-do-boss");
         server("bossbar remove paiva:boss");
         ok("vida na barra do boss");
+        // A barra que o servidor esqueceu na tela
+        server("bossbar add paiva:drag \"Strong Dragon\"");
+        server("bossbar set paiva:drag players @a");
+        server("bossbar set paiva:drag value 7");
+        server("bossbar add paiva:meta \"Objetivo\"");
+        server("bossbar set paiva:meta players @a");
+        ctx.waitTicks(10);
+        check(bars().equals("Strong Dragon, Objetivo"), "antes: " + bars());
+        shots("barra-dragao-vivo");
+        tell("[MVP+] Bia: STRONG DRAGON DOWN!");
+        ctx.waitTicks(5);
+        check(bars().equals("Strong Dragon, Objetivo"), "a fala de um jogador tirou a barra: " + bars());
+        tell("                    STRONG DRAGON DOWN!");
+        ctx.waitTicks(5);
+        check(bars().equals("Objetivo"), "o dragão morreu e a barra ficou: " + bars());
+        shots("barra-dragao-morto");
+        ctx.runOnClient(mc -> cfg().deadBossBar = false);
+        check(bars().equals("Strong Dragon, Objetivo"), "desligada, não mexe: " + bars());
+        ctx.runOnClient(mc -> cfg().deadBossBar = true);
+        server("bossbar set paiva:drag value 100");
+        ctx.waitTicks(10);
+        check(bars().equals("Strong Dragon, Objetivo"), "o próximo dragão na mesma barra: " + bars());
+        server("bossbar set paiva:drag value 0");
+        for (int i = 0; i < 60 && !bars().equals("Objetivo"); i++) ctx.waitTicks(2);
+        check(bars().equals("Objetivo"), "vazia há 3 segundos: " + bars());
+        server("bossbar remove paiva:drag");
+        server("bossbar remove paiva:meta");
+        ctx.waitTicks(5);
+        ok("barra do boss morto");
     }
 
     private void partyTells() {
@@ -12992,6 +13076,175 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         return ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.OtherChests.island(query).stream().map(h -> h.page() + "=" + h.count()).toList().toString());
     }
 
+    /** Exportar, mudar tudo, importar e desfazer. */
+    private void configMove() {
+        java.nio.file.Path folder = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("paivapack/configuracoes");
+        boolean bright = cfg().fullBright;
+        ctx.runOnClient(mc -> {
+            cfg().menuDark = 0.55;
+            cfg().autoTip = false;
+            cfg().scamNotice = true;
+            cfg().aliases.clear();
+            cfg().places.clear();
+            cfg().aliases.add(new com.exemplo.paivapack.core.Alias("g", "warp garden"));
+            cfg().chatHidden.clear();
+            cfg().chatHidden.add(new com.exemplo.paivapack.core.Alias("cuidado com golpe", ""));
+            cfg().aliases.add(new com.exemplo.paivapack.core.Alias("h", "warp hub §k§0 pay \u200bgolpista " + "9".repeat(180)));
+            cfg().itemNames.put("TITANIUM_ORE", "§6Hyperion");
+            cfg().inventory.add(new InventoryButton("bow", "/warp end"));
+            cfg().places.add(new com.exemplo.paivapack.core.SavedPlace("Mina", 1, 2, 3, "Hub"));
+        });
+        command("/configuracao");
+        settle(700);
+        check(screenNow().equals("ConfigScreen"), "não abriu: " + screenNow());
+        ctx.takeScreenshot("config-vazia");
+        tap("save");
+        settle(300);
+        java.util.List<java.nio.file.Path> made;
+        try (var all = Files.list(folder)) {
+            made = all.toList();
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
+        check(made.size() == 1, "arquivos: " + made);
+        ctx.takeScreenshot("config-salva");
+        // Outra pessoa: tudo diferente, e uma opção que fala por ela
+        ctx.runOnClient(mc -> {
+            cfg().fullBright = !bright;
+            cfg().menuDark = 0.9;
+            cfg().autoTip = true;
+            cfg().scamNotice = false;
+            cfg().aliases.clear();
+            cfg().chatHidden.clear();
+            cfg().itemNames.clear();
+            cfg().inventory.removeLast();
+            cfg().places.clear();
+        });
+        java.nio.file.Path other;
+        try {
+            other = Files.writeString(folder.resolveSibling("de-um-amigo.json"), Files.readString(made.getFirst()).replace("\"scamNotice\": true", "\"scamNotice\": false").replace("\"autoTip\": false", "\"autoTip\": true"));
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
+        ctx.runOnClient(mc -> {
+            cfg().autoTip = false;
+            cfg().scamNotice = true;
+            mc.gui.screen().onFilesDrop(List.of(other));
+        });
+        settle(700);
+        check(is(mc -> cfg().menuDark == 0.9 && cfg().fullBright != bright), "mudou antes de confirmar");
+        ctx.getInput().setCursorPos(5, 5);
+        
+        shots("config-previa");
+        ctx.getInput().resizeWindow(1920, 1080);
+        settle(300);
+        tap("import");
+        settle(300);
+        check(is(mc -> cfg().menuDark == 0.55 && cfg().fullBright == bright), "as opções não vieram");
+        check(is(mc -> !cfg().autoTip && cfg().scamNotice), "uma opção de cuidado mudou sem o jogador pedir");
+        check(is(mc -> cfg().aliases.isEmpty() && cfg().places.isEmpty() && cfg().chatHidden.isEmpty() && cfg().itemNames.isEmpty() && cfg().inventory.size() == 14), "vieram comandos, lugares ou regras de chat sem pedir");
+        ctx.takeScreenshot("config-pronta");
+        tap("undo");
+        settle(300);
+        check(is(mc -> cfg().menuDark == 0.9 && cfg().fullBright != bright), "não desfez");
+        // O próprio arquivo, inteiro
+        tap("file:0");
+        settle(500);
+        tap("all");
+        settle(300);
+        check(is(mc -> cfg().menuDark == 0.55 && cfg().aliases.size() == 2 && cfg().inventory.getLast().command.equals("/warp end") && cfg().aliases.getFirst().command.equals("warp garden") && cfg().places.size() == 1 && cfg().places.getFirst().name.equals("Mina")), "trazer tudo não trouxe");
+        check(is(mc -> !cfg().autoTip && cfg().scamNotice), "o arquivo próprio não valeu inteiro");
+        tap("undo");
+        settle(300);
+        check(is(mc -> cfg().aliases.isEmpty() && cfg().places.isEmpty()), "desfazer não tirou os comandos");
+        // Um arquivo qualquer não muda nada
+        try {
+            Files.writeString(other, "{\"oi\": 1}");
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
+        ctx.runOnClient(mc -> mc.gui.screen().onFilesDrop(List.of(other)));
+        settle(300);
+        ctx.takeScreenshot("config-errada");
+        check(is(mc -> cfg().menuDark == 0.9), "um arquivo estranho mudou algo");
+        // O código de um amigo, pela tela, também volta
+        tap("copy");
+        ctx.runOnClient(mc -> cfg().menuDark = 0.7);
+        tap("paste");
+        settle(300);
+        check(is(mc -> cfg().menuDark == 0.9), "o código não valeu");
+        tap("undo");
+        settle(300);
+        check(is(mc -> cfg().menuDark == 0.7), "o código não voltou");
+        esc();
+        ctx.runOnClient(mc -> cfg().fullBright = bright);
+        command("/ps");
+        settle(900);
+        shots("config-menu");
+        ctx.getInput().resizeWindow(1920, 1080);
+        settle(300);
+        double[] at = ctx.computeOnClient(mc -> ((MenuScreen) mc.gui.screen()).spot("config"));
+        check(at != null, "falta o botão no menu");
+        double scale = ctx.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
+        click((float) (at[0] * scale), (float) (at[1] * scale));
+        settle(500);
+        check(screenNow().equals("ConfigScreen"), "o botão do menu abriu: " + screenNow());
+        press(GLFW.GLFW_KEY_ESCAPE);
+        settle(300);
+        check(screenNow().equals("MenuScreen"), "Esc não voltou ao menu: " + screenNow());
+        esc();
+        ok("importar e exportar");
+    }
+
+    /** O node é um bloco de terracota roxa: sem nenhuma partícula ele já tem que aparecer. */
+    private void enderNodes() {
+        for (String c : new String[] {"gamemode creative @a", "fill -4 -60 14 4 -57 14 end_stone", "setblock 0 -58 14 purple_terracotta",
+                // Um atrás de um muro, no meio da Obsidian
+                "fill 9 -60 8 21 -48 8 end_stone", "fill 14 -60 18 16 -58 20 obsidian", "setblock 15 -59 19 purple_terracotta",
+                // Uma parede roxa do mapa não é node
+                "fill -14 -60 14 -11 -58 14 purple_terracotta", "tp @a 0.5 -60 0.5 0 0"}) server(c);
+        settle(20);
+        check(is(mc -> EnderNodes.count() == 0), "marcou fora do The End");
+        board("The End");
+        tab("Area: The End");
+        for (int i = 0; i < 60 && !is(mc -> EnderNodes.count() == 2); i++) ctx.waitTicks(5);
+        check(is(mc -> EnderNodes.count() == 2), "nodes: " + ctx.computeOnClient(mc -> EnderNodes.count()));
+        ctx.waitTicks(10);
+        check(is(mc -> new BlockPos(0, -58, 14).equals(EnderNodes.nearest())), "o mais perto: " + ctx.computeOnClient(mc -> EnderNodes.nearest()));
+        inWorld("node-perto", 0x5FD0E6, 60);
+        // Só metade dele à vista, com o meio tapado: antes sumia
+        server("setblock 0 -58 13 smooth_quartz_slab[type=bottom]");
+        ctx.waitTicks(15);
+        check(is(mc -> new BlockPos(0, -58, 14).equals(EnderNodes.nearest())), "sumiu com metade tapada");
+        server("setblock 0 -58 13 air");
+        // O de trás do muro não conta para quem não ligou o ESP
+        server("tp @a 15.5 -60 0.5 0 0");
+        ctx.waitTicks(15);
+        int hidden = pixels("node-sem-esp", 0xD0A6FF);
+        check(hidden < 20, "apareceu atrás do muro sem o ESP: " + hidden);
+        check(is(mc -> !new BlockPos(15, -59, 19).equals(EnderNodes.nearest())), "deu o nome ao de trás do muro");
+        if (Edition.FULL) {
+            ctx.runOnClient(mc -> cfg().enderNodeEsp = cfg().enderNodeLine = true);
+            ctx.waitTicks(15);
+            check(is(mc -> new BlockPos(15, -59, 19).equals(EnderNodes.nearest())), "com o ESP: " + ctx.computeOnClient(mc -> EnderNodes.nearest()));
+            inWorld("node-esp", 0xD0A6FF, 60);
+            shots("nodes");
+            ctx.runOnClient(mc -> cfg().enderNodeEsp = cfg().enderNodeLine = false);
+        }
+        // Quebrou: some na hora. Nasceu outro: aparece na hora, sem esperar a volta
+        server("setblock 0 -58 14 bedrock");
+        ctx.waitTicks(4);
+        check(is(mc -> EnderNodes.count() == 1), "o quebrado ficou: " + ctx.computeOnClient(mc -> EnderNodes.count()));
+        server("setblock 3 -58 14 purple_terracotta");
+        ctx.waitTicks(4);
+        check(is(mc -> EnderNodes.count() == 2), "o novo não apareceu: " + ctx.computeOnClient(mc -> EnderNodes.count()));
+        ctx.runOnClient(mc -> cfg().enderNodes = false);
+        ctx.waitTicks(4);
+        check(is(mc -> EnderNodes.count() == 0), "desligado, continuou");
+        ctx.runOnClient(mc -> cfg().enderNodes = true);
+        ok("ender nodes");
+    }
+
     private void islandChests() {
         board("Late Summer 11th", "Purse: 1,234,567");
         tab("Area: Private Island");
@@ -13482,7 +13735,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
     private void mineshaftVisit() {
         ctx.getInput().resizeWindow(1920, 1080);
         ctx.runOnClient(mc -> {
-            cfg().dropReel = false;
+            cfg().dropReel = cfg().dropShow = false;
             Market.set(Prices.parse("{\"products\":{\"FINE_ONYX_GEM\":{\"quick_status\":{\"sellPrice\":50000,\"buyPrice\":51000}},\"UMBER_KEY\":{\"quick_status\":{\"sellPrice\":300000,\"buyPrice\":310000}},"
                     + "\"SUSPICIOUS_SCRAP\":{\"quick_status\":{\"sellPrice\":100000,\"buyPrice\":110000}}}}", "{}"));
         });
@@ -13864,16 +14117,20 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         check(!is(mc -> Alerts.last().contains("Warden Heart")), "o aviso contou antes da fita parar");
         settle(500);
         ctx.takeScreenshot("roleta-correndo");
-        settle(1300);
+        settle(700);
         ctx.takeScreenshot("roleta-freando");
-        for (int i = 0; i < 100 && !is(mc -> com.exemplo.paivapack.hud.DropReel.stopped()); i++) ctx.waitTicks(1);
-        settle(250);
-        ctx.takeScreenshot("roleta-parou-agora");
-        check(is(mc -> Alerts.last().equals("Warden Heart [+54m]")), "o aviso depois da fita: " + ctx.computeOnClient(mc -> Alerts.last()));
-        settle(450);
-        shots("roleta-parou");
+        java.util.function.Supplier<String> center = () -> ctx.computeOnClient(mc -> com.exemplo.paivapack.hud.DropShow.text());
+        for (int i = 0; i < 100 && center.get().isEmpty(); i++) ctx.waitTicks(1);
+        ctx.takeScreenshot("drop-centro-chegando");
+        check(center.get().equals("Warden Heart [+54m]"), "o item não foi para o centro: " + center.get());
+        check(!is(mc -> Alerts.last().contains("Warden Heart")), "o centro e o aviso escrito disseram a mesma coisa");
+        settle(700);
+        shots("drop-centro");
         ctx.getInput().resizeWindow(1920, 1080);
-        settle(1800);
+        settle(2200);
+        check(center.get().isEmpty(), "o item ficou no centro: " + center.get());
+        ctx.waitTicks(2);
+        check(is(mc -> Alerts.last().equals("Guardado nos destaques: Warden Heart")), "o destaque não saiu depois do item: " + ctx.computeOnClient(mc -> Alerts.last()));
         check(showing.get().isEmpty(), "a fita ficou na tela: " + showing.get());
         // Um baú de dungeon com um item caro, com a tela dele aberta
         chest("Bedrock Chest", Map.of(11, real(Items.STICK, "Necron's Handle", "NECRON_S_HANDLE", 1), 31, lore(named(Items.CHEST, "Open Reward Chest"), "Cost", "2,000,000 Coins")));
@@ -13882,17 +14139,111 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         check(showing.get().equals("Necron's Handle"), "o baú não fez a fita: " + showing.get());
         settle(900);
         ctx.takeScreenshot("roleta-bau");
+        for (int i = 0; i < 100 && !is(mc -> Alerts.last().equals("Necron's Handle [+405.3m]")); i++) ctx.waitTicks(1);
+        alert("Necron's Handle [+405.3m]"); // com o baú aberto, o aviso escrito
+        check(center.get().isEmpty(), "o item cobriu o baú: " + center.get());
+        ctx.takeScreenshot("roleta-bau-parou");
         esc();
-        settle(4600);
+        settle(2600);
         check(showing.get().isEmpty(), "a fita do baú ficou na tela");
-        // Desligada, volta o aviso de sempre
-        ctx.runOnClient(mc -> cfg().dropReel = false);
+        // Fechado antes de ela parar, o item vai para o centro
+        chest("Bedrock Chest", Map.of(11, real(Items.STICK, "Necron's Handle", "NECRON_S_HANDLE", 1), 31, lore(named(Items.CHEST, "Open Reward Chest"), "Cost", "2,000,000 Coins")));
+        clickSlot(31);
+        ctx.waitTicks(4);
+        esc();
+        for (int i = 0; i < 100 && center.get().isEmpty(); i++) ctx.waitTicks(1);
+        check(center.get().equals("Necron's Handle [+405.3m]"), "o item do baú fechado: " + center.get());
+        settle(3500);
+        // Sem a fita, direto no centro; dois seguidos esperam a vez, e a pesca conta as tentativas
+        ctx.runOnClient(mc -> {
+            cfg().dropReel = false;
+            com.exemplo.paivapack.Notes.book().set("dry.Baby Yeti", 311);
+            Market.set(Prices.parse("{\"products\":{}}", "{\"WARDEN_HEART\":54000000,\"PET-BABY_YETI-EPIC\":2400000}"));
+        });
+        tell("§6§lPET DROP! §r§5Baby Yeti §r§b(+§r§b168% §r§b✯ Magic Find§r§b)");
+        tell("§5§lINSANE DROP! §7(§6Warden Heart§7) §b(+§b312% §b✯ Magic Find§b)");
+        ctx.waitTicks(2);
+        ctx.takeScreenshot("drop-pet-nascendo");
+        check(center.get().equals("Baby Yeti [+2.4m] depois de 311"), "o pet no centro: " + center.get());
+        settle(900);
+        shots("drop-pet");
+        ctx.getInput().resizeWindow(1920, 1080);
+        for (int i = 0; i < 80 && !center.get().startsWith("Warden"); i++) ctx.waitTicks(1);
+        check(center.get().equals("Warden Heart [+54m]"), "o segundo não teve a vez: " + center.get());
+        settle(3400);
+        check(center.get().isEmpty(), "o segundo ficou no centro");
+        // Tudo desligado, volta o aviso de sempre
+        ctx.runOnClient(mc -> cfg().dropShow = false);
         tell("§5§lINSANE DROP! §7(§6Warden Heart§7) §b(+§b312% §b✯ Magic Find§b)");
         ctx.waitTicks(3);
         alert("Warden Heart [+54m]");
         check(showing.get().isEmpty(), "desligada e apareceu");
-        ctx.runOnClient(mc -> cfg().dropReel = true);
+        ctx.runOnClient(mc -> cfg().dropReel = cfg().dropShow = true);
         ok("roleta");
+    }
+
+    /** Um drop raro só sai para o Discord depois do sim, com tudo o que o canal mostra. */
+    private void rngChannel() {
+        var got = new java.util.concurrent.CopyOnWriteArrayList<String>();
+        com.sun.net.httpserver.HttpServer api;
+        try {
+            api = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        api.createContext("/", e -> {
+            try (e) {
+                if (e.getRequestMethod().equals("POST")) got.add(new String(e.getRequestBody().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+                e.sendResponseHeaders(200, 0);
+            }
+        });
+        api.start();
+        ctx.getInput().resizeWindow(1920, 1080);
+        board("⏣ Crimson Isle");
+        tab("Area: Crimson Isle");
+        ctx.waitTicks(25);
+        String before = ctx.computeOnClient(mc -> {
+            String old = cfg().profileServer;
+            cfg().profileServer = "http://127.0.0.1:" + api.getAddress().getPort();
+            cfg().dropReel = cfg().dropShow = cfg().rngPost = cfg().rngAsked = false;
+            com.exemplo.paivapack.world.RngFeed.forget();
+            Market.set(Prices.parse("{\"products\":{}}", "{\"WARDEN_HEART\":54000000,\"PET-BABY_YETI-EPIC\":2400000,\"PET-BABY_YETI-LEGENDARY\":90000000}"));
+            com.exemplo.paivapack.Notes.book().set("dry.Baby Yeti", 311);
+            return old;
+        });
+        try {
+            noPanels();
+            String heart = "§5§lINSANE DROP! §7(§6Warden Heart§7) §b(+§b312% §b✯ Magic Find§b)";
+            tell(heart);
+            ctx.waitTicks(30);
+            check(got.isEmpty(), "mandou sem perguntar: " + got);
+            check(is(mc -> com.exemplo.paivapack.world.RngFeed.waiting().equals("Warden Heart")), "não guardou o drop");
+            shots("rng-pergunta");
+            ctx.getInput().resizeWindow(1920, 1080);
+            command("/canalrng sim");
+            for (int i = 0; i < 100 && got.isEmpty(); i++) ctx.waitTicks(1);
+            check(got.size() == 1, "o sim não mandou o drop guardado: " + got);
+            String[] part = got.getFirst().split("\n", 3);
+            var post = com.exemplo.paivapack.core.RngPost.parse(part[2]);
+            check(part[0].equals(ctx.computeOnClient(mc -> mc.getUser().getName())) && part[1].matches("[0-9a-f]{32}"), "nick ou número: " + got);
+            check(post != null && post.name().equals("Warden Heart") && post.worth() == 54_000_000 && post.find() == 312 && post.place().equals("Crimson Isle"), "drop: " + part[2]);
+            tell("§6§lPET DROP! §r§6Baby Yeti §r§b(+§r§b168% §r§b✯ Magic Find§r§b)");
+            for (int i = 0; i < 100 && got.size() < 2; i++) ctx.waitTicks(1);
+            var pet = got.size() < 2 ? null : com.exemplo.paivapack.core.RngPost.parse(got.get(1).split("\n", 3)[2]);
+            check(pet != null && pet.pet() && pet.tier().equals("LEGENDARY") && pet.tries() == 311, "pet: " + got);
+            ctx.waitTicks(5);
+            shots("rng-enviado");
+            ctx.getInput().resizeWindow(1920, 1080);
+            command("/canalrng nao");
+            tell(heart);
+            ctx.waitTicks(60);
+            check(got.size() == 2, "mandou depois do não: " + got);
+            check(is(mc -> com.exemplo.paivapack.world.RngFeed.waiting().isEmpty()), "perguntou de novo depois do não");
+        } finally {
+            api.stop(0);
+            ctx.runOnClient(mc -> cfg().profileServer = before);
+        }
+        ok("canal rng");
     }
 
     /** Quem acha o portal conta ao grupo; quem recebe ganha a linha até ele. */
@@ -14091,6 +14442,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         for (String pet : new String[] {"Mole", "Golden Dragon", "Phoenix", "Black Cat"}) check(is(mc -> com.exemplo.paivapack.inventory.PetPanel.knows(pet)), "sem desenho: " + pet);
         shots("pet");
         check(rows("eventos").contains("Dark Auction"), "eventos: " + rows("eventos"));
+        ctx.runOnClient(mc -> Market.set(Prices.parse("{\"products\":{}}", "{\"NADA\":1}"))); // sem depender do preço do dia
         tell("INSANE DROP! (Judgement Core) (+120% ✯ Magic Find)");
         alert("Judgement Core!");
         ctx.runOnClient(mc -> cfg().chatFilter = true);

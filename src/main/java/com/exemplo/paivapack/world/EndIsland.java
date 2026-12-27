@@ -15,43 +15,28 @@ import com.exemplo.paivapack.hud.Panel;
 import com.exemplo.paivapack.hud.Row;
 import com.exemplo.paivapack.paint.Colors;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.EnderMan;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
-/** Zealots, Protector e Ender Nodes. */
+/** Zealots e Protector. */
 final class EndIsland {
     private record Head(int x, int z, String pt, String en) { }
-
-    private static final class Node {
-        int portal;
-        int witch;
-        long at;
-    }
 
     private static final List<Head> HEADS = List.of(new Head(-649, -219, "esquerda", "left"), new Head(-644, -269, "frente", "front"),
             new Head(-689, -273, "centro", "center"), new Head(-727, -284, "fundo", "back"),
             new Head(-639, -328, "direita, na frente", "right front"), new Head(-678, -332, "direita, no fundo", "right back"));
-    private static final int NODE = 0x5FD0E6;
     private static final int EYE = 0xF5B3EC;
-    private static final long NODE_LIFE = 4000;
 
     /** A partir daqui, matar mais não aumenta a sua parte no Protector. */
     private static final int SHARE = 100;
@@ -62,7 +47,6 @@ final class EndIsland {
     private static final Set<Integer> known = new HashSet<>();
     private static final Set<Integer> dead = new HashSet<>();
     private static final List<Entity> special = new ArrayList<>();
-    private static final Map<BlockPos, Node> nodes = new HashMap<>();
     private static int session;
     private static int dragons;
     /** De 0 a 5, ou -1 enquanto não dá para saber. */
@@ -84,6 +68,7 @@ final class EndIsland {
         Config c = PaivaPack.config();
         Hud.add(new Panel("end", "The End", "The End", Stack.Side.LEFT, () -> c.endPanel || c.zealotCount, EndIsland::rows, () -> List.of(
                 Row.of("Zealots", "312"), Row.of(t("Desde o último olho", "Since last eye"), "148"), Row.of(t("Sua parte no Protector", "Your Protector share"), "42/100"), Row.of("Protector", t("fase 3 de 5", "phase 3 of 5")))));
+        EnderNodes.register(c);
         SkyBlock.onLeave(() -> {
             credit.leave();
             known.clear();
@@ -92,7 +77,6 @@ final class EndIsland {
             told = -1;
             arrivedAt = 0;
             special.clear();
-            nodes.clear();
             stage = -1;
             head = null;
             if (unsaved) c.save();
@@ -112,8 +96,6 @@ final class EndIsland {
         });
         SkyBlock.onRead(() -> {
             if (here() && (c.endPanel || c.protectorPhase)) phase(c);
-            long now = System.currentTimeMillis();
-            nodes.values().removeIf(n -> now - n.at > NODE_LIFE);
         });
         Entities.watch(() -> (c.endPanel || c.zealotCount) && here(), special::clear, e -> {
             if (!(e instanceof EnderMan m)) return;
@@ -130,16 +112,12 @@ final class EndIsland {
             c.zealots[1] += kills;
             unsaved = true;
         });
-        Particles.listen(p -> { if (c.enderNodes && here()) node(p); });
         WorldDrawing.add(camera -> {
             if (!here()) return;
             if (c.endPanel) {
                 for (Entity e : special) if (e.isAlive()) Draw.visible(Entities.box(e).inflate(0.05), EYE);
                 if (head != null && stage == 5) Draw.place(new BlockPos(head.x, 5, head.z), Colors.DANGER, "Protector");
             }
-            if (c.enderNodes) nodes.forEach((pos, n) -> {
-                if (n.portal >= 5 && n.witch >= 5 && seen(camera, pos)) Draw.visible(new AABB(pos).inflate(0.01), NODE);
-            });
         });
     }
 
@@ -220,35 +198,6 @@ final class EndIsland {
                 return;
             }
         }
-    }
-
-    /** As partículas saem um quarto de bloco para fora de cada face. */
-    private static void node(ClientboundLevelParticlesPacket p) {
-        var type = p.getParticle().getType();
-        boolean portal = type == ParticleTypes.PORTAL;
-        if (!portal && type != ParticleTypes.WITCH) return;
-        BlockPos at = face(p.getX(), p.getY(), p.getZ());
-        if (at == null) return;
-        Node n = nodes.computeIfAbsent(at, k -> new Node());
-        if (portal) n.portal++;
-        else n.witch++;
-        n.at = System.currentTimeMillis();
-    }
-
-    static BlockPos face(double x, double y, double z) {
-        double[] rest = {y - Math.floor(y), x - Math.floor(x), z - Math.floor(z)};
-        int[][] ways = {{0, 1, 0}, {1, 0, 0}, {0, 0, 1}};
-        for (int i = 0; i < 3; i++) {
-            int side = rest[i] == 0.25 ? -1 : rest[i] == 0.75 ? 1 : 0;
-            if (side != 0) return BlockPos.containing(x + side * ways[i][0], y + side * ways[i][1], z + side * ways[i][2]);
-        }
-        return null;
-    }
-
-    private static boolean seen(Vec3 eye, BlockPos pos) {
-        var hit = Minecraft.getInstance().level.clip(new ClipContext(eye, Vec3.atCenterOf(pos), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE,
-                Minecraft.getInstance().player));
-        return hit.getBlockPos().equals(pos);
     }
 
     private static List<Row> rows() {

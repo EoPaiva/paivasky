@@ -67,6 +67,13 @@ public final class Web {
         };
     }
 
+    /** Manda um texto. @param seconds quanto esperar pela resposta */
+    public static void send(String url, String agent, String text, int seconds) throws IOException, InterruptedException {
+        int status = http().send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(seconds)).header("User-Agent", agent).header("Content-Type", "text/plain; charset=utf-8")
+                .POST(HttpRequest.BodyPublishers.ofString(text)).build(), HttpResponse.BodyHandlers.discarding()).statusCode();
+        if (status != 200) throw new Refused(status);
+    }
+
     public static String text(String url, String agent) throws IOException, InterruptedException { return text(url, agent, 30); }
 
     /** @param seconds quanto esperar pela resposta */

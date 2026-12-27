@@ -13,6 +13,7 @@ import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.DropReel;
+import com.exemplo.paivapack.hud.DropShow;
 import com.exemplo.paivapack.hud.Hud;
 import com.exemplo.paivapack.hud.Labels;
 import com.exemplo.paivapack.hud.Panel;
@@ -149,8 +150,10 @@ final class FishingKit {
             long tries = book.get("dry." + drop.name());
             book.set("dry." + drop.name(), 0);
             book.add("got." + drop.name(), 1);
+            RngFeed.tries(drop.name(), tries);
             String after = tries == 0 ? "" : t(" depois de ", " after ") + tries;
-            if (!DropReel.join(drop.name(), c.rareLog ? after : "") && c.rareLog && !Alerts.join(drop.name(), after)) Alerts.show(drop.name() + after, Colors.MYTHIC);
+            String told = c.rareLog ? after : "";
+            if (!DropReel.join(drop.name(), told) && !DropShow.join(drop.name(), told) && c.rareLog && !Alerts.join(drop.name(), after)) Alerts.show(drop.name() + after, Colors.MYTHIC);
         }
         if (!c.fishNews) return;
         if (text.startsWith("NEW DISCOVERY: ")) Alerts.show(text.substring(15), Colors.MYTHIC);

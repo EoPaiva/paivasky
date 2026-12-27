@@ -44,6 +44,9 @@ public final class Alerts {
 
     public static String last() { return last; }
 
+    /** Se não há nenhum aviso na tela. */
+    static boolean none() { return alerts.isEmpty(); }
+
     public static void show(String text, int color) {
         Outside.call();
         add(text, color, LIFE);

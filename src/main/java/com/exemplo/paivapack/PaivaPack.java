@@ -234,6 +234,7 @@ public class PaivaPack implements ClientModInitializer {
         Flipper.register(category, () -> next = FlipScreen::new);
         com.exemplo.paivapack.inventory.Upgrader.register(() -> next = com.exemplo.paivapack.ui.UpgradeScreen::new);
         com.exemplo.paivapack.ui.OptionCopy.register(folder.resolve("paivapack/opcoes-antes.txt"));
+        com.exemplo.paivapack.ui.ConfigMove.register(folder.resolve("paivapack/configuracoes"), folder.resolve("paivapack/antes-de-importar.json"));
         KeyMapping wheel = Keys.add("roda", InputConstants.KEY_V, category);
         Waypoints.register();
         Activity.register();
@@ -242,6 +243,7 @@ public class PaivaPack implements ClientModInitializer {
         Carries.register();
         Purse.register();
         Drops.register(folder.resolve("paivapack/anotacoes"));
+        com.exemplo.paivapack.world.RngFeed.register();
         Mayor.register();
         FullBag.register();
         Status.register();
@@ -625,6 +627,12 @@ public class PaivaPack implements ClientModInitializer {
             for (String name : new String[] {"mao", "hand"}) {
                 dispatcher.register(ClientCommands.literal(name).executes(c -> {
                     next = () -> new HandScreen(null);
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"configuracao", "psconfig"}) {
+                dispatcher.register(ClientCommands.literal(name).executes(c -> {
+                    next = () -> new com.exemplo.paivapack.ui.ConfigScreen(null);
                     return 1;
                 }));
             }

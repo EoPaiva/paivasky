@@ -97,7 +97,7 @@ public final class ItemSearch {
     private static void place(AbstractContainerScreen<?> screen, EditBox box) {
         ContainerScreenAccessor at = (ContainerScreenAccessor) screen;
         int bottom = at.paivapack$top() + at.paivapack$height() + InventoryExtras.heightBelow(screen);
-        int right = at.paivapack$left() + at.paivapack$width();
+        int right = at.paivapack$left() + at.paivapack$width() + InventoryExtras.widthRight(screen);
         int x;
         int y;
         int width = WIDTH;

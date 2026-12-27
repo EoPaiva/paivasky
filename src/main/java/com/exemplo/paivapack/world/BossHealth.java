@@ -64,7 +64,7 @@ final class BossHealth {
             far = 0;
         } else if (e instanceof ArmorStand && e.hasCustomName() && far < nearest) {
             h = CombatText.health(Texts.plain(e.getCustomName()));
-            if (h == null || !Minecraft.getInstance().player.hasLineOfSight(e) && !mine(e)) return;
+            if (h == null || h.now() <= 0 || !Minecraft.getInstance().player.hasLineOfSight(e) && !mine(e)) return;
             if (mine(e)) far = 0; // o do próprio jogador vem primeiro
         }
         if (h == null || far >= nearest) return;

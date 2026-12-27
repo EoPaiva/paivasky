@@ -127,6 +127,13 @@ public final class PlayerSource {
 
     public static boolean linked() { return !address().isEmpty(); }
 
+    /** O endereço do nosso servidor, ou vazio se o jogador o desligou. */
+    public static String server() { return address(); }
+
+    public static String agent() { return AGENT; }
+
+    public static String version() { return AGENT.substring(AGENT.indexOf('/') + 1); }
+
     public static Lookup find(String name) {
         String key = name.toLowerCase(Locale.ROOT);
         Lookup old = known.get(key);

@@ -82,6 +82,12 @@ The route starts where you are and visits the secrets of the room in the best or
 
 Features that show things through walls are against the Hypixel rules and can get you banned. When in doubt, use **Básica**.
 
+## Discord RNG channel
+
+On your first rare drop, the mod asks whether it may show it on the public RNG channel of the PaivaSky Discord. Nothing is sent before you say yes.
+After that, each rare drop sends your player name, the item, its value, Magic Find, the place, how many you have had and the mod version to our companion
+server, which confirms the account with Mojang the way a Minecraft server does. It never receives your session. Stop any time with `/rngchannel`.
+
 ## Hypixel API usage
 
 The mod itself never asks for, contains, or stores a Hypixel API key. From Hypixel, it only reads endpoints that need no key: the Bazaar and the public

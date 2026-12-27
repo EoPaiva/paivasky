@@ -73,8 +73,9 @@ class ServerTest {
 
     private HttpServer serve(String key, boolean behind) throws IOException {
         String at = "http://127.0.0.1:" + fake.getAddress().getPort();
-        var profiles = new Profiles(new Hypixel(at, new Hypixel.Mojang(at, at, at), key, now::get), new Tables(Path.of("servidor/dados/tabelas.json")), now::get);
-        return new Main(profiles, now::get, behind).start(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
+        var hypixel = new Hypixel(at, new Hypixel.Mojang(at, at, at), key, now::get);
+        var profiles = new Profiles(hypixel, new Tables(Path.of("servidor/dados/tabelas.json")), now::get);
+        return new Main(profiles, new Rng(hypixel, "", now::get), now::get, behind).start(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0));
     }
 
     private static String answer(String path) {

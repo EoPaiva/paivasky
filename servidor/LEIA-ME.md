@@ -22,6 +22,15 @@ O nosso está em `https://paivasky.vercel.app`, na conta pessoal. Para montar ou
    Logs, a linha de abertura mostra a "marca" da chave, que muda quando a chave muda e não a revela.
 5. **Ligar o mod:** ponha esse endereço em `ADDRESS`, no arquivo `PlayerSource.java`, e gere o `.jar` de novo.
 
+### Canal RNG do Discord
+
+1. No Discord, abra as configurações do canal, entre em Integrações, Webhooks, e crie um. Copie o endereço dele.
+2. Na Vercel, em Settings, Environment Variables, crie `DISCORD_RNG` e cole o endereço. Quem tem esse endereço escreve no canal: não o ponha em
+   nenhum outro lugar.
+3. Publique de novo. Em Logs, a linha de abertura diz "com o canal RNG".
+
+Sem essa variável, o resto funciona e o canal fica desligado. Para trocar um endereço que vazou, apague o webhook no Discord e crie outro.
+
 A chave de desenvolvimento vence em poucos dias. Para uma que não vence, crie um pedido do tipo Personal em
 [developer.hypixel.net](https://developer.hypixel.net), com o endereço `https://github.com/EoPaiva/paivasky`. Para trocar a chave, mude
 `HYPIXEL_KEY` em Settings, Environment Variables, e publique de novo.
@@ -48,6 +57,10 @@ Depois de importado, cada envio ao GitHub publica o servidor outra vez.
 | `/v1/profile/{jogador}/{perfil}` | O perfil, já no formato da tela. |
 | `/v1/profile/{jogador}/{perfil}/bag/{lugar}` | Os itens de um inventário. |
 | `/v1/profile/{jogador}/{perfil}/garden` e `/museum` | O Garden e o museu. |
+| `POST /v1/rng` | Um drop raro para o canal do Discord. O servidor confirma a conta com a Mojang (`hasJoined`) antes de publicar. |
+
+Cada conta publica até 15 drops por hora. A conta é conferida, mas o drop em si é o que o jogo dela disse: uma pessoa com um mod alterado ainda
+pode inventar um drop no próprio nome.
 
 Só responde ao PaivaSky. Ele não é um atalho para a API do Hypixel nem é oferecido a outros programas.
 

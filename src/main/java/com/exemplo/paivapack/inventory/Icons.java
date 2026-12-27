@@ -24,7 +24,8 @@ public final class Icons {
     public static final List<String> ALL = List.of(
             "diamond_sword", "painting", "bone", "armor", "sacks", "accessories", "ender_chest", "island", "garden",
             "hub", "dungeon", "gold_block", "bazaar", "crafting_table", "chest", "anvil", "enchanting_table",
-            "brewing_stand", "diamond_pickaxe", "fishing_rod", "blaze_rod", "ender_pearl", "compass", "nether_star");
+            "brewing_stand", "diamond_pickaxe", "fishing_rod", "blaze_rod", "ender_pearl", "compass", "nether_star",
+            "emerald", "book", "clock", "wheat", "oak_sapling", "cod", "bow", "golden_apple", "experience_bottle", "feather", "bucket", "tnt");
 
     private static final Map<String, String> HEADS = Map.of(
             "sacks", "80a077e248d142772ea800864f8c578b9d36885b29daf836b64a706882b6ec10",

@@ -80,11 +80,12 @@ public final class Hud {
         return on;
     }
 
-    /** Põe cada painel no seu lugar. Se não couberem todos, em uma tela pequena, eles diminuem juntos até caber. */
-    static void layout(List<Panel> list, int width, int height) {
+    /** Põe cada painel no seu lugar. Se não couberem todos, em uma tela pequena, eles diminuem juntos até caber. @return se couberam */
+    static boolean layout(List<Panel> list, int width, int height) {
         Occupied.follow(width, height);
-        for (float size : SIZES) if (arrange(list, width, height, size, true)) return;
-        for (float size : SMALLER) if (arrange(list, width, height, size, false)) return; // o chat some sozinho: em último caso, ficam por cima dele
+        for (float size : SIZES) if (arrange(list, width, height, size, true)) return true;
+        for (float size : SMALLER) if (arrange(list, width, height, size, false)) return true; // o chat some sozinho: em último caso, ficam por cima dele
+        return false;
     }
 
     /** A ordem em que foram criados é a ordem na pilha. @return se todos couberam */
@@ -199,6 +200,7 @@ public final class Hud {
         Alerts.register();
         Countdown.register();
         DropReel.register();
+        DropShow.register();
         ScreenExtras.register();
         BeforeLeaving.register();
         VitalBars.register();

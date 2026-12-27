@@ -104,6 +104,12 @@ final class Hypixel {
         return mojang(read, mojang.services + "/minecraft/profile/lookup/" + id, mojang.session + "/session/minecraft/profile/" + id);
     }
 
+    /** A pergunta que um servidor de Minecraft faz quando alguém entra: esta conta acabou de apresentar este código? */
+    <T> T joined(String name, String code, Read<T> read) throws Answer {
+        if (WHO.isBound()) names.count(WHO.get());
+        return send(HttpRequest.newBuilder(URI.create(mojang.session + "/session/minecraft/hasJoined?username=" + name + "&serverId=" + code)), read, false);
+    }
+
     /** Os nomes do co-op vêm sem dono: são poucos e só depois de uma pergunta que já foi contada. */
     private <T> T mojang(Read<T> read, String first, String second) throws Answer {
         if (WHO.isBound()) names.count(WHO.get());

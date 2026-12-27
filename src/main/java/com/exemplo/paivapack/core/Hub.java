@@ -67,6 +67,7 @@ public final class Hub {
         add(g, "prefeito", "Prefeito", "Mayor");
         add(g, "viagem", "Viagem", "Travel");
         add(g, "pv", "Seu perfil", "Your profile");
+        add(g, "renomear", "Renomear item", "Rename an item");
 
         g = Group.MOMENTS;
         add(g, "azar", "Sorte e azar", "Luck and droughts");
@@ -83,7 +84,7 @@ public final class Hub {
         add(g, "sons", "Sons", "Sounds");
         add(g, "mao", "Mão e câmera", "Hand and camera");
         add(g, "f3", "F3", "F3");
-        add(g, "renomear", "Renomear item", "Rename an item");
+        add(g, "configuracao", "Importar e exportar", "Import and export");
     }
 
     private final Commands commands;
