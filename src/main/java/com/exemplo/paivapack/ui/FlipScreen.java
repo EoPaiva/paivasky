@@ -455,6 +455,8 @@ public final class FlipScreen extends InkScreen {
         y = line(t("Hoje", "Today"), Flipper.signed(FlipLog.day(book, today)), Colors.WHITE, x, y, side);
         y = line(t("Últimos 7 dias", "Last 7 days"), Flipper.signed(week), Colors.WHITE, x, y, side);
         y = line(t("Comprado e ainda não vendido", "Bought and not sold yet"), Prices.format(stock.stream().mapToLong(FlipLog.Line::coins).sum()), Colors.WHITE, x, y, side);
+        double kept = FlipLog.kept(book);
+        if (kept >= 0) y = line(t("Veio do lucro previsto", "Of the expected profit"), Math.round(kept * 100) + "%", kept < 0.7 ? Colors.DANGER : Colors.WHITE, x, y, side);
         y += 12 * s;
         for (int i = 6; i >= 0 && y < bottom - 8 * s; i--) { // um traço por dia, o de hoje embaixo
             long day = FlipLog.day(book, today - i);

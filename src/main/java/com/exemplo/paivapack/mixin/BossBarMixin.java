@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.mixin;
 
 import com.exemplo.paivapack.world.BossBars;
+import com.exemplo.paivapack.world.GameText;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.gui.components.BossHealthOverlay;
@@ -15,5 +16,5 @@ abstract class BossBarMixin {
 
     @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/components/LerpingBossEvent;getName()Lnet/minecraft/network/chat/Component;"))
-    private Component paivapack$health(Component name, @Local LerpingBossEvent bar) { return BossBars.name(name, bar.getProgress()); }
+    private Component paivapack$health(Component name, @Local LerpingBossEvent bar) { return BossBars.name(name, GameText.board(name), bar.getProgress()); }
 }

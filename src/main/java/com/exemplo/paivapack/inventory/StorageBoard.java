@@ -98,6 +98,7 @@ public final class StorageBoard {
                 blind = 0;
             }
             open = page;
+            unlocked(page, Storage.enderPages(title));
             version = -1;
             if (first) flash = page.equals(wanted) ? System.currentTimeMillis() : 0;
             wanted = "";
@@ -190,6 +191,18 @@ public final class StorageBoard {
         version = -1;
     }
 
+    /** A página aberta existe, e o título dela conta as do Ender Chest. Vale mais que o menu Storage, que pode ter sido visto antes de liberar outra. */
+    private static void unlocked(String page, int ender) {
+        String profile = Profile.id();
+        if (profile == null) return;
+        Notebook notes = Notes.book();
+        if (notes.get(key(profile, page)) != 1) notes.set(key(profile, page), 1);
+        for (int i = 1; i <= Math.min(9, ender); i++) {
+            String one = key(profile, "Ender Chest " + i);
+            if (notes.get(one) != 1) notes.set(one, 1);
+        }
+    }
+
     private static String key(String profile, String page) { return KNOWN + profile + "." + page; }
 
     private static int left() { return at().paivapack$left(); }
@@ -242,13 +255,14 @@ public final class StorageBoard {
         Map<String, List<ItemStack>> all = StoragePreview.all();
         more = next();
         String after = open.startsWith("Ender") && more ? "Ender Chest " + (Integer.parseInt(open.substring(12)) + 1) : "";
+        int free = Storage.enderPages(Texts.plain(screen.getTitle())); // mesmo sem saber o perfil
         rows.clear();
         for (int i = 1; i <= 27; i++) {
             String page = i <= 9 ? "Ender Chest " + i : "Backpack " + (i - 9);
             long known = Profile.id() == null ? 0 : Notes.book().get(key(Profile.id(), page));
             List<ItemStack> items = all.get(page);
             boolean mine = page.equals(open);
-            if (!mine && (known < 0 || items == null && known == 0 && !page.equals(after))) continue;
+            if (!mine && i > free && !page.equals(after) && (known < 0 || items == null && known == 0)) continue;
             seen.put(page, items == null ? List.of() : items);
             rows.add(mine ? openRows() : items == null ? UNSEEN_ROWS : (items.size() + 8) / 9);
         }

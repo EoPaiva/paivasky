@@ -11,6 +11,7 @@ import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
+import com.exemplo.paivapack.world.GameText;
 import com.exemplo.paivapack.world.SkyBlock;
 import java.util.ArrayList;
 import java.util.List;
@@ -78,6 +79,7 @@ public final class TabPanel {
 
     private static void read() {
         List<List<Entry>> sections = new ArrayList<>();
+        boolean players = false;
         for (Component name : SkyBlock.tabText()) {
             String raw = Texts.plain(name);
             String text = BoardView.clean(raw);
@@ -85,8 +87,12 @@ public final class TabPanel {
             Matcher player = PLAYER.matcher(text);
             boolean head = !raw.startsWith(" ") && !player.matches() || text.startsWith("Players (");
             // O título dos jogadores se repete em cada coluna do jogo
-            if (text.startsWith("Players (") && sections.stream().anyMatch(s -> s.getFirst().label.startsWith("Players ("))) continue;
+            if (text.startsWith("Players (")) {
+                if (players) continue;
+                players = true;
+            }
             if (head || sections.isEmpty()) sections.add(new ArrayList<>());
+            if (!player.matches()) text = BoardView.clean(Texts.plain(GameText.tab(name)));
             Matcher pair = PAIR.matcher(text);
             Entry entry = player.matches() ? new Entry(player.group(2), player.group(1), soft(name), false)
                     : pair.matches() ? new Entry(pair.group(1), pair.group(2), soft(name), head)

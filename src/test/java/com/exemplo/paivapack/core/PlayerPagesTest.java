@@ -112,7 +112,8 @@ class PlayerPagesTest {
         assertEquals(18_452_310 + 642_000_000 + 50_000_000, w.coins());
         assertEquals(70_000_000, w.bound(), "o que está preso ao jogador fica separado");
         Wealth.Thing sword = w.things().stream().filter(t -> t.name().startsWith("Heroic Hyperion")).findFirst().orElseThrow();
-        assertEquals(500_000_000 + 6_000_000 + 600_000 + 6_000_000, sword.coins());
+        // limpa, com o que se pôs nela, e as cinco estrelas: 3.350 de essência a 3.000 e 35 mil moedas
+        assertEquals(500_000_000 + 6_000_000 + 600_000 + 6_000_000 + 3_350 * 3_000 + 35_000, sword.coins());
         assertEquals(900_000_000, w.things().getFirst().coins(), "o dragão no nível 200");
         assertEquals("pets", w.places().keySet().iterator().next());
         // O que é empilhado vale o preço de venda, no inventário e nos sacos

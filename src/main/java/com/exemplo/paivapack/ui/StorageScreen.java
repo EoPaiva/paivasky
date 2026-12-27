@@ -3,10 +3,10 @@ package com.exemplo.paivapack.ui;
 import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
-import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Search;
 import com.exemplo.paivapack.core.Storage;
+import com.exemplo.paivapack.inventory.OtherChests;
 import com.exemplo.paivapack.inventory.StoragePreview;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Style;
@@ -19,10 +19,17 @@ import net.minecraft.world.item.ItemStack;
 /** Todas as páginas do Ender Chest e as mochilas em uma tela só, com busca. Mostra o que o jogador viu da última vez. */
 public final class StorageScreen extends InkScreen {
     private static final int COLUMNS = 9;
+    private static final float ROW = 46;
     private static String query = "";
     private boolean started;
 
     public StorageScreen() { super("PaivaSky", null); }
+
+    /** /achar: a tela já aberta na busca. */
+    public StorageScreen(String find) {
+        this();
+        query = find;
+    }
 
     @Override
     protected void typed(String text) { query = text; }
@@ -48,7 +55,8 @@ public final class StorageScreen extends InkScreen {
         float from = base + 34 * s;
         float bottom = h - (tall ? 60 : 24) * s;
         Map<String, List<ItemStack>> pages = StoragePreview.all();
-        if (pages.isEmpty()) {
+        List<Storage.Hit> island = PaivaPack.config().islandChests ? OtherChests.island(query) : List.of();
+        if (pages.isEmpty() && island.isEmpty()) {
             furthest = 0;
             ink.text(Style.ROW.at(s), t("Abra o Storage e cada mochila uma vez para elas aparecerem aqui.", "Open your Storage and each backpack once to see them here."),
                     margin, from + 24 * s, Colors.argb(1, Colors.DIM));
@@ -93,19 +101,39 @@ public final class StorageScreen extends InkScreen {
             }
             ends[at] += 34 * s + rows * cell + 30 * s;
         }
-        noWindow();
         ink.fade(1);
         float content = 0;
         for (float end : ends) content = Math.max(content, end);
+        if (!island.isEmpty()) {
+            ink.text(Style.VALUE.at(s), t("Na sua ilha", "On your island"), margin, from + content - scroll + 21 * s, Colors.argb(1, 0xD0D0D0));
+            content += 34 * s;
+            for (Storage.Hit hit : island) {
+                chest(hit, margin, from + content - scroll, Math.min(width, 640 * s));
+                content += ROW * s;
+            }
+            order++;
+        }
+        noWindow();
         furthest = Math.max(0, content - (bottom - from));
-        if (order == 0) ink.text(Style.ROW.at(s), t("Nenhuma mochila tem esse item.", "No backpack has that item."), margin, from + 24 * s, Colors.argb(1, Colors.DIM));
+        if (order == 0) ink.text(Style.ROW.at(s), t("Nada guardado com esse nome.", "Nothing stored with that name."), margin, from + 24 * s, Colors.argb(1, Colors.DIM));
         rail(w - margin + 22 * s, from, bottom, content);
+    }
+
+    private void chest(Storage.Hit hit, float x, float y, float width) {
+        String mark = t("Marcar", "Mark");
+        float at = x + width - pillWidth(mark);
+        pill("mark:" + hit.page(), mark, at, y + 8 * s, pillWidth(mark), 28 * s, false, () -> open(hit.page()));
+        Type value = Style.VALUE.at(s);
+        String count = hit.count() + "x";
+        ink.text(value, count, at - 22 * s - value.width(count), y + 28 * s, 0xFFFFFFFF);
+        ink.text(Style.ROW.at(s), StoragePreview.label(hit.page()), x, y + 28 * s, Colors.argb(1, Colors.WHITE));
+        ink.rect(x, y + ROW * s - line(), width, line(), Colors.argb(0.1, Colors.WHITE));
     }
 
     private static boolean matches(ItemStack item) { return !item.isEmpty() && Search.matches(Texts.plain(item.getHoverName()), query); }
 
     private void open(String page) {
         onClose();
-        KeyCommands.send(Storage.command(page).substring(1));
+        OtherChests.go(page);
     }
 }

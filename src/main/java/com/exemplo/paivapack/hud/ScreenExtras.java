@@ -60,7 +60,11 @@ public final class ScreenExtras {
 
     public static long lag() { return tps.lost(); }
 
-    public static void time(long gameTime) { tps.time(gameTime, System.currentTimeMillis()); }
+    public static void time(long gameTime) {
+        long now = System.currentTimeMillis();
+        com.exemplo.paivapack.performance.HitchWatch.server(tps.silent(now));
+        tps.time(gameTime, now);
+    }
 
     private static String hour() {
         Config c = PaivaPack.config();

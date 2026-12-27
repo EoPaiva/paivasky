@@ -39,8 +39,40 @@ class ItemsTest {
         List<ItemValue.Part> parts = ItemValue.parts("HYPERION", k -> counts.getOrDefault(k, 0), Map.of("sharpness", 7, "ultimate_wise", 5),
                 List.of("IMPLOSION_SCROLL"), PRICES);
         // 1M + 7000 + 10*120 + 2*1500 + 60 + 600 + 16*12 (não há o nível 5, então dezesseis do nível 1) + 3000
-        assertEquals(1_000_000 + 7000 + 1200 + 3000 + 60 + 600 + 192 + 3000, ItemValue.sum(parts));
+        // e as moedas da quarta e da quinta estrela
+        assertEquals(1_000_000 + 7000 + 1200 + 3000 + 60 + 600 + 192 + 3000 + 35_000, ItemValue.sum(parts));
+        assertTrue(parts.stream().anyMatch(p -> p.key().equals("FIRST_MASTER_STAR")), "no item de dungeon a sexta é Master Star");
         assertEquals("HYPERION", parts.getFirst().key());
+    }
+
+    /** A armadura da Crimson Isle tem dez estrelas só dela: nenhuma é Master Star. */
+    @Test void crimsonStarsAreNotMasterStars() {
+        Prices prices = Prices.parse("""
+            {"products":{"HOT_CRIMSON_LEGGINGS":{"quick_status":{"sellPrice":1,"buyPrice":15000000}},"FIFTH_MASTER_STAR":{"quick_status":{"sellPrice":1,"buyPrice":104000000}},
+            "FIRST_MASTER_STAR":{"quick_status":{"sellPrice":1,"buyPrice":13000000}},"ESSENCE_CRIMSON":{"quick_status":{"sellPrice":1,"buyPrice":1000}},
+            "HEAVY_PEARL":{"quick_status":{"sellPrice":1,"buyPrice":300000}}}}""", "{}");
+        List<ItemValue.Part> parts = ItemValue.parts("HOT_CRIMSON_LEGGINGS", k -> k.equals("upgrade_level") ? 10 : 0, Map.of(), List.of(), prices);
+        assertTrue(parts.stream().noneMatch(p -> p.key().endsWith("_MASTER_STAR")), "" + parts);
+        // 3.055 essências, 12 pérolas e as moedas que a melhoria cobra
+        assertEquals(15_000_000 + 3_055_000 + 3_600_000 + 1_935_000, ItemValue.sum(parts));
+    }
+
+    @Test void barelySells() {
+        Prices p = Prices.parse("""
+            {"products":{"COAL":{"quick_status":{"sellPrice":1,"buyPrice":2,"sellMovingWeek":7000000,"buyMovingWeek":3500000}},
+            "ODD":{"quick_status":{"sellPrice":1,"buyPrice":2,"sellMovingWeek":700,"buyMovingWeek":21}},
+            "DEAD":{"quick_status":{"sellPrice":1,"buyPrice":2,"sellMovingWeek":0,"buyMovingWeek":0}}}}""", "{\"HYPERION\":5}");
+        assertEquals(-1, p.slow("COAL", 71_680));
+        assertEquals(500_000, p.slow("COAL", 600_000), 1e-6);
+        assertEquals(3, p.slow("ODD", 1), 1e-9);
+        assertEquals(0, p.slow("DEAD", 1));
+        assertEquals(-1, p.slow("HYPERION", 1), "o leilão não tem essa conta");
+        assertEquals(-1, PRICES.slow("HOT_POTATO_BOOK", 1), "sem os números da semana não há o que dizer");
+    }
+
+    @Test void damageOfEachStar() {
+        assertEquals(0.75, DamageGap.stars(Tree.parse("{\"k\":\"HYPERION\",\"c\":{\"upgrade_level\":10}}")), 1e-9);
+        assertEquals(0.2, DamageGap.stars(Tree.parse("{\"k\":\"BLADE_OF_THE_VOLCANO\",\"c\":{\"upgrade_level\":10}}")), 1e-9);
     }
 
     @Test void gemsBecomeProducts() {

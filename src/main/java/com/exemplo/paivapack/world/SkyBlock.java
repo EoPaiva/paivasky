@@ -35,6 +35,7 @@ public final class SkyBlock {
     private static List<Component> tabText = List.of();
     private static TabInfo tab = TabInfo.EMPTY;
     private static boolean active;
+    private static boolean guest;
     private static int soulflowAt = -1;
     private static Level level;
     private static int ticks;
@@ -43,6 +44,7 @@ public final class SkyBlock {
 
     /** Verdadeiro no SkyBlock do Hypixel. */
     public static boolean active() { return active; }
+
 
     public static List<String> board() { return board; }
 
@@ -64,6 +66,9 @@ public final class SkyBlock {
     public static List<Component> tabText() { return tabText; }
 
     public static String area() { return tab.area(); }
+
+    /** Na ilha de outra pessoa; o Tab diz "Private Island" do mesmo jeito. */
+    public static boolean guest() { return guest; }
 
     public static boolean inDungeon() { return active && area().equals("Catacombs"); }
 
@@ -93,7 +98,9 @@ public final class SkyBlock {
     private static boolean read(Minecraft mc) {
         Scoreboard scores = mc.level.getScoreboard();
         Objective side = scores.getDisplayObjective(DisplaySlot.SIDEBAR);
-        if (side == null || !Texts.plain(side.getDisplayName()).contains("SKYBLOCK")) return false;
+        String title = side == null ? "" : Texts.plain(side.getDisplayName());
+        guest = title.contains("GUEST");
+        if (!title.contains("SKYBLOCK")) return false;
         List<String> lines = new ArrayList<>();
         List<Component> texts = new ArrayList<>();
         List<PlayerScoreEntry> order = scores.listPlayerScores(side).stream().filter(l -> !l.isHidden())

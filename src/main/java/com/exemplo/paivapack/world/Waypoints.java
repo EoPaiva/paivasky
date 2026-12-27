@@ -7,12 +7,15 @@ import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Coords;
 import com.exemplo.paivapack.core.SavedPlace;
 import com.exemplo.paivapack.core.SlayerKills;
+import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Labels;
 import com.exemplo.paivapack.paint.Colors;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -36,6 +39,10 @@ public final class Waypoints {
     private record Mark(String name, Vec3 pos, long until) { }
 
     private static final String COMMAND = "paivamarcar";
+    /** A quantos blocos se chegou ao lugar salvo, e a quantos se saiu dele. */
+    private static final double THERE = 6;
+    private static final double GONE = 12;
+    private static final Set<SavedPlace> inside = new HashSet<>();
     private static final long LIFE = 180_000;
     private static final int MAX = 20;
     /** A marca de um boss é renovada enquanto ele está à vista. */
@@ -110,7 +117,9 @@ public final class Waypoints {
                 world = mc.level;
                 marks.clear();
                 own.clear();
+                inside.clear();
             }
+            arrivals(mc);
             if (!own.isEmpty()) own.values().removeIf(m -> System.currentTimeMillis() > m.until);
             if (marks.isEmpty() || mc.player == null) return;
             long now = System.currentTimeMillis();
@@ -131,6 +140,20 @@ public final class Waypoints {
         String here = SkyBlock.area();
         for (SavedPlace p : PaivaPack.config().places) if (p.area.equals(here)) Labels.add(new Vec3(p.x + 0.5, p.y + 1, p.z + 0.5), p.name, Colors.MOON, false);
     }
+
+    /** O nome do lugar salvo, uma vez a cada chegada: é preciso se afastar para ele aparecer de novo. */
+    private static void arrivals(Minecraft mc) {
+        if (!PaivaPack.config().placeAlert || mc.player == null || mc.player.tickCount % 5 != 0) return;
+        String here = SkyBlock.area();
+        for (SavedPlace p : PaivaPack.config().places) {
+            double far = mc.player.position().distanceToSqr(p.x + 0.5, p.y, p.z + 0.5);
+            if (!p.area.equals(here) || far > GONE * GONE) inside.remove(p);
+            else if (far < THERE * THERE && inside.add(p)) Alerts.show(p.name, Colors.MOON);
+        }
+    }
+
+    /** Põe uma marca num lugar que o jogador escolheu numa tela. */
+    public static void mark(String name, int x, int y, int z) { add(name, x, y, z); }
 
     /** Manda para o grupo. */
     static void share(BlockPos pos, String note) {

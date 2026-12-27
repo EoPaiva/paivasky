@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-0.3.7-alpha.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-0.3.9-alpha.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -117,6 +117,10 @@ dungeon; de fábrica elas vêm sem tecla.
 - **Histórico longo:** 10 mil mensagens em vez de 100, e elas ficam quando você troca de servidor. Arraste a barra da direita para voltar rápido.
   F3 + D limpa o chat, como sempre. Ao fechar o jogo, o histórico acaba.
   Os botões das mensagens antigas param de funcionar quando você sai do servidor: o de um servidor não pode mandar comando em outro.
+- **Jogo em português:** descrição de item, menus, placar e avisos do SkyBlock aparecem em português, com um dicionário dentro do mod. Nada do que
+  está na tela sai do seu computador. O nome de item, boss, lugar e encantamento continua em inglês, porque é assim que se pesquisa. Segure **Alt** para
+  ver o texto original. Uma frase que o dicionário ainda não conhece fica inteira em inglês, nunca pela metade. Para as falas de NPC que faltam, há uma
+  opção desligada que usa o site MyMemory.
 - **Tradutor:** escreva em português e clique em Traduzir (ou Ctrl+T); o texto vira inglês ali mesmo, para você ler antes de mandar. O mesmo botão desfaz.
   Embaixo do campo aparece, em português, o que os outros vão entender. Se a tradução perdeu um "não", uma pergunta, um número ou um item, a linha fica vermelha.
   Em uma mensagem dos outros, clique nela e depois em Traduzir: a tradução aparece logo abaixo. O mod conhece as gírias do SkyBlock (`lf`, `lbin`, `pb`, `leap`...)
@@ -378,7 +382,7 @@ Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não gua
 
 ## Funções
 
-São 616, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
+São 628, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 ### Atalhos
 
@@ -408,8 +412,15 @@ São 616, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Histórico longo | 10 mil mensagens, que ficam ao trocar de servidor. |
 | Tradutor | Botão Traduzir ao escrever e em cada mensagem do chat novo. |
 | Traduzir os outros sozinho * | Party, guild, co-op e privadas. Vão para o site MyMemory. |
+| Jogo em português | Descrição de item e menus. Segure Alt para ver em inglês. |
+| Placar em português | O placar do lado e a barra do boss. |
+| Avisos em português | O que o jogo e os NPCs dizem no chat. Jogador nunca muda. |
+| Títulos em português | O texto grande no meio da tela e a frase em cima dos itens. |
+| Tab em português | A lista que abre com Tab. O nome de quem joga nunca muda. |
+| NPC pelo tradutor da internet * | A fala que o mod não conhece vai para o site MyMemory. |
 | Chat compacto | Mensagem repetida vira uma só, com [2x]. |
 | Lugares salvos | /waypoint: escreva a coordenada e ela fica marcada até excluir. |
+| Avisar ao chegar no lugar * | O nome do lugar salvo aparece grande quando você chega nele. |
 | Coordenadas | As de qualquer chat viram marca. /coords manda a sua. |
 | Pedidos do grupo | Alguém do grupo escreve !warp, !pt, !coords, !f7... |
 | Conversa automática com NPC * | Responde sozinho. Contra as regras: você assume o risco. |
@@ -446,6 +457,7 @@ São 616, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 |---|---|
 | Barra de pesquisa | Destaca o item no baú e no inventário. |
 | Achar em outros baús | Diz em qual mochila está o item pesquisado. |
+| Baús da sua ilha | /achar item: em qual baú está. O mod lembra os que você abriu. |
 | Preços do SkyCofl | Mediana, volume e o que o item já custou. |
 | Troca protegida | Quanto vale cada lado e o que o outro tirou. |
 | Quanto oferecer | Na troca: 10, 15 e 20% abaixo do que os itens valem. |
@@ -468,6 +480,7 @@ São 616, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Valor estimado do item | Com o mouse em cima: tudo o que foi posto nele e o total. |
 | O que mais vale no baú * | Uma lista ao lado, do mais caro ao mais barato. |
 | Melhores da Forge | Ao abrir a Forge, o que rende mais por hora. |
+| Forge até você voltar | /forjar 8h: o que dá mais lucro e fica pronto a tempo. |
 | Melhores compras com Bits | Na loja da Elizabeth, quantas moedas cada Bit vira. |
 | Lucro do minion | No menu dele: por dia, mês e ano, e a ilha toda. |
 | Painel dos minions | Na ilha, a soma dos minions que você já abriu. |
@@ -483,6 +496,7 @@ São 616, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Preço do item | Bazar, leilão, NPC e o valor do que foi posto. |
 | Preço em horas suas | Quantas horas do que você mais faz pagam o item. |
 | Média de 3 dias | Ao lado do preço de agora, para saber se está caro. |
+| Quase não vende | Avisa no item quando o Bazar vende poucos dele por dia. |
 | Custo de craft | Peça por peça, comprando ou fabricando o mais barato. |
 | Custo das estrelas | Quanto custa a próxima estrela e quanto falta para todas. |
 | Vender ou desmanchar | Quanta essência o item vira. Verde quando vale mais que vender. |
@@ -978,6 +992,7 @@ São 616, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Lava com cara de água * | Só a aparência. Ela continua queimando. |
 | Tempos soltos | Cubo do Ubik e queijo do Rat. |
 | Moedas da sessão * | Quanto a bolsa mudou, no total e por hora. |
+| Coleção | Quanto falta e quando sobe. Abra /collections uma vez. |
 | Dia do lobby | Há quantos dias o servidor está aberto. Cada dia são 20 min. |
 | Servidor * | TPS, ping, FPS e se ele travou. |
 | Painel do grupo | Quem está no grupo, quem lidera e quem caiu. /pl atualiza. |
@@ -1050,6 +1065,7 @@ São 616, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Esconder a Jerry Rune | Tira os ovos de aldeão que ela espalha. |
 | Sem efeitos do cenário * | Fumaça de tocha, gotas e som de água e lava. |
 | Anotar congelamentos | Se a tela congelar, grava no log onde o jogo parou. |
+| Diagnóstico de travadas | /travadas: quantas foram, de quem é a culpa e o que fazer. |
 | Texturas paradas * | Água, lava, fogo e portais não se mexem. |
 | Sem céu * | Sem sol, lua e estrelas. Fica uma cor só. |
 | Sem nomes longe * | A mais de 20 blocos. Na dungeon eles ficam. |
@@ -1139,7 +1155,7 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 ## Licença e créditos
 
 PaivaSky Pack, Copyright (C) 2026 uPaiva e os autores dos projetos abaixo. A licença é a GPL-3.0 (arquivo `LICENSE`), sem nenhuma garantia. Quem
-repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.7-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
+repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.9-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
 e desde quando.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,
@@ -1154,7 +1170,7 @@ e desde quando.
   Spider's Den e das Enigma Souls, as moedas do prestígio, os itens que sobem encantamento e as rotas das
   corridas do Dungeon Hub, do Park, do End e do Rift.
 - **[NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) (LGPL-3.0):** páginas do visualizador de perfil e a fórmula do peso
-  de Senither. **NotEnoughUpdates-REPO (MIT):** receitas, encantamentos, atributos, acessórios, desenhos dos pets, medidor de slayer e
+  de Senither. **NotEnoughUpdates-REPO (MIT):** as frases em inglês do dicionário do jogo em português, receitas, encantamentos, atributos, acessórios, desenhos dos pets, medidor de slayer e
   lugares das Fairy Souls e dos NPCs, reforges do ferreiro, pedras de poder, estrelas e gemas, o que a Kat cobra por pet, a árvore do HOTM e as tabelas do servidor de perfis.
 - **[SkyHelper-Networth](https://github.com/Altpapier/SkyHelper-Networth) (MIT), de Altpapier:** como o jogo guarda o que foi posto em cada item e a pedra de cada reforge.
 - **[Riccio Fishing Utils](https://github.com/Ricciow/RiccioFishingUtils-Modern) (GPL-3.0) e feesh (Apache-2.0):** funções e textos de pesca.

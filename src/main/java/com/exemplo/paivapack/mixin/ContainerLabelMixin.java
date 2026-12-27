@@ -3,6 +3,7 @@ package com.exemplo.paivapack.mixin;
 import com.exemplo.paivapack.inventory.ChestLook;
 import com.exemplo.paivapack.inventory.StorageBoard;
 import com.exemplo.paivapack.paint.Colors;
+import com.exemplo.paivapack.world.GameText;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Share;
@@ -25,6 +26,7 @@ abstract class ContainerLabelMixin {
     private void paivapack$name(GuiGraphicsExtractor g, Font font, Component text, int x, int y, int color, boolean shadow, Operation<Void> original, @Share("many") LocalIntRef many) {
         AbstractContainerScreen<?> self = (AbstractContainerScreen<?>) (Object) this;
         if (StorageBoard.on(self)) return; // lá cada página já tem o seu nome
+        text = GameText.title(text);
         if (!ChestLook.on(self)) {
             original.call(g, font, text, x, y, color, shadow);
             return;

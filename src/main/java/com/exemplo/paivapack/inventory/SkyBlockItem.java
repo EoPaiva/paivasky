@@ -27,7 +27,7 @@ public final class SkyBlockItem {
     public static String id(ItemStack item) { return tag(item).getStringOr("id", ""); }
 
     /** Botões de menu não têm id; itens de verdade têm. */
-    static boolean isReal(ItemStack item) { return !id(item).isEmpty(); }
+    public static boolean isReal(ItemStack item) { return !id(item).isEmpty(); }
 
     /** Coisas que ninguém quer desmontar: com estrela, recombinado ou melhorado. */
     static boolean precious(ItemStack item) {

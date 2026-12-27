@@ -69,7 +69,11 @@ public final class DamageGap {
     /** 4% por nível até o 50 e 1% depois. */
     static double combat(double level) { return 1 + 0.04 * Math.min(50, Math.floor(level)) + 0.01 * Math.max(0, Math.floor(level) - 50); }
 
-    private static double stars(Tree weapon) { return 0.1 * Math.min(5, weapon.whole("c.upgrade_level")) + 0.05 * Math.clamp(weapon.whole("c.upgrade_level") - 5, 0, 5); }
+    /** Na dungeon, 10% por estrela e 5% por Master Star. A arma da Crimson Isle ganha 2% em cada uma das dez. */
+    static double stars(Tree weapon) {
+        if (Estimate.stars(weapon.text("k")).size() > Estimate.DUNGEON_STARS) return 0.02 * weapon.whole("c.upgrade_level");
+        return 0.1 * Math.min(5, weapon.whole("c.upgrade_level")) + 0.05 * Math.clamp(weapon.whole("c.upgrade_level") - 5, 0, 5);
+    }
 
     private static String whole(double n) { return "" + Math.round(Math.floor(n)); }
 

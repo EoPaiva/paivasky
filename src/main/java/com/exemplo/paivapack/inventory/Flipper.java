@@ -181,6 +181,7 @@ public final class Flipper {
     public static void start(Flip flip, String id) {
         plan = flip;
         product = id;
+        if (flip.each() > 0) FlipLog.promise(Notes.book(), flip.id(), flip.each(), Purse.today());
         go(id);
     }
 
@@ -279,7 +280,8 @@ public final class Flipper {
         double gain = sale.gain();
         session.add(gain, now);
         if (c.bazaarFlip) {
-            Offer.say(t("Lucro do flip: ", "Flip profit: ") + signed(gain) + t(". Hoje: ", ". Today: ") + signed(FlipLog.day(notes, Purse.today())), gain < 0 ? Colors.DANGER : Colors.READY);
+            Double hoped = FlipLog.hoped(notes, sale, Purse.today());
+            Offer.say(t("Lucro do flip: ", "Flip profit: ") + signed(gain) + (hoped == null ? "" : t(" (previsto ", " (expected ") + signed(hoped) + ")") + t(". Hoje: ", ". Today: ") + signed(FlipLog.day(notes, Purse.today())), gain < 0 ? Colors.DANGER : Colors.READY);
         }
     }
 

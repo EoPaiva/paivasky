@@ -14,16 +14,18 @@ import java.util.regex.Pattern;
 public final class Storage {
     public record Hit(String page, int count) { }
 
-    private static final Pattern ENDER = Pattern.compile("Ender Chest.*\\((\\d+)/\\d+\\)");
+    private static final Pattern ENDER = Pattern.compile("Ender Chest.*\\((\\d+)/(\\d+)\\)");
     private static final Pattern BACKPACK = Pattern.compile(".*Backpack.*\\(Slot #(\\d+)\\)");
     private static final Pattern BUTTON = Pattern.compile("(Ender Chest Page|Backpack Slot) (\\d+)");
-    private static final Pattern PAGE = Pattern.compile("(Ender Chest|Backpack) \\d{1,3}");
+    private static final Pattern PAGE = Pattern.compile("(?:Ender Chest|Backpack) \\d{1,3}|Island -?\\d{1,6} -?\\d{1,4} -?\\d{1,6}");
+    private static final String ISLAND = "Island ";
     private static final Gson GSON = new Gson();
 
     private final Map<String, Map<String, Integer>> pages = new TreeMap<>(
             (a, b) -> order(a) != order(b) ? Integer.compare(order(a), order(b)) : a.compareTo(b));
 
     private static int order(String page) {
+        if (page.startsWith(ISLAND)) return Integer.MAX_VALUE; // os da ilha por último, depois do que se abre de longe
         return (page.startsWith("Ender") ? 0 : 1000) + Digits.whole(page.substring(page.lastIndexOf(' ') + 1));
     }
 
@@ -48,6 +50,28 @@ public final class Storage {
         m = BACKPACK.matcher(title);
         return m.matches() ? "Backpack " + Digits.whole(m.group(1)) : null;
     }
+
+    /** Quantas páginas de Ender Chest estão liberadas, pelo título de qualquer uma delas: "(2/4)" são quatro. Zero se não diz. */
+    public static int enderPages(String title) {
+        Matcher m = ENDER.matcher(title);
+        return m.matches() ? Digits.whole(m.group(2)) : 0;
+    }
+
+    /** Um baú posto na ilha, pelo lugar dele. */
+    public static String island(int x, int y, int z) { return ISLAND + x + " " + y + " " + z; }
+
+    /** Onde fica o baú da ilha; nulo se a página não é de um. */
+    public static int[] spot(String page) {
+        if (!page.startsWith(ISLAND)) return null;
+        String[] at = page.substring(ISLAND.length()).split(" ");
+        return new int[] {Integer.parseInt(at[0]), Integer.parseInt(at[1]), Integer.parseInt(at[2])};
+    }
+
+    /** Os baús da ilha que já foram abertos. */
+    public List<String> chests() { return pages.keySet().stream().filter(p -> p.startsWith(ISLAND)).toList(); }
+
+    /** O baú saiu dali. Verdadeiro se ele era lembrado. */
+    public boolean forget(String page) { return pages.remove(page) != null; }
 
     /** O mesmo, pelo nome do botão no menu Storage. */
     public static String button(String name) {

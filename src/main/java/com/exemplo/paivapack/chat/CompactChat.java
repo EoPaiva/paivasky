@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.chat;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.world.GameText;
 import com.exemplo.paivapack.world.SkyBlock;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -37,7 +38,7 @@ public final class CompactChat {
     /** @param removeOld tira do chat a mensagem mostrada antes; false se ela não está mais lá */
     public static Component compact(Component content, GuiMessageSource source, Predicate<Component> removeOld) {
         String text = content.getString();
-        content = ChatHelp.swap(content);
+        content = GameText.chat(ChatHelp.swap(content));
         if (PaivaPack.config().slangHints && SkyBlock.active()) content = SlangHint.explain(content);
         if (!PaivaPack.config().compactChat) return ChatHelp.stamp(content);
         // Linhas vazias e separadores ("-----") fazem parte do visual de outras mensagens

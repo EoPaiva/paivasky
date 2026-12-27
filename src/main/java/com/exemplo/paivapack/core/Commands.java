@@ -205,6 +205,7 @@ public final class Commands {
         add(run(g, "pv", "profileviewer", "O seu perfil", "Your profile"));
         add(ask(g, "pv ", t2("jogador", "player"), "", "O perfil de um jogador", "A player's profile"));
         add(run(g, "itens", "items preco price", "Todos os itens, com preço e receita", "Every item, with price and recipe"));
+        add(ask(g, "achar ", t2("item", "item"), "find", "Em qual baú, mochila ou Ender Chest está um item", "Which chest, backpack or Ender Chest has an item"));
         add(run(g, "guardado", "stored", "Tudo o que você guardou, com busca", "Everything you stored, with search"));
         add(run(g, "viagem", "travel", "Viajar digitando o lugar", "Travel by typing the place"));
         add(run(g, "runs", "drt historico history loot", "Todas as suas runs, com baús, lucro e filtros", "All your runs, with chests, profit and filters"));
@@ -238,6 +239,7 @@ public final class Commands {
         add(run(g, "listadrops", "droplist", "Os drops raros que você já tem e os que faltam", "The rare drops you have and the ones you lack"));
         add(run(g, "metas", "goals", "Quanto falta para o que você quer comprar", "How much is left for what you want to buy"));
         add(ask(g, "tenho ", t2("30m", "30m"), "ihave", "O que mais rende para você nesse tempo", "What pays you the most in that time"));
+        add(ask(g, "forjar ", t2("8h", "8h"), "forgeplan", "O que forjar para estar pronto quando você voltar", "What to forge so it is ready when you return"));
         add(run(g, "abastecer", "refill", "O que falta e está nos seus sacks", "What you lack and have in your sacks"));
         add(run(g, "perolas", "pearls", "Completa as Ender Pearls pelos sacks", "Tops up Ender Pearls from your sacks"));
         add(run(g, "leaps", "", "Completa os Spirit Leaps pelos sacks", "Tops up Spirit Leaps from your sacks"));
@@ -287,6 +289,7 @@ public final class Commands {
         add(run(g, "escuro", "darkmode", "Escurece o jogo, para jogar à noite", "Darkens the game for playing at night"));
         add(ask(g, "ceu ", t2("noite", "night"), "skytime", "Troca a hora do céu, só para você", "Changes the sky's time, only for you"));
         add(ask(g, "fpsfundo ", t2("10", "10"), "bgfps", "Quantos FPS quando o jogo está atrás de outra janela", "How many FPS when the game is behind another window"));
+        add(run(g, "travadas", "lagreport", "Por que o jogo travou e o que fazer", "Why the game froze and what to do"));
         add(run(g, "reparty", "rp", "Desfaz o grupo e chama todos de novo", "Disbands and invites everyone again"));
     }
 

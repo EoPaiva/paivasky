@@ -124,8 +124,15 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "chatHistory", "Histórico longo", "Long history", "10 mil mensagens, que ficam ao trocar de servidor.", "10,000 messages, kept when you change servers.");
         add(c, "translate", "Tradutor", "Translator", "Botão Traduzir ao escrever e em cada mensagem do chat novo.", "A Translate button as you type and on each new-chat message.");
         add(c, "translateAll", "Traduzir os outros sozinho", "Translate others by itself", "Party, guild, co-op e privadas. Vão para o site MyMemory.", "Party, guild, co-op and private. Sent to the MyMemory site.");
+        add(c, "gamePt", "Jogo em português", "Game in Portuguese", "Descrição de item e menus. Segure Alt para ver em inglês.", "Item descriptions and menus. Hold Alt for English.");
+        add(c, "gamePtBoard", "Placar em português", "Scoreboard in Portuguese", "O placar do lado e a barra do boss.", "The side scoreboard and the boss bar.");
+        add(c, "gamePtChat", "Avisos em português", "Game messages in Portuguese", "O que o jogo e os NPCs dizem no chat. Jogador nunca muda.", "What the game and NPCs say. Players are never changed.");
+        add(c, "gamePtTitle", "Títulos em português", "Titles in Portuguese", "O texto grande no meio da tela e a frase em cima dos itens.", "The big text on screen and the line above your items.");
+        add(c, "gamePtTab", "Tab em português", "Tab list in Portuguese", "A lista que abre com Tab. O nome de quem joga nunca muda.", "The list that opens with Tab. Player names never change.");
+        add(c, "translateNpc", "NPC pelo tradutor da internet", "NPCs by the web translator", "A fala que o mod não conhece vai para o site MyMemory.", "Lines the mod does not know are sent to MyMemory.");
         add(c, "compactChat", "Chat compacto", "Compact chat", "Mensagem repetida vira uma só, com [2x].", "A repeated message becomes one, with [2x].");
         add(c, "placesOn", "Lugares salvos", "Saved places", "/waypoint: escreva a coordenada e ela fica marcada até excluir.", "/waypoint: type coordinates, marked until you delete them.");
+        add(c, "placeAlert", "Avisar ao chegar no lugar", "Alert at saved places", "O nome do lugar salvo aparece grande quando você chega nele.", "The name of a saved place shows up big when you get there.");
         add(c, "coords", "Coordenadas", "Coordinates", "As de qualquer chat viram marca. /coords manda a sua.", "Any chat's coordinates get marked. /coords sends yours.");
         add(c, "partyCommands", "Pedidos do grupo", "Party commands", "Alguém do grupo escreve !warp, !pt, !coords, !f7...", "Someone in the party types !warp, !pt, !coords, !f7...");
         add(c, "npcTalk", "Conversa automática com NPC", "Auto NPC dialogue", "Responde sozinho. Contra as regras: você assume o risco.", "Answers by itself. Against the rules: at your own risk.");
@@ -159,6 +166,7 @@ record Feature(Category category, String option, String portuguese, String engli
         c = Category.INVENTORY;
         add(c, "search", "Barra de pesquisa", "Search bar", "Destaca o item no baú e no inventário.", "Highlights the item in chests and your inventory.");
         add(c, "storageSearch", "Achar em outros baús", "Find in other chests", "Diz em qual mochila está o item pesquisado.", "Tells which backpack holds the item you search.");
+        add(c, "islandChests", "Baús da sua ilha", "Your island chests", "/achar item: em qual baú está. O mod lembra os que você abriu.", "/find item: which chest has it. Remembers the ones you opened.");
         add(c, "coflPrices", "Preços do SkyCofl", "SkyCofl prices", "Mediana, volume e o que o item já custou.", "Median, volume and what the item sold for.");
         add(c, "tradeGuard", "Troca protegida", "Trade guard", "Quanto vale cada lado e o que o outro tirou.", "What each side is worth and what they took out.");
         add(c, "tradeOffers", "Quanto oferecer", "What to offer", "Na troca: 10, 15 e 20% abaixo do que os itens valem.", "When trading: 10, 15 and 20% below what the items are worth.");
@@ -181,6 +189,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "itemEstimate", "Valor estimado do item", "Estimated item value", "Com o mouse em cima: tudo o que foi posto nele e o total.", "While hovering: everything applied to it and the total.");
         add(c, "valueList", "O que mais vale no baú", "Most valuable in chest", "Uma lista ao lado, do mais caro ao mais barato.", "A list on the side, most expensive first.");
         add(c, "forgeProfit", "Melhores da Forge", "Best Forge items", "Ao abrir a Forge, o que rende mais por hora.", "When you open the Forge, what pays most per hour.");
+        add(c, "forgePlan", "Forge até você voltar", "Forge until you return", "/forjar 8h: o que dá mais lucro e fica pronto a tempo.", "/forgeplan 8h: what pays most and is ready in time.");
         add(c, "bitsProfit", "Melhores compras com Bits", "Best Bits buys", "Na loja da Elizabeth, quantas moedas cada Bit vira.", "In Elizabeth's shop, how many coins each Bit makes.");
         add(c, "minionProfit", "Lucro do minion", "Minion profit", "No menu dele: por dia, mês e ano, e a ilha toda.", "In its menu: per day, month and year, and the island.");
         add(c, "minionPanel", "Painel dos minions", "Minions panel", "Na ilha, a soma dos minions que você já abriu.", "On your island, the sum of the minions you opened.");
@@ -196,6 +205,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "itemPrice", "Preço do item", "Item price", "Bazar, leilão, NPC e o valor do que foi posto.", "Bazaar, auction, NPC and the value of what was applied.");
         add(c, "priceHours", "Preço em horas suas", "Price in your hours", "Quantas horas do que você mais faz pagam o item.", "How many hours of what you do most pay for the item.");
         add(c, "averagePrice", "Média de 3 dias", "3-day average", "Ao lado do preço de agora, para saber se está caro.", "Next to the current price, to tell if it is high.");
+        add(c, "slowSale", "Quase não vende", "Barely sells", "Avisa no item quando o Bazar vende poucos dele por dia.", "Tells on the item when the Bazaar trades few of it a day.");
         add(c, "craftCost", "Custo de craft", "Raw craft cost", "Peça por peça, comprando ou fabricando o mais barato.", "Part by part, bought or crafted, whichever is cheaper.");
         add(c, "starCost", "Custo das estrelas", "Star cost", "Quanto custa a próxima estrela e quanto falta para todas.", "The cost of the next star, and of all that are left.");
         add(c, "salvageValue", "Vender ou desmanchar", "Sell or salvage", "Quanta essência o item vira. Verde quando vale mais que vender.", "How much essence it gives. Green when it beats selling.");
@@ -661,6 +671,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "lavaAsWater", "Lava com cara de água", "Lava looks like water", "Só a aparência. Ela continua queimando.", "Only the looks. It still burns.");
         add(c, "smallTimers", "Tempos soltos", "Small timers", "Cubo do Ubik e queijo do Rat.", "Ubik's cube and the Rat's cheese.");
         add(c, "sessionPanel", "Moedas da sessão", "Session coins", "Quanto a bolsa mudou, no total e por hora.", "How much your purse changed, total and per hour.");
+        add(c, "collectionPanel", "Coleção", "Collection", "Quanto falta e quando sobe. Abra /collections uma vez.", "What is left and when it levels. Open /collections once.");
         add(c, "lobbyDay", "Dia do lobby", "Lobby day", "Há quantos dias o servidor está aberto. Cada dia são 20 min.", "How many days the server has been open. A day is 20 min.");
         add(c, "serverPanel", "Servidor", "Server", "TPS, ping, FPS e se ele travou.", "TPS, ping, FPS and whether it stopped.");
         add(c, "partyPanel", "Painel do grupo", "Party panel", "Quem está no grupo, quem lidera e quem caiu. /pl atualiza.", "Who is in the party, who leads, who is offline. /pl updates.");
@@ -731,6 +742,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "hideJerryRune", "Esconder a Jerry Rune", "Hide the Jerry Rune", "Tira os ovos de aldeão que ela espalha.", "Removes the villager eggs it scatters.");
         add(c, "noAmbient", "Sem efeitos do cenário", "No scenery effects", "Fumaça de tocha, gotas e som de água e lava.", "Torch smoke, drips, and water and lava sounds.");
         add(c, "freezeReport", "Anotar congelamentos", "Freeze report", "Se a tela congelar, grava no log onde o jogo parou.", "If the screen freezes, logs where the game stopped.");
+        add(c, "hitches", "Diagnóstico de travadas", "Freeze diagnosis", "/travadas: quantas foram, de quem é a culpa e o que fazer.", "/lagreport: how many, what caused them and what to do.");
         add(c, "stillTextures", "Texturas paradas", "Still textures", "Água, lava, fogo e portais não se mexem.", "Water, lava, fire and portals do not move.");
         add(c, "noSky", "Sem céu", "No sky", "Sem sol, lua e estrelas. Fica uma cor só.", "No sun, moon or stars. Just one color.");
         add(c, "hideNames", "Sem nomes longe", "No far names", "A mais de 20 blocos. Na dungeon eles ficam.", "Over 20 blocks away. They stay in dungeons.");

@@ -55,7 +55,7 @@ public record Estimate(List<Group> groups, double coins, int unknown) {
     private static final List<String> ROD = List.of("line", "hook", "sinker");
     private static final List<String> BOOSTS = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY");
     private static final List<String> TIERS = List.of("HOT", "BURNING", "FIERY", "INFERNAL");
-    private static final int DUNGEON_STARS = 5;
+    static final int DUNGEON_STARS = 5;
     private static final int POTATOES = 10;
     private static final int FUMING = 5;
     /** A Eficiência só vai até aqui com livros; o resto é Silex. */
@@ -120,7 +120,7 @@ public record Estimate(List<Group> groups, double coins, int unknown) {
         return all;
     }
 
-    private static List<Map<String, Integer>> stars(String id) {
+    static List<Map<String, Integer>> stars(String id) {
         List<Map<String, Integer>> known = Upgrades.stars(id);
         return known.isEmpty() ? table().stars.getOrDefault(id, List.of()) : known;
     }

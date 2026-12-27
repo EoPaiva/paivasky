@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.core;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -47,11 +48,23 @@ public final class ItemValue {
         int potato = counts.applyAsInt("hot_potato_count");
         add(parts, "HOT_POTATO_BOOK", Math.min(potato, 10), prices);
         add(parts, "FUMING_POTATO_BOOK", potato - 10, prices);
-        for (int i = 0; i < Math.min(STARS.length, counts.applyAsInt("upgrade_level") - 5); i++) add(parts, STARS[i] + "_MASTER_STAR", 1, prices);
+        stars(parts, base, counts.applyAsInt("upgrade_level"), prices);
         enchants.forEach((name, level) -> parts.add(new Part(name, enchant(name, level, prices))));
         for (String key : extras) add(parts, key, 1, prices);
         parts.removeIf(p -> p.coins <= 0 && !p.key.equals(base));
         return parts;
+    }
+
+    /** O que cada estrela custou. Só o item de dungeon, que para na quinta, passa daí com Master Star; o da Crimson Isle tem dez próprias. */
+    private static void stars(List<Part> parts, String base, int level, Prices prices) {
+        List<Map<String, Integer>> own = Estimate.stars(base);
+        Map<String, Integer> paid = new LinkedHashMap<>();
+        for (Map<String, Integer> star : own.subList(0, Math.clamp(level, 0, own.size()))) star.forEach((key, n) -> paid.merge(key, n, Integer::sum));
+        paid.forEach((key, n) -> {
+            if (key.equals(Estimate.COIN)) parts.add(new Part(key, n));
+            else add(parts, key, n, prices);
+        });
+        if (own.size() <= Estimate.DUNGEON_STARS) for (int i = 0; i < Math.min(STARS.length, level - Estimate.DUNGEON_STARS); i++) add(parts, STARS[i] + "_MASTER_STAR", 1, prices);
     }
 
     private static void add(List<Part> parts, String key, int times, Prices prices) {

@@ -181,11 +181,16 @@ public final class PlayerPages {
             List<String> tip = new ArrayList<>(List.of(PlayerBag.title(t.place())));
             if (t.bound()) tip.add(t("Preso ao jogador", "Bound to the player"));
             if (t.parts().size() > 1) t.parts().stream().sorted((a, b) -> Double.compare(b.coins(), a.coins())).limit(8)
-                    .forEach(p -> tip.add(ItemNames.of(p.key().replaceFirst("^PET-", "")) + ": " + count(p.coins())));
+                    .forEach(p -> tip.add(piece(p.key()) + ": " + count(p.coins())));
             best.add(new Line(t.name(), count(t.coins()), -1, t.tier().isEmpty() ? WHITE : Rarity.soft(t.tier()), tip));
         }
         int half = (best.size() + 1) / 2;
         return List.of(new Block(t("Onde está", "Where it is"), places), new Block(t("O que mais vale", "Most valuable"), best.subList(0, half)), new Block(" ", best.subList(half, best.size())));
+    }
+
+    private static String piece(String key) {
+        if (key.equals(Estimate.COIN)) return t("Moedas das estrelas", "Coins for the stars");
+        return key.startsWith("ESSENCE_") ? ItemNames.of(key.substring(8)) + " Essence" : ItemNames.of(key.replaceFirst("^PET-", ""));
     }
 
     private static List<Block> museum(Tree m, Prices prices, Catalog catalog) {

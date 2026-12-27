@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.hud;
 
 import com.exemplo.paivapack.chat.ChatView;
+import com.exemplo.paivapack.world.GameText;
 import com.exemplo.paivapack.world.SkyBlock;
 import java.util.Arrays;
 import net.minecraft.client.Minecraft;
@@ -63,7 +64,7 @@ final class Occupied {
             lines++;
             Component score = e.formatValue(format);
             int number = mc.font.width(score);
-            wide = Math.max(wide, mc.font.width(PlayerTeam.formatNameForTeam(scores.getPlayersTeam(e.owner()), e.ownerName())) + (number > 0 ? mc.font.width(": ") + number : 0));
+            wide = Math.max(wide, mc.font.width(GameText.line(scores.getPlayersTeam(e.owner()), PlayerTeam.formatNameForTeam(scores.getPlayersTeam(e.owner()), e.ownerName()))) + (number > 0 ? mc.font.width(": ") + number : 0));
         }
         lines = Math.min(LINES, lines);
         int gui = mc.getWindow().getGuiScale();

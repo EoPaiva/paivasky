@@ -108,6 +108,7 @@ import com.exemplo.paivapack.world.RoomScan;
 import com.exemplo.paivapack.world.RouteRecorder;
 import com.exemplo.paivapack.world.RunCoach;
 import com.exemplo.paivapack.world.Teammates;
+import com.exemplo.paivapack.world.GameText;
 import com.exemplo.paivapack.world.SkyBlock;
 import com.exemplo.paivapack.world.BlockOverlay;
 import com.exemplo.paivapack.world.SkyChanger;
@@ -163,10 +164,13 @@ public class PaivaPack implements ClientModInitializer {
         Gear.register(folder.resolve("paivapack/equipamento"));
         InventoryExtras.register();
         ItemSearch.register();
+        com.exemplo.paivapack.inventory.IslandChests.register();
+        com.exemplo.paivapack.inventory.CollectionPanel.register();
         OtherChests.register(folder.resolve("paivapack/baus"));
         ChestValue.register();
         Performance.register();
         FreezeWatch.register();
+        com.exemplo.paivapack.performance.HitchWatch.register();
         ItemList.register();
         Stash.register();
         Crafting.register();
@@ -204,6 +208,7 @@ public class PaivaPack implements ClientModInitializer {
         ItemDrawer.register(folder.resolve("paivapack"));
         Tooltips.register();
         ItemNames.register();
+        GameText.register();
         ShiftSweep.register();
         Mousemat.register();
         MuseumMemory.register(folder.resolve("paivapack/museu"));
@@ -574,6 +579,16 @@ public class PaivaPack implements ClientModInitializer {
                     next = () -> new TrainScreen(null);
                     return 1;
                 }));
+            }
+            for (String name : new String[] {"achar", "find"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.islandChests).executes(c -> {
+                    next = () -> new StorageScreen("");
+                    return 1;
+                }).then(ClientCommands.argument("item", StringArgumentType.greedyString()).executes(c -> {
+                    String item = StringArgumentType.getString(c, "item");
+                    next = () -> new StorageScreen(item);
+                    return 1;
+                })));
             }
             for (String name : new String[] {"guardado", "stored"}) {
                 dispatcher.register(ClientCommands.literal(name).requires(c -> config.storagePreview).executes(c -> {

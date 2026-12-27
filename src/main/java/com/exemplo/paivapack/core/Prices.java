@@ -33,6 +33,8 @@ public final class Prices {
 
     private static final double DEEP = 100_000;
     private static final double WEEK = 7 * 24;
+    /** Menos que isto por dia, até um só demora. */
+    private static final int FEW = 10;
     /** O menor passo de preço no Bazar. */
     public static final double STEP = 0.1;
 
@@ -207,6 +209,16 @@ public final class Prices {
 
     /** Quantos por hora saem de quem espera para vender. */
     public double boughtPerHour(String key) { return flow.containsKey(key) ? flow.get(key)[1] : 0; }
+
+    /**
+     * Quantos por dia o Bazar negocia deste item, quando é tão pouco que vender esta quantidade leva mais de um dia; senão, um número negativo.
+     * Vale o lado mais parado: quem põe oferta depende de quem compra na hora, e quem vende na hora, de quem espera para comprar.
+     */
+    public double slow(String key, int n) {
+        if (flow.isEmpty() || !bazaar(key)) return -1;
+        double day = 24 * Math.min(soldPerHour(key), boughtPerHour(key));
+        return day < n || day < FEW ? day : -1;
+    }
 
     /** Quantas ordens estão no melhor preço. */
     public int crowd(String key, boolean sell) { return crowd.containsKey(key) ? (int) crowd.get(key)[sell ? 1 : 0] : 0; }

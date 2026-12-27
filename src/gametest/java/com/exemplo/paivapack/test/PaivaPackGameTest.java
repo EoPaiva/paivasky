@@ -106,6 +106,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> {
             PaivaPack.config().profileServer = "off"; // nenhum teste chama o servidor de verdade sem querer
             PaivaPack.config().storageBoard = false; // os testes de baú clicam no lugar de sempre; ela tem o seu
+            PaivaPack.config().gamePt = PaivaPack.config().gamePtBoard = PaivaPack.config().gamePtChat = PaivaPack.config().gamePtTitle = PaivaPack.config().gamePtTab = false; // os outros conferem o texto do jogo; ele tem o seu
             PaivaPack.config().eggHunt = false; // na primavera do SkyBlock, que vem pela hora de verdade, o aviso dos ovos entraria no meio dos outros
         });
         if (System.getProperty("paivapack.parte", "").equals("R")) {
@@ -284,6 +285,14 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             if (part.equals("baus")) {
                 brand("Hypixel BungeeCord (teste)");
                 each(this::storageBoard, this::chestLook);
+            }
+            if (part.equals("portugues")) {
+                brand("Hypixel BungeeCord (teste)");
+                each(this::gameInPortuguese);
+            }
+            if (part.equals("achar")) {
+                brand("Hypixel BungeeCord (teste)");
+                each(this::islandChests, this::savedPlaceAlert, this::barelySells, this::whyItFroze, this::collectionProgress);
             }
             if (part.equals("croesus")) {
                 brand("Hypixel BungeeCord (teste)");
@@ -9186,7 +9195,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         String[][] all = {{"Maxor", "50M/100M"}, {"Storm", "200M/400M"}, {"The Watcher", "8/15"}, {"Desconhecido", ""}};
         ctx.runOnClient(mc -> cfg().bossBarHealth = true);
         for (String[] one : all) {
-            String text = ctx.computeOnClient(mc -> com.exemplo.paivapack.world.BossBars.name(Component.literal(one[0]), 0.5F).getString());
+            String text = ctx.computeOnClient(mc -> com.exemplo.paivapack.world.BossBars.name(Component.literal(one[0]), Component.literal(one[0]), 0.5F).getString());
             check(text.equals(one[1].isEmpty() ? one[0] : one[0] + "  " + one[1]), "a vida na barra: " + text);
         }
         server("bossbar add paiva:boss \"Maxor\"");
@@ -10315,6 +10324,36 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         command("/tenho 30m");
         ctx.waitTicks(10);
         check(written().contains("Em 30 min, pelo seu histórico:") && written().contains("5x M7  +11M  (uma a cada 6:00)"), "o que rende em 30 minutos: " + written());
+        check(!written().contains("sem o "), "sem baú guardado não há sorte para separar: " + written());
+        ctx.runOnClient(mc -> {
+            var runs = com.exemplo.paivapack.world.RunCoach.log().runs("M7");
+            for (int i = 0; i < 10; i++) {
+                var l = new com.exemplo.paivapack.core.RunLog.Loot();
+                l.chest = "Bedrock";
+                l.floor = "M7";
+                l.cost = i == 4 ? 100_000_000 : 1_000_000;
+                l.value = i == 4 ? 500_000_000 : 2_000_000;
+                l.items.add(new com.exemplo.paivapack.core.RunLog.Thing(i == 4 ? "Necron's Handle" : "Essence", "X", l.value));
+                runs.get(i).chests.add(l);
+            }
+        });
+        command("/tenho 30m");
+        ctx.waitTicks(10);
+        check(written().contains("sem o Necron's Handle de 500M: +900k por run, em 10 runs"), "o drop de sorte: " + written());
+        shots("tenho-sem-sorte");
+        ctx.getInput().resizeWindow(1920, 1080);
+        command("/forjar 8h");
+        ctx.waitTicks(40);
+        String forged = written();
+        check(forged.contains("Fica pronto em até 8 h") && forged.contains("Titanium Drill 2  +52.3M  30 s, custa 60.4M"), "o que forjar em 8 horas: " + forged);
+        command("/forjar 10s");
+        ctx.waitTicks(20);
+        check(lastChat().contains("Nada que dê lucro fica pronto"), "em dez segundos: " + written());
+        command("/forjar sei la");
+        ctx.waitTicks(5);
+        check(lastChat().contains("Diga quando você volta"), "hora sem sentido: " + lastChat());
+        shots("forjar");
+        ctx.getInput().resizeWindow(1920, 1080);
         command("/tenho 1h30");
         ctx.waitTicks(10);
         check(written().contains("Em 1 h 30 min") && written().contains("15x M7  +33M"), "o que rende em 1h30: " + written());
@@ -12585,7 +12624,11 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         look("flip-minhas");
         esc();
         tell("[Bazaar] Claimed 640x Enchanted Coal worth 512,064 coins bought for 800.1 each!");
+        check(is(mc -> !com.exemplo.paivapack.Notes.book().under("flip.promessa.").isEmpty()), "escolher um flip na lista não guardou o que ele prometia");
+        ctx.runOnClient(mc -> com.exemplo.paivapack.core.FlipLog.promise(com.exemplo.paivapack.Notes.book(), "ENCHANTED_COAL", 200, com.exemplo.paivapack.world.Purse.today()));
         tell("[Bazaar] Claimed 632,832 coins from selling 640x Enchanted Coal at 999.9 each!");
+        check(written().contains("Lucro do flip: +120.8k (previsto +128k)"), "previsto e real: " + written());
+        check(ctx.computeOnClient(mc -> Math.round(com.exemplo.paivapack.core.FlipLog.kept(com.exemplo.paivapack.Notes.book()) * 100)) == 94, "quanto do previsto veio");
         check(ctx.computeOnClient(mc -> com.exemplo.paivapack.core.FlipLog.total(com.exemplo.paivapack.Notes.book())) == 120_768, "lucro: " + ctx.computeOnClient(mc -> com.exemplo.paivapack.core.FlipLog.total(com.exemplo.paivapack.Notes.book())));
         command("/flip");
         settle(500);
@@ -12933,6 +12976,333 @@ public class PaivaPackGameTest implements FabricClientGameTest {
     }
 
     /** Uma página como o Hypixel manda: a primeira linha são os botões, o resto é o que está guardado. */
+    /** O jogo em português: descrição, menu, placar e chat, sem mexer no que o mod lê. */
+    /** Um baú de verdade, aberto com o clique do jogador. */
+    private void open(int x, int y, int z) {
+        server("tp @a " + (x + 0.5) + " " + (y + 1) + " " + (z + 2.5));
+        ctx.waitTicks(8);
+        ctx.runOnClient(mc -> mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                new net.minecraft.world.phys.Vec3(x + 0.5, y + 1, z + 0.5), net.minecraft.core.Direction.UP, new net.minecraft.core.BlockPos(x, y, z), false)));
+        ctx.waitFor(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen, 60);
+        ctx.waitTicks(25);
+        esc();
+    }
+
+    private String kept(String query) {
+        return ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.OtherChests.island(query).stream().map(h -> h.page() + "=" + h.count()).toList().toString());
+    }
+
+    private void islandChests() {
+        board("Late Summer 11th", "Purse: 1,234,567");
+        tab("Area: Private Island");
+        settle(600);
+        String gold = "minecraft:gold_ingot[custom_data={id:\"ENCHANTED_GOLD\"},custom_name=\"Enchanted Gold\"]";
+        for (String c : new String[] {"gamemode creative @a", "setblock 40 -60 40 chest", "setblock 44 -60 40 chest[type=right,facing=south]", "setblock 45 -60 40 chest[type=left,facing=south]",
+                "item replace block 40 -60 40 container.3 with " + gold + " 12", "item replace block 45 -60 40 container.1 with " + gold + " 30", "clear @a"}) server(c);
+        open(40, -60, 40);
+        open(45, -60, 40); // a outra metade do baú duplo
+        check(kept("gold").equals("[Island 40 -60 40=12, Island 44 -60 40=30]"), "os baús da ilha: " + kept("gold"));
+        open(44, -60, 40);
+        check(kept("gold").equals("[Island 40 -60 40=12, Island 44 -60 40=30]"), "as duas metades são um baú só: " + kept("gold"));
+        server("tp @a 80.5 -59 80.5"); // ao lado do baú a marca já some
+        ctx.waitTicks(5);
+        command("/achar gold");
+        ctx.waitTicks(20);
+        check(is(mc -> mc.gui.screen() instanceof com.exemplo.paivapack.ui.StorageScreen), "/achar não abriu");
+        ctx.takeScreenshot("achar");
+        int marks = ctx.computeOnClient(mc -> Waypoints.count());
+        sent.clear();
+        tap("mark:Island 44 -60 40");
+        ctx.waitTicks(3);
+        check(is(mc -> mc.gui.screen() == null && Waypoints.count() == marks + 1) && sent.isEmpty(), "Marcar: " + sent);
+        // Quebrado, o mod esquece; fora da ilha e na ilha dos outros, não aprende
+        server("setblock 40 -60 40 air");
+        server("tp @a 42.5 -59 43.5");
+        ctx.waitTicks(50);
+        check(kept("gold").equals("[Island 44 -60 40=30]"), "o baú quebrado continua na lista: " + kept("gold"));
+        tab("Area: Hub");
+        settle(600);
+        server("setblock 40 -60 40 chest");
+        server("item replace block 40 -60 40 container.3 with " + gold + " 9");
+        open(40, -60, 40);
+        check(kept("gold").equals("[Island 44 -60 40=30]"), "aprendeu um baú do Hub: " + kept("gold"));
+        sent.clear();
+        command("/achar gold");
+        ctx.waitTicks(10);
+        sent.clear();
+        tap("mark:Island 44 -60 40");
+        ctx.waitTicks(3);
+        check(sent.equals(List.of("is")), "de fora da ilha, um clique leva até lá: " + sent);
+        int before = ctx.computeOnClient(mc -> Waypoints.count());
+        server("tp @a 80.5 -59 80.5");
+        tab("Area: Private Island");
+        settle(600);
+        ctx.waitTicks(40);
+        check(is(mc -> Waypoints.count() >= before && Waypoints.count() > 0), "chegando na ilha, a marca não apareceu");
+        ctx.runOnClient(mc -> cfg().islandChests = false);
+        open(40, -60, 40);
+        check(kept("gold").equals("[Island 44 -60 40=30]"), "desligado, não guarda: " + kept("gold"));
+        ctx.runOnClient(mc -> cfg().islandChests = true);
+        tab();
+        board();
+        ok("baús da ilha");
+    }
+
+    private void savedPlaceAlert() {
+        board("Purse: 1");
+        tab("Area: Hub");
+        settle(600);
+        server("tp @a 0.5 -59 0.5");
+        ctx.runOnClient(mc -> {
+            cfg().places.clear();
+            cfg().places.add(new com.exemplo.paivapack.core.SavedPlace("Pegar a isca", 30, -60, 0, "Hub"));
+            cfg().places.add(new com.exemplo.paivapack.core.SavedPlace("Outra ilha", 60, -60, 0, "The Park"));
+            cfg().placeAlert = true;
+            Alerts.show("antes", 0xFFFFFF);
+        });
+        java.util.function.Supplier<String> last = () -> ctx.computeOnClient(mc -> Alerts.last());
+        server("tp @a 28.5 -59 0.5");
+        ctx.waitTicks(15);
+        check(last.get().equals("Pegar a isca"), "chegando: " + last.get());
+        ctx.runOnClient(mc -> Alerts.show("depois", 0xFFFFFF));
+        server("tp @a 38.5 -59 0.5");
+        ctx.waitTicks(15);
+        server("tp @a 29.5 -59 0.5");
+        ctx.waitTicks(15);
+        check(last.get().equals("depois"), "repetiu sem ter saído: " + last.get());
+        server("tp @a 60.5 -59 0.5");
+        ctx.waitTicks(15);
+        check(last.get().equals("depois"), "avisou o lugar de outra ilha: " + last.get());
+        server("tp @a 30.5 -59 0.5");
+        ctx.waitTicks(15);
+        check(last.get().equals("Pegar a isca"), "a segunda chegada: " + last.get());
+        ctx.runOnClient(mc -> {
+            cfg().places.clear();
+            cfg().placeAlert = false;
+        });
+        tab();
+        board();
+        ok("aviso ao chegar no lugar");
+    }
+
+    private void sacked(String line) {
+        server("tellraw @a {\"text\":\"[Sacks] +1 items. (Last 30s.)\",\"hover_event\":{\"action\":\"show_text\",\"value\":\"Added items:\\n  " + line + " (Mining Sack)\"}}");
+        ctx.waitTicks(4);
+    }
+
+    private void collectionProgress() {
+        board("Purse: 1");
+        tab("Area: Dwarven Mines");
+        settle(600);
+        ctx.runOnClient(mc -> ItemDrawer.set(items("COBBLESTONE\tCobblestone\tCOBBLESTONE\t0\t\t-1\t1\tCOMMON\t\t1\t0\nENCHANTED_COBBLESTONE\tEnchanted Cobblestone\tCOBBLESTONE\t0\t\t-1\t1\tCOMMON\t\t1\t0\nCOAL\tCoal\tCOAL\t0\t\t-1\t1\tCOMMON\t\t1\t0")));
+        sacked("+500 Cobblestone");
+        check(rows("colecao").equals("[]"), "sem ter visto o menu, não há o que mostrar: " + rows("colecao"));
+        chest("Mining Collections", Map.of(10, lore(named(Items.COBBLESTONE, "Cobblestone VIII"), "View all your Cobblestone Collection", "progress!", "", "Progress to Cobblestone IX: 87.3%", "                     43,600/50k", "", "Click to view!"),
+                11, lore(named(Items.COAL, "Coal X"), "Total Collected: 2,012,418", "", "Click to view!")));
+        ctx.waitTicks(10);
+        esc();
+        sacked("+400 Cobblestone");
+        sacked("+10 Enchanted Cobblestone");
+        sacked("+900 Coal");
+        ctx.waitTicks(10);
+        String shown = rows("colecao");
+        check(shown.contains("Cobblestone IX") && shown.contains("faltam 4.4k") && !shown.contains("Coal"), "a coleção: " + shown);
+        shots("colecao");
+        ctx.getInput().resizeWindow(1920, 1080);
+        sacked("+100 Enchanted Cobblestone");
+        ctx.waitTicks(5);
+        check(rows("colecao").contains("chegou"), "chegou ao nível: " + rows("colecao"));
+        tab();
+        board();
+        ok("coleção");
+    }
+
+    private void whyItFroze() {
+        board("Purse: 1");
+        tab("Area: Hub");
+        settle(6000); // passa o tempo de carregar a ilha
+        var hitches = com.exemplo.paivapack.performance.HitchWatch.hitches();
+        long from = System.currentTimeMillis();
+        ctx.runOnClient(mc -> {
+            try {
+                Thread.sleep(700);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+        ctx.waitTicks(10);
+        var worst = ctx.computeOnClient(mc -> hitches.worst(from, 1));
+        boolean active = is(mc -> mc.isWindowActive());
+        System.out.println("[TESTE] travada: " + worst + " janela na frente: " + active);
+        check(!active || !worst.isEmpty() && worst.getFirst().took() >= 650 && worst.getFirst().took() < 2000 && worst.getFirst().cause() == com.exemplo.paivapack.core.Hitches.Cause.GAME, "a travada de 0,7 s: " + worst);
+        check(!active || com.exemplo.paivapack.performance.HitchWatch.lost(from) >= 650, "a soma para o fim da run");
+        ctx.runOnClient(mc -> hitches.server(System.currentTimeMillis() + 60_000, 90_000, "Hub"));
+        command("/travadas");
+        ctx.waitTicks(5);
+        check(written().contains("1x servidor parado  90,0 s") && written().contains("Piores: 90,0 s às ") && lastChat().contains("Isso é do Hypixel ou da internet"), "/travadas: " + written());
+        shots("travadas");
+        board();
+        ok("por que travou");
+    }
+
+    private void barelySells() {
+        board("Purse: 1");
+        settle(600);
+        ctx.runOnClient(mc -> Market.set(Prices.parse("""
+                {"products":{"ENCHANTED_GOLD":{"quick_status":{"sellPrice":1,"buyPrice":2,"sellMovingWeek":7000000,"buyMovingWeek":3500000}},
+                "SPARE_PART":{"quick_status":{"sellPrice":1,"buyPrice":2,"sellMovingWeek":700,"buyMovingWeek":21}}}}""", "{}")));
+        chest("Chest", Map.of(10, real(Items.GOLD_INGOT, "Enchanted Gold", "ENCHANTED_GOLD", 64), 11, real(Items.IRON_NUGGET, "Spare Part", "SPARE_PART", 1)));
+        check(tooltip(11).contains("Quase não vende  ~3 por dia"), "o item parado: " + tooltip(11));
+        check(!tooltip(10).contains("Quase não vende"), "o item que vende bem: " + tooltip(10));
+        ctx.runOnClient(mc -> cfg().itemPrice = false);
+        check(tooltip(11).contains("Quase não vende  ~3 por dia"), "sem o preço no item: " + tooltip(11));
+        ctx.runOnClient(mc -> cfg().itemPrice = true);
+        esc();
+        board();
+        ok("quase não vende");
+    }
+
+    private String big(String text) { return ctx.computeOnClient(mc -> com.exemplo.paivapack.world.GameText.big(Component.literal(text)).getString()); }
+
+    private void gameInPortuguese() {
+        ctx.runOnClient(mc -> cfg().gamePt = cfg().gamePtBoard = cfg().gamePtChat = cfg().gamePtTitle = cfg().gamePtTab = true);
+        ItemStack sword = real(Items.DIAMOND_SWORD, "§6Aspect of the Dragons", "ASPECT_OF_THE_DRAGON", 1);
+        sword.set(DataComponents.LORE, new ItemLore(java.util.stream.Stream.of("§7Damage: §c+225", "§7Strength: §c+100", "", "§6Ability: Dragon Rage §e§lRIGHT CLICK",
+                "§7All Monsters in front of you take", "§a12,000 §7damage. Hit monsters take", "§7large knockback.", "§8Mana Cost: §3100", "",
+                "§7Grants §c+30 ❁ Strength §7and §a+5 ❈ Defense§7.", "", "§6§lLEGENDARY SWORD").map(l -> (Component) Component.literal(l)).toList()));
+        Map<Integer, ItemStack> menu = new java.util.HashMap<>();
+        menu.put(10, sword);
+        menu.put(12, lore(Items.PLAYER_HEAD, "§aYour Skills", "§7View your Skill progression and", "§7rewards.", "", "§eClick to view!"));
+        menu.put(14, lore(Items.PAPER, "§aCoisa", "§7Some brand new sentence nobody wrote yet."));
+        menu.put(49, named(Items.BARRIER, "§cClose"));
+        chest("SkyBlock Menu", menu);
+        tooltip(10); // a primeira vez só pede o dicionário
+        ctx.waitFor(mc -> com.exemplo.paivapack.world.GameText.loaded(), 200);
+        String said = tooltip(10);
+        for (String one : new String[] {"Aspect of the Dragons", "Dano: ", "Força: ", "Habilidade: Dragon Rage", "Custo de Mana: ", "ESPADA LENDÁRIA", "e +5 ❈ Defesa"})
+            check(said.replaceAll("§.", "").contains(one), "falta \"" + one + "\" em " + said);
+        check(!said.contains("Strength") && !said.contains("LEGENDARY"), "sobrou inglês: " + said);
+        check(said.contains(", Custo de Mana: ") || said.contains(", §8Custo de Mana"), "o custo tem a própria linha: " + said);
+        String red = ctx.computeOnClient(mc -> net.minecraft.client.gui.screens.Screen.getTooltipFromItem(mc, slot(mc, 10)).stream().flatMap(l -> l.toFlatList().stream())
+                .filter(c -> c.getString().contains("+225") || c.getString().contains("ESPADA")).map(c -> c.getString().strip() + "=" + c.getStyle().getColor()).toList().toString());
+        check(red.contains("+225=red") && red.contains("ESPADA LENDÁRIA=gold"), "a cor mudou: " + red);
+        check(tooltip(12).contains("Suas habilidades") && tooltip(12).contains("Clique para ver!"), "o botão do menu: " + tooltip(12));
+        check(tooltip(14).contains("Some brand new sentence nobody wrote yet."), "a frase desconhecida mudou: " + tooltip(14));
+        check(tooltip(49).contains("Fechar"), "o botão Close: " + tooltip(49));
+        check(is(mc -> mc.gui.screen().getTitle().getString().equals("SkyBlock Menu")), "o título de verdade não pode mudar, os mods leem ele");
+        check(is(mc -> slot(mc, 10).get(DataComponents.LORE).lines().getFirst().getString().contains("Damage")), "o item de verdade mudou");
+        hovered("portugues-espada", 10);
+        hovered("portugues-menu", 12);
+        ctx.getInput().holdKey(GLFW.GLFW_KEY_LEFT_ALT);
+        ctx.waitTicks(3);
+        String english = tooltip(10);
+        ctx.getInput().releaseKey(GLFW.GLFW_KEY_LEFT_ALT);
+        check(english.contains("Strength"), "com Alt aparece o texto do jogo: " + english);
+        ctx.runOnClient(mc -> {
+            cfg().language = "en";
+            com.exemplo.paivapack.core.Words.use("en", "en_us");
+        });
+        check(tooltip(10).contains("Strength"), "em inglês nada muda: " + tooltip(10));
+        ctx.runOnClient(mc -> {
+            cfg().language = "pt";
+            com.exemplo.paivapack.core.Words.use("pt", "en_us");
+        });
+        // Quanto custa: o mesmo item a cada quadro, e um item novo
+        long each = ctx.computeOnClient(mc -> {
+            long t = System.nanoTime();
+            for (int i = 0; i < 2000; i++) net.minecraft.client.gui.screens.Screen.getTooltipFromItem(mc, slot(mc, 10));
+            return (System.nanoTime() - t) / 2000;
+        });
+        ctx.runOnClient(mc -> cfg().gamePt = false);
+        long plain = ctx.computeOnClient(mc -> {
+            long t = System.nanoTime();
+            for (int i = 0; i < 2000; i++) net.minecraft.client.gui.screens.Screen.getTooltipFromItem(mc, slot(mc, 10));
+            return (System.nanoTime() - t) / 2000;
+        });
+        ctx.runOnClient(mc -> cfg().gamePt = true);
+        System.out.println("[TESTE] descrição: " + each / 1000 + " µs em português, " + plain / 1000 + " µs em inglês");
+        check(each - plain < 200_000, "a tradução pesa " + (each - plain) / 1000 + " µs por quadro");
+        esc();
+        board("Late Summer 11th", "Purse: 1,234,567", "Slayer Quest");
+        settle(600);
+        String side = ctx.computeOnClient(mc -> {
+            var scores = mc.level.getScoreboard();
+            return scores.listPlayerScores(scores.getDisplayObjective(net.minecraft.world.scores.DisplaySlot.SIDEBAR)).stream().map(e -> {
+                var team = scores.getPlayersTeam(e.owner());
+                return com.exemplo.paivapack.world.GameText.line(team, net.minecraft.world.scores.PlayerTeam.formatNameForTeam(team, e.ownerName())).getString().strip();
+            }).sorted().toList().toString();
+        });
+        check(side.equals("[Bolsa: 1,234,567, Dia 11, fim do verão, Missão de slayer]"), "o placar: " + side);
+        check(ctx.computeOnClient(mc -> {
+            var team = new net.minecraft.world.scores.PlayerTeam(new net.minecraft.world.scores.Scoreboard(), "cor");
+            team.setPlayerPrefix(Component.literal("Slayer Quest"));
+            team.setColor(java.util.Optional.of(net.minecraft.world.scores.TeamColor.RED));
+            var bare = net.minecraft.world.scores.PlayerTeam.formatNameForTeam(team, Component.empty());
+            var made = com.exemplo.paivapack.world.GameText.line(team, bare);
+            return made.getString().equals("Missão de slayer") && bare.getStyle().getColor() != null && bare.getStyle().getColor().equals(made.getStyle().getColor());
+        }), "a cor do time continua na linha traduzida");
+        check(ctx.computeOnClient(mc -> com.exemplo.paivapack.world.SkyBlock.board()).toString().contains("Purse: "), "o mod continua lendo o placar em inglês");
+        ctx.takeScreenshot("portugues-placar");
+        tell("§e[NPC] Banker§f: Hello there!");
+        tell("§aYou have 3 items stashed away!");
+        tell("§b[MVP+] Ana§f: Hello there!");
+        tell("§6RARE DROP! §9Judgement Core");
+        tell("§eYour Damage: §a1,234 §7(Position #5)");
+        for (String who : new String[] {"Ana", "§9Party §8> §b[MVP+] Ana", "§dFrom §b[MVP+] Ana", "§dTo Ana"}) tell(who + "§f: Hello there!");
+        tell("§7Ana ♲: DONE");
+        tell("§b[MVP+] Ana §7♲§f: MAX");
+        String chat = ctx.computeOnClient(PaivaPackGameTest::stored).replaceAll("§.", "");
+        for (String one : new String[] {"[NPC] Banker: Oi!", "Você tem 3 itens no stash!", "[MVP+] Ana: Hello there!", "DROP RARO! Judgement Core", "Seu Dano: 1,234 (posição #5)", "Ana: Hello there!", "Party > [MVP+] Ana: Hello there!", "From [MVP+] Ana: Hello there!", "To Ana: Hello there!", "Ana ♲: DONE", "[MVP+] Ana ♲: MAX"})
+            check(chat.contains(one), "falta \"" + one + "\" no chat: " + chat);
+        press(GLFW.GLFW_KEY_T);
+        ctx.waitTicks(8);
+        ctx.takeScreenshot("portugues-chat");
+        esc();
+        // Os títulos: o que se desenha muda, o que os mods leem não
+        ctx.runOnClient(mc -> {
+            mc.gui.hud.setTimes(0, 100, 0);
+            mc.gui.hud.setSubtitle(Component.literal("§eTalk to Maddox to claim your Wolf Slayer XP!"));
+            mc.gui.hud.setTitle(Component.literal("§6§lNICE! SLAYER BOSS SLAIN!"));
+            mc.gui.hud.setOverlayMessage(Component.literal("§cYou are too far away!"), false);
+        });
+        check(big("§6§lNICE! SLAYER BOSS SLAIN!").equals("BOA! BOSS DE SLAYER MORTO!"), "o título: " + big("§6§lNICE! SLAYER BOSS SLAIN!"));
+        check(big("Vote for map 3 please").equals("Vote for map 3 please"), "um título desconhecido fica como veio");
+        ctx.waitTicks(4);
+        ctx.takeScreenshot("portugues-titulo");
+        check(is(mc -> {
+            Component t = Component.literal("§6§lNICE! SLAYER BOSS SLAIN!");
+            int wide = mc.getWindow().getGuiScaledWidth();
+            float fit = com.exemplo.paivapack.world.GameText.fit(t, 4, wide);
+            return fit < 1 && mc.font.width(com.exemplo.paivapack.world.GameText.big(t)) * 4 * fit <= wide && com.exemplo.paivapack.world.GameText.fit(Component.literal("Vote for map 3 please, everyone, right now"), 4, wide) == 1;
+        }), "o título traduzido passa da tela, ou o do jogo encolheu");
+        ctx.runOnClient(mc -> mc.gui.hud.clearTitles());
+        // O Tab, no nosso e no do jogo
+        tab("      §3§lInfo", "§b§lArea: §7The Garden", " Server: §8mini12", " Gems: §a120", "§b§lPests:", " Alive: §c3", " Cooldown: §aREADY", "§a§lPlayers §f(2)", "§8[§e287§8] §bAna", "§8[§a12§8] §7Players");
+        board("Purse: 1");
+        settle(900);
+        String[] lines = ctx.computeOnClient(mc -> com.exemplo.paivapack.world.SkyBlock.tabText().stream().map(c -> com.exemplo.paivapack.world.GameText.tab(c).getString().strip()).toArray(String[]::new));
+        String list = String.join(" / ", lines);
+        for (String one : new String[] {"Informações", "Área: The Garden", "Servidor: mini12", "Pragas:", "Vivas: 3", "Espera: PRONTO", "Jogadores (2)", "[287] Ana", "[12] Players"})
+            check(java.util.Arrays.asList(lines).contains(one), "falta \"" + one + "\" no Tab: " + list);
+        check(ctx.computeOnClient(mc -> com.exemplo.paivapack.world.SkyBlock.tabText()).toString().contains("Alive: "), "o mod continua lendo o Tab em inglês");
+        String foot = ctx.computeOnClient(mc -> com.exemplo.paivapack.world.GameText.tabPage(Component.literal("\n§a§lActive Effects\n§7No effects active. Drink Potions or splash them on the\n§7ground to buff yourself!\n\n§d§lCookie Buff\n§7Something new\n")).getString());
+        check(foot.equals("\nEfeitos ativos\nNenhum efeito ativo. Beba poções ou jogue no\nchão para ganhar bônus!\n\nBônus do cookie\nSomething new\n"), "embaixo do Tab: " + foot);
+        boolean clean = ctx.computeOnClient(mc -> cfg().cleanTab);
+        for (boolean ours : new boolean[] {true, false}) {
+            ctx.runOnClient(mc -> cfg().cleanTab = ours);
+            ctx.getInput().holdKey(GLFW.GLFW_KEY_TAB);
+            ctx.waitTicks(25);
+            ctx.takeScreenshot(ours ? "portugues-tab" : "portugues-tab-do-jogo");
+            ctx.getInput().releaseKey(GLFW.GLFW_KEY_TAB);
+            ctx.waitTicks(3);
+        }
+        ctx.runOnClient(mc -> cfg().cleanTab = clean);
+        tab();
+        board();
+        ctx.runOnClient(mc -> cfg().gamePt = cfg().gamePtBoard = cfg().gamePtChat = cfg().gamePtTitle = cfg().gamePtTab = false);
+        ok("portugues");
+    }
+
     private static Map<Integer, ItemStack> page(int seed, int rows, int filled, boolean next) {
         Item[] kinds = {Items.DIAMOND_SWORD, Items.EMERALD, Items.GOLDEN_HELMET, Items.ENDER_PEARL, Items.BLAZE_ROD, Items.DIAMOND_CHESTPLATE, Items.BOOK, Items.BOW, Items.NETHER_STAR, Items.COAL};
         String[] tiers = {"COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"};
@@ -12977,7 +13347,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         java.util.function.Supplier<List<String>> pages = () -> ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.StorageBoard.pages());
         java.util.function.BiFunction<String, Integer, double[]> spot = (page, slot) -> ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.StorageBoard.middle(page, slot));
         sized("Ender Chest (1/4)", 6, page(1, 5, 30, true));
-        check(pages.get().equals(List.of("Ender Chest 1", "Ender Chest 2")), "a página seguinte existe e não apareceu: " + pages.get());
+        check(pages.get().equals(List.of("Ender Chest 1", "Ender Chest 2", "Ender Chest 3", "Ender Chest 4")), "o título diz 4 páginas: " + pages.get());
         settle(300);
         shots("guardados-primeira-vez");
         ctx.getInput().resizeWindow(1920, 1080);
@@ -13066,6 +13436,19 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         esc();
         sized("Ender Chest (3/4)", 6, page(3, 5, 39, true));
         check(pages.get().equals(List.of("Ender Chest 1", "Ender Chest 2", "Ender Chest 3", "Ender Chest 4", "Backpack 1", "Backpack 2", "Backpack 7")), "depois do menu Storage: " + pages.get());
+        esc();
+        // Uma página nova, liberada depois do menu Storage: uma linha só, e ainda vazia
+        sized("Ender Chest (2/5)", 6, page(2, 5, 30, true));
+        check(pages.get().contains("Ender Chest 5"), "a página recém-liberada não apareceu: " + pages.get());
+        esc();
+        sized("Ender Chest (5/5)", 2, page(5, 1, 0, false));
+        check(pages.get().contains("Ender Chest 5"), "a página aberta sumiu: " + pages.get());
+        esc();
+        sized("Ender Chest (2/5)", 6, page(2, 5, 30, true));
+        settle(500);
+        ctx.takeScreenshot("guardados-pagina-nova");
+        int fresh = ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.StoragePreview.all().getOrDefault("Ender Chest 5", List.of()).size());
+        check(fresh == 9, "a página nova tem uma linha, e o quadro lembra " + fresh + " espaços");
         esc();
         check(is(mc -> mc.getWindow().getGuiScale() == mc.getWindow().calculateScale(mc.options.guiScale().get(), mc.isEnforceUnicode())), "a escala não voltou ao fechar");
         // Outro mod cuidando da textura do baú: três quadros sem ela, e a tela volta a ser a do jogo

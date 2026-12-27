@@ -54,13 +54,15 @@ public final class OtherChests {
             if (!PaivaPack.config().storageSearch || !(screen instanceof AbstractContainerScreen<?> chest)
                     || screen instanceof CreativeModeInventoryScreen || Untouched.is(screen) || !KeyCommands.onHypixel()) return;
             String page = Storage.page(Texts.plain(chest.getTitle()));
+            if (page == null) page = IslandChests.opened(chest);
             if (page != null) {
+                String here = page;
                 int[] ticks = {0};
                 ScreenEvents.afterTick(screen).register(s -> {
-                    if (++ticks[0] % 10 == 0) remember(page, chest); // o conteúdo chega um pouco depois da tela
+                    if (++ticks[0] % 10 == 0) remember(here, chest); // o conteúdo chega um pouco depois da tela
                 });
                 ScreenEvents.remove(screen).register(s -> {
-                    if (ticks[0] >= 10) remember(page, chest);
+                    if (ticks[0] >= 10) remember(here, chest);
                     save(Profile.id());
                 });
             }
@@ -76,7 +78,23 @@ public final class OtherChests {
         return page == null ? null : label(page);
     }
 
-    static String label(String page) { return Words.english() ? page : page.replace("Backpack", "Mochila"); }
+    static String label(String page) { return Words.english() ? page.replace("Island", "Chest") : page.replace("Backpack", "Mochila").replace("Island", "Baú"); }
+
+    /** Em quais baús da ilha há um item assim. */
+    public static List<Storage.Hit> island(String query) { return storage.find(query, null).stream().filter(h -> Storage.spot(h.page()) != null).toList(); }
+
+    static List<String> chests() { return storage.chests(); }
+
+    static void forget(String page) {
+        changed |= storage.forget(page);
+        save(Profile.id());
+    }
+
+    /** Abre a página, ou leva até o baú da ilha. */
+    public static void go(String page) {
+        if (Storage.spot(page) == null) KeyCommands.send(Storage.command(page).substring(1));
+        else IslandChests.go(page);
+    }
 
     private static void remember(String page, AbstractContainerScreen<?> chest) {
         Map<String, Integer> items = new HashMap<>();
@@ -173,7 +191,11 @@ public final class OtherChests {
 
         boolean click(double mx, double my) {
             int line = lineAt(mx, my);
-            if (line >= 0 && chest.getMenu().getCarried().isEmpty()) KeyCommands.send(Storage.command(hits.get(line).page()));
+            if (line >= 0 && chest.getMenu().getCarried().isEmpty()) {
+                String to = hits.get(line).page();
+                if (Storage.spot(to) != null) chest.onClose();
+                go(to);
+            }
             return line >= 0;
         }
 

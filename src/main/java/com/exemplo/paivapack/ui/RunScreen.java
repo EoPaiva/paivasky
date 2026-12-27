@@ -294,6 +294,7 @@ public final class RunScreen extends InkScreen {
         if (mine != null) row(t("Suas salas", "Your rooms"), "" + mine.rooms(), Colors.WHITE, x, width);
         row(t("Criptas", "Crypts"), run.crypts + "/5", run.crypts >= 5 ? Colors.READY : Colors.WHITE, x, width);
         row(t("Mortes do grupo", "Team deaths"), "" + run.deaths, run.deaths > 0 ? Colors.DANGER : Colors.WHITE, x, width);
+        if (run.froze >= RunCoach.NOTICED) row(t("Seu PC travou", "Your PC froze"), SkyTime.clock(run.froze), Colors.DANGER, x, width);
         if (run.lag >= RunCoach.NOTICED) row(t("Servidor atrasou", "Server lag"), SkyTime.clock(run.lag), Colors.DANGER, x, width);
         if (run.xp > 0) row("XP", SkyTime.number(run.xp), Colors.WHITE, x, width);
     }

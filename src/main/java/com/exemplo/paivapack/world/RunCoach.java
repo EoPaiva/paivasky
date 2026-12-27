@@ -310,6 +310,7 @@ public final class RunCoach {
         r.deaths = run.deaths();
         r.crypts = run.crypts();
         if (c.lagLost) r.lag = ScreenExtras.lag();
+        if (c.hitches) r.froze = com.exemplo.paivapack.performance.HitchWatch.lost(now - r.time);
         r.secrets = run.secrets();
         for (DungeonRun.Split s : run.splits(now, c.dungeonBests)) if (s.took() >= 0) r.parts.put(s.key(), s.took());
         r.falls.addAll(falls);
@@ -430,7 +431,8 @@ public final class RunCoach {
 
     /** Uma frase sobre a corrida: como ela foi perto da melhor, e onde foi embora o tempo. */
     static String story(RunLog.Run r, RunLog.Run best) {
-        return time(r, best) + (r.lag < NOTICED ? "" : t(" O servidor atrasou ", " The server lagged for ") + SkyTime.clock(r.lag) + ".");
+        return time(r, best) + (r.lag < NOTICED ? "" : t(" O servidor atrasou ", " The server lagged for ") + SkyTime.clock(r.lag) + ".")
+                + (r.froze < NOTICED ? "" : t(" O seu PC travou por ", " Your PC froze for ") + SkyTime.clock(r.froze) + t(": veja /travadas.", ": see /lagreport."));
     }
 
     private static String time(RunLog.Run r, RunLog.Run best) {

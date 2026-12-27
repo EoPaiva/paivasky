@@ -40,6 +40,7 @@ public final class Config {
     public boolean aliasesOn = true;
     public List<Alias> aliases = new ArrayList<>();
     public boolean storageSearch = true;
+    public boolean islandChests = true;
     public boolean chestValue = true;
     public boolean valueList;
     public boolean itemEstimate = true;
@@ -229,6 +230,7 @@ public final class Config {
     /** As tarefas que o jogador criou no /hoje. */
     public List<String> dailyTasks = new ArrayList<>();
     public boolean placesOn = true;
+    public boolean placeAlert;
     public List<SavedPlace> places = new ArrayList<>();
     public boolean clockPanel = false;
     public boolean partyPanel = true;
@@ -250,6 +252,7 @@ public final class Config {
     public List<CraftGoal> crafts = new ArrayList<>();
     public boolean coinGoals = true;
     public boolean timePlan = true;
+    public boolean forgePlan = true;
     public boolean priceHours = true;
     public boolean idleItems = true;
     public boolean goalDelay = true;
@@ -496,6 +499,7 @@ public final class Config {
     public boolean barnHelp = true;
     public boolean wandPreview = true;
     public boolean bestiaryPanel;
+    public boolean collectionPanel = true;
     public boolean dungeonRuns = true;
     public boolean runReport = true;
     public boolean runTrainer = true;
@@ -748,6 +752,15 @@ public final class Config {
     public boolean chatHistory = true;
     public boolean translate = true;
     public boolean translateAll;
+    /** O jogo em português, só com o dicionário do mod: nada sai do computador. */
+    public boolean gamePt = true;
+    public boolean gamePtBoard = true;
+    public boolean gamePtChat = true;
+    public boolean gamePtTitle = true;
+    public boolean gamePtTab = true;
+    public boolean slowSale = true;
+    /** Esta manda a fala do NPC para o tradutor da internet, então nasce desligada. */
+    public boolean translateNpc;
     /** O tamanho da letra do chat novo. */
     public double chatSize = 1.1;
     public int chatWide = 620;
@@ -865,6 +878,7 @@ public final class Config {
     public boolean hideJerryRune = true;
     public boolean noAmbient;
     public boolean freezeReport = true;
+    public boolean hitches = true;
     public boolean stillTextures;
     public boolean noSky;
     public boolean hideNames;

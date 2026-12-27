@@ -30,6 +30,22 @@ class BazaarOrdersTest {
         assertNull(chat("[Bazaar] Cancelling order...", 6));
     }
 
+    @Test void whatTheFlipPromisedAndWhatCame() {
+        Notebook book = new Notebook();
+        assertEquals(-1, FlipLog.kept(book)); // sem venda, nada a comparar
+        FlipLog.promise(book, "COAL", 2.5, 100);
+        FlipLog.take(book, "COAL", 100, 1000);
+        FlipLog.Sale sale = FlipLog.sale(book, "[Bazaar] Claimed 1,100 coins from selling 100x Coal at 11 each!", BazaarOrdersTest::id, 101);
+        assertEquals(250, FlipLog.hoped(book, sale, 101));
+        assertEquals(0.4, FlipLog.kept(book), 1e-9); // previa 250, vieram 100
+        assertNull(FlipLog.hoped(book, sale, 104)); // promessa velha
+        assertNull(FlipLog.hoped(book, new FlipLog.Sale("STONE", 5, 10, 5), 101)); // não veio de um flip escolhido
+        assertEquals(0.4, FlipLog.kept(book), 1e-9);
+        FlipLog.promise(book, "STONE", 1, 101);
+        FlipLog.hoped(book, new FlipLog.Sale("STONE", 10, 0, 500), 101);
+        assertEquals(0, FlipLog.kept(book)); // prejuízo não vira porcentagem negativa
+    }
+
     @Test void aFlipCarriesWhatWasPaid() {
         chat("[Bazaar] Buy Order Setup! 5x Coal for 50 coins.", 1);
         chat("[Bazaar] Your Buy Order for 5x Coal was filled!", 2);

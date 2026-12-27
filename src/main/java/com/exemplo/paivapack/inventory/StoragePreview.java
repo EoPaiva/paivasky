@@ -95,11 +95,11 @@ public final class StoragePreview {
         List<ItemStack> items = new ArrayList<>();
         boolean any = false;
         for (Slot s : chest.getMenu().slots) {
-            if (s.container instanceof Inventory || s.index < COLUMNS) continue; // a primeira linha são os botões
-            items.add(s.getItem().copy());
-            any |= s.hasItem();
+            if (s.container instanceof Inventory) continue;
+            any |= s.hasItem(); // os botões chegam junto: uma página vazia também foi vista
+            if (s.index >= COLUMNS) items.add(s.getItem().copy()); // a primeira linha são os botões
         }
-        if (!any && !pages.containsKey(page)) return; // fechou antes de o conteúdo chegar
+        if (!any) return; // fechou antes de o conteúdo chegar
         pages.put(page, items);
         version++;
         if (Profile.id() == null) return;

@@ -6,6 +6,7 @@ import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Dialogue;
 import com.exemplo.paivapack.paint.Colors;
+import com.exemplo.paivapack.world.GameText;
 import com.exemplo.paivapack.world.SkyBlock;
 import com.exemplo.paivapack.world.Texts;
 import java.util.ArrayList;
@@ -50,6 +51,16 @@ public final class NpcTalk {
             int pick = talk.answer(all.stream().map(Button::label).toList(), System.currentTimeMillis());
             next = pick < 0 ? null : all.get(pick);
             wait = WAIT;
+        });
+        // Uma linha embaixo, depois que a resposta chega: a fala original continua no chat
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+            if (overlay || !PaivaPack.config().translateNpc || !SkyBlock.active()) return;
+            String said = GameText.unknownTalk(message);
+            if (said == null) return;
+            Translator.incoming(said, true, (made, unsure) -> {
+                if (made != null && !made.equalsIgnoreCase(said))
+                    Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(Component.literal("  " + made).withColor(Colors.DIM));
+            });
         });
         SkyBlock.onLeave(() -> {
             next = null;

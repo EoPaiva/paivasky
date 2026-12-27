@@ -54,6 +54,8 @@ public final class RunLog {
         public int bonus;
         /** Quanto o servidor atrasou durante a corrida, em ms. */
         public long lag;
+        /** Quanto a tela ficou travada no computador do jogador, em ms. */
+        public long froze;
         public int deaths;
         public int crypts;
         public double secrets;

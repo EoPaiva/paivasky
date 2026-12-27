@@ -17,6 +17,12 @@ public final class FlipLog {
     private static final String PAID = "flip.pago.";
     private static final String DAY = "flip.dia.";
     private static final String ITEM = "flip.item.";
+    private static final String HOPED = "flip.promessa.";
+    private static final String HOPED_ON = "flip.promessadia.";
+    private static final String ALL_HOPED = "flip.previsto";
+    private static final String ALL_GOT = "flip.real";
+    /** Por quantos dias a promessa de um flip ainda diz algo sobre a venda. */
+    private static final int FRESH = 3;
     private static final int DAYS = 60;
 
     public record Line(String id, long coins) { }
@@ -78,6 +84,28 @@ public final class FlipLog {
         book.add(ITEM + id, Math.round(gain));
         for (String old : List.copyOf(book.under(DAY).keySet())) if (Digits.large(old) < day - DAYS) book.remove(DAY + old);
         return sale;
+    }
+
+    /** O jogador escolheu este flip: o que ele prometia por unidade fica guardado para comparar na venda. */
+    public static void promise(Notebook book, String id, double each, long day) {
+        book.set(HOPED + id, Math.round(each * 1000));
+        book.set(HOPED_ON + id, day);
+    }
+
+    /** Quanto a venda devia ter rendido pela conta do flip, somado ao total; nulo se o item não veio de um flip recente. */
+    public static Double hoped(Notebook book, Sale sale, long day) {
+        long each = book.get(HOPED + sale.id());
+        if (each <= 0 || day - book.get(HOPED_ON + sale.id()) > FRESH) return null;
+        double hoped = each / 1000.0 * sale.amount();
+        book.add(ALL_HOPED, Math.round(hoped));
+        book.add(ALL_GOT, Math.round(sale.gain()));
+        return hoped;
+    }
+
+    /** De 0 para cima: quanto do lucro previsto virou lucro de verdade. Negativo enquanto não há venda para comparar. */
+    public static double kept(Notebook book) {
+        long hoped = book.get(ALL_HOPED);
+        return hoped <= 0 ? -1 : Math.max(0, (double) book.get(ALL_GOT) / hoped);
     }
 
     public static long day(Notebook book, long day) { return book.get(DAY + day); }
