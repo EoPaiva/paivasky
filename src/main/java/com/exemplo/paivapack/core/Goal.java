@@ -15,17 +15,21 @@ public final class Goal {
     public int amount = 1;
     /** A quantia, quando não há item. */
     public double coins;
+    /** Quando o jogador a criou; zero nas antigas. */
+    public long since;
 
     Goal() { }
 
     public Goal(String id, int amount) {
         this.id = id;
         this.amount = amount;
+        since = System.currentTimeMillis();
     }
 
     public Goal(String id, double coins) {
         this.id = id;
         this.coins = coins;
+        since = System.currentTimeMillis();
     }
 
     boolean fix() {

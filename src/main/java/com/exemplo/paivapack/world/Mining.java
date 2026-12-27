@@ -112,6 +112,7 @@ public final class Mining {
         Config c = PaivaPack.config();
         Map.Entry<String, Integer> powder = MiningText.powder(text);
         if (powder != null) {
+            HotmKeeper.chat(powder.getKey(), powder.getValue());
             earned.computeIfAbsent(powder.getKey(), k -> new Rate(180_000)).add(powder.getValue(), System.currentTimeMillis());
             return;
         }

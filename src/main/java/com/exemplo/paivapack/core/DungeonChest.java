@@ -73,9 +73,35 @@ public final class DungeonChest {
 
     public static boolean essence(String name) { return ESSENCE.matcher(name.strip()).matches(); }
 
-    private static Item item(String name, String tier, Prices prices) {
+    /** O que há dentro, sem preço: o valor é visto de novo a cada cotação. */
+    static List<ChestMemory.Part> parts(List<String> lore, UnaryOperator<String> tier, Prices prices) {
+        List<ChestMemory.Part> all = new ArrayList<>();
+        boolean inside = false;
+        for (String line : lore) {
+            String text = line.strip();
+            if (text.startsWith("Contents")) inside = true;
+            else if (text.isEmpty()) inside = false;
+            else if (inside) {
+                Found found = found(text, tier.apply(line), prices);
+                all.add(new ChestMemory.Part(text, found.key, found.count));
+            }
+        }
+        return all;
+    }
+
+    /** Um item do menu pelo nome escrito, como "Wither Essence x12". */
+    public static ChestMemory.Part part(String name, Prices prices) {
+        Found found = find(name, prices);
+        return new ChestMemory.Part(name, found.key, found.count);
+    }
+
+    private static Found found(String name, String tier, Prices prices) {
         Matcher pet = PET.matcher(name);
-        Found found = pet.matches() ? new Found("PET-" + id(pet.group(1)) + "-" + tier, 1) : find(name, prices);
+        return pet.matches() ? new Found("PET-" + id(pet.group(1)) + "-" + tier, 1) : find(name, prices);
+    }
+
+    private static Item item(String name, String tier, Prices prices) {
+        Found found = found(name, tier, prices);
         return new Item(name, prices.of(found.key) * found.count, found.key);
     }
 

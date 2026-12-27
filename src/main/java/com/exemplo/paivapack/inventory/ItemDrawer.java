@@ -2,6 +2,7 @@ package com.exemplo.paivapack.inventory;
 
 import com.exemplo.paivapack.core.Catalog;
 import com.exemplo.paivapack.core.ItemNames;
+import com.exemplo.paivapack.core.OldLooks;
 import com.exemplo.paivapack.core.PlayerBag;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.SafeFile;
@@ -195,14 +196,18 @@ public final class ItemDrawer {
 
     private static ItemStack item(String old, int damage, Catalog.Entry e, String id) {
         ItemStack item;
-        if (e != null && !e.skin().isEmpty()) item = Icons.head(e.skin());
+        boolean drawn = e != null && drawn(e.model());
+        OldLooks.Look look = e == null || drawn || e.model().isEmpty() ? null : OldLooks.of(id, e); // sem o pacote do servidor, melhor o desenho antigo do que um papel
+        if (look != null && !look.head().isEmpty()) item = Icons.head(look.head());
+        else if (look != null && PlainLook.item(look.item()) != null) item = new ItemStack(PlainLook.item(look.item()));
+        else if (e != null && !e.skin().isEmpty()) item = Icons.head(e.skin());
         else {
             Item kind = modern(old, damage);
             if (kind == null && e != null) kind = modern("minecraft:" + Catalog.legacy(e.material()), e.damage());
             item = new ItemStack(kind == null ? Items.BARRIER : kind);
             if (e != null && e.color() >= 0) item.set(DataComponents.DYED_COLOR, new DyedItemColor(e.color()));
         }
-        if (e != null && drawn(e.model())) item.set(DataComponents.ITEM_MODEL, Identifier.parse(e.model()));
+        if (drawn) item.set(DataComponents.ITEM_MODEL, Identifier.parse(e.model()));
         if (e != null && e.shiny()) item.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         if (!id.isEmpty()) {
             CompoundTag tag = new CompoundTag();
@@ -212,7 +217,7 @@ public final class ItemDrawer {
         return item;
     }
 
-    /** Os itens novos do SkyBlock são um papel com o desenho do pacote do servidor. Sem o pacote, fica o papel mesmo. */
+    /** Os itens novos do SkyBlock são um papel com o desenho do pacote do servidor. */
     private static boolean drawn(String model) {
         Identifier id = model.isEmpty() ? null : Identifier.tryParse(model);
         var all = Minecraft.getInstance().getModelManager();

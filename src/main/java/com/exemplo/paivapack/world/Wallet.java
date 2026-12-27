@@ -25,7 +25,7 @@ public final class Wallet {
 
     static void register() {
         Hud.add(new Panel("carteira", "Moedas da ilha", "Island currencies", Stack.Side.LEFT, () -> PaivaPack.config().wallet, Wallet::rows,
-                () -> List.of(Row.of("Brass", "1,240"), Row.of("Copper", "8,421"))));
+                () -> List.of(Row.of("Brass", "8,421"), Row.of("Pelts", "1,240"))));
     }
 
     /** Uma linha de um menu aberto. */

@@ -23,8 +23,19 @@ public final class FlipLog {
 
     private FlipLog() { }
 
+    /** Uma venda de algo que o jogador tinha comprado. @param coins o que entrou por estas unidades, já sem a taxa @param paid o que elas custaram */
+    public record Sale(String id, long amount, double coins, double paid) {
+        public double gain() { return coins - paid; }
+    }
+
     /** @return quanto essa venda rendeu, ou nulo se a mensagem não é uma venda de algo comprado */
     public static Double chat(Notebook book, String line, UnaryOperator<String> ids, long day) {
+        Sale sale = sale(book, line, ids, day);
+        return sale == null ? null : sale.gain();
+    }
+
+    /** @return a venda, ou nulo se a mensagem não é uma venda de algo comprado */
+    public static Sale sale(Notebook book, String line, UnaryOperator<String> ids, long day) {
         Matcher m = GOT.matcher(line);
         if (m.matches()) {
             long amount = Digits.large(m.group(1));
@@ -49,12 +60,13 @@ public final class FlipLog {
         book.add(PAID + id, Math.round(coins));
     }
 
-    private static Double give(Notebook book, String id, long amount, double coins, long day) {
+    private static Sale give(Notebook book, String id, long amount, double coins, long day) {
         long have = id == null ? 0 : book.get(STOCK + id);
         if (have <= 0 || amount <= 0) return null;
         long out = Math.min(have, amount);
         long paid = Math.round((double) book.get(PAID + id) * out / have);
-        double gain = coins * out / amount - paid;
+        Sale sale = new Sale(id, out, coins * out / amount, paid);
+        double gain = sale.gain();
         if (out == have) {
             book.remove(STOCK + id);
             book.remove(PAID + id);
@@ -65,7 +77,7 @@ public final class FlipLog {
         book.add(DAY + day, Math.round(gain));
         book.add(ITEM + id, Math.round(gain));
         for (String old : List.copyOf(book.under(DAY).keySet())) if (Digits.large(old) < day - DAYS) book.remove(DAY + old);
-        return gain;
+        return sale;
     }
 
     public static long day(Notebook book, long day) { return book.get(DAY + day); }

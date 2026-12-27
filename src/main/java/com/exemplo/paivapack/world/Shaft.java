@@ -173,6 +173,8 @@ public final class Shaft {
         }
         String type = ShaftMap.code(SkyBlock.board());
         if (!type.isEmpty() && !type.equals(code)) {
+            // Quem já estava dentro quando o mod olhou pode ter voltado ao mesmo: só a entrada conta
+            if (code.isEmpty() && since < entered) LuckKeeper.shaft(ShaftMap.name(type), now);
             code = type;
             ShaftMap.Shaft shaft = ShaftMap.of(code);
             maybe.clear();
@@ -288,6 +290,7 @@ public final class Shaft {
         one.key = key == null || got.saved() ? 0 : MenuNotes.worth(key);
         got.items().forEach((name, count) -> one.items.add(new ShaftLog.Item(name, count, MenuNotes.named(name) * count)));
         visit.corpses.add(one);
+        LuckKeeper.corpse(got, one.when);
         Vec3 me = Minecraft.getInstance().player.position();
         corpses.keySet().stream().filter(p -> p.distToCenterSqr(me) < OPENED * OPENED && corpses.get(p).equals(got.kind()))
                 .min(java.util.Comparator.comparingDouble(p -> p.distToCenterSqr(me))).ifPresent(p -> {

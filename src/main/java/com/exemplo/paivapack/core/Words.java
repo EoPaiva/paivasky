@@ -24,5 +24,8 @@ public final class Words {
         return last < 1 ? String.join("", names) : String.join(", ", names.subList(0, last)) + t(" e ", " and ") + names.get(last);
     }
 
+    /** Um número inteiro por extenso: 64.124 em português, 64,124 em inglês. */
+    public static String whole(long n) { return String.format(english ? java.util.Locale.US : java.util.Locale.GERMANY, "%,d", n); }
+
     public static String t(String portuguese, String englishText) { return english ? englishText : portuguese; }
 }

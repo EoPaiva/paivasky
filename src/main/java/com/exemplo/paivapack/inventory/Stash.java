@@ -30,17 +30,23 @@ public final class Stash {
 
     public static void register() {
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
-            if (PaivaPack.config().craftGoals && screen instanceof ContainerScreen chest && Storage.sack(Texts.plain(chest.getTitle()))) {
+            if (watched() && screen instanceof ContainerScreen chest && Storage.sack(Texts.plain(chest.getTitle()))) {
                 ScreenEvents.remove(screen).register(s -> sack(chest));
             }
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (overlay || !PaivaPack.config().craftGoals || !Texts.plain(message).startsWith("[Sacks]")) return;
+            if (overlay || !watched() || !Texts.plain(message).startsWith("[Sacks]")) return;
             for (PickupLog.Line line : MineProfit.sacks(message)) {
                 String id = ItemDrawer.id(line.name());
                 if (id != null) Notes.book().set(SACK + id, Math.max(0, inSacks(id) + line.amount()));
             }
         });
+    }
+
+    /** Alguma função que precisa saber o que há nos sacks está ligada. */
+    private static boolean watched() {
+        var c = PaivaPack.config();
+        return c.craftGoals || c.visitorList || c.visitorBook || c.composterPlan;
     }
 
     private static void sack(ContainerScreen chest) {

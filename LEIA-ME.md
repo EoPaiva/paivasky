@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-0.3.6-alpha.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-0.3.7-alpha.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -378,7 +378,7 @@ Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não gua
 
 ## Funções
 
-São 586, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
+São 616, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 ### Atalhos
 
@@ -454,6 +454,7 @@ São 586, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Avisos do leilão | Quando cobrem seu lance e quando seu item vende. |
 | Aviso de preço | /avisarpreco 450m valkyrie, ou na tela do item (H). |
 | Montar um item | /montar: o que falta, onde está e quanto custa. |
+| Separado para montar | No item: quanto o /montar vai usar e quanto dá para vender. |
 | Metas de moedas | /metas: quanto falta e em quantos dias, no seu ritmo. |
 | Seu patrimônio no tempo | /patrimonio: moedas e itens de cada dia, em um gráfico. |
 | Quanto atrasa a meta | No item: quantos dias a compra atrasa a sua meta de moedas. |
@@ -477,6 +478,7 @@ São 586, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Cor da raridade | Pinta o fundo do item pela raridade. |
 | Letra da raridade * | A inicial no canto do item: C, U, R, E, L, M, D. |
 | Mesa de experimentos | Lembra a sequência, os números e as cartas. |
+| Seca de ultrarraros | /mesa: rodadas e XP desde o último no Superpairs. |
 | O que vender | Marca o que o bazar vai vender e o que desmontar. |
 | Preço do item | Bazar, leilão, NPC e o valor do que foi posto. |
 | Preço em horas suas | Quantas horas do que você mais faz pagam o item. |
@@ -510,7 +512,7 @@ São 586, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Dicas para iniciante * | No item: de onde vem, para que serve e se vale guardar. |
 | Não apagar almas | Na lista de almas da foice, apagar pede dois cliques. |
 | Barato ou caro na AH | Na lista: quanto cada BIN está abaixo ou acima do que vale. |
-| Melhor compra das lojas | O que mais rende por Copper, Bits, medalha ou cupom. |
+| Melhor compra das lojas | O que mais rende por Brass, Bits, medalha ou cupom. |
 | Conta na pesquisa | 10x10 ou 64*1.2m na pesquisa. Enter copia o resultado. |
 | Sugestões na pesquisa da AH | Itens enquanto você digita na AH e no Bazar. Clique ou Tab. |
 | Quantidades prontas | 64, 1.024, 71.680 e o que faltou, na placa do Bazar. |
@@ -631,6 +633,7 @@ São 586, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Vale usar a Kismet? | Compara o baú aberto com os que você já viu nesse andar. |
 | Segundo baú com chave | Marca o baú que paga a Dungeon Chest Key. |
 | Lucro dos baús | Quanto vale cada baú, já sem o preço dele. |
+| Plano do Croesus | Quais baús abrir em todas as corridas, com o seu dinheiro. |
 | Calculadora dos baús | O preço de cada item, o custo, a sobra e qual baú abrir. |
 | Descontar as taxas | O lucro dos baús já sem a taxa do bazar e do leilão. |
 | Baús por ordem de venda * | O preço de quem espera no bazar, não o de vender na hora. |
@@ -734,6 +737,8 @@ São 586, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Comissões | O progresso de cada uma, com barra. |
 | Rota das minas | Linha a pé até a melhor comissão, e o /warp que encurta. |
 | Lugar das comissões | Marca aonde ir e onde entregar. |
+| Plano de HOTM | /planohotm: monte a build e veja o pó que falta. |
+| Build de HOTM na tela | Minerando, mostra o que falta e em quanto tempo. |
 | Pó | Quanto você tem e quanto ganha por hora. |
 | Forja | O que falta, e avisa quando termina. |
 | Mapa das Crystal Hollows | Guarda cada lugar achado neste lobby. Tudo em /hollows. |
@@ -798,6 +803,9 @@ São 586, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Aviso de criatura rara | Lendárias e míticas, com som. |
 | Criaturas por perto | Quantas são, e avisa se juntar ou demorar. |
 | Chamar o grupo | Fisgou uma rara: um clique manda o lugar. |
+| Registro da pesca | /pesca: o que cada pescaria rendeu, só neste PC. |
+| Lucro da pesca | Margem por hora, já sem as iscas, e o maior drop. |
+| Pesca: vender no NPC * | A conta usa o preço do NPC no lugar do mercado. |
 | Troféus | Conta os peixes troféu desta sessão. |
 | Peixe dourado | Quando pode vir e quando vai embora. |
 | Hotspots | O círculo, o bônus e a distância. |
@@ -828,6 +836,10 @@ São 586, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Painel do Garden | Visitantes, pragas, Composter e concurso. |
 | Avisos do Garden | Praga, visitante e Composter parado. |
 | Compras dos visitantes | Ao lado do inventário e do Bazar. Clique no item e ele abre. |
+| Custo dos visitantes | /visitantes: custo por moeda e o histórico, só neste PC. |
+| Plano do Composter | /compostagem: o que pôr para ele durar até você voltar. |
+| Previsão do concurso | Onde o seu ritmo termina e quanto falta para a faixa. |
+| Cortes do concurso | Guarda os cortes do Jacob e o seu melhor ritmo, neste PC. |
 | Pedidos dos visitantes | Lista o que eles querem e quanto custa. |
 | Trapper | Onde está o animal, e contorna ao ver. |
 | Dicas do celeiro | Treasure Hunter e Hungry Hiker. |
@@ -857,6 +869,9 @@ São 586, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Caminho da cápsula | Onde a Critter Capsule vai cair. |
 | Sessão de caça | Shards por hora, quanto valem e as fusões. |
 | Menus de shards | Nível, o que já dá para subir e quanto falta para o 10. |
+| Plano de fusão | /fusao: comprar, fundir ou misturar, o que sai mais barato. |
+| Próxima fusão no menu | Na Fusion Machine, marca 1, 2 e 3. Você é quem clica. |
+| Fusão na tela | O próximo passo do plano e quanto já foi feito. |
 
 ### Rift
 
@@ -932,7 +947,7 @@ São 586, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Modo escuro * | Escurece o mundo atrás dos painéis. Força: /escuro 1 a 80. |
 | Bloco na mira | Contorno e cor no bloco que você está olhando. |
 | Hora do céu * | Escolha com /ceu dia, /ceu noite ou /ceu normal. |
-| Sem texturas do Hypixel * | Os itens ficam com o desenho normal do Minecraft. |
+| Sem texturas do Hypixel * | Itens, cabeças, dicas e cores do texto como antes do pacote. |
 | Sem fogo nos mobs | Quem está queimando não fica coberto de fogo. |
 | F5 sem a frente | O F5 vai das costas direto para o normal. |
 | F5 atravessa parede * | A câmera não gruda em você. Pode ferir a regra do Hypixel. |
@@ -988,9 +1003,24 @@ São 586, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Prefeito e eleição | /prefeito: bônus de agora e votos. Avisa quando ele muda. |
 | Inventário cheio | Avisa quando não cabe mais nada. Fora da dungeon. |
 | Extrato de moedas | /extrato: de onde veio e para onde foi cada moeda, por dia. |
+| Contar minhas chances | /azar: secas e chances de cada item, só neste PC. |
+| Destaques | /highlights: guarda os seus melhores momentos, só neste PC. |
+| Destaque: drops | Raros, os que você acompanha ou acima do valor escolhido. |
+| Destaque: baús | Um baú aberto com margem acima do limite escolhido. |
+| Destaque: recordes | Dungeon, Kuudra, slayer e corridas a pé. |
+| Destaque: metas | Metas de moedas e desafios do dia concluídos. |
+| Destaque: fim de seca | Quando sai um item que você acompanha em /azar. |
+| Avisar ao guardar destaque | Uma linha curta, sem som. |
+| Gravar os destaques * | Vídeo dos segundos antes. Só no Windows, e pede o seu ok. |
+| Gravação leve * | 480p a 20 quadros, para computadores fracos. |
+| Aviso de gravação na tela | Mostra quando grava e por que parou. |
+| Apagar vídeos antigos * | No limite de espaço, tira os mais antigos. Favoritos ficam. |
+| Exportar sem o meu nome * | Nos cards que você salva. |
+| Exportar sem valores * | Esconde moedas e preços nos cards. |
+| Exportar sem a data * | O dia não sai no card do destaque. |
 | Retrospectiva do mês | /mes: horas jogadas, moedas, runs e drops do mês. |
 | Próximo passo | /proximo: o que mais trava você agora e quanto custa. |
-| Moedas da ilha | Brass, Copper e Pelts à vista, mesmo fora do placar. |
+| Moedas da ilha | Brass e Pelts à vista, mesmo fora do placar. |
 | Daltonismo: verde e vermelho * | Troca verde e vermelho do mod por azul e laranja. |
 | Daltonismo: azul e amarelo * | Troca as cores que se confundem para quem não vê o azul. |
 | Música por ilha * | Toca os seus arquivos .ogg. Use /musica para abrir a pasta. |
@@ -1109,7 +1139,7 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 ## Licença e créditos
 
 PaivaSky Pack, Copyright (C) 2026 uPaiva e os autores dos projetos abaixo. A licença é a GPL-3.0 (arquivo `LICENSE`), sem nenhuma garantia. Quem
-repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.6-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
+repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.7-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
 e desde quando.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,
@@ -1118,13 +1148,14 @@ e desde quando.
   formas dos fósseis, conta da Wishing Compass, dicas do celeiro, fábrica de chocolate, farol e machados da floresta, caminhos da Mirrorverse
   (de TylertheTurtled) e textos do chat e dos combates.
 - **[SkyHanni](https://github.com/hannibal002/SkyHanni) (LGPL-2.1):** contas da pá e da seta da Diana, do DNA, das frutas do carnaval, da
-  Arachne, do peso do dragão e da hora de matar os mobs do Watcher, e textos de slayer, Crimson Isle, Garden, Rift, menus e eventos.
+  Arachne, do peso do dragão e da hora de matar os mobs do Watcher, e textos de slayer, Crimson Isle, Garden, Rift, menus e eventos, com os dos
+  visitantes, do Composter, do concurso do Jacob, da Experimentation Table, do HOTM e dos shards.
   **SkyHanni-REPO (MIT):** o nível máximo de cada encantamento, os caminhos das Dwarven Mines e dos túneis de gelo, os lugares das relíquias do
   Spider's Den e das Enigma Souls, as moedas do prestígio, os itens que sobem encantamento e as rotas das
   corridas do Dungeon Hub, do Park, do End e do Rift.
 - **[NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) (LGPL-3.0):** páginas do visualizador de perfil e a fórmula do peso
   de Senither. **NotEnoughUpdates-REPO (MIT):** receitas, encantamentos, atributos, acessórios, desenhos dos pets, medidor de slayer e
-  lugares das Fairy Souls e dos NPCs, reforges do ferreiro, pedras de poder, estrelas e gemas, o que a Kat cobra por pet, e as tabelas do servidor de perfis.
+  lugares das Fairy Souls e dos NPCs, reforges do ferreiro, pedras de poder, estrelas e gemas, o que a Kat cobra por pet, a árvore do HOTM e as tabelas do servidor de perfis.
 - **[SkyHelper-Networth](https://github.com/Altpapier/SkyHelper-Networth) (MIT), de Altpapier:** como o jogo guarda o que foi posto em cada item e a pedra de cada reforge.
 - **[Riccio Fishing Utils](https://github.com/Ricciow/RiccioFishingUtils-Modern) (GPL-3.0) e feesh (Apache-2.0):** funções e textos de pesca.
 - **[NoammAddons](https://github.com/Noamm9/NoammAddons) (GPL-3.0):** mapa da dungeon, tempos do andar 7 e do Watcher, falas dos bosses, vida dos bosses na barra, portões e pilares do andar 7, dragões do M7, portas de vidro, mobs através da parede e invisíveis, mão, câmera e sons do seu jeito, pets em roda, painel do grupo, exceções da conversa com NPC (de quoi, GPL-3.0) e lugares
@@ -1132,8 +1163,10 @@ e desde quando.
 - **[Odin](https://github.com/odtheking/Odin) (BSD-3-Clause):** lugares e regras do Kuudra, textos da dungeon, respostas dos enigmas (caixas,
   lanternas do Creeper e perguntas), nomes e assinaturas das salas de enigma, regras do Livid, voo dos mobs do Watcher e ideias de desempenho. O texto da
   licença vai dentro do `.jar`.
+- **[PackDisabler](https://github.com/Noamm9/PackDisabler), de Noamm e jcnlk (GPL-3.0):** o item que cada código era antes do pacote de texturas e as formas que mudam com o uso, na opção Sem texturas do Hypixel.
 - **[Wiki do Hypixel SkyBlock](https://hypixelskyblock.minecraft.wiki/):** consultada para regras, fórmulas, números soltos e nomes de comandos do jogo. Nenhum texto
-  e nenhuma tabela dela vão no mod, porque a licença dela (CC BY-NC-SA 3.0) não combina com a GPL-3.0.
+  e nenhuma tabela dela vão no mod, porque a licença dela (CC BY-NC-SA 3.0) não combina com a GPL-3.0. As chances de drop do `/azar` são números consultados nela em 26/12/2026.
+- **SkyShards (MIT), de Campion:** a tabela de fusões de shards do /fusao, convertida para um arquivo menor.
 - **Minion_Calculator, de Herodirk (GPL-3.0):** os números de cada minion.
 - **BetterF3 (MIT), de cominixo e TreyRuffy:** a ideia do F3 em partes, com lado, ordem e cor. Nenhum código foi copiado.
 - **[Dungeon Run Tracker](https://github.com/vyriv/drt) (MIT):** a ideia do histórico com baús, o formato das linhas do Croesus e do Kuudra, e o arquivo

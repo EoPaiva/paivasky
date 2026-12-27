@@ -4,6 +4,7 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.Catalog;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.MineLedger;
 import com.exemplo.paivapack.core.MiningText;
@@ -36,7 +37,7 @@ import net.minecraft.world.item.ItemStack;
 public final class MineProfit {
     /** Os lugares e o nome de cada um, em português e inglês. */
     private static final Map<String, String> AREAS = Map.of("Dwarven Mines", "dwarven", "Crystal Hollows", "hollows", "Mineshaft", "shaft",
-            "Gold Mine", "gold", "Deep Caverns", "deep");
+            "Golemforge", "gold", "Deep Caverns", "deep");
     private static final int EVERY = 5;
     private static final int LISTED = 5;
     /** Ao chegar em um lugar o inventário ainda está sendo enviado. */
@@ -88,7 +89,7 @@ public final class MineProfit {
             case "glacite" -> "Glacite Tunnels";
             case "hollows" -> "Crystal Hollows";
             case "shaft" -> "Glacite Mineshaft";
-            case "gold" -> "Gold Mine";
+            case "gold" -> "Golemforge";
             case "deep" -> "Deep Caverns";
             default -> t("Tudo", "All");
         };
@@ -113,12 +114,27 @@ public final class MineProfit {
         return now != null && PaivaPack.config().mineOrders && now.bazaar(id) ? Math.max(fast, now.buy(id)) : fast;
     }
 
+    /** Armadura, arma, ferramenta e acessório: trocar de loadout não é lucro. */
+    private static boolean gear(String id) {
+        Catalog items = ItemDrawer.catalog();
+        Catalog.Entry e = items == null ? null : items.get(id);
+        return e != null && MineLedger.gear(id, e.category());
+    }
+
+    /** A conta de um caderno. @param place um lugar, ou vazio para todos */
+    public static MineLedger.Report report(Notebook book, String place) { return MineLedger.report(book, place, MineProfit::price, MineProfit::gear); }
+
     // ---- leitura
+
+    /** Em que lugar de mineração a pessoa está, ou vazio. */
+    static String place() {
+        String place = AREAS.getOrDefault(SkyBlock.area(), "");
+        return place.equals("dwarven") && MiningMore.glacite() ? "glacite" : place;
+    }
 
     private static void read() {
         long now = System.currentTimeMillis();
-        String place = AREAS.getOrDefault(SkyBlock.area(), "");
-        if (place.equals("dwarven") && MiningMore.glacite()) place = "glacite";
+        String place = place();
         if (place.isEmpty()) {
             ledger.leave(now);
             return;
@@ -129,14 +145,14 @@ public final class MineProfit {
         ledger.powder(SkyBlock.tab().powder(), now);
     }
 
-    /** Tudo o que o jogador carrega e veste, pelo código do item. Trocar de armadura não muda a soma. */
+    /** Tudo o que o jogador carrega e que pode ter sido minerado, pelo código do item. */
     private static Map<String, Integer> inventory(Minecraft mc) {
         Map<String, Integer> all = new HashMap<>();
         var inventory = mc.player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack item = inventory.getItem(i);
             String id = item.isEmpty() ? null : SkyBlockItem.price(item);
-            if (id != null) all.merge(id, item.getCount(), Integer::sum);
+            if (id != null && !gear(id)) all.merge(id, item.getCount(), Integer::sum);
         }
         return all;
     }
@@ -177,7 +193,7 @@ public final class MineProfit {
         if (ledger.place().isEmpty() || now - lastGain > GONE) return List.of();
         if (now - counted < 1000) return rows;
         counted = now;
-        MineLedger.Report all = MineLedger.report(session, "", MineProfit::price);
+        MineLedger.Report all = report(session, "");
         long running = ledger.running(now);
         List<Row> fresh = new ArrayList<>();
         double rate = all.perHour(all.coins(), running);

@@ -52,7 +52,7 @@ public final class ChestValue {
     /** @param head o nome de um grupo de linhas, com um espaço antes dele
      *  @param part quanto da barra embaixo da linha está cheio; negativo sem barra
      *  @param big o número que responde a pergunta, grande */
-    private record Line(ItemStack icon, String name, String value, int color, boolean head, float part, boolean big) {
+    record Line(ItemStack icon, String name, String value, int color, boolean head, float part, boolean big) {
         Line(String name, String value, int color, boolean head) { this(ItemStack.EMPTY, name, value, color, head, -1, false); }
 
         Line(String name, String value, int color) { this(name, value, color, false); }
@@ -143,11 +143,22 @@ public final class ChestValue {
             hovered = null;
             real.clear();
             int[] ticks = {0};
+            if (runs || many || reward) Croesus.open(title.strip());
             ScreenEvents.afterTick(opened).register(s -> {
                 Slot over = many ? ((ContainerScreenAccessor) chest).paivapack$hovered() : null;
                 boolean moved = over != null && over != hovered && DungeonChest.is(Texts.plain(over.getItem().getHoverName()));
                 if (moved) hovered = over;
-                if (moved || ticks[0]++ % 10 == 0) text = reward ? profitText(chest) : many ? choose(chest) : runs ? waiting(chest) : selling ? selling(chest) : total(chest);
+                if (Croesus.reads()) {
+                    if (runs) Croesus.list(chest.getMenu().slots);
+                    else if (many) Croesus.detail(title.strip(), chest.getMenu().slots);
+                    else if (reward) Croesus.reward(title.strip(), chest.getMenu().slots);
+                }
+                if (runs) {
+                    Slot now = ((ContainerScreenAccessor) chest).paivapack$hovered();
+                    moved = now != hovered;
+                    hovered = now;
+                }
+                if (Croesus.fresh() || moved || ticks[0]++ % 10 == 0) text = reward ? profitText(chest) : many ? choose(chest) : runs ? waiting(chest) : selling ? selling(chest) : total(chest);
             });
             ScreenEvents.remove(opened).register(s -> {
                 if (screen != s) return; // outro baú já tomou o lugar
@@ -213,7 +224,7 @@ public final class ChestValue {
     private static int tone(double coins) { return coins > 0 ? Colors.READY : coins < 0 ? Colors.DANGER : Colors.WHITE; }
 
     /** O que há dentro, com a parte de cada um no total, o que custa e o que sobra. */
-    private static void items(List<Line> lines, DungeonChest.Chest of) {
+    static void items(List<Line> lines, DungeonChest.Chest of) {
         List<DungeonChest.Item> all = of.sorted();
         double value = Math.max(1, of.value());
         boolean head = !lines.isEmpty();
@@ -255,6 +266,8 @@ public final class ChestValue {
             if (all.size() > 1 && key > 0 && all.stream().noneMatch(DungeonChest.Chest::key) && all.get(1).profit() > key) {
                 lines.add(new Line(t("Os 2 melhores + chave", "Best 2 + key"), MenuHelp.coins(best.profit() + all.get(1).profit() - key), Colors.MOON));
             }
+            Line general = Croesus.on() ? Croesus.place() : null;
+            if (general != null) lines.add(general);
             String floor = MenuNotes.floor();
             double usual = floor == null || floor.isEmpty() ? 0 : FloorMoney.each(Notes.book(), floor);
             if (usual != 0) lines.add(new Line(t("Sua média no ", "Your average on ") + floor, MenuHelp.coins(usual), Colors.DIM));
@@ -271,6 +284,13 @@ public final class ChestValue {
 
     /** As corridas do Croesus que ainda têm baú, e quanto elas devem render pela sua média em cada andar. */
     private static String waiting(ContainerScreen screen) {
+        if (Croesus.on()) {
+            List<Line> plan = Croesus.lines(hovered == null ? -1 : hovered.index);
+            if (!plan.isEmpty()) {
+                list = PaivaPack.config().chestItems ? plan : List.of();
+                return Croesus.text();
+            }
+        }
         Map<String, Integer> left = new TreeMap<>(Comparator.reverseOrder());
         for (Slot slot : screen.getMenu().slots) {
             if (slot.container instanceof Inventory || !slot.hasItem()) continue;
@@ -281,7 +301,7 @@ public final class ChestValue {
             if (floor != null) left.merge(floor, 1, Integer::sum);
         }
         list = List.of();
-        if (left.isEmpty()) return "";
+        if (left.isEmpty()) return Croesus.on() ? Croesus.text() : "";
         double sum = left.entrySet().stream().mapToDouble(e -> expected(e.getKey(), e.getValue())).sum();
         int runs = left.values().stream().mapToInt(n -> n).sum();
         String title = runs == 1 ? t("1 corrida para abrir", "1 run to open") : runs + t(" corridas para abrir", " runs to open");
@@ -293,9 +313,10 @@ public final class ChestValue {
                 lines.add(new Line(ItemStack.EMPTY, floor + (n > 1 ? "  " + n + "x" : ""), all > 0 ? "~" + Prices.format(all) : t("sem média", "no average"), all > 0 ? Colors.WHITE : Colors.DIM, sum > 0 ? all / sum : 0));
             });
             if (sum > 0) lines.add(new Line(t("Pela sua média em cada andar", "From your average on each floor"), "", Colors.DIM));
+            if (Croesus.on()) lines.add(new Line(t("Abra uma corrida para montar o plano", "Open a run to build the plan"), "", Colors.DIM));
         }
         list = lines;
-        return sum > 0 ? "~" + Prices.format(sum) : "";
+        return sum > 0 ? "~" + Prices.format(sum) : Croesus.on() ? Croesus.text() : "";
     }
 
     /** As ofertas do Bazar ou os leilões do jogador: cada um, a soma, o que já dá para pegar e o que sobra sem as taxas. */
@@ -453,14 +474,14 @@ public final class ChestValue {
     }
 
     /** Todo livro se chama "Enchanted Book"; o encantamento está na descrição. */
-    private static String called(ItemStack item, String name) {
+    static String called(ItemStack item, String name) {
         if (!name.equals("Enchanted Book")) return name;
         return SkyBlockItem.lore(item).stream().map(String::strip).filter(l -> !l.isEmpty()).findFirst().orElse(name);
     }
 
     /** Na linha "Inventory", que tem espaço livre à direita. A origem é o canto do baú. */
     public static void draw(GuiGraphicsExtractor g, AbstractContainerScreen<?> drawn) {
-        if (drawn != screen || text.isEmpty()) return;
+        if (drawn != screen || text.isEmpty() && list.isEmpty()) return;
         ContainerScreenAccessor at = (ContainerScreenAccessor) drawn;
         int gui = Minecraft.getInstance().getWindow().getGuiScale();
         float size = (float) PaivaPack.config().size(Size.BOARDS);
@@ -488,11 +509,17 @@ public final class ChestValue {
             names = Math.max(names, line.value.isEmpty() ? type.width(line.name) - values - space - icon : type.width(line.name));
         }
         names = Math.min(names, at.paivapack$left() * gui + right - values - space - icon - 8 * s); // cabe até a beirada da tela
+        if (names < 50 * s) { // tela estreita: fica só o resumo embaixo
+            ink.show(g);
+            return;
+        }
+        float end = Minecraft.getInstance().getWindow().getHeight() - at.paivapack$top() * gui - 8 * s;
         float left = right - values - space - names - icon;
         float all = right - left;
         float y = 14 * gui;
         List<float[]> icons = new ArrayList<>();
         for (Line line : list) {
+            if (y > end) break;
             if (line.big) {
                 ink.shaded(type, type.fit(line.name, all), left, y, Colors.argb(0.8, Colors.WHITE));
                 ink.shaded(Style.HERO.at(s), line.value, left, y + 38 * s, Colors.argb(1, line.color));
@@ -517,6 +544,7 @@ public final class ChestValue {
         int n = 0;
         for (Line line : list) {
             if (line.icon.isEmpty() || line.big) continue;
+            if (n == icons.size()) break;
             float[] where = icons.get(n++);
             g.pose().pushMatrix();
             g.pose().translate(where[0] / gui, where[1] / gui);

@@ -100,6 +100,7 @@ public final class DropReel {
                 : DropList.sections().stream().filter(s -> s.things().contains(mine)).findFirst().orElseThrow().things());
         Collections.shuffle(pool);
         List<Slot> made = new ArrayList<>();
+        pool.removeIf(t -> !DropList.listed(t, java.util.Set.of(), java.util.Set.of()));
         for (DropList.Thing t : pool) {
             if (made.size() >= KINDS) break;
             Slot s = t.equals(mine) ? null : slot(t.name(), t.tier(), t);

@@ -4,7 +4,7 @@ import java.util.Random;
 
 /** As figuras de partículas do menu. Cada ponto tem x, y, z entre -1 e 1 e um brilho; acima de 1,5 ele é da cor da lua. */
 public final class Figures {
-    public enum Kind { ISLAND, KEY, BUBBLE, CHEST, PORTAL, SWORD, GEM, FISH, WHEAT, PAW, FRAMES, BOLT, TREE, HOURGLASS, STAR }
+    public enum Kind { ISLAND, KEY, BUBBLE, CHEST, PORTAL, SWORD, GEM, FISH, WHEAT, PAW, FRAMES, BOLT, TREE, HOURGLASS, STAR, PROMPT }
 
     private static final double TURN = Math.PI * 2;
 
@@ -32,11 +32,18 @@ public final class Figures {
             case PAW -> f.paw();
             case FRAMES -> f.frames();
             case TREE -> f.tree();
+            case PROMPT -> f.prompt();
             case STAR -> f.polygon(star(), .14, .3, 1);
             case HOURGLASS -> f.polygon(new double[][] {{-.6, .95}, {.6, .95}, {.07, 0}, {.6, -.95}, {-.6, -.95}, {-.07, 0}}, .16, .28, 1);
             case BOLT -> f.polygon(new double[][] {{.18, 1}, {-.52, -.12}, {-.06, -.12}, {-.2, -1}, {.52, .2}, {.05, .2}}, .14, .3, 1);
         }
         return f.out;
+    }
+
+    /** Um ">" e o traço que espera o texto. */
+    private void prompt() {
+        polygon(new double[][] {{-.95, .72}, {-.68, .92}, {.12, 0}, {-.68, -.92}, {-.95, -.72}, {-.32, 0}}, .15, .3, .7);
+        polygon(new double[][] {{.18, -.68}, {.98, -.68}, {.98, -.92}, {.18, -.92}}, .15, .3, 1);
     }
 
     private static double[][] star() {

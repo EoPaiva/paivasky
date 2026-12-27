@@ -14,6 +14,7 @@ import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
+import com.exemplo.paivapack.world.ShardKeeper;
 import com.exemplo.paivapack.world.SkyBlock;
 import com.exemplo.paivapack.world.Texts;
 import java.util.ArrayList;
@@ -68,13 +69,13 @@ public final class ProfitPanel {
             String named = Texts.plain(chest.getTitle());
             Supplier<Board> menu = chest instanceof ContainerScreen c ? source(c, named) : null;
             boolean orders = menu == null && PaivaPack.config().visitorList;
-            Supplier<Board> source = orders ? () -> MenuNotes.orders(chest, named) : menu;
+            Supplier<Board> source = orders ? () -> Visitors.orders(chest, named) : menu;
             if (source == null) return;
             screen = chest;
             board = null;
             page = 0;
             int[] ticks = {0};
-            int every = orders ? QUICK : named.equals(PartyFinder.TITLE) ? PartyFinder.EVERY : TradeWatch.partner(named) != null || ReforgeGuard.is(named) ? QUICK : EVERY;
+            int every = orders ? QUICK : named.equals(PartyFinder.TITLE) ? PartyFinder.EVERY : TradeWatch.partner(named) != null || ReforgeGuard.is(named) || ShardKeeper.menu(named) ? QUICK : EVERY;
             ScreenEvents.afterTick(opened).register(s -> { if (ticks[0]++ % every == 1) board = SkyBlock.active() ? source.get() : null; });
             ScreenEvents.afterForeground(opened).register((s, g, mx, my, delta) -> draw(g, chest, mx / size, my / size));
             ScreenEvents.remove(opened).register(s -> {
@@ -112,6 +113,9 @@ public final class ProfitPanel {
         if (c.accessories && title.contains("Accessory Bag")) return AccessoryList::board;
         Supplier<Board> trade = c.tradeGuard ? TradeGuard.board(chest, title) : null;
         if (trade != null) return trade;
+        if (c.dryStreak && TableLog.is(title)) return TableLog::board;
+        if (c.fusionPlan && ShardKeeper.menu(title)) return FusionBoard.of(chest);
+        if (c.composterPlan && title.equals(Composters.MENU)) return Composters::board;
         if (c.reforgeHelp && ReforgeGuard.is(title)) return ReforgeGuard.board(chest, title);
         return c.minionProfit ? MinionMemory.board(chest, title) : null;
     }

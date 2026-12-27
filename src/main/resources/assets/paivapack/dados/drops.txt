@@ -1,5 +1,5 @@
 # Os drops que valem marcar. O número de cada um entra no código que os amigos trocam: nunca mude nem reaproveite um; o próximo vai no fim da conta.
-# @RARIDADE é pet, ~ é livro (basta o nome aparecer no aviso).
+# @RARIDADE é pet, ~ é livro (basta o nome aparecer no aviso). ! não cai mais: só aparece para quem já tem.
 = Slayer de zumbi|Zombie slayer
 1 Beheaded Horror
 2 Scythe Blade
@@ -24,6 +24,11 @@
 19 Overflux Capacitor
 20 Grizzly Salmon
 21 ~Critical VII
+120 Plasma Nucleus
+121 Ever Regenerating Heart
+122 Nature Spirit
+123 Pointy Eye
+124 Soul of the Omega
 = Slayer de Enderman|Enderman slayer
 22 Judgement Core
 23 Handy Blood Chalice
@@ -92,11 +97,13 @@
 81 Aspect of the Dragons
 = Mineração|Mining
 82 Divan's Alloy
-83 @LEGENDARY Scatha
-84 @EPIC Scatha
-85 @RARE Scatha
-86 @LEGENDARY Bal
-87 @EPIC Bal
+83 !@LEGENDARY Scatha
+84 !@EPIC Scatha
+85 !@RARE Scatha
+86 !@LEGENDARY Bal
+87 !@EPIC Bal
+125 @COMMON Scatha
+126 @COMMON Bal
 88 Ghostly Boots
 = Pesca|Fishing
 89 Deep Sea Orb
@@ -108,10 +115,13 @@
 95 Phantom Rod
 96 @LEGENDARY Baby Yeti
 97 @EPIC Baby Yeti
-98 @LEGENDARY Megalodon
-99 @EPIC Megalodon
-100 @LEGENDARY Flying Fish
-101 @LEGENDARY Squid
+98 !@LEGENDARY Megalodon
+99 !@EPIC Megalodon
+100 !@LEGENDARY Flying Fish
+101 !@LEGENDARY Squid
+127 @COMMON Megalodon
+128 @COMMON Flying Fish
+129 @COMMON Squid
 = Diana|Diana
 102 ~Chimera
 103 Daedalus Stick
@@ -130,5 +140,6 @@
 115 Atmospheric Filter
 116 Squeaky Toy
 117 Wriggling Larva
-118 @LEGENDARY Slug
-119 @EPIC Slug
+118 !@LEGENDARY Slug
+119 !@EPIC Slug
+130 @COMMON Slug

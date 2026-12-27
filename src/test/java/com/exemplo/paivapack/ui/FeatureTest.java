@@ -33,4 +33,22 @@ class FeatureTest {
             assertFalse(f.detailPt().length() > 64 || f.detailEn().length() > 64, f.option());
         }
     }
+
+    /** O dianaWarp só escolhe para onde a tecla do jogador leva. O código de um amigo não pode fazer o mod agir ou falar por quem o cola. Um nome assim novo precisa ser decidido em OptionCopy. */
+    @Test void aCodeNeverTurnsOnWhatActsForThePlayer() {
+        Set<String> harmless = Set.of("dianaWarp");
+        for (Feature f : Feature.all()) {
+            boolean acts = f.option().matches("auto[A-Z].*|.*(Tell|Auto|Warp)|.*(Born|Kill)Share|shaftShare|shiftSweep");
+            if (acts && !harmless.contains(f.option())) assertFalse(OptionCopy.shared(f), f.option());
+        }
+        assertTrue(Feature.all().stream().anyMatch(f -> f.option().equals("shiftSweep")));
+        assertTrue(Feature.all().stream().filter(OptionCopy::shared).count() > 300, "o resto continua indo");
+    }
+
+    @Test
+    void umCodigoDeOutroNaoMexeNaPrivacidade() {
+        for (String own : List.of("clipVideo", "clipClean", "luckLog", "momentLog", "shareNoNick", "shareNoMoney", "shareNoDate")) {
+            assertFalse(OptionCopy.shared(Feature.all().stream().filter(f -> f.option().equals(own)).findFirst().orElseThrow()), own);
+        }
+    }
 }

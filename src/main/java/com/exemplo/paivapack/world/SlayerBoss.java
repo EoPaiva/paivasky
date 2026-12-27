@@ -2,6 +2,7 @@ package com.exemplo.paivapack.world;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.core.CombatText;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.PartyChat;
 import com.exemplo.paivapack.core.BossOwners;
@@ -22,8 +23,12 @@ public final class SlayerBoss {
     private static final String COMMAND = "paivaboss";
     private static final BossOwners owners = new BossOwners();
     private static BlockPos mine;
+    private static String quest = "";
 
     private SlayerBoss() { }
+
+    /** A última missão vista no placar, como "Revenant Horror V". */
+    static String lately() { return quest; }
 
     public static void register() {
         SkyBlock.onLeave(() -> {
@@ -32,6 +37,8 @@ public final class SlayerBoss {
         });
         SkyBlock.onRead(() -> {
             Minecraft mc = Minecraft.getInstance();
+            String now = CombatText.quest(SkyBlock.board());
+            if (now != null) quest = now;
             if (!Activity.slayer.board(SkyBlock.board(), System.currentTimeMillis())) return;
             BlockPos at = mc.player.blockPosition();
             if (PaivaPack.config().bossBornShare && PartyChat.tell(Coords.format(at.getX(), at.getY(), at.getZ()) + " | " + Waypoints.BOSS)) return;

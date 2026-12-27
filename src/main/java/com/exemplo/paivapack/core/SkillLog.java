@@ -12,19 +12,21 @@ public final class SkillLog {
     private String shown;
     private double needed;
 
-    public void bar(String text, long now) {
+    /** @return quanto XP entrou agora, ou zero se a barra é a mesma */
+    public double bar(String text, long now) {
         Matcher m = GAIN.matcher(text);
         if (!m.find()) {
             shown = null;
-            return;
+            return 0;
         }
-        if (m.group().equals(shown)) return;
+        if (m.group().equals(shown)) return 0;
         shown = m.group();
         if (!m.group(2).equals(skill)) {
             skill = m.group(2);
             rate = new Rate(120_000);
         }
-        rate.add(number(m.group(1)), now);
+        double gained = number(m.group(1));
+        rate.add(gained, now);
         needed = -1;
         if (m.group(3) != null) {
             double goal = number(m.group(4)) * switch (m.group(5)) {
@@ -35,6 +37,7 @@ public final class SkillLog {
             };
             if (goal > 0) needed = Math.max(0, goal - number(m.group(3))); // no nível máximo o jogo mostra 0
         }
+        return gained;
     }
 
     public String skill() { return skill; }

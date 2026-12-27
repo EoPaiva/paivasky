@@ -1,5 +1,7 @@
 package com.exemplo.paivapack;
 
+import com.exemplo.paivapack.core.Commands;
+import com.exemplo.paivapack.core.Commands.Command;
 import com.exemplo.paivapack.core.Hypixel;
 import com.exemplo.paivapack.core.Shortcut;
 import com.exemplo.paivapack.core.Shortcuts;
@@ -7,7 +9,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 
 /** Manda o comando da tecla: um por aperto, nunca repetindo enquanto ela fica segurada. */
@@ -40,6 +45,21 @@ public final class KeyCommands {
         Minecraft mc = Minecraft.getInstance();
         String clean = Shortcuts.command(command);
         if (mc.player != null && !clean.isEmpty()) mc.player.connection.sendCommand(clean);
+    }
+
+    /** Usa um comando da lista. O que pede um nome, ou uma confirmação, abre o chat já começado. */
+    public static void use(Command c) {
+        if (c.how() == Commands.How.RUN) send(c.line());
+        else Minecraft.getInstance().gui.setScreen(new ChatScreen("/" + c.line(), false));
+    }
+
+    /** Um comando do mod cuja função está desligada nas opções: o jogo não o conhece agora. */
+    public static boolean off(Command c) {
+        var all = ClientCommands.getActiveDispatcher();
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        if (c.group() != Commands.Group.MOD || all == null || connection == null) return false;
+        var node = all.getRoot().getChild(c.line().strip().split(" ")[0]);
+        return node == null || !node.canUse((FabricClientCommandSource) connection.getSuggestionsProvider());
     }
 
     public static boolean onHypixel() {

@@ -6,23 +6,17 @@ import com.exemplo.paivapack.world.Dungeon;
 import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
-import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
-import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.CroesusRun;
 import com.exemplo.paivapack.core.Digits;
 import com.exemplo.paivapack.core.DungeonChest;
-import com.exemplo.paivapack.core.FarmText;
 import com.exemplo.paivapack.core.Fossil;
 import com.exemplo.paivapack.core.Fossil.Tile;
-import com.exemplo.paivapack.core.Orders;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.Reroll;
-import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Row;
-import com.exemplo.paivapack.hud.SignHelp;
 import com.exemplo.paivapack.inventory.SlotMarks.Mark;
 import com.exemplo.paivapack.inventory.SlotMarks.Source;
 import com.exemplo.paivapack.paint.Colors;
@@ -37,10 +31,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -51,19 +41,11 @@ public final class MenuNotes {
     /** @param top a posição na comunidade, ou vazio */
     private record Goal(String name, boolean community, String top) { }
 
-    private static final int ACCEPT = 29;
-    private static final int VISITOR = 13;
     private static final int MOST_GOALS = 6;
     private static final Pattern PROGRESS = Pattern.compile("Fossil Excavation Progress: ([\\d.]+)%");
     private static final Pattern CHISELS = Pattern.compile("Chisel Charges Remaining: (\\d+)");
     private static final Pattern TOP = Pattern.compile("\\s*Top ([\\d.]+)%.*");
-    private static final Pattern ACCEPTED = Pattern.compile("OFFER ACCEPTED with (.+) \\(.+\\).*");
-    /** Nomes que não viram código só trocando os espaços. */
-    private static final Map<String, String> CODES = Map.of("Carrot", "CARROT_ITEM", "Potato", "POTATO_ITEM", "Cocoa Beans", "INK_SACK:3",
-            "Nether Wart", "NETHER_STALK", "Sunflower", "DOUBLE_PLANT", "Enchanted Sunflower", "ENCHANTED_SUNFLOWER", "Melon Slice", "MELON",
-            "Enchanted Melon Slice", "ENCHANTED_MELON", "Enchanted Cookie", "ENCHANTED_COOKIE", "Enchanted Cocoa Beans", "ENCHANTED_COCOA");
 
-    private static final Map<String, Map<String, Integer>> visitors = new LinkedHashMap<>();
     private static final Map<Integer, Goal> goals = new LinkedHashMap<>();
     private static String fossil;
     /** O andar da corrida escolhida no Croesus, e se nenhum baú dela foi aberto ainda. */
@@ -85,28 +67,19 @@ public final class MenuNotes {
     public static void register() {
         Config c = PaivaPack.config();
         SlotMarks.add(title -> c.fossil && title.equals("Fossil Excavator") ? new Dig() : null);
-        SlotMarks.add(title -> (c.visitors || c.visitorList) && SkyBlock.active() && SkyBlock.area().equals("Garden") ? MenuNotes::visitor : null);
         SlotMarks.add(title -> c.bingo && title.equals("Bingo Card") ? MenuNotes::card : null);
         SlotMarks.add(title -> c.dungeonRuns && DungeonChest.is(title) ? new Reward(title) : null);
         SlotMarks.add(title -> (c.dungeonRuns || c.rerollAdvice) && MenuHelp.CROESUS.matcher(title).matches() ? new Runs() : null);
         SkyBlock.onLeave(() -> {
-            visitors.clear();
             chosen = null;
             feather = 0;
             first = true;
         });
         SkyBlock.onRead(() -> {
-            List<String> here = SkyBlock.tab().section("Visitors");
             String kept = c.croesusFull ? SkyBlock.tab().value("Unclaimed chests") : null;
             int left = kept == null ? 0 : Digits.whole(kept);
             if (left >= CROWDED && left > stored) Alerts.show(t("Croesus quase cheio: ", "Croesus almost full: ") + left + t(" de 60", " of 60"), Colors.DANGER);
             if (kept != null) stored = left;
-            if (!here.isEmpty()) visitors.keySet().removeIf(name -> here.stream().noneMatch(l -> l.contains(name)));
-        });
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (overlay || visitors.isEmpty()) return;
-            Matcher m = ACCEPTED.matcher(Texts.plain(message).strip());
-            if (m.matches()) visitors.remove(m.group(1));
         });
     }
 
@@ -162,82 +135,6 @@ public final class MenuNotes {
     /** O fóssil que está sendo cavado, quando só pode ser um. */
     public static String fossil() { return fossil; }
 
-    // ---- visitantes
-
-    private static List<Mark> visitor(List<Slot> slots) {
-        if (slots.size() <= ACCEPT || !Texts.plain(slots.get(ACCEPT).getItem().getHoverName()).equals("Accept Offer")) return List.of();
-        String name = Texts.plain(slots.get(VISITOR).getItem().getHoverName()).strip();
-        if (visitors.containsKey(name)) return List.of();
-        Map<String, Integer> needs = FarmText.needs(SkyBlockItem.lore(slots.get(ACCEPT).getItem()));
-        if (needs.isEmpty()) return List.of();
-        visitors.put(name, needs);
-        Market.prices();
-        // Com a lista ao lado do menu, as linhas no chat só repetiriam o que já está à vista
-        if (!PaivaPack.config().visitorList) needs.forEach((item, count) -> {
-            if (count > have(item)) Offer.line(name + t(" quer ", " wants ") + count + " " + item + ". ", t("[Abrir no bazar]", "[Open in bazaar]"), "bz " + item);
-        });
-        return List.of();
-    }
-
-    public static List<Row> visitorRows() {
-        List<Row> rows = new ArrayList<>();
-        double cost = 0;
-        for (Orders.Want w : Orders.of(visitors)) {
-            int have = have(w.item());
-            rows.add(Row.of(w.item(), Math.min(have, w.count()) + "/" + w.count(), w.left(have) == 0 ? Colors.READY : Colors.WHITE));
-            cost += w.left(have) * worth(code(w.item()));
-        }
-        if (cost > 0) rows.add(Row.of(t("Falta comprar", "Left to buy"), SkyTime.number(cost)));
-        return rows;
-    }
-
-    private static String code(String name) {
-        String known = CODES.get(name);
-        if (known == null) known = ItemDrawer.id(name);
-        return known != null ? known : name.toUpperCase(java.util.Locale.ROOT).replace(' ', '_');
-    }
-
-    /** A lista de compras ao lado do inventário, do visitante e do Bazar; nula quando não há o que comprar ou o menu é outro. */
-    static Board orders(AbstractContainerScreen<?> menu, String title) {
-        if (visitors.isEmpty() || !SkyBlock.area().equals("Garden")) return null;
-        List<Slot> slots = menu.getMenu().slots;
-        boolean asking = slots.size() > ACCEPT && !(menu instanceof InventoryScreen) && Texts.plain(slots.get(ACCEPT).getItem().getHoverName()).equals("Accept Offer");
-        if (!(menu instanceof InventoryScreen) && !asking && !Orders.shop(title)) return null;
-        Prices now = Market.prices();
-        List<Board.Line> lines = new ArrayList<>();
-        double cost = 0;
-        for (Orders.Want w : Orders.of(visitors)) {
-            String id = code(w.item());
-            int have = have(w.item());
-            int left = w.left(have);
-            double each = worth(id);
-            cost += left * each;
-            List<Row> more = new ArrayList<>();
-            w.by().forEach((who, count) -> more.add(Row.of(who, SkyTime.number(count))));
-            if (each > 0) more.add(Row.of(t("Cada um", "Each"), SkyTime.number(each)));
-            String sub = left == 0 ? t("já está com você", "you have it") : t("tem ", "have ") + have + t(" de ", " of ") + String.format("%,d", w.count()) + (each > 0 ? ", " + SkyTime.number(left * each) : "");
-            String buy = Orders.buy(w.item(), now != null && !now.bazaar(id) && now.buy(id) > 0);
-            boolean drawn = ItemDrawer.catalog() != null && ItemDrawer.catalog().get(id) != null;
-            lines.add(new Board.Line(drawn ? ItemDrawer.of(id) : new ItemStack(Items.PAPER), w.item(), left == 0 ? Colors.DIM : Colors.WHITE, sub, left == 0 ? t("pronto", "done") : String.format("%,d", left),
-                    left == 0 ? Colors.READY : Colors.WHITE, more, buy, left == 0 ? null : "gfs " + id + " " + left, () -> {
-                SignHelp.missing(left, t("para os visitantes: ", "for visitors: ") + w.item());
-                KeyCommands.send(buy);
-            }));
-        }
-        int count = visitors.size();
-        String note = count + (count == 1 ? t(" visitante", " visitor") : t(" visitantes", " visitors")) + (cost > 0 ? t(", falta ", ", left to buy ") + SkyTime.number(cost) : "");
-        return new Board(t("Compras", "Shopping list"), note, null, lines);
-    }
-
-    static int have(String name) {
-        int count = 0;
-        for (ItemStack item : Minecraft.getInstance().player.getInventory().getNonEquipmentItems()) {
-            if (Texts.plain(item.getHoverName()).strip().equals(name)) count += item.getCount();
-        }
-        return count;
-    }
-
-    /** O que uma unidade vale: o maior entre o mercado e o NPC. */
     /** O valor de um item pelo nome escrito, com encantamentos, shards e essências; zero se não se sabe. */
     public static double named(String name) {
         Prices now = Market.prices();
@@ -246,6 +143,7 @@ public final class MenuNotes {
         return known > 0 || now == null ? known : DungeonChest.worth(name.replaceAll("^[^\\p{ASCII}]+ ?", ""), now);
     }
 
+    /** O que uma unidade vale: o maior entre o mercado e o NPC. */
     public static double worth(String id) {
         Prices now = Market.prices();
         return Math.max(now == null ? 0 : now.of(id), Market.npc(id));
@@ -294,6 +192,7 @@ public final class MenuNotes {
         @Override
         public void clicked(int slot) {
             if (slot < 0 || slot >= slots.size()) return;
+            Croesus.chosen(slot);
             ItemStack item = slots.get(slot).getItem();
             List<String> lore = SkyBlockItem.lore(item);
             chosen = CroesusRun.read(Texts.plain(item.getHoverName()).strip(), lore, System.currentTimeMillis());
@@ -323,6 +222,7 @@ public final class MenuNotes {
             Prices now = Market.prices();
             if (button.equals("Reroll Chest") && !rerolled && now != null && SkyBlockItem.lore(slots.get(slot).getItem()).stream().noneMatch(l -> l.contains("already rerolled"))) {
                 rerolled = true;
+                Croesus.rolling(title);
                 feather = Math.max(0, now.buy("KISMET_FEATHER"));
             }
             if (!button.equals("Open Reward Chest")) return;
@@ -333,7 +233,7 @@ public final class MenuNotes {
             if (PaivaPack.config().dropReelChests) ChestValue.celebrate(chest);
             String from = floor();
             if (from == null || from.isEmpty() || now == null) return;
-            if (PaivaPack.config().runLoot) RunCoach.loot(SkyBlock.inDungeon() || Kuudra.floor() != null ? null : chosen, from, chest, feather);
+            RunCoach.loot(PaivaPack.config().runLoot, (loot, mine) -> Croesus.buying(title, slots, loot, mine), SkyBlock.inDungeon() || Kuudra.floor() != null ? null : chosen, from, chest, feather);
             feather = 0;
             FloorMoney.add(Notes.book(), from, profit, first);
             first = false;

@@ -158,6 +158,10 @@ public final class Config {
     public boolean dungeonChests = true;
     public boolean rerollAdvice = true;
     public boolean secondChest = true;
+    /** Quais baús abrir em todas as corridas do Croesus, com o dinheiro de agora. */
+    public boolean croesusPlan = true;
+    /** O máximo a gastar no Croesus; zero é sem limite. */
+    public double croesusCap;
     public boolean partyFinder = true;
     public boolean partyStats = true;
     public boolean partyFinderStats = true;
@@ -168,6 +172,31 @@ public final class Config {
     public boolean hubMenu = true;
     public boolean coinLedger = true;
     public boolean monthRecap = true;
+    public boolean luckLog = true;
+    /** Os melhores momentos, em /highlights. */
+    public boolean momentLog = true;
+    public boolean momentDrops = true;
+    public boolean momentChests = true;
+    public boolean momentRecords = true;
+    public boolean momentGoals = true;
+    public boolean momentDry = true;
+    public boolean momentNotice = true;
+    /** Um drop comum vira destaque a partir deste valor, e um baú, desta margem. */
+    public double momentWorth = 5_000_000;
+    public double momentMargin = 10_000_000;
+    /** Gravar os segundos antes do destaque. Pede ainda o ok neste computador. */
+    public boolean clipVideo;
+    public boolean clipLight;
+    public boolean clipClean;
+    public boolean clipPanel = true;
+    public int clipBefore = 15;
+    public int clipAfter = 5;
+    /** O que não sai nos cards e relatórios que o jogador exporta. */
+    public boolean shareNoNick;
+    public boolean shareNoMoney;
+    public boolean shareNoDate;
+    /** Em MiB, por perfil. */
+    public long clipQuota = 2048;
     public boolean awayNews = true;
     public boolean buySeason = true;
     /** Verde e vermelho trocados por azul e laranja. */
@@ -217,6 +246,7 @@ public final class Config {
     public boolean priceAlerts = true;
     public List<PriceWatch> priceWatches = new ArrayList<>();
     public boolean craftGoals = true;
+    public boolean craftKeep = true;
     public List<CraftGoal> crafts = new ArrayList<>();
     public boolean coinGoals = true;
     public boolean timePlan = true;
@@ -341,6 +371,9 @@ public final class Config {
     public boolean capsulePath = true;
     public boolean huntPanel = true;
     public boolean shardMenus = true;
+    public boolean fusionPlan = true;
+    public boolean fusionMarks = true;
+    public boolean fusionPanel = true;
 
     // Eventos, Garden e minas, parte 2
     public boolean eggHunt = true;
@@ -452,6 +485,13 @@ public final class Config {
     public boolean gardenAlerts = true;
     public boolean visitors = true;
     public boolean visitorList = true;
+    public boolean dryStreak = true;
+    public boolean hotmPlan = true;
+    public boolean hotmPanel = true;
+    public boolean visitorBook = true;
+    public boolean composterPlan = true;
+    public boolean contestPanel = true;
+    public boolean contestLog = true;
     public boolean trapper = true;
     public boolean barnHelp = true;
     public boolean wandPreview = true;
@@ -541,6 +581,9 @@ public final class Config {
     // Pesca
     public boolean fishing = true;
     public boolean creatureAlert = true;
+    public boolean fishingTrips = true;
+    public boolean fishingMoney = true;
+    public boolean fishingNpc;
     public boolean trophies = true;
     public boolean goldenFish = true;
     public boolean hideHooks = true;
@@ -913,6 +956,7 @@ public final class Config {
         chatTall = Math.clamp(chatTall, CHAT_TALL[0], CHAT_TALL[1]);
         panelBackground = Double.isFinite(panelBackground) ? Math.clamp(panelBackground, 0, 0.8) : 0;
         if (!(reserve >= 0 && reserve < 1e13)) reserve = 0;
+        if (!(croesusCap >= 0 && croesusCap < 1e13)) croesusCap = 0;
         if (carries == null) carries = new ArrayList<>();
         carries.removeIf(k -> k == null || !k.fix());
         if (signHistory == null) signHistory = new ArrayList<>();

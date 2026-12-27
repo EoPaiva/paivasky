@@ -224,6 +224,15 @@ public final class Commands {
         add(run(g, "proximo", "nextstep", "O que mais trava você agora", "What holds you back the most right now"));
         add(run(g, "comparar", "compare", "Você e outro jogador lado a lado", "You and another player side by side"));
         add(run(g, "musica", "music", "A pasta das suas músicas por ilha", "The folder for your music by island"));
+        add(run(g, "azar", "luck", "As suas secas, a chance de cada drop e um simulador", "Your droughts, the odds of each drop and a simulator"));
+        add(run(g, "mesa", "superpairs", "Há quantas rodadas não sai um ultrarraro na Experimentation Table", "How many rounds since the last ultra-rare at the Experimentation Table"));
+        add(run(g, "planohotm", "hotmplan", "Quanto pó e tempo faltam para a sua build do Heart of the Mountain", "How much powder and time your Heart of the Mountain build still needs"));
+        add(run(g, "fusao", "fusion", "O jeito mais barato de conseguir um shard: comprar, fundir ou misturar", "The cheapest way to get a shard: buy, fuse or mix"));
+        add(run(g, "pesca", "fishing", "Quanto a sua pesca rende, com as iscas descontadas", "What your fishing earns, with the baits taken off"));
+        add(run(g, "visitantes", "visitors", "Os visitantes do Garden: quanto custa cada um e o histórico", "Garden visitors: what each one costs, and the history"));
+        add(run(g, "compostagem", "composter", "O que pôr no Composter para ele durar até você voltar", "What to add to the Composter so it lasts until you are back"));
+        add(run(g, "concurso", "contest", "Em que faixa o seu ritmo termina no concurso do Jacob", "Which bracket your pace ends in at Jacob's contest"));
+        add(run(g, "destaques", "highlights", "Os seus melhores momentos, com card e vídeo", "Your best moments, with card and video"));
         add(run(g, "mes", "month", "Como foi o seu mês no SkyBlock", "How your month in SkyBlock went"));
         add(run(g, "drops", "drophistory", "Seus drops raros", "Your rare drops"));
         add(run(g, "listadrops", "droplist", "Os drops raros que você já tem e os que faltam", "The rare drops you have and the ones you lack"));
@@ -267,6 +276,17 @@ public final class Commands {
         add(run(g, "recompensa", "dailyreward", "Abre a recompensa diária do Hypixel", "Opens Hypixel's daily reward"));
         add(run(g, "copiaropcoes", "copyoptions", "Suas opções em um código para os amigos", "Your options as a code for friends"));
         add(run(g, "colaropcoes", "pasteoptions", "Usa o código de um amigo", "Uses a friend's code"));
+        add(run(g, "coords", "", "Manda onde você está no chat", "Sends where you are to chat"));
+        add(run(g, "bloodrush", "", "Liga ou desliga a rota direta até o sangue", "Turns the straight route to blood on or off"));
+        add(run(g, "limpar", "clearmode", "Só limpar salas: a rota ignora os secrets", "Clear mode: the route skips secrets"));
+        add(ask(g, "rota ", t2("ajuda", "help"), "route", "Grava a sua rota de secrets em uma sala", "Records your secret route in a room"));
+        add(run(g, "fantasma", "ghost", "A sua melhor passagem pela sala", "Your best pass through the room"));
+        add(ask(g, "nota ", t2("texto", "text"), "roomnote", "Escreve um recado no bloco que você olha", "Leaves a note on the block you look at"));
+        add(ask(g, "mochila ", t2("1 nome", "1 name"), "backpackname", "Dá nome a uma mochila", "Names a backpack"));
+        add(run(g, "compactchat", "", "Junta as mensagens repetidas do chat", "Groups repeated chat messages"));
+        add(run(g, "escuro", "darkmode", "Escurece o jogo, para jogar à noite", "Darkens the game for playing at night"));
+        add(ask(g, "ceu ", t2("noite", "night"), "skytime", "Troca a hora do céu, só para você", "Changes the sky's time, only for you"));
+        add(ask(g, "fpsfundo ", t2("10", "10"), "bgfps", "Quantos FPS quando o jogo está atrás de outra janela", "How many FPS when the game is behind another window"));
         add(run(g, "reparty", "rp", "Desfaz o grupo e chama todos de novo", "Disbands and invites everyone again"));
     }
 
@@ -285,6 +305,13 @@ public final class Commands {
     private static Command sure(Group g, String line, String also, String pt, String en) { return new Command(g, How.CONFIRM, line, "", also, false, pt, en, "", ""); }
 
     public static List<Command> all() { return List.copyOf(ALL); }
+
+    /** O comando com este nome, ou com este outro nome; o do PaivaSky primeiro. Nulo se não há. */
+    public static Command named(String name) {
+        String typed = name.strip().toLowerCase(java.util.Locale.ROOT);
+        return typed.isEmpty() ? null : ALL.stream().filter(c -> c.line.strip().equalsIgnoreCase(typed) || List.of(c.also.split(" ")).contains(typed))
+                .min(Comparator.comparing((Command c) -> c.group != Group.MOD).thenComparing(c -> !c.line.strip().equalsIgnoreCase(typed)).thenComparing(Command::how)).orElse(null);
+    }
 
     /** Um comando deste mod, pelo nome exato. */
     static Command find(String line) { return ALL.stream().filter(c -> c.group == Group.MOD && c.line.equals(line)).findFirst().orElseThrow(); }

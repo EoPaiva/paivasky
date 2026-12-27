@@ -26,9 +26,10 @@ public final class OptionCopy {
 
     /** Agem ou falam pelo jogador, ou mandam texto para fora: nunca mudam por um código. */
     private static final Set<String> OWN = Set.of("partyCommands", "partyAuto", "partyAutoStrangers", "partyBack", "translate", "translateAll", "autoGg", "autoTip", "scoreTell", "mimicTell", "melodyTell", "simonTell", "leapTell", "bossBornShare", "bossKillShare", "miniBornShare", "miniKillShare", "maddoxAuto",
-            "npcTalk", "dropShareAuto", "freeCamera", "cameraLook", "lightVideo", "minVideo");
+            "npcTalk", "shiftSweep", "shaftTell", "shaftWarp", "shaftShare", "hollowsTell", "dropShareAuto", "freeCamera", "cameraLook", "lightVideo", "minVideo", "clipVideo", "clipClean",
+            "luckLog", "momentLog", "shareNoNick", "shareNoMoney", "shareNoDate");
     /** Protegem o jogador: um código pode ligar, mas não desligar. */
-    private static final Set<String> GUARDS = Set.of("scamNotice", "tradeGuard", "protectItems", "protectStars", "protectRecomb", "slotLocks", "rerollGuard", "reforgeHelp", "priceWarning", "coinReserve", "outfitCheck", "soulGuard");
+    private static final Set<String> GUARDS = Set.of("scamNotice", "tradeGuard", "protectItems", "protectStars", "protectRecomb", "slotLocks", "rerollGuard", "reforgeHelp", "priceWarning", "coinReserve", "outfitCheck", "soulGuard", "clipPanel");
 
     private OptionCopy() { }
 
@@ -46,7 +47,7 @@ public final class OptionCopy {
         });
     }
 
-    private static boolean shared(Feature f) { return !f.option().isEmpty() && !OWN.contains(f.option()) && !RISK.matcher(f.detailPt()).find(); }
+    static boolean shared(Feature f) { return !f.option().isEmpty() && !OWN.contains(f.option()) && !RISK.matcher(f.detailPt()).find(); }
 
     static String code() {
         Map<String, Boolean> on = new LinkedHashMap<>();

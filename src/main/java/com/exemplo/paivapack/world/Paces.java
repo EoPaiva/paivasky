@@ -63,7 +63,7 @@ public final class Paces {
         if (now - counted < KEPT) return known;
         counted = now;
         List<Earning> all = new ArrayList<>(Earning.of(RunCoach.log(), Notes.book()));
-        MineLedger.Report mine = PaivaPack.config().mineProfit ? MineLedger.report(Notes.book(), "", MineProfit::price) : null;
+        MineLedger.Report mine = PaivaPack.config().mineProfit ? MineProfit.report(Notes.book(), "") : null;
         double hourly = mine == null || mine.time() < HOUR ? 0 : mine.perHour(mine.coins(), 0);
         if (hourly > 0) all.add(new Earning(t("Mineração", "Mining"), hourly, HOUR, false));
         return known = List.copyOf(all);

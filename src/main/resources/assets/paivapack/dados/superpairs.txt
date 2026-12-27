@@ -1,0 +1,42 @@
+# Ultrarraros do Superpairs. Vigente em 2026-12-18.
+# Fatos conferidos em hypixelskyblock.minecraft.wiki (Experiments/Table e Superpairs) e na lista do SkyHanni.
+# E|dificuldade elegível   U|nome mostrado|código   R|raro de outra faixa, só como alvo
+E|Supreme
+E|Transcendent
+E|Metaphysical
+U|A Beginner's Guide to Pesthunting|PESTHUNTING_GUIDE
+U|Chain of the End Times|CHAIN_END_TIMES
+U|End Stone Idol|ENDSTONE_IDOL
+U|Ensnared Snail|ENSNARED_SNAIL
+U|Fateful Stinger|FATEFUL_STINGER
+U|Gold Bottle Cap|GOLD_BOTTLE_CAP
+U|Golden Bounty|GOLDEN_BOUNTY
+U|Octopus Tendril|OCTOPUS_TENDRIL
+U|Severed Hand|SEVERED_HAND
+U|Severed Pincer|SEVERED_PINCER
+U|Troubled Bubble|TROUBLED_BUBBLE
+U|Vibrant Coral|VIBRANT_CORAL
+U|Pointy Eye|POINTY_EYE
+U|Nature Spirit|NATURE_SPIRIT
+U|Blast Protection VII|
+U|Cleave VI|
+U|Cubism VI|
+U|Drain V|
+U|Execute VI|
+U|Fire Protection VII|
+U|First Strike V|
+U|Giant Killer VII|
+U|Gravity VI|
+U|Growth VII|
+U|Life Steal V|
+U|Power VII|
+U|Projectile Protection VII|
+U|Prosecute VI|
+U|Protection VII|
+U|Sharpness VII|
+U|Snipe IV|
+U|Titan Killer VII|
+U|Triple-Strike V|
+U|Thunderbolt VII|
+U|Thunderlord VII|
+R|Nadeshiko Dye|DYE_NADESHIKO

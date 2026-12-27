@@ -158,6 +158,7 @@ public class PaivaPack implements ClientModInitializer {
         com.exemplo.paivapack.ui.Opening.register();
         Notes.register(folder.resolve("paivapack/anotacoes"));
         Texts.register();
+        com.exemplo.paivapack.inventory.PlainLook.register();
         Profile.register();
         Gear.register(folder.resolve("paivapack/equipamento"));
         InventoryExtras.register();
@@ -192,6 +193,14 @@ public class PaivaPack implements ClientModInitializer {
         MenuHelp.register();
         LobbyFill.register();
         MenuNotes.register();
+        com.exemplo.paivapack.world.Vault.register(folder.resolve("paivapack/perfis"));
+        com.exemplo.paivapack.world.Garden.register();
+        com.exemplo.paivapack.inventory.Visitors.register();
+        com.exemplo.paivapack.inventory.Composters.register();
+        com.exemplo.paivapack.inventory.TableLog.register();
+        com.exemplo.paivapack.world.HotmKeeper.register();
+        com.exemplo.paivapack.world.ShardKeeper.register();
+        com.exemplo.paivapack.inventory.Croesus.register(folder.resolve("paivapack/croesus"));
         ItemDrawer.register(folder.resolve("paivapack"));
         Tooltips.register();
         ItemNames.register();
@@ -238,6 +247,9 @@ public class PaivaPack implements ClientModInitializer {
         Dungeon.register();
         com.exemplo.paivapack.world.Paces.register();
         RunCoach.register(folder.resolve("paivapack/anotacoes"));
+        com.exemplo.paivapack.world.LuckKeeper.register(folder.resolve("paivapack/sorte"));
+        com.exemplo.paivapack.world.Highlights.register(folder.resolve("paivapack/destaques"));
+        com.exemplo.paivapack.video.Recorder.register();
         RoomGhost.register(folder.resolve("paivapack/passagens"));
         com.exemplo.paivapack.world.RaceGuide.register(folder.resolve("paivapack/corridas"));
         RunReplays.register(folder.resolve("paivapack/replays"));
@@ -267,7 +279,9 @@ public class PaivaPack implements ClientModInitializer {
         KeyMapping trip = Keys.add("viagem", InputConstants.UNKNOWN.getValue(), category);
         KeyMapping list = Keys.add("comandos", InputConstants.UNKNOWN.getValue(), category);
         KeyMapping mines = Keys.add("minas", InputConstants.UNKNOWN.getValue(), category);
+        KeyMapping moment = Keys.add("momento", InputConstants.UNKNOWN.getValue(), category);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while (moment.consumeClick()) com.exemplo.paivapack.world.Highlights.hand();
             while (key.consumeClick()) next = MenuScreen::new;
             while (hub.consumeClick()) if (config.hubMenu && KeyCommands.onHypixel()) next = com.exemplo.paivapack.ui.HubScreen::new;
             while (mines.consumeClick()) if (config.mineEvents && KeyCommands.onHypixel()) next = MineEventScreen::new;
@@ -279,11 +293,15 @@ public class PaivaPack implements ClientModInitializer {
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
             for (String name : new String[] {"ps", "paiva", "teclas"}) {
-                dispatcher.register(ClientCommands.literal(name).executes(c -> {
+                var menu = ClientCommands.literal(name).executes(c -> {
                     if (name.equals("teclas")) MenuScreen.openKeysNext();
                     next = MenuScreen::new; // o chat ainda vai fechar; o menu abre no fim do tick
                     return 1;
-                }));
+                });
+                if (!name.equals("teclas")) menu.then(ClientCommands.argument("comando", StringArgumentType.greedyString())
+                        .suggests((c, all) -> SharedSuggestionProvider.suggest(com.exemplo.paivapack.core.Commands.all().stream().map(x -> x.line().strip()).distinct(), all))
+                        .executes(c -> inside(StringArgumentType.getString(c, "comando"))));
+                dispatcher.register(menu);
             }
             dispatcher.register(ClientCommands.literal("pv").requires(c -> config.profileViewer)
                     .executes(c -> view(Minecraft.getInstance().getUser().getName()))
@@ -402,6 +420,48 @@ public class PaivaPack implements ClientModInitializer {
                     next = MonthScreen::new;
                     return 1;
                 }));
+            }
+            for (String name : new String[] {"azar", "luck"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.luckLog).executes(c -> {
+                    next = com.exemplo.paivapack.ui.LuckScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"mesa", "superpairs"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.dryStreak).executes(c -> {
+                    next = com.exemplo.paivapack.ui.TableScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"planohotm", "hotmplan"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.hotmPlan).executes(c -> {
+                    next = com.exemplo.paivapack.ui.HotmScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"fusao", "fusion"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.fusionPlan).executes(c -> {
+                    next = com.exemplo.paivapack.ui.FusionScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"pesca", "fishing"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.fishingTrips).executes(c -> {
+                    next = com.exemplo.paivapack.ui.FishScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"visitantes", "visitors"}) garden(dispatcher, name, com.exemplo.paivapack.ui.GardenScreen.Page.VISITORS, () -> config.visitors || config.visitorList || config.visitorBook);
+            for (String name : new String[] {"compostagem", "composter"}) garden(dispatcher, name, com.exemplo.paivapack.ui.GardenScreen.Page.COMPOSTER, () -> config.composterPlan);
+            for (String name : new String[] {"concurso", "contest"}) garden(dispatcher, name, com.exemplo.paivapack.ui.GardenScreen.Page.CONTEST, () -> config.contestPanel || config.contestLog);
+            for (String name : new String[] {"destaques", "highlights"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.momentLog).executes(c -> {
+                    next = com.exemplo.paivapack.ui.HighlightScreen::new;
+                    return 1;
+                }).then(ClientCommands.literal("ajustes").executes(c -> {
+                    next = () -> new com.exemplo.paivapack.ui.HighlightScreen().settings();
+                    return 1;
+                })));
             }
             for (String name : new String[] {"baus", "chests"}) {
                 dispatcher.register(ClientCommands.literal(name).requires(c -> config.dungeonChests).executes(c -> {
@@ -596,6 +656,20 @@ public class PaivaPack implements ClientModInitializer {
         return 1;
     }
 
+    /** "/ps mes" é o mesmo que "/mes". O que não é um comando vira uma pesquisa no menu. */
+    private static int inside(String typed) {
+        String text = typed.strip().replaceFirst("^/+", "");
+        int cut = text.indexOf(' ');
+        var command = com.exemplo.paivapack.core.Commands.named(cut < 0 ? text : text.substring(0, cut));
+        if (command == null) next = () -> MenuScreen.looking(text);
+        else if (cut < 0) {
+            // O chat ainda vai fechar: o que ele abriria agora se perderia
+            if (command.how() == com.exemplo.paivapack.core.Commands.How.RUN) KeyCommands.send(text);
+            else next = () -> new net.minecraft.client.gui.screens.ChatScreen("/" + command.line(), false);
+        } else KeyCommands.send(text);
+        return 1;
+    }
+
     private static int view(String player) {
         next = () -> new PlayerScreen(player);
         return 1;
@@ -622,5 +696,12 @@ public class PaivaPack implements ClientModInitializer {
         config.save();
         to.sendFeedback(Component.literal(t("Mochila ", "Backpack ") + number + ": " + (name.isBlank() ? t("sem nome", "no name") : name.strip())));
         return 1;
+    }
+
+    private static void garden(com.mojang.brigadier.CommandDispatcher<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource> to, String name, com.exemplo.paivapack.ui.GardenScreen.Page page, java.util.function.BooleanSupplier on) {
+        to.register(ClientCommands.literal(name).requires(c -> on.getAsBoolean()).executes(c -> {
+            next = () -> new com.exemplo.paivapack.ui.GardenScreen(page);
+            return 1;
+        }));
     }
 }

@@ -64,6 +64,7 @@ public final class DungeonRun {
     private final List<Long> ends = new ArrayList<>();
     private long started;
     private long ended;
+    private boolean won;
     private int deaths;
     private boolean mimic;
     private boolean prince;
@@ -131,7 +132,8 @@ public final class DungeonRun {
             if (!skipped) record = bests.merge(floor + ":" + parts.get(i).key, now - before, Math::min) == now - before;
             break;
         }
-        if (END.matcher(text).matches() || text.contains("EXTRA STATS")) ended = now;
+        won |= END.matcher(text).matches();
+        if (won || text.contains("EXTRA STATS")) ended = now;
         return record;
     }
 
@@ -139,6 +141,7 @@ public final class DungeonRun {
         ends.clear();
         started = now;
         ended = 0;
+        won = false;
         deaths = 0;
         score = 0;
         facts = null;
@@ -160,6 +163,9 @@ public final class DungeonRun {
     public boolean started() { return started > 0; }
 
     public boolean ended() { return ended > 0; }
+
+    /** O boss caiu. Uma corrida perdida também termina, mas não é marca. */
+    public boolean won() { return won; }
 
     public String floor() { return floor; }
 

@@ -91,4 +91,41 @@ class CraftPlanTest {
         assertEquals(1, CraftPlan.progress(plan("SWORD", 1), nothing, id -> 0), 1e-9);
         assertTrue(plan("SWORD", 1).ready());
     }
+
+    @Test
+    void aRecipeTooBigIsNeverReady() {
+        List<Object> parts = new ArrayList<>();
+        for (int i = 0; i < 201; i++) {
+            parts.add("PART_" + i);
+            parts.add(1);
+            if (i < 200) have.put("PART_" + i, 1L);
+        }
+        recipe("HUGE", 1, parts.toArray());
+        CraftPlan p = plan("HUGE", 1);
+        assertTrue(p.cut());
+        assertFalse(p.ready(), "a peça 201 falta e não coube na conta");
+        CraftPlan nothing = CraftPlan.of("HUGE", 1, recipes::get, Map.of(), recipes::containsKey, id -> false);
+        assertEquals(0.99, CraftPlan.progress(p, nothing, id -> 1), 1e-9);
+    }
+
+    @Test
+    void aRecipeThatFitsIsNotCut() {
+        List<Object> parts = new ArrayList<>();
+        for (int i = 0; i < 200; i++) {
+            parts.add("PART_" + i);
+            parts.add(1);
+            have.put("PART_" + i, 1L);
+        }
+        recipe("BIG", 1, parts.toArray());
+        assertFalse(plan("BIG", 1).cut());
+        assertTrue(plan("BIG", 1).ready());
+    }
+
+    @Test
+    void countsWhatHasNoPrice() {
+        recipe("SWORD", 1, "IRON", 10, "SOUL", 1, "CORE", 1);
+        have.put("CORE", 1L);
+        assertEquals(1, plan("SWORD", 1).unpriced(id -> id.equals("IRON") ? 5 : 0));
+        assertEquals(0, plan("SWORD", 1).unpriced(id -> 5));
+    }
 }

@@ -1,0 +1,78 @@
+# Chance de cada drop, em porcentagem. Só os números, conferidos em 26/12/2026 nas páginas de cada boss e de cada andar em hypixelskyblock.minecraft.wiki.
+# Slayer: por boss, sem Magic Find. Desde 22/10/2026 cada drop é sorteado separado dos outros. O formato é tier:chance.
+# Baú: por baú revelado, na média dos sorteios dele. O formato é andar/baú:sem bônus-com todos os bônus.
+! 2026-12-26
+= Revenant Horror|zombie
+Beheaded Horror|3:0.1 4:0.1 5:0.1
+Scythe Blade|4:0.1 5:0.2
+Shredded Sinew|5:0.1
+Warden Heart|5:0.02
+Revenant Catalyst|2:0.5 3:0.5 4:0.5 5:0.5
+Undead Catalyst|2:1 3:1 4:1 5:1
+= Tarantula Broodfather|spider
+Fly Swatter|3:0.25 4:0.25 5:0.25
+Digested Mosquito|4:0.1 5:0.1
+Tarantula Talisman|3:0.25 4:0.25 5:0.25
+Vial of Venom|4:0.1 5:0.1
+Tarantula Catalyst|3:0.5 4:0.5 5:0.5
+Spider Catalyst|2:1 3:1 4:1 5:1
+Shriveled Wasp|5:0.2
+Ensnared Snail|5:0.075
+Primordial Eye|5:0.02
+= Sven Packmaster|wolf
+Red Claw Egg|3:0.2 4:0.2 5:0.2
+Overflux Capacitor|4:0.1 5:0.1
+Grizzly Salmon|4:0.1 5:0.1
+Plasma Nucleus|5:0.02
+Ever Regenerating Heart|5:0.15
+Nature Spirit|5:0.075
+Pointy Eye|5:0.075
+Soul of the Omega|5:0.03
+= Voidgloom Seraph|enderman
+Judgement Core|4:0.075
+Handy Blood Chalice|4:0.25
+Sinful Dice|4:0.25
+Pocket Espresso Machine|4:0.5
+Etherwarp Merger|4:0.5
+Hazmat Enderman|3:1 4:1
+Transmission Tuner|3:2.5 4:2.5
+= Inferno Demonlord|blaze
+High Class Archfiend Dice|4:0.25
+Archfiend Dice|3:1 4:1
+Wilson's Engineering Plans|4:0.1
+Subzero Inverter|4:0.1
+Kelvin Inverter|2:2.5 3:2.5 4:2.5
+Scorched Books|2:1 3:1 4:1
+Scorched Power Crystal|3:2.5 4:2.5
+= Riftstalker Bloodfiend|vampire
+Unfanged Vampire Part|4:1 5:1
+McGrubber's Burger|4:2.5 5:2.5
+Bubba Blister|2:7.5 3:7.5 4:7.5 5:7.5
+Fang-tastic Chocolate Chip|2:7.5 3:7.5 4:7.5 5:7.5
+Guardian Lucky Block|3:5 4:5 5:5
+= Dungeons|chest
+Necron's Handle|F7/Bedrock:0.1067-0.1176 M7/Bedrock:0.1296-0.2003
+Shadow Warp|F7/Bedrock:0.1423-0.2041 M7/Bedrock:0.18-0.2781
+Wither Shield|F7/Bedrock:0.1423-0.2041 M7/Bedrock:0.18-0.2781
+Implosion|F7/Bedrock:0.1423-0.2041 M7/Bedrock:0.18-0.2781
+Auto Recombobulator 3000|F7/Bedrock:0.5692-0.877 M7/Bedrock:0.6352-1.116
+Dark Claymore|M7/Bedrock:0.072-0.1181
+First Master Star|M3/Obsidian:2.5641-4.4899
+Second Master Star|M4/Obsidian:2.7682-4.8989
+Third Master Star|M5/Obsidian:0.2933-0.495 M5/Bedrock:0.8828-1.1678
+Fourth Master Star|M6/Obsidian:0.6579-1.2057 M6/Bedrock:0.6036-0.7151
+Fifth Master Star|M7/Obsidian:0.1508-0.1987 M7/Bedrock:0.3118-0.4185
+Master Skull - Tier 5|M7/Bedrock:0.3086-0.4416
+Giant's Sword|F6/Bedrock:0.1875-0.3099 M6/Bedrock:0.2208-0.3985
+Shadow Fury|F5/Bedrock:0.2632-0.2632 M5/Bedrock:0.3086-0.4702
+Livid Dagger|F5/Obsidian:0.2959-0.2959 F5/Bedrock:1.0526-1.7223 M5/Obsidian:0.2933-0.495 M5/Bedrock:1.7656-2.3356
+Last Breath|F5/Bedrock:0.2632-0.4004 M5/Bedrock:0.3086-0.4704
+Precursor Eye|F6/Bedrock:0.1125-0.1125 M6/Bedrock:0.1104-0.1972
+Necromancer Sword|F6/Obsidian:0.4474-0.8282 F6/Bedrock:1.2471-1.4134 M6/Obsidian:0.4386-0.8612 M6/Bedrock:1.318-1.7256
+Spirit Wing|F4/Obsidian:2.439-4.5738 M4/Obsidian:4.3297-4.984
+Spirit Bone|F4/Emerald:0.9092-1.0355 F4/Obsidian:2.439-4.6442 M4/Emerald:0.9091-1.4979 M4/Obsidian:4.3836-5.8589
+Bonzo's Staff|F1/Emerald:0.6993-0.7042 F1/Obsidian:0.9524-1.8525 M1/Emerald:0.8695-1.2936 M1/Obsidian:1.6401-2.3103
+Bonzo's Mask|F1/Diamond:0.5714-0.5747 F1/Emerald:1.4085-2.4051 F1/Obsidian:4.3757-6.4354 M1/Diamond:0.6451-1.0425 M1/Emerald:1.7391-3.4391 M1/Obsidian:6.699-8.8006
+Shadow Assassin Chestplate|F5/Bedrock:0.5263-0.8608 M5/Bedrock:0.6173-1.0445
+Necromancer Lord Chestplate|F6/Bedrock:0.3001-0.5414 M6/Bedrock:0.4827-0.5721
+Wither Chestplate|F7/Obsidian:0.3247-0.5117 F7/Bedrock:0.5704-0.9311 M7/Obsidian:0.1508-0.2025 M7/Bedrock:0.8315-1.1882

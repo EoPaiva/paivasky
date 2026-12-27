@@ -24,6 +24,7 @@ public final class CraftPlan {
     private final List<Step> steps = new ArrayList<>();
     private final Map<String, Long> missing = new LinkedHashMap<>();
     private boolean waiting;
+    private boolean cut;
     private final Function<String, Cofl.Recipe> recipes;
     private final Map<String, Long> pool;
     private final Predicate<String> crafted;
@@ -54,7 +55,10 @@ public final class CraftPlan {
     }
 
     private void visit(String id, long need, int depth, Set<String> path) {
-        if (steps.size() >= MOST) return;
+        if (steps.size() >= MOST) {
+            cut = true;
+            return;
+        }
         long have = Math.min(pool.getOrDefault(id, 0L), need);
         if (have > 0) pool.merge(id, -have, Long::sum);
         boolean can = crafted.test(id) && !path.contains(id) && depth < DEEPEST;
@@ -80,7 +84,13 @@ public final class CraftPlan {
     /** A receita do próprio item ainda não chegou, ou não existe. */
     public boolean waiting() { return waiting; }
 
-    public boolean ready() { return !waiting && missing.isEmpty(); }
+    /** A receita é grande demais e parou no meio: o que falta pode ser mais do que aparece. */
+    public boolean cut() { return cut; }
+
+    /** Quantas das coisas que faltam estão sem preço. */
+    public int unpriced(ToDoubleFunction<String> price) { return (int) missing.keySet().stream().filter(id -> price.applyAsDouble(id) <= 0).count(); }
+
+    public boolean ready() { return !waiting && !cut && missing.isEmpty(); }
 
     public double cost(ToDoubleFunction<String> price) {
         double all = 0;
@@ -92,6 +102,6 @@ public final class CraftPlan {
     public static double progress(CraftPlan now, CraftPlan fromNothing, ToDoubleFunction<String> price) {
         ToDoubleFunction<String> weight = id -> Math.max(1, price.applyAsDouble(id));
         double all = fromNothing.cost(weight);
-        return now.waiting || all <= 0 ? 0 : Math.clamp(1 - now.cost(weight) / all, 0, 1);
+        return now.waiting || all <= 0 ? 0 : Math.clamp(1 - now.cost(weight) / all, 0, now.cut ? 0.99 : 1);
     }
 }

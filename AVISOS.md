@@ -51,12 +51,14 @@ formats, starting on the date in each row, and changed again in later versions. 
 | [Riccio Fishing Utils](https://github.com/Ricciow/RiccioFishingUtils-Modern) | GPL-3.0 | 2026-12-23 |
 | feesh | Apache-2.0 | 2026-12-23 |
 | [NoammAddons](https://github.com/Noamm9/NoammAddons) | GPL-3.0 | 2026-12-23 |
+| [PackDisabler](https://github.com/Noamm9/PackDisabler), Noamm, jcnlk | GPL-3.0 | 2026-12-27 |
 | quoi, jcnlk | GPL-3.0 | 2026-12-24 |
 | [Odin](https://github.com/odtheking/Odin) | BSD-3-Clause | 2026-12-23 |
 | [SkyBlock Overhaul](https://github.com/SkyblockOverhaul/SBO) | Apache-2.0 | 2026-12-23 |
 | Minion_Calculator, Herodirk | GPL-3.0 | 2026-12-23 |
 | CritterMod; Divine-Golem | MIT | 2026-12-23 |
 | GanKura | LGPL-3.0 | 2026-12-23 |
+| SkyShards, Campion | MIT | 2026-12-27 |
 | [Surveyor](https://github.com/forenick/Surveyor), forenick | LGPL-3.0 | 2026-12-26 |
 | [waypointer](https://github.com/ethanrjs/waypointer), ethanrjs | GPL-3.0 | 2026-12-26 |
 | [Stray](https://github.com/camberX/Stray), camberX | CC0-1.0 | 2026-12-26 |

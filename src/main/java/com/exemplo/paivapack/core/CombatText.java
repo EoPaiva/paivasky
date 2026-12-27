@@ -20,7 +20,7 @@ public final class CombatText {
             "Primordial Viscount", "Pack Enforcer", "Sven Follower", "Sven Alpha", "Voidling Devotee", "Voidling Radical",
             "Voidcrazed Maniac", "Flare Demon", "Kindleheart Demon", "Burningsoul Demon");
     public static final List<String> SLAYERS = List.of("Revenant Horror", "Atoned Horror", "Tarantula Broodfather", "Primordial Broodfather",
-            "Sven Packmaster", "Voidgloom Seraph", "Inferno Demonlord", "Bloodfiend");
+            "Sven Packmaster", "Packmaster Soul", "Voidgloom Seraph", "Inferno Demonlord", "Bloodfiend");
     private static final List<String> BOSSES = List.of("Arachne", "Bladesoul", "Mage Outlaw", "Barbarian Duke X", "Ashfang", "Magma Boss",
             "Kuudra", "Vanquisher", "Endstone Protector", "End Stone Protector", "Headless Horseman", "Magma Cube Boss");
     private static final List<String> RARE = List.of("Minos Inquisitor", "King Minos", "Manticore", "Sphinx");

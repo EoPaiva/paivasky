@@ -25,7 +25,7 @@ public final class Travel {
             new Place("castle", Region.HUB, "Castelo", "Castle"), new Place("crypt", Region.HUB, "Criptas", "Crypts"),
             new Place("wizard", Region.HUB, "Torre do mago", "Wizard Tower"), new Place("stonks", Region.HUB, "Stonks", "Stonks"),
             new Place("taylor", Region.HUB, "Taylor", "Taylor"),
-            new Place("gold", Region.MINING, "Gold Mine", "Gold Mine"), new Place("deep", Region.MINING, "Deep Caverns", "Deep Caverns"),
+            new Place("gold", Region.MINING, "Golemforge", "Golemforge"), new Place("deep", Region.MINING, "Deep Caverns", "Deep Caverns"),
             new Place("mines", Region.MINING, "Dwarven Mines", "Dwarven Mines"), new Place("forge", Region.MINING, "Forja", "Forge"),
             new Place("crystals", Region.MINING, "Crystal Hollows", "Crystal Hollows"),
             new Place("spider", Region.COMBAT, "Spider's Den", "Spider's Den"), new Place("nest", Region.COMBAT, "Topo do ninho", "Top of the Nest"),

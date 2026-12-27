@@ -21,6 +21,8 @@ public final class ChallengeWatch {
     private static final long EVERY = 5000;
     private static final String DONE = "desafio.feito.";
     private static long looked;
+    /** Os que o mod viu por fazer. */
+    private static final java.util.Set<String> open = new java.util.HashSet<>();
 
     private ChallengeWatch() { }
 
@@ -32,8 +34,11 @@ public final class ChallengeWatch {
             long day = Purse.today();
             for (State s : today()) {
                 String key = DONE + s.what.kind();
+                if (!s.ready) open.add(day + key);
                 if (!s.ready || Notes.book().get(key) == day) continue;
                 Notes.book().set(key, day);
+                // Um que já estava feito quando o jogo abriu não é um momento de agora
+                if (open.contains(day + key)) Highlights.goal(s.what.text(), 0, 0);
                 long row = Challenges.finished(Notes.book(), day);
                 Alerts.show(t("Desafio feito", "Challenge done"), s.what.text() + (row > 1 ? t(". " + row + " dias seguidos", ". " + row + " days in a row") : ""), Colors.READY, 1.2F);
             }

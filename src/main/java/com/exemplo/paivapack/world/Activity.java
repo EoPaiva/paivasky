@@ -22,6 +22,7 @@ import com.exemplo.paivapack.inventory.ItemDrawer;
 import com.exemplo.paivapack.inventory.Market;
 import com.exemplo.paivapack.inventory.PetPanel;
 import com.exemplo.paivapack.inventory.MenuNotes;
+import com.exemplo.paivapack.inventory.TableLog;
 import com.exemplo.paivapack.paint.Colors;
 import java.util.ArrayList;
 import net.minecraft.client.Minecraft;
@@ -63,20 +64,30 @@ public final class Activity {
             String text = Texts.plain(message);
             long now = System.currentTimeMillis();
             if (overlay) {
-                skills.bar(text, now);
+                double gained = skills.bar(text, now);
+                if (gained > 0) TableLog.bar(skills.skill(), gained, now);
                 String secrets = DungeonText.secrets(text);
                 roomSecrets = secrets == null ? "" : secrets;
                 return;
             }
+            int before = slayer.count();
             slayer.message(text, now);
-            if (!c.dropAlert && !c.dropReel && !c.dropShare && !c.dropLog || !text.contains("DROP!") && !text.contains("REWARD!") && !text.startsWith("WOW!")) return;
+            if (slayer.count() > before) slain(now);
+            if (!c.dropAlert && !c.dropReel && !c.dropShare && !c.dropLog && !c.luckLog && !c.momentLog || !text.contains("DROP!") && !text.contains("REWARD!") && !text.startsWith("WOW!")) return;
             DropText drop = DropText.read(text, Texts.coded(message), Minecraft.getInstance().getUser().getName());
             if (drop != null) dropped(c, drop, now);
         });
     }
 
+    private static void slain(long now) {
+        String quest = SlayerBoss.lately();
+        LuckKeeper.boss(quest, now);
+        Highlights.slayer(quest, slayer.last(), PaivaPack.config().slayerBests.getOrDefault(quest, 0L), now);
+    }
+
     /** Os mais raros avisam sempre; os outros, só quando valem a pena. */
     private static void dropped(Config c, DropText loot, long now) {
+        LuckKeeper.drop(loot, now);
         double worth = Drops.worth(loot);
         Drops.note(loot, worth, now);
         if (!loot.rarest() && worth < WORTH_TELLING) return;

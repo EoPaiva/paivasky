@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 
 /**
@@ -20,6 +21,12 @@ public final class MineLedger {
     private static final long MOVING = 60_000;
     /** O aviso dos sacks pode chegar depois de sair da ilha. */
     private static final long LATE = 35_000;
+    /** O que se escolhe em um menu ainda chega um instante depois de ele fechar. */
+    private static final long AFTER_MENU = 1000;
+    /** O que se veste ou se usa: entra e sai pelo loadout, pelo armário e pelos baús, e ninguém minera. */
+    private static final Set<String> GEAR = Set.of("HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS", "NECKLACE", "CLOAK", "BELT", "GLOVES", "BRACELET", "ACCESSORY", "SWORD", "LONGSWORD", "BOW",
+            "WAND", "GAUNTLET", "DEPLOYABLE", "DRILL", "PICKAXE", "AXE", "HOE", "SPADE", "SHEARS", "FARMING_TOOL", "FISHING_ROD", "FISHING_WEAPON", "FISHING_ROD_PART", "FISHING_NET", "CHISEL",
+            "VACUUM", "LASSO", "WATERING_CAN", "ARROW", "ARROW_POISON", "COSMETIC", "MEMENTO", "CARNIVAL_MASK", "SACK");
     private static final Set<String> KEYS = Set.of("UMBER_KEY", "TUNGSTEN_KEY", "SKELETON_KEY");
     private static final String BOOK = "mina.";
 
@@ -58,11 +65,15 @@ public final class MineLedger {
         void clear() { all.clear(); }
     }
 
+    private final long idle;
     private Notebook[] books = {};
     private String place = "";
     private String late = "";
     private long left;
     private long last = -1;
+    /** Saiu de uma mina com o relógio andando: na próxima ele continua. */
+    private boolean going;
+    private long closed = -AFTER_MENU;
     private Map<String, Integer> before;
     private Map<String, Long> powder = Map.of();
     private final Map<String, Long> counted = new HashMap<>();
@@ -73,27 +84,45 @@ public final class MineLedger {
     /** Entrou no inventário há pouco: pode ter vindo do sack. */
     private final Pending entered = new Pending();
 
+    /** @param idle por quanto tempo sem nada novo o relógio ainda anda */
+    public MineLedger(long idle) { this.idle = idle; }
+
+    public MineLedger() { this(IDLE); }
+
     public void write(Notebook... to) { books = to; }
+
+    /** Entrega o que entrou no caderno desde a última vez, item por item, e o esvazia. */
+    public void drain(Notebook book, java.util.function.ObjLongConsumer<String> to) {
+        if (place.isEmpty()) return;
+        String prefix = BOOK + place + ".item.";
+        Map.copyOf(book.under(prefix)).forEach((id, n) -> {
+            book.remove(prefix + id);
+            if (n != 0) to.accept(id, n);
+        });
+    }
 
     public String place() { return place; }
 
     public void enter(String next, long now) {
         if (next.equals(place)) return;
+        boolean on = place.isEmpty() ? going && now - left < idle : !idle(now);
+        stop(now);
         place = next;
         late = next;
         before = null;
         powder = Map.of();
-        last = -1;
+        last = on ? now : -1;
     }
 
     public void leave(long now) {
         if (place.isEmpty()) return;
+        going = !idle(now);
+        stop(now);
         late = place;
         left = now;
         place = "";
         before = null;
         powder = Map.of();
-        last = -1;
     }
 
     /** Esquece o que foi contado nesta sessão, sem mexer no caderno do perfil. */
@@ -103,13 +132,25 @@ public final class MineLedger {
         lost.clear();
         entered.clear();
         last = -1;
+        going = false;
     }
+
+    /** Guarda o tempo que ainda não foi para o caderno: trocar de lugar não joga fora os últimos segundos. */
+    private void stop(long now) {
+        if (last >= 0 && !place.isEmpty()) add(place, "time", running(now));
+        last = -1;
+    }
+
+    /** Se este item é equipamento, que nunca conta como lucro. @param category a do catálogo oficial */
+    public static boolean gear(String id, String category) { return !id.equals("PICKONIMBUS") && GEAR.contains(category); }
 
     /** O próximo inventário vira o ponto de partida. */
     public void rebase() { before = null; }
 
     /** @param menu verdadeiro enquanto há um baú ou menu aberto: o que muda ali não foi minerado */
     public void inventory(Map<String, Integer> now, boolean menu, long time) {
+        if (menu) closed = time;
+        menu |= time - closed < AFTER_MENU;
         Map<String, Integer> was = before;
         before = Map.copyOf(now);
         if (was == null || place.isEmpty()) return;
@@ -175,21 +216,26 @@ public final class MineLedger {
         if (n > 0 && at.equals(place)) tick(time);
     }
 
-    private void add(String at, String what, long n) { for (Notebook b : books) b.add(BOOK + at + "." + what, n); }
+    private void add(String at, String what, long n) {
+        for (Notebook b : books) b.add(BOOK + at + "." + what, n);
+    }
 
     private void tick(long now) {
-        if (last >= 0) add(place, "time", Math.min(now - last, IDLE));
+        if (last >= 0) add(place, "time", Math.min(now - last, idle));
         last = now;
     }
 
     /** O tempo que ainda não foi para o caderno. */
-    public long running(long now) { return last < 0 ? 0 : Math.min(now - last, IDLE); }
+    public long running(long now) { return last < 0 ? 0 : Math.min(now - last, idle); }
 
     /** Verdadeiro se faz tempo que nada entra. */
-    public boolean idle(long now) { return last < 0 || now - last >= IDLE; }
+    public boolean idle(long now) { return last < 0 || now - last >= idle; }
 
     /** @param at um lugar, ou vazio para somar todos */
-    public static Report report(Notebook book, String at, ToDoubleFunction<String> price) {
+    public static Report report(Notebook book, String at, ToDoubleFunction<String> price) { return report(book, at, price, id -> false); }
+
+    /** @param skip os itens que não contam, mesmo já guardados */
+    public static Report report(Notebook book, String at, ToDoubleFunction<String> price, Predicate<String> skip) {
         Map<String, Long> items = new TreeMap<>();
         Map<String, Long> costs = new TreeMap<>();
         Map<String, Long> powder = new TreeMap<>();
@@ -200,6 +246,7 @@ public final class MineLedger {
             if (dot < 0 || !at.isEmpty() && !key.substring(0, dot).equals(at)) return;
             String what = key.substring(dot + 1);
             if (what.equals("time")) time[0] += n;
+            else if (what.startsWith("item.") && skip.test(what.substring(5))) return;
             else if (what.startsWith("item.")) items.merge(what.substring(5), n, Long::sum);
             else if (what.startsWith("cost.")) costs.merge(what.substring(5), n, Long::sum);
             else if (what.startsWith("powder.")) powder.merge(what.substring(7), n, Long::sum);

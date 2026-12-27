@@ -10,6 +10,7 @@ import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Attributes;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.CraftShare;
 import com.exemplo.paivapack.core.Enchants;
 import com.exemplo.paivapack.core.FishingText;
 import com.exemplo.paivapack.core.ItemFacts;
@@ -72,6 +73,7 @@ public final class Tooltips {
     /** O que veio do SkyCofl já está dentro da folha. */
     private static List<Row> cofl = List.of();
     private static long minute;
+    private static CraftShare share = CraftShare.NONE;
     private static boolean lists;
     /** O item da última descrição e o que vai no rodapé dela. */
     private static ItemStack footed = ItemStack.EMPTY;
@@ -124,14 +126,16 @@ public final class Tooltips {
     public static void register() {
         ItemTooltipCallback.EVENT.register((item, context, type, lines) -> {
             Config c = PaivaPack.config();
-            if (!SkyBlock.active() || item.isEmpty() || Untouched.open() || !(c.itemPrice || c.priceHours || c.goalDelay || c.beginnerTips || c.paidPrice || c.salvageValue || c.starCost || c.itemInfo || c.enchantColors || c.partyFinder || c.museum || c.masterStars || c.petNames || c.coflPrices || c.trophyValue || c.shopDeals || c.itemCompare || c.missingEnchants || c.averagePrice || c.craftCost)) return;
+            if (!SkyBlock.active() || item.isEmpty() || Untouched.open() || !(c.itemPrice || c.priceHours || c.goalDelay || c.craftKeep || c.beginnerTips || c.paidPrice || c.salvageValue || c.starCost || c.itemInfo || c.enchantColors || c.partyFinder || c.museum || c.masterStars || c.petNames || c.coflPrices || c.trophyValue || c.shopDeals || c.itemCompare || c.missingEnchants || c.averagePrice || c.craftCost)) return;
             Prices now = c.itemPrice || c.priceHours || c.goalDelay || c.averagePrice || c.craftCost || c.salvageValue || c.starCost || c.enchantColors || c.missingEnchants ? Market.prices() : null;
             boolean held = (c.missingEnchants || c.craftCost) && Minecraft.getInstance().hasShiftDown();
             List<Row> sales = c.coflPrices && SkyBlockItem.isReal(item) ? CoflPrices.lines(item) : List.of();
             long age = now == null ? 0 : Market.minutes();
-            if (held != shift || item != known || item.getCount() != count || now != with || age != minute || sales != cofl || english != com.exemplo.paivapack.core.Words.english()) {
+            CraftShare kept = c.craftGoals && c.craftKeep ? Crafting.share() : CraftShare.NONE;
+            if (kept != share || held != shift || item != known || item.getCount() != count || now != with || age != minute || sales != cofl || english != com.exemplo.paivapack.core.Words.english()) {
                 known = item;
                 shift = held;
+                share = kept;
                 count = item.getCount();
                 with = now;
                 minute = age;
@@ -212,6 +216,7 @@ public final class Tooltips {
                 prices(cells, worth, rows, item, key, key, prices, c.craftCost ? Market.costs().of(key, item.getCount()) : null, c);
                 if (!worth.isEmpty()) groups.add(Group.of(t("Mercado", "Market"), worth));
             }
+            if (key != null) Crafting.kept(rows, key);
             if (c.shardMenus) shard(rows, item, prices);
             String missing = c.partyFinder && Texts.plain(item.getHoverName()).endsWith("'s Party") ? MenuHelp.missing(SkyBlockItem.lore(item)) : null;
             if (missing != null) rows.add(Row.text(missing, GOLD));
@@ -235,6 +240,7 @@ public final class Tooltips {
         }
         market.addAll(cofl);
         if (!market.isEmpty()) groups.add(Group.of(t("Mercado", "Market"), market));
+        Crafting.kept(rows, id);
         if (c.starCost && prices != null) stars(rows, tag, id, prices);
         if (c.salvageValue && prices != null) salvage(rows, item, tag, id, prices);
         paid(rows, item, prices);

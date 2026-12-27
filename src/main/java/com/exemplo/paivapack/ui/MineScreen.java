@@ -64,7 +64,7 @@ public final class MineScreen extends InkScreen {
         all.addAll(MineLedger.places(book));
         places = all;
         if (!all.contains(place)) place = "";
-        report = MineLedger.report(book, place, MineProfit::price);
+        report = MineProfit.report(book, place);
     }
 
     private void look(boolean total, String at) {

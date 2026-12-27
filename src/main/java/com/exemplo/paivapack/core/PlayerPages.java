@@ -363,7 +363,7 @@ public final class PlayerPages {
             general.add(new Line(t("Visitantes diferentes", "Unique visitors"), count(g.number("uniqueVisitors"))));
             general.add(new Line("Plots", g.list("plots").size() + "/24"));
         }
-        add(general, "Copper", m.number("memberData.garden.copper"));
+        add(general, "Brass", m.number("memberData.garden.copper"));
         List<Line> crops = new ArrayList<>();
         g.children("cropMilestoneLevels").forEach((crop, n) -> crops.add(new Line(ItemNames.of(spaced(crop)), n.text(), -1, WHITE,
                 List.of(t("Melhoria ", "Upgrade ") + g.text("cropUpgrades." + crop), t("Colhido: ", "Harvested: ") + count(g.number("crops." + crop))))));

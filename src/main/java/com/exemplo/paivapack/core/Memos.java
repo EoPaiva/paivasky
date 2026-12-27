@@ -37,7 +37,7 @@ public final class Memos {
             Map.entry("Spider's Den", Set.of("spider", "spiders", "spider's den", "spiders den", "aranha", "aranhas")),
             Map.entry("The End", Set.of("end", "the end")),
             Map.entry("Crimson Isle", Set.of("crimson", "crimson isle", "nether")),
-            Map.entry("Gold Mine", Set.of("gold", "gold mine")),
+            Map.entry("Golemforge", Set.of("gold", "gold mine", "golemforge")),
             Map.entry("Deep Caverns", Set.of("deep", "deep caverns")),
             Map.entry("Dwarven Mines", Set.of("mines", "minas", "dwarven", "dwarven mines")),
             Map.entry("Crystal Hollows", Set.of("hollows", "crystal hollows", "crystals")),
@@ -109,7 +109,7 @@ public final class Memos {
             List<Memo> saved = GSON.fromJson(Files.readString(file), new TypeToken<List<Memo>>() { }.getType());
             if (saved != null) for (Memo m : saved) {
                 if (m == null || m.text == null || m.text.isBlank()) continue;
-                if (m.place == null) m.place = "";
+                m.place = m.place == null ? "" : Islands.name(m.place);
                 memos.all.add(m);
             }
         } catch (JsonParseException e) {

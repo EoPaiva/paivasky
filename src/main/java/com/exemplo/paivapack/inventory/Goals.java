@@ -6,13 +6,13 @@ import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Goal;
 import com.exemplo.paivapack.core.Prices;
-import com.exemplo.paivapack.core.SmallText;
 import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Hud;
 import com.exemplo.paivapack.hud.Panel;
 import com.exemplo.paivapack.hud.Row;
 import com.exemplo.paivapack.paint.Colors;
+import com.exemplo.paivapack.core.SteadyPurse;
 import com.exemplo.paivapack.world.Purse;
 import com.exemplo.paivapack.world.SkyBlock;
 import com.exemplo.paivapack.world.Texts;
@@ -30,6 +30,9 @@ public final class Goals {
     private static final Set<Goal> behind = new HashSet<>();
     private static List<Row> rows = List.of();
     private static long counted;
+    /** O banco muda antes da bolsa: por este tempo as moedas podem estar contadas nos dois. */
+    private static final long MOVED = SteadyPurse.SURE + 1000;
+    private static long banked;
 
     private Goals() { }
 
@@ -38,19 +41,25 @@ public final class Goals {
                 Row.big("Hyperion", "64%", Colors.WHITE), Row.of(t("Falta", "Left"), "324M"), Row.of(t("No seu ritmo", "At your pace"), when(9)))));
         SkyBlock.onRead(() -> {
             if (!PaivaPack.config().coinGoals) return;
-            double purse = SmallText.purse(SkyBlock.board());
-            if (purse > 0) Notes.book().set(PURSE, Math.round(purse)); // ao entrar o placar mostra zero por um instante
+            double purse = Purse.coins();
+            if (purse >= 0) Notes.book().set(PURSE, Math.round(purse));
+            if (purse < 0 || System.currentTimeMillis() - banked < MOVED) return;
             for (Goal g : List.copyOf(goals())) {
                 double price = price(g);
                 if (price <= 0) continue;
                 if (coins() < price) behind.add(g);
-                else if (behind.remove(g)) Alerts.show(t("Já dá: ", "You can afford: ") + name(g), Colors.READY);
+                else if (behind.remove(g)) {
+                    com.exemplo.paivapack.world.Highlights.goal(name(g), price, g.since);
+                    Alerts.show(t("Já dá: ", "You can afford: ") + name(g), Colors.READY);
+                }
             }
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay || !PaivaPack.config().coinGoals || !SkyBlock.active()) return;
             double bank = Goal.bank(Texts.plain(message));
-            if (bank >= 0) Notes.book().set(BANK, Math.round(bank));
+            if (bank < 0) return;
+            Notes.book().set(BANK, Math.round(bank));
+            banked = System.currentTimeMillis();
         });
     }
 

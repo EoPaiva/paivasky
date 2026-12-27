@@ -5,7 +5,6 @@ import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.Profile;
 import com.exemplo.paivapack.core.Fortune;
 import com.exemplo.paivapack.core.Prices;
-import com.exemplo.paivapack.core.SmallText;
 import com.exemplo.paivapack.world.Purse;
 import com.exemplo.paivapack.world.SkyBlock;
 
@@ -33,8 +32,8 @@ public final class FortuneWatch {
     /** Agora mesmo; a tela pede quando abre. */
     public static void look() {
         Prices prices = Market.prices();
-        double purse = SmallText.purse(SkyBlock.board());
-        if (prices == null || purse <= 0 || Profile.id() == null) return;
+        double purse = Purse.coins();
+        if (prices == null || purse < 0 || Profile.id() == null) return;
         double items = Stash.all().entrySet().stream().mapToDouble(e -> prices.of(e.getKey()) * e.getValue()).filter(v -> v > 0).sum();
         Fortune.note(Notes.book(), Purse.today(), purse + Goals.bank(), items);
     }

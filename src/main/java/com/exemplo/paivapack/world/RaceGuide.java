@@ -138,6 +138,7 @@ public final class RaceGuide {
             String detail = before == 0 ? t("O caminho ficou guardado para a próxima", "Your path is saved for next time")
                     : best ? seconds(before - word.millis()) + t(" mais rápido que o seu melhor", " faster than your best") : seconds(word.millis() - before) + t(" atrás do seu melhor", " behind your best");
             Alerts.show(t("Corrida em ", "Race in ") + Races.time(word.millis()), detail, best ? Colors.READY : Colors.WHITE, best ? 1.4F : 1);
+            Highlights.race(race, done.kind(), word.millis(), before);
             Notes.book().set(KIND + race, done.kind());
             if (best) try {
                 done.ghost().save(file(race, done.kind()));

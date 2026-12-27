@@ -274,8 +274,9 @@ public final class Flipper {
             Alerts.show(news.order().sell() ? t("Venda completa", "Sell offer filled") : t("Compra completa", "Buy order filled"), what, Colors.READY, 1.2F);
             Offer.line(what + ". ", t("[Abrir ordens]", "[Open orders]"), ORDERS);
         }
-        Double gain = FlipLog.chat(notes, line, ItemDrawer::id, Purse.today());
-        if (gain == null) return;
+        FlipLog.Sale sale = FlipLog.sale(notes, line, ItemDrawer::id, Purse.today());
+        if (sale == null) return;
+        double gain = sale.gain();
         session.add(gain, now);
         if (c.bazaarFlip) {
             Offer.say(t("Lucro do flip: ", "Flip profit: ") + signed(gain) + t(". Hoje: ", ". Today: ") + signed(FlipLog.day(notes, Purse.today())), gain < 0 ? Colors.DANGER : Colors.READY);

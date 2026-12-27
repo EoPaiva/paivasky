@@ -49,10 +49,18 @@ public final class Reserve {
                     Offer.say(c.reserve > 0 ? story(c) : t("Sem reserva. Exemplo: /reserva 50m", "No reserve set. Example: /reserve 50m"), Colors.WHITE);
                     return 1;
                 }).then(ClientCommands.argument("quanto", StringArgumentType.greedyString()).executes(s -> {
-                    double coins = Goal.reserve(StringArgumentType.getString(s, "quanto"));
+                    String text = StringArgumentType.getString(s, "quanto").strip();
+                    boolean chests = text.toLowerCase(java.util.Locale.ROOT).startsWith("croesus ");
+                    double coins = Goal.reserve(chests ? text.substring(8) : text);
                     if (coins < 0) {
                         Offer.say(t("Escreva quanto guardar. Exemplo: /reserva 50m. Zero desliga.", "Write how much to keep. Example: /reserve 50m. Zero turns it off."), Colors.DANGER);
                         return 0;
+                    }
+                    if (chests) {
+                        c.croesusCap = coins;
+                        c.save();
+                        Offer.say(coins > 0 ? t("O plano do Croesus gasta até ", "The Croesus plan spends up to ") + Prices.format(coins) + "." : t("Plano do Croesus sem limite próprio.", "The Croesus plan has no limit of its own."), Colors.READY);
+                        return 1;
                     }
                     c.reserve = coins;
                     c.save();

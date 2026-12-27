@@ -51,6 +51,7 @@ public final class DungeonStart {
             String who = Lineup.ready(text);
             if (who != null) ready.add(who);
             int score = DungeonText.score(text);
+            if (score >= 0) com.exemplo.paivapack.inventory.Croesus.ended(Dungeon.run.floor());
             if (score >= 0 && c.dungeonMeter) finished(Dungeon.run.floor(), score);
         });
     }

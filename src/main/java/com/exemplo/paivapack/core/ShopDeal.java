@@ -6,7 +6,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * O que uma compra em loja rende por unidade da moeda dela: Copper, Bits, medalhas, cupons, fichas.
+ * O que uma compra em loja rende por unidade da moeda dela: Brass, Bits, medalhas, cupons, fichas.
  * @param each moedas por unidade
  */
 public record ShopDeal(String currency, double amount, double profit, double each) {

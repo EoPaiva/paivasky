@@ -9,7 +9,7 @@ import java.util.List;
 
 /** Todas as telas do mod, por assunto. Cada uma abre pelo próprio comando, então a lista e o que você mais usa são os mesmos do /comandos. */
 public final class Hub {
-    public enum Group { DUNGEON, MONEY, MINE, DAY, LOOK }
+    public enum Group { DUNGEON, MONEY, MINE, FARM, DAY, MOMENTS, LOOK }
 
     /** @param pt o nome curto; o que ela mostra vem do comando */
     public record Door(Group group, Command command, String pt, String en) {
@@ -39,15 +39,23 @@ public final class Hub {
         add(g, "montar", "Montar item", "Craft an item");
         add(g, "upgrade", "Melhorias", "Upgrades");
         add(g, "drops", "Drops raros", "Rare drops");
+        add(g, "fusao", "Fusão de shards", "Shard fusion");
         add(g, "guardado", "Itens guardados", "Stored items");
         add(g, "novidades", "Novidades", "What's new");
 
         g = Group.MINE;
         add(g, "lucro", "Lucro da mineração", "Mining profit");
+        add(g, "planohotm", "Plano de HOTM", "HOTM plan");
         add(g, "mineshaft", "Mineshaft", "Mineshaft");
         add(g, "tuneis", "Glacite Tunnels", "Glacite Tunnels");
         add(g, "hollows", "Crystal Hollows", "Crystal Hollows");
         add(g, "minas", "Eventos das minas", "Mining events");
+
+        g = Group.FARM;
+        add(g, "visitantes", "Visitantes", "Visitors");
+        add(g, "compostagem", "Composter", "Composter");
+        add(g, "concurso", "Concurso do Jacob", "Jacob's contest");
+        add(g, "pesca", "Lucro da pesca", "Fishing profit");
 
         g = Group.DAY;
         add(g, "hoje", "Hoje", "Today");
@@ -59,6 +67,11 @@ public final class Hub {
         add(g, "prefeito", "Prefeito", "Mayor");
         add(g, "viagem", "Viagem", "Travel");
         add(g, "pv", "Seu perfil", "Your profile");
+
+        g = Group.MOMENTS;
+        add(g, "azar", "Sorte e azar", "Luck and droughts");
+        add(g, "mesa", "Seca da mesa", "Table drought");
+        add(g, "destaques", "Destaques", "Highlights");
 
         g = Group.LOOK;
         add(g, "ps", "Opções", "Options");
@@ -88,7 +101,9 @@ public final class Hub {
             case DUNGEON -> "Dungeon";
             case MONEY -> t("Dinheiro e itens", "Money and items");
             case MINE -> t("Mineração", "Mining");
+            case FARM -> t("Garden e pesca", "Garden and fishing");
             case DAY -> t("Dia a dia", "Day to day");
+            case MOMENTS -> t("Momentos", "Moments");
             case LOOK -> t("Ajustes", "Settings");
         };
     }

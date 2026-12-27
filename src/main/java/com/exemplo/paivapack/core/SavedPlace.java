@@ -48,7 +48,7 @@ public final class SavedPlace {
         all.removeIf(p -> p == null);
         for (SavedPlace p : all) {
             if (p.name == null) p.name = "";
-            if (p.area == null) p.area = "";
+            p.area = p.area == null ? "" : Islands.name(p.area);
         }
         return all;
     }

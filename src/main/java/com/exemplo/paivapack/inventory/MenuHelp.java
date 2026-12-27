@@ -77,7 +77,7 @@ public final class MenuHelp {
             Experiment table = c.experiments ? Experiment.of(title) : null;
             return table == null ? null : new Table(table);
         });
-        SlotMarks.add(title -> c.dungeonChests && CROESUS.matcher(title).matches() ? MenuHelp::croesus : null);
+        SlotMarks.add(title -> c.dungeonChests && !c.croesusPlan && CROESUS.matcher(title).matches() ? MenuHelp::croesus : null);
         SlotMarks.add(title -> c.dungeonChests && CHEST_LIST.matcher(title).matches() ? MenuHelp::chests : null);
         SlotMarks.add(title -> c.partyFinder && title.equals("Party Finder") ? MenuHelp::parties : null);
         SlotMarks.add(title -> c.partyFinder && (title.equals("Spirit Leap") || title.equals("Teleport to Player")) ? MenuHelp::leap : null);

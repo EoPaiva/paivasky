@@ -145,7 +145,10 @@ class FlipsTest {
     }
 
     @Test void readsEveryKatUpgrade() {
-        assertEquals(243, Kat.all().size());
+        assertEquals(246, Kat.all().size());
+        Kat.Step shark = Kat.all().stream().filter(s -> s.from().equals("PET-MEGALODON-COMMON")).findFirst().orElseThrow();
+        assertEquals("PET-MEGALODON-UNCOMMON", shark.to());
+        assertEquals(List.of(new Recipes.Part("NURSE_SHARK_TOOTH", 16)), shark.items());
         Kat.Step whale = Kat.all().stream().filter(s -> s.from().equals("PET-BLUE_WHALE-EPIC")).findFirst().orElseThrow();
         assertEquals("PET-BLUE_WHALE-LEGENDARY", whale.to());
         assertEquals(9_000_000, whale.coins());

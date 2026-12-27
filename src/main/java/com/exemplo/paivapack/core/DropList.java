@@ -36,6 +36,8 @@ public final class DropList {
     private static final Pattern COUNT = Pattern.compile(" x\\d+$");
     private static final String HEAD = "PAIVADROPS:";
     private static final String NOTE = "drop/";
+    /** Os que não caem mais: só aparecem para quem já tem. */
+    private static final Set<Thing> GONE = new HashSet<>();
     private static final List<Section> SECTIONS = load();
     private static final List<Thing> ALL = SECTIONS.stream().flatMap(s -> s.things.stream()).toList();
     private static final List<Thing> BOOKS = ALL.stream().filter(Thing::book).toList();
@@ -50,6 +52,9 @@ public final class DropList {
     public static List<Section> sections() { return SECTIONS; }
 
     public static List<Thing> all() { return ALL; }
+
+    /** Se este drop entra na lista: ou ainda cai, ou um dos dois já tem. */
+    public static boolean listed(Thing t, Set<Thing> mine, Set<Thing> theirs) { return !GONE.contains(t) || mine.contains(t) || theirs.contains(t); }
 
     /** O que já caiu, pelo histórico de drops, pelos baús da dungeon e pelo que foi marcado à mão. */
     public static Map<Thing, Got> got(DropLog log, List<RunLog.Loot> chests, Notebook notes) {
@@ -125,10 +130,13 @@ public final class DropList {
                     continue;
                 }
                 String[] p = line.split(" ", 2);
+                boolean gone = p[1].startsWith("!");
+                if (gone) p[1] = p[1].substring(1);
                 boolean pet = p[1].startsWith("@");
                 boolean book = p[1].startsWith("~");
                 int space = p[1].indexOf(' ');
                 now.add(new Thing(Integer.parseInt(p[0]), pet ? p[1].substring(space + 1) : book ? p[1].substring(1) : p[1], pet ? p[1].substring(1, space) : "", book));
+                if (gone) GONE.add(now.getLast());
             }
         } catch (IOException e) {
             throw new IllegalStateException(e);

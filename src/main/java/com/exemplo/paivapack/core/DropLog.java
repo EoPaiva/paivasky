@@ -70,6 +70,8 @@ public final class DropLog {
     public boolean empty() { return drops.isEmpty(); }
 
     /** Do mais novo ao mais antigo. */
+    public List<Drop> drops() { return drops; }
+
     public List<Drop> since(long from) { return drops.reversed().stream().filter(d -> d.when >= from).toList(); }
 
     /** Um grupo por item, o que mais rendeu primeiro. */

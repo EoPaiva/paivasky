@@ -7,6 +7,7 @@ import com.exemplo.paivapack.core.Catalog;
 import com.exemplo.paivapack.core.Cofl;
 import com.exemplo.paivapack.core.CraftGoal;
 import com.exemplo.paivapack.core.CraftPlan;
+import com.exemplo.paivapack.core.CraftShare;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.hud.Alerts;
@@ -29,6 +30,8 @@ public final class Crafting {
     private static List<Row> rows = List.of();
     private static long counted;
     private static CraftGoal told;
+    private static CraftShare share = CraftShare.NONE;
+    private static long sharedAt;
 
     private Crafting() { }
 
@@ -52,6 +55,7 @@ public final class Crafting {
     public static void changed() {
         PaivaPack.config().save();
         counted = 0;
+        sharedAt = 0;
         told = null;
     }
 
@@ -85,12 +89,46 @@ public final class Crafting {
         return CraftPlan.of(goal.id, goal.amount, Crafting::recipe, have, Crafting::crafted, part -> open(goal, part));
     }
 
+    /** O que o jogador tem, dividido entre tudo o que ele está montando. */
+    public static CraftShare share() {
+        if (goals().isEmpty()) return CraftShare.NONE;
+        long now = System.currentTimeMillis();
+        if (now - sharedAt < EVERY) return share;
+        sharedAt = now;
+        CraftShare fresh = share(Stash.all());
+        if (!fresh.same(share)) share = fresh;
+        return share;
+    }
+
+    public static CraftShare share(Map<String, Long> have) {
+        return CraftShare.of(have, goals().stream().<java.util.function.Function<Map<String, Long>, CraftPlan>>map(g -> left -> plan(g, left)).toList());
+    }
+
+    /** O que a descrição de um item diz: quanto dele já tem destino e quanto dá para vender. */
+    static void kept(List<Row> rows, String id) {
+        if (!PaivaPack.config().craftGoals || !PaivaPack.config().craftKeep) return;
+        CraftShare s = share();
+        List<Integer> users = s.users(id);
+        if (users.isEmpty() || users.getLast() >= goals().size()) return;
+        long free = Math.max(0, s.free(id));
+        String who = users.size() == 1 ? ItemDrawer.name(goals().get(users.getFirst()).id) : users.size() + t(" itens", " items");
+        rows.add(Row.of(t("Separado para montar", "Kept for crafting"), SkyTime.number(s.kept(id)) + " (" + who + ")", Colors.WHITE));
+        rows.add(Row.of(t("Livre para vender", "Free to sell"), free == 0 ? t("nada", "none") : (s.partial() ? t("até ", "up to ") : "") + SkyTime.number(free) + t(" de ", " of ") + SkyTime.number(s.have().get(id)),
+                free == 0 ? Colors.DANGER : Colors.READY));
+    }
+
     public static double price(String id) {
         Prices prices = Market.prices();
         return prices == null ? 0 : prices.buy(id);
     }
 
     public static double progress(CraftGoal goal, CraftPlan now) { return CraftPlan.progress(now, plan(goal, Map.of()), Crafting::price); }
+
+    /** O nome da conta do que falta, que diz quando algum preço ficou de fora. */
+    public static String left(CraftPlan plan) {
+        int unknown = plan.unpriced(Crafting::price);
+        return t("Falta", "Missing") + (unknown > 0 && !plan.waiting() ? t(" (" + unknown + " sem preço)", " (" + unknown + " unpriced)") : "");
+    }
 
     /** Um item inteiro que ainda falta só vira 100% quando está mesmo pronto. */
     public static String percent(double part) { return (int) (part * 100) + "%"; }
@@ -110,7 +148,8 @@ public final class Crafting {
             plan.missing().entrySet().stream().sorted(Comparator.comparingDouble(e -> -price(e.getKey()) * e.getValue())).limit(LISTED)
                     .forEach(e -> fresh.add(Row.of(ItemDrawer.name(e.getKey()), SkyTime.number(e.getValue()))));
             double cost = plan.cost(Crafting::price);
-            if (cost > 0) fresh.add(Row.of(t("Falta", "Missing"), Prices.format(cost)));
+            if (cost > 0) fresh.add(Row.of(left(plan), Prices.format(cost)));
+            if (plan.cut()) fresh.add(Row.text(t("Receita grande demais: conta parcial", "Recipe too big: partial count")));
             if (plan.ready()) fresh.add(Row.text(t("Tudo pronto para fabricar", "Ready to craft"), Colors.READY));
             if (plan.ready() && told != goal) Alerts.show(name + t(": tudo pronto para fabricar", ": ready to craft"), Colors.READY);
             told = plan.ready() ? goal : null;

@@ -28,6 +28,21 @@ public abstract class InkScreen extends Screen implements Curtain {
     private record Spot(String name, float x, float y, float w, float h, Runnable action) {
         boolean has(double px, double py) { return px >= x && px < x + w && py >= y && py < y + h; }
     }
+    private record Picture(Pictures.Photo of, float x, float y, float width, float height, float top, float bottom) {
+        /** Só as linhas da foto que estão dentro da janela da lista. */
+        void show(GuiGraphicsExtractor g, float gui) {
+            int from = Math.clamp(Math.round((top - y) / height * of.height()), 0, of.height());
+            int to = Math.clamp(Math.round((bottom - y) / height * of.height()), from, of.height());
+            if (to == from) return;
+            g.pose().pushMatrix();
+            g.pose().translate(x / gui, (y + from * height / of.height()) / gui);
+            g.pose().scale(width / of.width() / gui, height / of.height() / gui);
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, of.id(), 0, 0, 0, from, of.width(), to - from, of.width(), of.height());
+            g.pose().popMatrix();
+        }
+    }
+
+    private final List<Picture> pictures = new java.util.ArrayList<>();
     private record Thing(ItemStack stack, float x, float y, float size, boolean count) { }
 
     private final Ink back = new Ink();
@@ -105,9 +120,11 @@ public abstract class InkScreen extends Screen implements Curtain {
         back.rect(0, 0, w, h, Colors.argb(PaivaPack.config().menuDark * Ease.expoOut(age(opened) / 0.45F), Colors.BLACK));
         back.show(g); // antes de tudo: o boneco do jogador entra na tela na hora em que é pedido
         ink.start();
+        pictures.clear();
         draw(g);
-        ink.show(g);
         float gui = window.getGuiScale();
+        for (Picture p : pictures) p.show(g, gui);
+        ink.show(g);
         for (Thing t : things) {
             g.pose().pushMatrix();
             g.pose().translate(t.x / gui, t.y / gui);
@@ -181,6 +198,11 @@ public abstract class InkScreen extends Screen implements Curtain {
 
     protected void item(ItemStack stack, float x, float y, float size, boolean count) {
         if (y >= clipTop && y + size <= clipBottom + 1) things.add(new Thing(stack, x, y, size, count));
+    }
+
+    /** Uma foto embaixo dos textos. @param of nula enquanto ela é lida */
+    protected void picture(Pictures.Photo of, float x, float y, float width, float height) {
+        if (of != null && y + height > clipTop && y < clipBottom) pictures.add(new Picture(of, x, y, width, height, clipTop, clipBottom));
     }
 
     protected void tip(List<String> lines) { tip = lines; }

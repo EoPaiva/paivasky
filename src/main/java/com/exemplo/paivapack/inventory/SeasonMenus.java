@@ -129,7 +129,7 @@ final class SeasonMenus {
         for (Slot s : slots) {
             var need = mine(s) || !s.hasItem() ? null : SeasonText.stew(SkyBlockItem.lore(s.getItem()));
             if (need == null) continue;
-            int have = MenuNotes.have(need.getKey());
+            int have = Visitors.have(need.getKey());
             marks.add(Mark.text(s.index, have >= need.getValue() ? "" : have + "/" + need.getValue(), have >= need.getValue() ? Colors.READY : Colors.WHITE, have >= need.getValue() ? 0.8 : 0.3));
         }
         return marks;

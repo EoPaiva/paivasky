@@ -20,6 +20,7 @@ public final class Drops {
     private static final double WORTH_KEEPING = 100_000;
     private static DropLog log = new DropLog();
     private static Path folder;
+    private static long stamp;
 
     private Drops() { }
 
@@ -48,7 +49,10 @@ public final class Drops {
     }
 
     static void note(DropText drop, double worth, long now) {
-        if (!PaivaPack.config().dropLog || !drop.rarest() && !drop.pet() && worth < WORTH_KEEPING) return;
+        boolean notable = drop.rarest() || drop.pet() || worth >= WORTH_KEEPING;
+        // Dois drops iguais podem chegar no mesmo instante, e cada um conta
+        now = Math.max(now, stamp + 1);
+        stamp = now;
         DropLog.Drop d = new DropLog.Drop();
         d.name = drop.name();
         d.id = drop.pet() ? "" : Objects.requireNonNullElse(ItemDrawer.id(drop.name()), "");
@@ -58,6 +62,8 @@ public final class Drops {
         d.find = drop.find();
         d.place = SkyBlock.area();
         d.when = now;
+        Highlights.drop(d, drop.rarest());
+        if (!PaivaPack.config().dropLog || !notable) return;
         log.add(d);
         if (Profile.id() == null) return;
         try {

@@ -56,7 +56,7 @@ public final class TabInfo {
     public String area() {
         String area = value("Area");
         if (area == null) area = value("Dungeon");
-        return area == null ? "" : area;
+        return area == null ? "" : Islands.name(area);
     }
 
     public List<Commission> commissions() {

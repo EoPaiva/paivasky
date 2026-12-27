@@ -2,6 +2,9 @@ package com.exemplo.paivapack.ui;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.core.Commands;
+import com.exemplo.paivapack.Notes;
+import com.exemplo.paivapack.core.Commands.Command;
 import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Alias;
@@ -52,6 +55,9 @@ public final class MenuScreen extends Screen implements Curtain {
         boolean has(double px, double py) { return px >= x && px < x + w && py >= y && py < y + h; }
     }
 
+    /** @param at onde ela está na lista inteira */
+    private record Line(float at, float tall, Runnable action) { }
+
     private record Item(ItemStack stack, float x, float y, float size) { }
 
     /** O campo de texto que está recebendo as letras. */
@@ -101,6 +107,11 @@ public final class MenuScreen extends Screen implements Curtain {
     /** Linha escolhida com as setas, ou -1. */
     private int keyboardRow = -1;
     private int row;
+    /** As linhas que o teclado alcança, na ordem da tela. */
+    private final List<Line> lines = new ArrayList<>();
+    private final Commands commands = new Commands(Notes.book());
+    private final java.util.Set<Command> off = new java.util.HashSet<>();
+    private Command warned;
     private float rim = 1;
     private Shortcut capturing;
     private int selected;
@@ -113,6 +124,13 @@ public final class MenuScreen extends Screen implements Curtain {
     public boolean closed() { return peek < 0.02F; }
 
     public static void openKeysNext() { category = Category.KEYS; }
+
+    /** O menu já com a pesquisa feita. */
+    public static MenuScreen looking(String text) {
+        MenuScreen menu = new MenuScreen();
+        menu.startSearch(text);
+        return menu;
+    }
 
     /** Onde clicar, em pontos da interface do jogo. Usado pelo teste. */
     public double[] spot(String name) {
@@ -146,6 +164,7 @@ public final class MenuScreen extends Screen implements Curtain {
         spots.clear();
         items.clear();
         row = 0;
+        lines.clear();
 
         ink.start();
         ink.rect(0, 0, w, h, Colors.argb((0.84 - 0.74 * peek) * Ease.expoOut(age(opened) / 0.45F), Colors.BLACK));
@@ -208,7 +227,7 @@ public final class MenuScreen extends Screen implements Curtain {
         ink.line(findX - 12.5F * s, y - 5 * s, findX - 9 * s, y - 1.5F * s, Math.max(1, 1.3F * s), findColor);
         ink.text(small, find, findX, y - 4 * s, findColor);
 
-        List<Category> all = Arrays.stream(Category.values()).filter(c -> Feature.all().stream().anyMatch(f -> f.category() == c)).toList();
+        List<Category> all = Arrays.stream(Category.values()).filter(c -> !empty(c)).toList();
         float tabs = 0;
         for (Category c : all) tabs += nav.width(c.label().toUpperCase(Locale.ROOT));
         float start = margin + mark.width("PaivaSky") + 56 * s;
@@ -276,7 +295,11 @@ public final class MenuScreen extends Screen implements Curtain {
         } else if (searching) {
             first = query;
             int found = cards().size();
+            int uses = commands.search(query).size();
             second = found == 1 ? t("1 função", "1 feature") : found + t(" funções", " features");
+            if (uses > 0) second += uses == 1 ? t(", 1 comando", ", 1 command") : ", " + uses + t(" comandos", " commands");
+        } else if (category == Category.COMMANDS) {
+            second = Commands.all().size() + t(" para usar", " to use");
         } else if (style() != null) {
             first = style.label;
             second = PlayStyle.of(config) == style ? t("estilo em uso", "style in use") : t("fora de uso", "not in use");
@@ -296,7 +319,7 @@ public final class MenuScreen extends Screen implements Curtain {
             else ink.text(type, lines[i], margin, base, Colors.argb(1, i == 0 ? Colors.WHITE : Colors.DIM));
             ink.noClip();
         }
-        if (!searching && !editing) everything(top + (step - 34 * s) / 2);
+        if (!searching && !editing && category != Category.COMMANDS) everything(top + (step - 34 * s) / 2);
         float end = top + 2 * step + (tall ? 44 : 22) * s;
         if (category != Category.DUNGEON || searching || editing) return end;
         styles(top + 2 * step + (tall ? 26 : 14) * s);
@@ -388,9 +411,14 @@ public final class MenuScreen extends Screen implements Curtain {
             if (f.option().equals("chatAlert")) y = wordRows(config.chatAlerts, t("texto", "text"), t("o que mostrar (vazio mostra a mensagem)", "what to show (empty shows the message)"), y);
             if (f.option().equals("chatSwap")) y = wordRows(config.chatWords, t("palavra", "word"), t("o que aparece no lugar", "what shows instead"), y);
         }
-        if (cards.isEmpty() && !editing) {
+        List<Command> uses = searching ? commands.search(query) : List.of();
+        if (category == Category.COMMANDS && !searching && !editing) y = commandRows(y);
+        else if (!uses.isEmpty()) {
+            y = head(t("Comandos", "Commands"), y + (cards.isEmpty() ? 0 : 22 * s));
+            for (Command c : uses) y = command(c, y);
+        } else if (cards.isEmpty() && !editing) {
             fade(1);
-            ink.text(Style.ROW.at(s), t("Nenhuma função com esse nome.", "No feature with that name."), margin, y + 28 * s, Colors.argb(1, Colors.WHITE));
+            ink.text(Style.ROW.at(s), t("Nenhuma função ou comando com esse nome.", "No feature or command with that name."), margin, y + 28 * s, Colors.argb(1, Colors.WHITE));
             ink.text(Style.DETAIL.at(s), t("Tente uma palavra só, como pesca ou mapa.", "Try a single word, like fishing or map."),
                     margin, y + 52 * s, Colors.argb(1, Colors.DIM));
         }
@@ -423,10 +451,73 @@ public final class MenuScreen extends Screen implements Curtain {
         return bottom > top && spot(name, x, top, w, bottom - top, action);
     }
 
+    /** Os comandos por assunto, com os do mod primeiro e os mais usados no topo. */
+    private float commandRows(float y) {
+        List<Command> favorites = commands.favorites(5);
+        if (!favorites.isEmpty()) {
+            y = head(t("Mais usados", "Most used"), y);
+            for (Command c : favorites) y = command(c, y);
+            y += 22 * s;
+        }
+        var groups = new ArrayList<>(List.of(Commands.Group.values()));
+        groups.addFirst(groups.removeLast());
+        for (var g : groups) {
+            y = head(Commands.name(g), y);
+            for (Command c : Commands.all()) if (c.group() == g) y = command(c, y);
+            y += 22 * s;
+        }
+        return y;
+    }
+
+    private float head(String text, float at) {
+        float y = at + enter(at, 34 * s);
+        ink.text(Style.LABEL.at(s), text, margin, y + 18 * s, Colors.argb(1, Colors.DIM));
+        return at + 34 * s;
+    }
+
+    private float command(Command c, float at) {
+        float h = 54 * s;
+        if (at + h < listTop || at > listBottom) { // são muitos: o que está fora da tela não é desenhado
+            lines.add(new Line(at + scroll - listTop, h, () -> use(c)));
+            row++;
+            return at + h;
+        }
+        float y = at + enter(at, h);
+        int mine = row++;
+        lines.add(new Line(at + scroll - listTop, h, () -> use(c)));
+        boolean over = listSpot("command:" + c.line().strip() + (c.line().endsWith(" ") ? "+" : ""), margin, at, listWidth, h, () -> use(c)) || mine == keyboardRow;
+        boolean closed = off.contains(c);
+        ink.rect(margin, y, listWidth, line(), Colors.argb(over ? 0.55 : 0.13, Colors.WHITE));
+        Type name = Style.ROW.at(s);
+        Type detail = Style.DETAIL.at(s);
+        String side = closed ? t("desligado", "off") : c.cookie() ? "Cookie" : "";
+        float right = margin + listWidth - (side.isEmpty() ? 0 : detail.width(side) + 16 * s);
+        if (!side.isEmpty()) ink.text(detail, side, right + 16 * s, y + 24 * s, Colors.argb(1, warned == c ? Colors.WHITE : Colors.DIM));
+        String said = name.fit("/" + c.line(), right - margin);
+        float end = ink.text(name, said, margin, y + 24 * s, Colors.argb(closed ? 0.5 : 1, over ? Colors.WHITE : 0xE0E0E0));
+        String hint = Commands.hint(c);
+        if (!hint.isEmpty() && right - end > 40 * s) ink.text(detail, detail.fit(hint, right - end), end, y + 24 * s, Colors.argb(1, 0x7C7C7C));
+        String what = warned == c ? t("Ligue a função dele nas opções. Pesquise pelo nome.", "Turn its feature on in the options. Search for its name.") : c.what();
+        ink.text(detail, detail.fit(what, listWidth), margin, y + 43 * s, Colors.argb(closed && warned != c ? 0.6 : 1, Colors.DIM));
+        return at + h;
+    }
+
+    private void use(Command c) {
+        if (KeyCommands.off(c)) {
+            warned = c;
+            off.add(c);
+            return;
+        }
+        commands.used(c);
+        onClose();
+        KeyCommands.use(c);
+    }
+
     private float feature(Feature f, float at) {
         float h = 66 * s;
         float y = at + enter(at, h);
         int mine = row++;
+        lines.add(new Line(at + scroll - listTop, h, () -> toggle(f)));
         boolean over = listSpot("feature:" + f.option(), margin, at, listWidth, h, () -> toggle(f)) || mine == keyboardRow;
         boolean on = f.on();
         ink.rect(margin, y, listWidth, line(), Colors.argb(over ? 0.55 : 0.13, Colors.WHITE));
@@ -765,12 +856,23 @@ public final class MenuScreen extends Screen implements Curtain {
 
     private void enterPage() {
         entered = System.nanoTime();
+        warned = null;
+        known();
         scroll = scrollTo = 0;
         keyboardRow = -1;
         capturing = null;
         focus = null;
         resetArmed = false;
     }
+
+    /** Quais comandos do mod estão com a função desligada. */
+    private void known() {
+        off.clear();
+        for (Command c : Commands.all()) if (KeyCommands.off(c)) off.add(c);
+    }
+
+    @Override
+    protected void init() { known(); }
 
     private void leaveEditor() {
         editing = false;
@@ -954,23 +1056,23 @@ public final class MenuScreen extends Screen implements Curtain {
         return false;
     }
 
-    private static boolean empty(Category c) { return Feature.all().stream().noneMatch(f -> f.category() == c); }
+    private static boolean empty(Category c) { return c != Category.COMMANDS && Feature.all().stream().noneMatch(f -> f.category() == c); }
 
     /** Só nas páginas em que cada linha é uma função. */
     private boolean plain() { return !editing && (searching || category != Category.KEYS); }
 
     private void pick(int by) {
-        if (!plain() || cards().isEmpty()) return;
-        keyboardRow = Math.clamp(keyboardRow + by, 0, cards().size() - 1);
-        float top = keyboardRow * 66 * s;
+        if (!plain() || lines.isEmpty()) return;
+        keyboardRow = Math.clamp(keyboardRow + by, 0, lines.size() - 1);
+        Line now = lines.get(keyboardRow);
         float seen = listBottom - listTop;
-        if (top < scrollTo) scrollTo = top;
-        else if (top + 66 * s > scrollTo + seen) scrollTo = top + 66 * s - seen;
+        if (now.at < scrollTo) scrollTo = now.at;
+        else if (now.at + now.tall > scrollTo + seen) scrollTo = now.at + now.tall - seen;
     }
 
     private boolean press() {
-        if (!plain() || keyboardRow < 0 || keyboardRow >= cards().size()) return false;
-        toggle(cards().get(keyboardRow));
+        if (!plain() || keyboardRow < 0 || keyboardRow >= lines.size()) return false;
+        lines.get(keyboardRow).action.run();
         return true;
     }
 

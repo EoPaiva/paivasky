@@ -24,12 +24,15 @@ public record DropText(String name, int count, String tier, boolean rarest, int 
         int find = m.find() ? Digits.whole(m.group(1)) : 0;
         if ((m = PET.matcher(text)).matches()) {
             String tier = m.group(1) != null ? m.group(1) : tier(coded, m.group(2));
-            return new DropText(m.group(2), 1, tier, tier.equals("LEGENDARY") || tier.equals("MYTHIC"), find);
+            return new DropText(m.group(2), 1, tier, tier.equals("LEGENDARY") || tier.equals("MYTHIC") || only(m.group(2), tier), find);
         }
         if ((m = DYE.matcher(text)).matches()) return m.group(1).equals(me) ? new DropText(m.group(2), 1, "", true, find) : null;
         ChatText.Loot loot = ChatText.loot(text);
         return loot == null ? null : new DropText(loot.name(), loot.count(), "", loot.rarest(), find);
     }
+
+    /** Desde dezembro de 2026 a Scatha e outros só caem Common e sobem na Kat: aqui o Common é o drop raro. */
+    private static boolean only(String pet, String tier) { return tier.equals("COMMON") && DropList.find(pet, tier) != null; }
 
     private static String tier(String coded, String pet) {
         Matcher m = Pattern.compile("§([" + CODES + "])(?:§[lr])*" + Pattern.quote(pet)).matcher(coded);

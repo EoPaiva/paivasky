@@ -81,6 +81,25 @@ public final class Attributes {
         return Math.max(0, sum - h.owned);
     }
 
+    /**
+     * Quantos shards são precisos para sair de um nível e chegar a outro, sem descontar o que está guardado.
+     *
+     * @param next o que o jogo diz que falta para o próximo nível, ou zero se não foi visto
+     */
+    public static long toLevel(Shard shard, int level, int next, int target) {
+        load();
+        int[] costs = levels.getOrDefault(shard.rarity, new int[0]);
+        long sum = 0;
+        for (int i = level; i < Math.min(target, costs.length); i++) sum += i == level && next > 0 ? next : costs[i];
+        return sum;
+    }
+
+    /** O shard de um atributo pelo nome dele, como "Nature Elemental"; nulo se não é conhecido. */
+    public static Shard skill(String ability) {
+        load();
+        return abilities.get(ability.strip());
+    }
+
     private static void load() {
         if (names != null) return;
         var data = Attributes.class.getResourceAsStream("/assets/paivapack/dados/atributos.json");

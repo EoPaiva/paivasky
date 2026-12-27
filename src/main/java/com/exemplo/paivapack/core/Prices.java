@@ -173,6 +173,16 @@ public final class Prices {
     /** Por quanto se vende essa quantidade agora, pedido por pedido. */
     public double sell(String key, double amount) { return walk(orders.get(key), amount, of(key)); }
 
+    /** O que sobra de vender essa quantidade agora, já sem a taxa. */
+    public double left(String key, double amount) { return bazaar.contains(key) ? sell(key, amount) * (1 - BAZAAR_FEE) : BinPrice.left(of(key), false) * amount; }
+
+    /** Se as ofertas que o Bazar mostra bastam para essa quantidade; sem elas, o total é uma estimativa. */
+    public boolean deep(String key, double amount) {
+        double[] steps = offers.get(key);
+        for (int i = 0; steps != null && i < steps.length; i += 2) amount -= steps[i];
+        return !bazaar.contains(key) ? amount <= 1 : amount <= 0;
+    }
+
     private static double walk(double[] steps, double amount, double each) {
         if (steps == null) return each * amount;
         double coins = 0;

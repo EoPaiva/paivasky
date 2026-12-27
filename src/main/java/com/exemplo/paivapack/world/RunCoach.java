@@ -102,6 +102,7 @@ public final class RunCoach {
                 log = new RunLog();
             }
             log.me(Minecraft.getInstance().getUser().getName()).merge(earlier);
+            RunReplays.enter(next, log);
         });
         RunTeam.register();
         Hud.add(new Panel("runs", "Sessão de runs", "Run session", Stack.Side.RIGHT, () -> c.runPanel, RunCoach::today, () -> List.of(
@@ -300,6 +301,7 @@ public final class RunCoach {
         r.floor = run.floor();
         r.when = now;
         r.time = run.time(now);
+        r.lost = !run.won();
         r.score = score > 0 ? score : run.score();
         r.skill = run.points().skill();
         r.explore = run.points().explore();
@@ -319,6 +321,7 @@ public final class RunCoach {
         log.add(r);
         RunReplays.save(r, DungeonMap.take());
         RunTeam.finish(r, RunCoach::save);
+        Highlights.run(r, best);
         Teammates.finished(r);
         played = true;
         save();
@@ -332,12 +335,14 @@ public final class RunCoach {
     static void kuudra(RunLog.Run r) {
         RunLog.Run best = log.best(r.floor, r);
         log.add(r);
+        Highlights.run(r, best);
         save();
         if (PaivaPack.config().runReport) Offer.line(story(r, best) + " ", t("[Raio-X]", "[Report]"), "corrida");
     }
 
     /** O jogador abriu um baú. @param chosen a corrida escolhida no Croesus; nulo se ele acabou de sair dela */
-    public static void loot(CroesusRun chosen, String floor, DungeonChest.Chest chest, double feather) {
+    /** @param keep se o histórico das corridas guarda os baús @param then recebe o baú e a corrida dele, ou nulo se o mod não a viu */
+    public static void loot(boolean keep, java.util.function.BiConsumer<RunLog.Loot, RunLog.Run> then, CroesusRun chosen, String floor, DungeonChest.Chest chest, double feather) {
         long now = System.currentTimeMillis();
         RunLog.Loot loot = new RunLog.Loot();
         loot.chest = chest.name();
@@ -348,6 +353,8 @@ public final class RunCoach {
         for (DungeonChest.Item i : chest.sorted()) loot.items.add(new RunLog.Thing(i.name(), i.key(), i.worth()));
         RunLog.Run last = log.last();
         RunLog.Run mine = chosen != null ? chosen.find(log.runs()) : last != null && last.floor.equals(floor) && now - last.when < JUST ? last : null;
+        then.accept(loot, mine);
+        if (!keep) return;
         log.loot(mine, loot);
         save();
     }

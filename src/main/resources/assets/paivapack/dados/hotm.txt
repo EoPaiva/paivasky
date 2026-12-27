@@ -1,0 +1,70 @@
+# Heart of the Mountain, vigente em 2026-12-15.
+# Fatos conferidos em hypixelskyblock.minecraft.wiki (Heart of the Mountain) e no NotEnoughUpdates-REPO.
+# P|perk|coluna|tier|nível máximo|pó|soma|expoente: subir para o nível n custa piso((n + soma) ^ expoente); o primeiro nível custa um token
+# C|nível do Core of the Mountain|pó|custo|tokens que ele dá   T|tier|tokens do tier
+P|Mining Speed|3|1|50|Mithril|1|3
+P|Mining Speed Boost|1|2|1||0|0
+P|Precision Mining|2|2|1||0|0
+P|Mining Fortune|3|2|50|Mithril|1|3.05
+P|Titanium Insanium|4|2|50|Mithril|1|3.1
+P|Pickobulus|5|2|1||0|0
+P|Luck of the Cave|1|3|45|Mithril|1|3.07
+P|Efficient Miner|3|3|100|Mithril|1|2.6
+P|Quick Forge|5|3|20|Mithril|1|3.2
+P|Sky Mall|0|4|1||0|0
+P|Old-School|1|4|20|Gemstone|1|4
+P|Professional|2|4|140|Gemstone|1|2.3
+P|Mole|3|4|200|Gemstone|1|2.17883
+P|Gem Lover|4|4|20|Gemstone|1|4
+P|Seasoned Mineman|5|4|100|Gemstone|1|2.3
+P|Front Loaded|6|4|1||0|0
+P|Daily Grind|1|5|1||0|0
+P|Core of the Mountain|3|5|10||0|0
+P|Daily Powder|5|5|1||0|0
+P|Tunnel Vision|0|6|1||0|0
+P|Blockhead|1|6|20|Gemstone|1|4
+P|Subterranean Fisher|2|6|40|Gemstone|1|3.07
+P|Keep It Cool|3|6|50|Gemstone|1|3.07
+P|Lonesome Miner|4|6|45|Gemstone|1|3.07
+P|Great Explorer|5|6|20|Gemstone|1|4
+P|Maniac Miner|6|6|1||0|0
+P|Powder Buff|3|7|50|Gemstone|1|3.2
+P|Speedy Mineman|1|7|50|Gemstone|1|3.2
+P|Fortunate Mineman|5|7|50|Gemstone|1|3.2
+P|Warm Heart|4|8|50|Glacite|1|3.1
+P|Miner's Blessing|0|8|1||0|0
+P|No Stone Unturned|1|8|50|Glacite|1|3.05
+P|Strong Arm|2|8|100|Glacite|1|2.3
+P|Steady Hand|3|8|100|Glacite|1|2.6
+P|Mineshaft Mayhem|6|8|1||0|0
+P|Surveyor|5|8|20|Glacite|1|4
+P|Metal Head|1|9|20|Glacite|1|4
+P|Rags to Riches|3|9|50|Glacite|1|3.05
+P|Eager Adventurer|5|9|100|Glacite|1|2.3
+P|Gemstone Infusion|0|10|1||0|0
+P|Crystalline|1|10|50|Glacite|1|3.3
+P|Gifts from the Departed|2|10|100|Glacite|1|2.45
+P|Mining Master|3|10|10|Glacite|7|5
+P|Dead Man's Chest|4|10|50|Glacite|1|3.2
+P|Vanguard Seeker|5|10|50|Glacite|1|3.1
+P|Sheer Force|6|10|1||0|0
+C|1||0|1
+C|2|Mithril|50000|0
+C|3|Mithril|100000|0
+C|4|Gemstone|200000|0
+C|5|Gemstone|300000|1
+C|6|Gemstone|400000|0
+C|7|Gemstone|500000|1
+C|8|Glacite|750000|0
+C|9|Glacite|1000000|0
+C|10|Glacite|1250000|2
+T|1|1
+T|2|2
+T|3|2
+T|4|2
+T|5|2
+T|6|2
+T|7|3
+T|8|2
+T|9|2
+T|10|2

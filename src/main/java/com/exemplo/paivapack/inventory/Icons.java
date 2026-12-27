@@ -53,12 +53,16 @@ public final class Icons {
     }
 
     static ItemStack head(String texture) {
+        ItemStack head = new ItemStack(Items.PLAYER_HEAD);
+        head.set(DataComponents.PROFILE, profile(texture));
+        return head;
+    }
+
+    static ResolvableProfile profile(String texture) {
         String json = "{\"textures\":{\"SKIN\":{\"url\":\"http://textures.minecraft.net/texture/" + texture + "\"}}}";
         String value = Base64.getEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8));
-        ItemStack head = new ItemStack(Items.PLAYER_HEAD);
-        head.set(DataComponents.PROFILE, ResolvableProfile.createResolved(new GameProfile(
+        return ResolvableProfile.createResolved(new GameProfile(
                 UUID.nameUUIDFromBytes(texture.getBytes(StandardCharsets.UTF_8)), "",
-                new PropertyMap(ImmutableMultimap.of("textures", new Property("textures", value))))));
-        return head;
+                new PropertyMap(ImmutableMultimap.of("textures", new Property("textures", value)))));
     }
 }

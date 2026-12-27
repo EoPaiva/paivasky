@@ -45,6 +45,8 @@ public final class RunLog {
         public String floor = "";
         public long when;
         public long time;
+        /** Terminou sem derrotar o boss: não conta como marca. */
+        public boolean lost;
         public int score;
         public int skill;
         public int explore;
@@ -240,7 +242,7 @@ public final class RunLog {
 
     /** A mais rápida do andar, sem contar {@code but}. Nulo se não há outra. */
     public Run best(String floor, Run but) {
-        return file.runs.stream().filter(r -> r != but && r.floor.equals(floor)).min(Comparator.comparingLong(r -> r.time)).orElse(null);
+        return file.runs.stream().filter(r -> r != but && !r.lost && r.floor.equals(floor)).min(Comparator.comparingLong(r -> r.time)).orElse(null);
     }
 
     public static List<Lap> laps(Run r, Run than) {

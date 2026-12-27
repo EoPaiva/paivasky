@@ -92,7 +92,7 @@ public final class NextStep {
                     t("Libera mais terreno e plantas. Atender visitantes é o que mais ajuda.", "Unlocks more plots and crops. Serving visitors helps the most."), 0, "warp garden");
             case SOULS -> new Step(key, "Fairy Souls", m.number("stats.playerStats.fairySouls.collected"), part,
                     t("Faltam ", "") + Math.round(m.number("stats.playerStats.fairySouls.total") - m.number("stats.playerStats.fairySouls.collected")) + t(" almas", " souls left"),
-                    t("Dão vida, defesa e força de graça. O mod marca as da ilha em que você está.", "They give free health, defense and strength. The mod marks the ones on your island."), 0, "");
+                    t("A cada 5 entregues à Tia, no Hub: XP de SkyBlock e espaço de mochila. O mod marca as da ilha.", "Every 5 handed to Tia in the Hub: SkyBlock XP and a backpack slot. The mod marks your island's."), 0, "");
         };
     }
 

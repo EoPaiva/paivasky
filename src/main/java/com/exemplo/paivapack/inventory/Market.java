@@ -50,7 +50,7 @@ public final class Market {
     static long at() { return since; }
 
     /** O que o NPC paga; zero se ele não compra. */
-    static double npc(String id) { return ItemDrawer.npc(id); }
+    public static double npc(String id) { return ItemDrawer.npc(id); }
 
     /** Quanto custa fabricar, com os preços de agora. Nulo se ainda não chegaram. */
     public static RawCost costs() {

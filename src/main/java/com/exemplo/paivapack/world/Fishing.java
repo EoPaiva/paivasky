@@ -82,6 +82,7 @@ public final class Fishing {
         Hotspots.register();
         SeaBosses.register();
         FishingKit.register(creatures);
+        FishKeeper.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.player == null || !SkyBlock.active()) return;
@@ -97,14 +98,19 @@ public final class Fishing {
                 bait = "";
                 cast = System.currentTimeMillis();
             }
-            if (hook != null && !inFluid) inFluid = !hook.level().getFluidState(hook.blockPosition()).isEmpty();
+            if (hook != null && !inFluid) {
+                var fluid = hook.level().getFluidState(hook.blockPosition());
+                inFluid = !fluid.isEmpty();
+                if (inFluid) FishKeeper.cast(fluid.is(FluidTags.LAVA), System.currentTimeMillis());
+            }
             if (hook == null || ++ticks % 4 != 0) return;
             lastFished = System.currentTimeMillis();
             if (!inLava && hook.level().getFluidState(hook.blockPosition()).is(FluidTags.LAVA)) {
                 inLava = true;
                 if (SkyBlock.area().equals("Crimson Isle")) golden.cast(lastFished);
             }
-            if (c.fishing) bait = readBait(hook);
+            if (c.fishing || c.fishingTrips) bait = readBait(hook);
+            if (inFluid && ticks % 20 == 0) FishKeeper.waiting(inLava, lastFished);
         });
         SkyBlock.onLeave(() -> {
             near.clear();
@@ -116,7 +122,10 @@ public final class Fishing {
             near.putIfAbsent(e.getId(), System.currentTimeMillis());
         }, Fishing::crowd);
         UseItemCallback.EVENT.register((player, level, hand) -> {
-            if (hook != null) reeled = System.currentTimeMillis();
+            if (hook != null) {
+                reeled = System.currentTimeMillis();
+                if (FishingText.bite(bait)) FishKeeper.caught(0, reeled);
+            }
             return InteractionResult.PASS;
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
@@ -136,9 +145,12 @@ public final class Fishing {
     private static void chat(String text) {
         long now = System.currentTimeMillis();
         golden.message(text, now);
+        int caught = log.total();
         SeaCreatures.Creature c = log.message(text, now, creatures);
         if (c != null) {
             lastFished = now;
+            FishKeeper.caught(log.total() - caught, now);
+            LuckKeeper.creature(c.name(), log.total() - caught, now);
             if (c.rare() && PaivaPack.config().creatureAlert) Alerts.show(c.name() + "!", c.rarity().equals("MYTHIC") ? Colors.MYTHIC : Colors.WHITE);
             if (c.rare() && PaivaPack.config().shareCreature) {
                 Vec3 at = Minecraft.getInstance().player.position();
@@ -152,10 +164,12 @@ public final class Fishing {
             lastTrophy = trophy.name();
             trophies.computeIfAbsent(trophy.name(), k -> new int[FishingText.TIERS.size()])[FishingText.TIERS.indexOf(trophy.tier())] += trophy.count();
             FishingText.pity(Notes.book(), trophy);
+            FishKeeper.caught(0, now);
         }
         String treasure = FishingText.treasure(text);
         if (treasure != null) {
             lastFished = now;
+            FishKeeper.caught(0, now);
             treasures.merge(treasure.endsWith("JUNK") ? "junk" : "treasure", 1, Integer::sum);
         }
     }

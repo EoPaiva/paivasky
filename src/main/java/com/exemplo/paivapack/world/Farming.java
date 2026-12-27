@@ -16,6 +16,7 @@ import com.exemplo.paivapack.hud.Hud;
 import com.exemplo.paivapack.hud.Panel;
 import com.exemplo.paivapack.hud.Row;
 import com.exemplo.paivapack.inventory.MenuNotes;
+import com.exemplo.paivapack.inventory.Visitors;
 import com.exemplo.paivapack.inventory.SkyBlockItem;
 import com.exemplo.paivapack.paint.Colors;
 import java.util.ArrayList;
@@ -63,7 +64,7 @@ final class Farming {
                 Row.of(t("Direção", "Direction"), "-90.0  /  4.5"))));
         Hud.add(new Panel("garden", "Garden", "Garden", Stack.Side.LEFT, () -> c.gardenPanel, Farming::gardenRows, () -> List.of(
                 Row.of(t("Visitantes", "Visitors"), "3"), Row.of(t("Pragas", "Pests"), "2", Colors.DANGER), Row.of("Composter", "4h 12m"))));
-        Hud.add(new Panel("visitantes", "Pedidos", "Requests", Stack.Side.LEFT, () -> c.visitors, MenuNotes::visitorRows, () -> List.of(
+        Hud.add(new Panel("visitantes", "Pedidos", "Requests", Stack.Side.LEFT, () -> c.visitors, Visitors::rows, () -> List.of(
                 Row.of("Enchanted Potato", "0/12"), Row.of("Compost", "1/1", Colors.READY))));
         Hud.add(new Panel("trapper", "Trapper", "Trapper", Stack.Side.LEFT, () -> c.trapper, Farming::trapperRows, () -> List.of(
                 Row.of(t("Ameaçado", "Endangered"), "Desert Settlement"))));

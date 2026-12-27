@@ -314,24 +314,24 @@ Lotus Atoll|Researcher Tay|26|141|-61
 Lotus Atoll|Researcher Timmy|11|75|30
 Lotus Atoll|Researcher Tina|43|70|29
 Lotus Atoll|The Lotus Eater|99|68|-6
-Gold Mine|Assistant Smith|9|79|-256
-Gold Mine|Banker John|17|70|-258
-Gold Mine|Blacksmith William|13|69|-267
-Gold Mine|Copper Forger|-66|74|-275
-Gold Mine|Crafter Carrie|-6|68|-269
-Gold Mine|Gold Forger|33|89|-319
-Gold Mine|Golemsmith Gabriel|-11|71|-245
-Gold Mine|Golemsmith Gertrude|9|68|-293
-Gold Mine|Iron Forger|-59|83|-317
-Gold Mine|Mintress|60|96|-298
-Gold Mine|Novice Normandy|-7|55|-305
-Gold Mine|Old Man Limestone|23|67|-283
-Gold Mine|Rusty|-4|76|-273
-Gold Mine|Scrapin' Sally|8|103|-313
-Gold Mine|Spot|14|90|-282
-Gold Mine|Thomas Pickson Jr.|-4|68|-265
-Gold Mine|Voidfisher Victor|-23|69|-283
-Gold Mine|Zarina|58|101|-298
+Golemforge|Assistant Smith|9|79|-256
+Golemforge|Banker John|17|70|-258
+Golemforge|Blacksmith William|13|69|-267
+Golemforge|Copper Forger|-66|74|-275
+Golemforge|Crafter Carrie|-6|68|-269
+Golemforge|Gold Forger|33|89|-319
+Golemforge|Golemsmith Gabriel|-11|71|-245
+Golemforge|Golemsmith Gertrude|9|68|-293
+Golemforge|Iron Forger|-59|83|-317
+Golemforge|Mintress|60|96|-298
+Golemforge|Novice Normandy|-7|55|-305
+Golemforge|Old Man Limestone|23|67|-283
+Golemforge|Rusty|-4|76|-273
+Golemforge|Scrapin' Sally|8|103|-313
+Golemforge|Spot|14|90|-282
+Golemforge|Thomas Pickson Jr.|-4|68|-265
+Golemforge|Voidfisher Victor|-23|69|-283
+Golemforge|Zarina|58|101|-298
 Deep Caverns|Assistant Pick|-63|81|-428
 Deep Caverns|Banker Pockets|-76|74|-433
 Deep Caverns|Blacksmith Andrew|15|43|-433

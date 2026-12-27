@@ -66,4 +66,14 @@ class CommandsTest {
         assertEquals(List.of(hex, bz), commands.favorites(5));
         assertEquals(List.of(hex), commands.favorites(1));
     }
+
+    @Test
+    void findsByAnyOfItsNamesWithTheModFirst() {
+        assertEquals("mes", Commands.named("month").line());
+        assertEquals("mes", Commands.named(" MES ").line());
+        assertEquals("bz", Commands.named("bz").line(), "o que abre direto vem antes do que pede um nome");
+        assertEquals(Commands.Group.MOD, Commands.named("ps").group());
+        org.junit.jupiter.api.Assertions.assertNull(Commands.named("naoexiste"));
+        org.junit.jupiter.api.Assertions.assertNull(Commands.named(""));
+    }
 }

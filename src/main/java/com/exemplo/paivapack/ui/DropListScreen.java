@@ -33,8 +33,8 @@ public final class DropListScreen extends InkScreen {
     private Map<Thing, Got> got = Map.of();
     /** Os que faltam, mas há um guardado: pode ter sido comprado, então só avisa. */
     private final Map<Thing, String> stored = new HashMap<>();
-    private final ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
     private Show show = Show.ALL;
+    private static ItemStack book;
     /** Nulo quando não há com quem comparar. */
     private Set<Thing> friend;
     private String said = "";
@@ -71,7 +71,7 @@ public final class DropListScreen extends InkScreen {
             at -= 10 * s;
         }
         float base = top + (tall ? 88 : 46) * s;
-        int all = DropList.all().size();
+        int all = (int) DropList.all().stream().filter(this::listed).count();
         title(tall ? Style.TITLE : Style.TITLE_SMALL, got.size() + t(" de ", " of ") + all + " drops", margin, base, Colors.WHITE);
         Type body = Style.BODY.at(s);
         float y = base + (tall ? 40 : 26) * s;
@@ -105,6 +105,8 @@ public final class DropListScreen extends InkScreen {
         if (friend == null) said = t("Copie primeiro o código que seu amigo mandou.", "Copy the code your friend sent first.");
     }
 
+    private boolean listed(Thing t) { return DropList.listed(t, got.keySet(), friend == null ? Set.of() : friend); }
+
     private void list(float x, float from, float width, float bottom) {
         int columns = Math.max(1, (int) (width / (340 * s)));
         float gap = 40 * s;
@@ -113,17 +115,18 @@ public final class DropListScreen extends InkScreen {
         float y = from - scroll;
         int order = 0;
         for (Section section : DropList.sections()) {
-            List<Thing> things = section.things().stream().filter(t -> show == Show.ALL || got.containsKey(t) == (show == Show.MINE)).toList();
+            List<Thing> open = section.things().stream().filter(this::listed).toList();
+            List<Thing> things = open.stream().filter(t -> show == Show.ALL || got.containsKey(t) == (show == Show.MINE)).toList();
             if (things.isEmpty()) continue;
             float in = arrive(order++);
             if (y < bottom && y + HEAD * s > from) {
                 Type head = Style.ROW.at(s);
                 Type value = Style.VALUE.at(s);
-                long mine = section.things().stream().filter(got::containsKey).count();
-                String count = mine + t(" de ", " of ") + section.things().size();
+                long mine = open.stream().filter(got::containsKey).count();
+                String count = mine + t(" de ", " of ") + open.size();
                 ink.fade(in);
                 ink.text(head, section.title(), x, y + 40 * s, Colors.argb(1, Colors.WHITE));
-                ink.text(value, count, x + width - value.width(count), y + 40 * s, Colors.argb(1, mine == section.things().size() ? Colors.READY : Colors.DIM));
+                ink.text(value, count, x + width - value.width(count), y + 40 * s, Colors.argb(1, mine == open.size() ? Colors.READY : Colors.DIM));
                 ink.rect(x, y + HEAD * s - line(), width, line(), Colors.argb(0.16, Colors.WHITE));
                 ink.fade(1);
             }
@@ -178,8 +181,8 @@ public final class DropListScreen extends InkScreen {
         return page == null ? t("ainda não", "not yet") : t("há um guardado em ", "you keep one in ") + page;
     }
 
-    private ItemStack icon(Thing thing) {
-        if (thing.book()) return book;
+    static ItemStack icon(Thing thing) {
+        if (thing.book()) return book == null ? book = new ItemStack(Items.ENCHANTED_BOOK) : book;
         if (thing.pet()) return PetPanel.find(thing.name());
         String id = ItemDrawer.id(thing.name());
         return id == null ? ItemStack.EMPTY : ItemDrawer.of(id);

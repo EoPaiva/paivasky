@@ -21,11 +21,17 @@ public final class Purse {
 
     public static long today() { return LocalDate.now().toEpochDay(); }
 
+    private static final com.exemplo.paivapack.core.SteadyPurse steady = new com.exemplo.paivapack.core.SteadyPurse();
+
+    /** As moedas na bolsa, ou -1 enquanto o placar não diz ou pode estar só chegando. Zero é bolsa vazia mesmo. */
+    public static double coins() { return steady.see(SmallText.purse(SkyBlock.board()), System.currentTimeMillis()); }
+
     public static void register() {
         Config c = PaivaPack.config();
         SkyBlock.onRead(() -> {
             long now = System.currentTimeMillis();
             long day = today();
+            coins();
             if (c.monthRecap) time.seen(Notes.book(), day, now);
             else time.leave();
             if (pruned != day) {
@@ -42,6 +48,7 @@ public final class Purse {
             ledger.settle(Notes.book(), day, now, false);
         });
         SkyBlock.onLeave(() -> {
+            steady.leave();
             ledger.settle(Notes.book(), today(), System.currentTimeMillis(), true);
             ledger.leave();
             time.leave();

@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 final class NpcGuide {
     private static final double ARRIVED = 4;
     private static final Map<String, String> TRIPS = Map.ofEntries(Map.entry("Hub", "hub"), Map.entry("Dwarven Mines", "warp mines"), Map.entry("Crystal Hollows", "warp crystals"),
-            Map.entry("Deep Caverns", "warp deep"), Map.entry("Gold Mine", "warp gold"), Map.entry("The Park", "warp park"), Map.entry("Galatea", "warp galatea"),
+            Map.entry("Deep Caverns", "warp deep"), Map.entry("Golemforge", "warp gold"), Map.entry("The Park", "warp park"), Map.entry("Galatea", "warp galatea"),
             Map.entry("The Farming Islands", "warp barn"), Map.entry("Spider's Den", "warp spider"), Map.entry("The End", "warp end"), Map.entry("Crimson Isle", "warp nether"),
             Map.entry("Jerry's Workshop", "warp winter"), Map.entry("Dungeon Hub", "warp dungeon_hub"), Map.entry("Garden", "warp garden"));
     private static final Lead lead = new Lead();

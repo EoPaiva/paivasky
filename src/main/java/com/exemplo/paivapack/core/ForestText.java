@@ -29,7 +29,33 @@ public final class ForestText {
             Pattern.compile("CHARM! You charmed the .+ and received ([\\d,]+) (.+?) Shards?!"));
     private static final Pattern FUSED = Pattern.compile("FUSION! You obtained (?:an? )?(.+?) Shard(?: x([\\d,]+))?!(?: NEW!)?");
 
+    private static final Pattern CAPTURE = Pattern.compile("CAPTURE! You caught .+ and gained (?:an? |([\\d,]+) )(.+?) Shards?!");
+    private static final Pattern SENT = Pattern.compile("You sent (?:an? |([\\d,]+) )(.+?) Shards? to your Hunting Box\\.");
+    private static final Pattern SYPHONED = Pattern.compile("\\+([\\d,]+) (.+) Attribute \\(Level (\\d+)\\) (?:- ([\\d,]+) more to upgrade!|MAXED)");
+
+    /** Shards que viraram nível. @param next quantos faltam para o seguinte, zero no máximo */
+    public record Syphon(String ability, int count, int level, int next) { }
+
     private ForestText() { }
+
+    /** Um shard caçado de qualquer jeito. */
+    public static Shard caught(String text) {
+        Shard s = shard(text);
+        return s != null ? s : counted(CAPTURE, text);
+    }
+
+    /** Shards que saíram do inventário para a Hunting Box. */
+    public static Shard sent(String text) { return counted(SENT, text); }
+
+    private static Shard counted(Pattern p, String text) {
+        Matcher m = p.matcher(text.strip());
+        return m.matches() ? new Shard(m.group(2), m.group(1) == null ? 1 : Digits.whole(m.group(1))) : null;
+    }
+
+    public static Syphon syphon(String text) {
+        Matcher m = SYPHONED.matcher(text.strip());
+        return m.matches() ? new Syphon(m.group(2), Digits.whole(m.group(1)), Digits.whole(m.group(3)), m.group(4) == null ? 0 : Digits.whole(m.group(4))) : null;
+    }
 
     public static Tree tree(String name) {
         Matcher m = TREE.matcher(name);

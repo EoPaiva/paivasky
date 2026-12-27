@@ -47,8 +47,10 @@ public final class CraftScreen extends InkScreen {
         Map<String, Long> have = Stash.all();
         carried = Stash.carried();
         done.clear();
-        for (CraftGoal g : Crafting.goals()) {
-            CraftPlan p = Crafting.plan(g, have);
+        List<CraftPlan> plans = Crafting.share(have).plans(); // o que o primeiro usa não conta para o segundo
+        for (int i = 0; i < plans.size(); i++) {
+            CraftGoal g = Crafting.goals().get(i);
+            CraftPlan p = plans.get(i);
             done.put(g, Crafting.progress(g, p));
             if (g != goal()) continue;
             plan = p;
@@ -106,8 +108,8 @@ public final class CraftScreen extends InkScreen {
         ink.text(Style.HERO.at(s), waiting ? "..." : Crafting.percent(part), x, y + 44 * s, Colors.argb(1, !waiting && plan.ready() ? Colors.READY : Colors.WHITE));
         bar(x, y + 60 * s, width, shown, !waiting && plan.ready() ? Colors.READY : Colors.WHITE, 1);
         y += 92 * s;
-        ink.text(label, t("Falta", "Missing"), x, y, Colors.argb(1, Colors.DIM));
-        ink.text(Style.MARK.at(s), waiting ? "..." : plan.ready() ? t("Nada", "Nothing") : cost > 0 ? Prices.format(cost) : t("Sem preço", "No price"), x, y + 32 * s, 0xFFFFFFFF);
+        ink.text(label, waiting ? t("Falta", "Missing") : plan.cut() ? t("Falta (conta parcial)", "Missing (partial count)") : Crafting.left(plan), x, y, Colors.argb(1, Colors.DIM));
+        ink.text(Style.MARK.at(s), waiting ? "..." : plan.ready() ? t("Nada", "Nothing") : plan.cut() && plan.missing().isEmpty() ? t("Receita grande demais", "Recipe too big") : cost > 0 ? Prices.format(cost) : t("Sem preço", "No price"), x, y + 32 * s, 0xFFFFFFFF);
         y += 66 * s;
         ink.text(body, t("Quantidade", "Amount"), x, y + 18 * s, Colors.argb(1, Colors.DIM));
         float size = 28 * s;

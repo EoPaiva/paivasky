@@ -35,7 +35,7 @@ public final class SlayerMeter {
     static void register(Config c) {
         Hud.add(new Panel("medidor", "Medidor do slayer", "Slayer RNG meter", Stack.Side.LEFT, () -> c.rngMeter, SlayerMeter::rows, () -> List.of(
                 Row.bar("Judgement Core", "62%", Colors.WHITE, 0.62), Row.of(t("Garantido em", "Guaranteed in"), "214 bosses"))));
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && c.rngMeter && SkyBlock.active()) message(Texts.plain(message)); });
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && (c.rngMeter || c.luckLog) && SkyBlock.active()) message(Texts.plain(message)); });
     }
 
     private static void message(String text) {
@@ -47,6 +47,7 @@ public final class SlayerMeter {
         long before = Notes.book().get("rng.agora." + slayer);
         if (stored > before && before > 0) Notes.book().set("rng.cada." + slayer, stored - before);
         Notes.book().set("rng.agora." + slayer, stored);
+        LuckKeeper.meter(before, stored);
     }
 
     private static List<Row> rows() {
