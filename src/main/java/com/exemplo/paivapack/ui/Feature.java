@@ -407,7 +407,16 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "miniBornShare", "Mandar o miniboss ao nascer", "Send the miniboss on spawn", "Seu miniboss nasceu: o lugar vai na party sozinho.", "Your miniboss spawned: the place goes to the party.");
         add(c, "miniKillShare", "Mandar o miniboss morto", "Send the dead miniboss", "Matou seu miniboss: o lugar vai na party sozinho.", "Your miniboss died: the place goes to the party by itself.");
         add(c, "slayerTimers", "Casulo e Vengeance", "Cocoon and Vengeance", "Quanto falta para o casulo abrir e a Vengeance bater.", "Time until the cocoon opens and Vengeance hits.");
-        add(c, "slayerHelp", "Ajuda na luta de slayer", "Slayer fight help", "Beacon, laser, sintonia, pilar, estaca e gelo.", "Beacon, laser, attunement, pillar, stake and ice.");
+        add(c, "slayerHelp", "Ajuda na luta de slayer", "Slayer fight help", "Liga ou desliga de uma vez a ajuda de todos os bosses abaixo.", "Turns the help for every boss below on or off at once.");
+        add(c, "slayerOutline", "Contorno do seu boss", "Your boss outline", "Só o seu, à vista: nunca se confunde com o dos outros.", "Only yours, in sight: never mixed up with others.");
+        add(c, "slayerFriends", "Ajuda no boss dos amigos", "Help on a friend's boss", "Bateu no boss de outra pessoa: a ajuda vale nele também.", "Hit someone else's boss: the help works on it too.");
+        add(c, "slayerCarry", "Ajuda no boss do carry", "Help on carry bosses", "O boss de quem está no seu /carry conta como seu.", "Bosses of people in your /carry count as yours.");
+        add(c, "slayerZombie", "Luta: Revenant", "Fight: Revenant", "Nível 5: até onde vai a explosão e quanto falta.", "Tier 5: how far the explosion reaches and when.");
+        add(c, "slayerSpider", "Luta: Tarantula", "Fight: Tarantula", "Egg Sacs com o tempo, Hatchlings e a segunda vida.", "Egg Sacs with their time, Hatchlings and second life.");
+        add(c, "slayerWolf", "Luta: Sven", "Fight: Sven", "Filhotes, o lobo possuído do nível 5 e Bloodfrenzy.", "Pups, the tier 5 possessed wolf and Bloodfrenzy.");
+        add(c, "slayerEnder", "Luta: Voidgloom", "Fight: Voidgloom", "Beacon do ar ao chão, cabeças, golpes do escudo e laser.", "Beacon from air to ground, heads, shield hits and laser.");
+        add(c, "slayerBlaze", "Luta: Inferno Demonlord", "Fight: Inferno Demonlord", "Qual adaga usar, também nos demônios, pilar e poços.", "Which dagger to use, demons too, pillar and pits.");
+        add(c, "slayerVampire", "Luta: Bloodfiend", "Fight: Bloodfiend", "O verde mais perto, gelo, estaca, Spring e Ichor.", "Nearest green, ice, stake, Spring and Ichor.");
         add(c, "minibosses", "Marcar minibosses", "Mark minibosses", "Contorna os minibosses de slayer à vista.", "Outlines the slayer minibosses you can see.");
         add(c, "slayerAlerts", "Avisos de slayer", "Slayer alerts", "Boss chegando, missão perdida e recorde.", "Boss coming, quest failed and new best.");
         add(c, "maddox", "Chamar o Maddox", "Call Maddox", "Um botão no chat quando o boss morre.", "A chat button when the boss dies.");

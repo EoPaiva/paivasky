@@ -67,4 +67,14 @@ class CarryBookTest {
         assertEquals(0, c.price);
         assertFalse(new Carry("nome com espaço", 1, 0).fix());
     }
+
+    @Test void onlyAPendingCustomerCountsAsYours() {
+        List<Carry> all = new ArrayList<>();
+        assertFalse(CarryBook.waits(all, "Bia"));
+        CarryBook.add(all, new Carry("Bia", 1, 0));
+        assertTrue(CarryBook.waits(all, "bia"));
+        assertFalse(CarryBook.waits(all, "Leo"));
+        new CarryBook().did(all, "Bia", 0);
+        assertFalse(CarryBook.waits(all, "Bia"), "o carry dela já acabou");
+    }
 }

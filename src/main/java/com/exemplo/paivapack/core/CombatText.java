@@ -17,9 +17,9 @@ public final class CombatText {
             "AURIC", 0xFFD58A, "IMMUNE", 0xFF8A8A);
     private static final List<String> MINIBOSSES = List.of("Revenant Sycophant", "Revenant Champion", "Deformed Revenant",
             "Atoned Champion", "Atoned Revenant", "Tarantula Vermin", "Tarantula Beast", "Mutant Tarantula", "Primordial Jockey",
-            "Primordial Viscount", "Pack Enforcer", "Sven Follower", "Sven Alpha", "Voidling Devotee", "Voidling Radical",
+            "Primordial Viscount", "Pack Enforcer", "Sven Follower", "Sven Alpha", "Follower Soul", "Primal Soul", "Voidling Devotee", "Voidling Radical",
             "Voidcrazed Maniac", "Flare Demon", "Kindleheart Demon", "Burningsoul Demon");
-    public static final List<String> SLAYERS = List.of("Revenant Horror", "Atoned Horror", "Tarantula Broodfather", "Primordial Broodfather",
+    public static final List<String> SLAYERS = List.of("Revenant Horror", "Atoned Horror", "Tarantula Broodfather", "Primordial Broodfather", "Conjoined Brood",
             "Sven Packmaster", "Packmaster Soul", "Voidgloom Seraph", "Inferno Demonlord", "Bloodfiend");
     private static final List<String> BOSSES = List.of("Arachne", "Bladesoul", "Mage Outlaw", "Barbarian Duke X", "Ashfang", "Magma Boss",
             "Kuudra", "Vanquisher", "Endstone Protector", "End Stone Protector", "Headless Horseman", "Magma Cube Boss");

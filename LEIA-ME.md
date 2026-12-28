@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-0.3.11-alpha.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-0.3.12-alpha.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -151,6 +151,18 @@ um botão, para um desconhecido não tomar o seu grupo; "Obedecer desconhecidos"
 aparece marcado no mundo de quem usa o mod. São quatro opções, em Combate. Uma quinta, "Marcar seu boss e miniboss", marca os seus na sua própria
 tela, mesmo sem grupo: a marca acompanha o mob que você vê e some a menos de 10 blocos dele. O miniboss conta como seu quando o servidor avisa que ele nasceu para você. Um que você só
 ajudou a matar, acertando um golpe, vai apenas na morte. Sem grupo, o mod não escreve nada; logo depois de abrir o jogo ele ainda não sabe, e tenta uma vez.
+
+**Luta de slayer:** o mod acha o seu boss pela placa com o seu nome e não troca pelo dos outros. Cada boss tem a sua ajuda, que você liga e
+desliga em Combate, e o painel "Luta de slayer" junta os tempos:
+- **Revenant 5:** o círculo de 7 blocos da explosão e quanto falta para ela.
+- **Tarantula:** os Egg Sacs com o tempo de cada um, os Hatchlings que deixam o boss imune e a segunda vida, a Conjoined Brood.
+- **Sven:** os filhotes que protegem o boss. No 5, em qual lobo ele entrou, quando está vulnerável e quantas cargas de Bloodfrenzy tem.
+- **Voidgloom:** o beacon no ar e no chão com uma linha até ele, as cabeças para olhar, os golpes que faltam no escudo e o tempo do laser.
+- **Inferno Demonlord:** qual adaga usar, "bata", "clique direito" ou o nome e a tecla da outra, também no Quazii e no Typhoeus; o pilar e os poços.
+- **Bloodfiend:** o verde mais perto na Mania, a hora do gelo e da estaca, a Killer Spring e o Blood Ichor.
+
+Bateu no boss de um amigo, sem ter um seu? A ajuda vale nele também. Fazendo carry, o boss de quem está no seu `/carry` conta como seu sem
+precisar bater, com vários clientes ao mesmo tempo ou junto com o seu; quando o carry da pessoa acaba, para de contar. O lobo possuído é uma conta por pistas: leva um instante para ter certeza.
 
 **Próximo slayer:** quando o boss morre, ou a missão falha, o mod liga para o Maddox depois de 2 segundos e o menu dele abre: a missão quem
 escolhe é você. Precisa de um Abiphone no inventário com o Maddox nos contatos. Se o Auto-Slayer já começou outra missão, ele não liga.
@@ -386,7 +398,7 @@ Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não gua
 
 ## Funções
 
-São 633, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
+São 642, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 ### Atalhos
 
@@ -707,7 +719,16 @@ São 633, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Mandar o miniboss ao nascer | Seu miniboss nasceu: o lugar vai na party sozinho. |
 | Mandar o miniboss morto | Matou seu miniboss: o lugar vai na party sozinho. |
 | Casulo e Vengeance | Quanto falta para o casulo abrir e a Vengeance bater. |
-| Ajuda na luta de slayer | Beacon, laser, sintonia, pilar, estaca e gelo. |
+| Ajuda na luta de slayer | Liga ou desliga de uma vez a ajuda de todos os bosses abaixo. |
+| Contorno do seu boss | Só o seu, à vista: nunca se confunde com o dos outros. |
+| Ajuda no boss dos amigos | Bateu no boss de outra pessoa: a ajuda vale nele também. |
+| Ajuda no boss do carry | O boss de quem está no seu /carry conta como seu. |
+| Luta: Revenant | Nível 5: até onde vai a explosão e quanto falta. |
+| Luta: Tarantula | Egg Sacs com o tempo, Hatchlings e a segunda vida. |
+| Luta: Sven | Filhotes, o lobo possuído do nível 5 e Bloodfrenzy. |
+| Luta: Voidgloom | Beacon do ar ao chão, cabeças, golpes do escudo e laser. |
+| Luta: Inferno Demonlord | Qual adaga usar, também nos demônios, pilar e poços. |
+| Luta: Bloodfiend | O verde mais perto, gelo, estaca, Spring e Ichor. |
 | Marcar minibosses | Contorna os minibosses de slayer à vista. |
 | Avisos de slayer | Boss chegando, missão perdida e recorde. |
 | Chamar o Maddox * | Um botão no chat quando o boss morre. |
@@ -1107,7 +1128,7 @@ Algumas funções tocam em itens que as regras citam como não permitidos. Para 
 |---|---|
 | Rota de secrets, Baú do Mimic (depois de visto), Enigmas e Aparelhos do andar 7 | Ver através de blocos: a marca aparece atrás da parede. |
 | Lugar das comissões, Rota das minas, Rota até o evento, Detector de metal, Fetchur e Puzzler, Mineshaft, Wishing Compass e Marcas nas Crystal Hollows | Ver através de blocos: a marca aparece atrás da parede. |
-| Diana, Kuudra (caixas, entregas e pérolas), Relíquias do M7, Dicas do celeiro, Ajuda na luta de slayer (beacon) e Painel do End (Protector) | Ver através de blocos: a marca do lugar aparece atrás da parede. |
+| Diana, Kuudra (caixas, entregas e pérolas), Relíquias do M7, Dicas do celeiro, Luta: Voidgloom (beacon) e Painel do End (Protector) | Ver através de blocos: a marca do lugar aparece atrás da parede. |
 | Pesca (hotspots e lugares), Rift, Fairy Souls, Estufa, Floresta, Arachne e Dragões do M7 | Ver através de blocos: a marca do lugar aparece atrás da parede. |
 | Mapas das Crystal Hollows, das Dwarven Mines e da dungeon | Minimapa. |
 | Cumprir pedidos sozinho e Voltar ao grupo refeito | Automação: o comando sai sem você apertar nada. |
@@ -1169,7 +1190,7 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 ## Licença e créditos
 
 PaivaSky Pack, Copyright (C) 2026 uPaiva e os autores dos projetos abaixo. A licença é a GPL-3.0 (arquivo `LICENSE`), sem nenhuma garantia. Quem
-repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.11-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
+repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.12-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
 e desde quando.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,
@@ -1178,7 +1199,7 @@ e desde quando.
   formas dos fósseis, conta da Wishing Compass, dicas do celeiro, fábrica de chocolate, farol e machados da floresta, caminhos da Mirrorverse
   (de TylertheTurtled) e textos do chat e dos combates.
 - **[SkyHanni](https://github.com/hannibal002/SkyHanni) (LGPL-2.1):** contas da pá e da seta da Diana, do DNA, das frutas do carnaval, da
-  Arachne, do peso do dragão e da hora de matar os mobs do Watcher, e textos de slayer, Crimson Isle, Garden, Rift, menus e eventos, com os dos
+  Arachne, do peso do dragão, da hora de matar os mobs do Watcher e do lobo possuído do Sven 5, e textos de slayer, Crimson Isle, Garden, Rift, menus e eventos, com os dos
   visitantes, do Composter, do concurso do Jacob, da Experimentation Table, do HOTM e dos shards.
   **SkyHanni-REPO (MIT):** o nível máximo de cada encantamento, os caminhos das Dwarven Mines e dos túneis de gelo, os lugares das relíquias do
   Spider's Den e das Enigma Souls, as moedas do prestígio, os itens que sobem encantamento e as rotas das

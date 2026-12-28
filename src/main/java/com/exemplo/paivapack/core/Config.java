@@ -601,6 +601,15 @@ public final class Config {
     public boolean slayerPanel = true;
     public boolean diana = true;
     public boolean slayerHelp = true;
+    public boolean slayerOutline = true;
+    public boolean slayerFriends = true;
+    public boolean slayerCarry = true;
+    public boolean slayerZombie = true;
+    public boolean slayerSpider = true;
+    public boolean slayerWolf = true;
+    public boolean slayerEnder = true;
+    public boolean slayerBlaze = true;
+    public boolean slayerVampire = true;
     public boolean slayerTimers = true;
     public boolean minibosses = true;
     public boolean slayerMarks = true;

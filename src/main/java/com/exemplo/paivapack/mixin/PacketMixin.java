@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.mixin;
 
 import com.exemplo.paivapack.hud.ScreenExtras;
+import com.exemplo.paivapack.world.DaggerMode;
 import com.exemplo.paivapack.world.DamageText;
 import com.exemplo.paivapack.world.DungeonRoute;
 import com.exemplo.paivapack.world.OwnSounds;
@@ -12,7 +13,9 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundTakeItemEntityPacket;
 import net.minecraft.world.entity.Entity;
@@ -65,6 +68,13 @@ abstract class PacketMixin {
         Sounds.heard(packet);
         ci.cancel();
     }
+
+    /** O jogo escreve no meio da tela em qual sintonia a adaga ficou. */
+    @Inject(method = "setTitleText", at = @At("TAIL"))
+    private void paivapack$title(ClientboundSetTitleTextPacket packet, CallbackInfo ci) { DaggerMode.titled(packet.text()); }
+
+    @Inject(method = "setSubtitleText", at = @At("TAIL"))
+    private void paivapack$subtitle(ClientboundSetSubtitleTextPacket packet, CallbackInfo ci) { DaggerMode.titled(packet.text()); }
 
     @Inject(method = "handleParticleEvent", at = @At("TAIL"))
     private void paivapack$particle(ClientboundLevelParticlesPacket packet, CallbackInfo ci) { Particles.seen(packet); }

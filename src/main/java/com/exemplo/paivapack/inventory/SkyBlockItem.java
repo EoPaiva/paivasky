@@ -26,6 +26,9 @@ public final class SkyBlockItem {
 
     public static String id(ItemStack item) { return tag(item).getStringOr("id", ""); }
 
+    /** O modo da adaga de blaze: 0 Ashen, 1 Auric, 2 Spirit, 3 Crystal; -1 se o item não diz. */
+    public static int attuned(ItemStack item) { return tag(item).getIntOr("td_attune_mode", -1); }
+
     /** Botões de menu não têm id; itens de verdade têm. */
     public static boolean isReal(ItemStack item) { return !id(item).isEmpty(); }
 

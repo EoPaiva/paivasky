@@ -29,6 +29,12 @@ public final class CarryBook {
         return all.stream().filter(c -> c.name.equalsIgnoreCase(name)).findFirst().orElse(null);
     }
 
+    /** Se ainda falta fazer alguma para esta pessoa. */
+    public static boolean waits(List<Carry> all, String name) {
+        Carry c = find(all, name);
+        return c != null && !c.finished();
+    }
+
     /** Quem já é cliente ganha mais vezes, em vez de aparecer duas vezes. */
     public static Carry add(List<Carry> all, Carry fresh) {
         Carry known = find(all, fresh.name);

@@ -328,6 +328,12 @@ public class PaivaPackGameTest implements FabricClientGameTest {
                 brand("Hypixel BungeeCord (teste)");
                 each(this::hotmBuild);
             }
+            if (part.equals("slayers")) {
+                brand("Hypixel BungeeCord (teste)");
+                server("time set noon");
+                server("tp @a 0.5 -60 0.5 0 0");
+                each(this::voidgloom, this::demonlord, this::broodfather, this::packmaster, this::revenant, this::bloodfiend, this::friendBoss, this::carried);
+            }
             if (part.equals("mesa")) {
                 brand("Hypixel BungeeCord (teste)");
                 each(this::drought);
@@ -2076,6 +2082,456 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         tell("[NPC] Kat: I was able to upgrade your pet Wolf to Epic.");
         check(is(mc -> com.exemplo.paivapack.world.Clocks.mine(System.currentTimeMillis()).stream().noneMatch(e -> e.name().equals("Wolf Epic"))), "o pet entregue ficou na lista");
         ok("slayer e End");
+    }
+
+    private static final String FIGHT = "slayertempos";
+
+    private static final String NUKEKUBI = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZWIwNzU5NGUyZGYyNzM5MjFhNzdjMTAxZDBiZmRmYTExMTVhYmVkNWI5YjIwMjllYjQ5NmNlYmE5YmRiYjRiMyJ9fX0=";
+    private static final String SPRING_HEAD = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNzdmN2E3YmM4YWM4NmYyM2NhN2JmOThhZmViNzY5NjAyMjdlMTgzMmZlMjA5YTMwMjZmNmNlYjhiZGU3NGY1NCJ9fX0=";
+    private static final String ICHOR_HEAD = "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzAzNDA5MjNhNmRlNDgyNWExNzY4MTNkMTMzNTAzZWZmMTg2ZGIwODk2ZTMyYjY3MDQ5MjhjMmEyYmY2ODQyMiJ9fX0=";
+
+    private String me() { return ctx.computeOnClient(mc -> mc.player.getGameProfile().name()); }
+
+    /** Um aviso que pode demorar algumas leituras. */
+    private void alerted(String text) {
+        for (int i = 0; i < 15 && !is(mc -> Alerts.last().equals(text)); i++) ctx.waitTicks(2);
+        alert(text);
+    }
+
+    /** Sai do painel, que é refeito algumas vezes por segundo, e não volta. */
+    private void lacks(String text) {
+        for (int i = 0; i < 15 && rows(FIGHT).contains(text); i++) ctx.waitTicks(2);
+        ctx.waitTicks(8);
+        check(!rows(FIGHT).contains(text), "o painel da luta ainda mostra " + text + ": " + rows(FIGHT));
+    }
+
+    private static String tagged(String type, String at, String tag, String more) {
+        return "summon " + type + " " + at + " {NoAI:1b,Silent:1b,NoGravity:1b,Tags:[\"alvo\",\"" + tag + "\"]" + more + "}";
+    }
+
+    private static String mark(String at, String name, String tag) { return sign(at, name).replace("[\"alvo\"]", "[\"alvo\",\"" + tag + "\"]"); }
+
+    private static String headed(String at, String item, String tag) {
+        return "summon armor_stand " + at + " {Invisible:1b,Marker:1b,NoGravity:1b,Tags:[\"alvo\",\"" + tag + "\"],equipment:{head:" + item + "}}";
+    }
+
+    private static String skin(String value) { return "{id:\"minecraft:player_head\",components:{\"minecraft:profile\":{properties:[{name:\"textures\",value:\"" + value + "\"}]}}}"; }
+
+    private void fightOver() {
+        server("kill @e[tag=alvo]");
+        board("Hub");
+        ctx.waitTicks(30);
+        check(rows(FIGHT).equals("[]"), "a ajuda ficou depois da luta: " + rows(FIGHT));
+    }
+
+    private void boss(String quest, String area, String type, String name) {
+        board(quest, "Slay the boss!");
+        tab("Area: " + area);
+        server(tagged(type, "0.5 -60 6.5", "boss", ""));
+        server(mark("0.5 -57.4 6.5", name, "placa"));
+        server(mark("0.5 -57.1 6.5", "Spawned by: " + me(), "dono"));
+        ctx.waitTicks(25);
+    }
+
+    private void voidgloom() {
+        // O boss de outra pessoa ao lado, também com beacon
+        server("summon enderman 9.5 -60 10.5 {NoAI:1b,Silent:1b,Tags:[\"alvo\"]}");
+        server(sign("9.5 -57.1 10.5", "Spawned by: Fulano"));
+        boss("Voidgloom Seraph IV", "The End", "enderman", "☠ Voidgloom Seraph IV 94 Hits");
+        shows(FIGHT, "94 golpes");
+        server("setblock 9 -60 9 beacon");
+        lacks("Beacon");
+        server("data merge entity @e[tag=boss,limit=1] {carriedBlockState:{Name:\"minecraft:beacon\"}}");
+        shows(FIGHT, "na mão dele");
+        server("data remove entity @e[tag=boss,limit=1] carriedBlockState");
+        server(headed("-1.5 -59.5 6.5", "{id:\"minecraft:beacon\"}", "voo"));
+        alerted("Beacon lançado");
+        shows(FIGHT, "no ar");
+        seen("slayer-beacon-no-ar", 0xFF8A8A, 150);
+        server("kill @e[tag=voo]");
+        server("setblock -2 -60 5 beacon");
+        ctx.waitTicks(8);
+        check(rows(FIGHT).contains("Beacon") && !rows(FIGHT).contains("no ar"), "o beacon no chão: " + rows(FIGHT));
+        seen("slayer-beacon-no-chao", 0xFF8A8A, 150);
+        server("setblock -2 -60 5 air");
+        server("setblock 9 -60 9 air");
+        lacks("Beacon");
+        // Duas vezes: o teleporte chega depois e antes de ele soltar o beacon. Lança e se teleporta para longe na mesma hora: o beacon no ar fica mais perto do boss de outra pessoa, e ainda é o dele
+        for (boolean antes : new boolean[] {false, true}) {
+            server("data merge entity @e[tag=boss,limit=1] {carriedBlockState:{Name:\"minecraft:beacon\"}}");
+            shows(FIGHT, "na mão dele");
+            if (antes) server("tp @e[tag=boss] 0.5 -60 -14.5");
+            if (antes) ctx.waitTicks(3);
+            server("data remove entity @e[tag=boss,limit=1] carriedBlockState");
+            if (!antes) server("tp @e[tag=boss] 0.5 -60 -14.5");
+            server(headed("5.5 -59.5 8.5", "{id:\"minecraft:beacon\"}", "voo"));
+            shows(FIGHT, "no ar");
+            server("kill @e[tag=voo]");
+            server("setblock 5 -60 8 beacon");
+            ctx.waitTicks(8);
+            check(rows(FIGHT).contains("Beacon") && !rows(FIGHT).contains("no ar"), "o beacon lançado antes do teleporte: " + rows(FIGHT));
+            server("setblock 5 -60 8 air");
+            server("tp @e[tag=boss] 0.5 -60 6.5");
+            ctx.waitTicks(10);
+        }
+        // O da outra luta, no ar e depois no chão, sem o dele ter lançado
+        ctx.waitTicks(40);
+        server(headed("9.5 -59.5 9.5", "{id:\"minecraft:beacon\"}", "voo"));
+        lacks("Beacon");
+        server("setblock 8 -60 9 beacon");
+        lacks("Beacon");
+        server("setblock 8 -60 9 air");
+        server("kill @e[tag=voo]");
+        // A placa atrasada em cima de outro enderman por meio segundo
+        server("data merge entity @e[tag=boss,limit=1] {carriedBlockState:{Name:\"minecraft:beacon\"}}");
+        shows(FIGHT, "na mão dele");
+        server("tp @e[tag=boss] -6.5 -60 6.5");
+        server(tagged("enderman", "0.5 -60 6.5", "isca", ""));
+        for (int i = 0; i < 5; i++) {
+            ctx.waitTicks(2);
+            check(rows(FIGHT).contains("na mão dele"), "trocou de boss com a placa atrasada: " + rows(FIGHT));
+        }
+        server("kill @e[tag=isca]");
+        server("tp @e[tag=boss] 0.5 -60 6.5");
+        // Um voo que ninguém viu: caiu com o beacon ainda na mão, para este jogo
+        server("setblock -2 -60 5 beacon");
+        ctx.waitTicks(8);
+        check(rows(FIGHT).contains("label=Beacon") && !rows(FIGHT).contains("na mão dele"), "o beacon que caiu sem ser visto: " + rows(FIGHT));
+        server("setblock -2 -60 5 air");
+        server("data remove entity @e[tag=boss,limit=1] carriedBlockState");
+        ctx.waitTicks(10);
+        server("data merge entity @e[tag=placa,limit=1] {CustomName:\"☠ Voidgloom Seraph IV 60M❤\"}");
+        server(headed("2.5 -60 4.5", skin(NUKEKUBI), "cabeca"));
+        server(headed("-2.5 -60 4.5", skin(NUKEKUBI), "cabeca"));
+        server(headed("0.5 -60 -5.5", skin(NUKEKUBI), "cabeca"));
+        server(headed("6.5 -60 8.5", skin(NUKEKUBI), "cabeca")); // a do boss de outra pessoa
+        shows(FIGHT, "Cabeças para olhar");
+        check(rows(FIGHT).contains("value=3"), "quantas cabeças: " + rows(FIGHT));
+        lacks("golpes");
+        check(ctx.computeOnClient(mc -> com.exemplo.paivapack.hud.Labels.arrowsShown()) >= 1, "sem seta para a cabeça atrás do jogador");
+        seen("slayer-cabecas", 0xFFD58A, 150);
+        server("kill @e[tag=cabeca]");
+        server(tagged("armor_stand", "0.5 -60 6.5", "banco", ",Invisible:1b"));
+        server("ride @e[tag=boss,limit=1] mount @e[tag=banco,limit=1]");
+        alerted("Laser em 2 segundos");
+        shows(FIGHT, "Laser");
+        ctx.waitTicks(45);
+        ctx.takeScreenshot("slayer-laser");
+        check(rows(FIGHT).contains("label=Laser,"), "os raios começaram: " + rows(FIGHT));
+        ctx.runOnClient(mc -> cfg().slayerEnder = false);
+        lacks("Laser");
+        ctx.runOnClient(mc -> cfg().slayerEnder = true);
+        fightOver();
+        ok("luta: Voidgloom");
+    }
+
+    private void dagger(String id, int mode) {
+        ctx.runOnClient(mc -> {
+            ItemStack item = real(Items.GOLDEN_SWORD, "Dagger", id, 1);
+            net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, item, x -> x.putInt("td_attune_mode", mode));
+            mc.player.getInventory().setItem(mc.player.getInventory().getSelectedSlot(), item);
+        });
+    }
+
+    private void demonlord() {
+        boss("Inferno Demonlord IV", "Crimson Isle", "blaze", "☠ Inferno Demonlord IV 150M❤");
+        server(mark("0.5 -57.7 6.5", "ASHEN ♨5 03:20", "tom"));
+        dagger("HEARTFIRE_DAGGER", 0);
+        shows(FIGHT, "label=ASHEN, value=bata");
+        check(rows(FIGHT).contains("5 golpes") && rows(FIGHT).contains("SPIRIT"), "quantos golpes e o que vem depois: " + rows(FIGHT));
+        dagger("HEARTFIRE_DAGGER", 1);
+        shows(FIGHT, "value=clique direito");
+        // O clique vale na hora; se o servidor não responde, a dica volta
+        ctx.runOnClient(mc -> mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND));
+        shows(FIGHT, "value=bata");
+        ctx.waitTicks(24);
+        check(rows(FIGHT).contains("value=clique direito"), "o clique sem resposta: " + rows(FIGHT));
+        dagger("HEARTFIRE_DAGGER", 0);
+        shows(FIGHT, "value=bata");
+        server("title @a title \"✦ AURIC ✦\"");
+        shows(FIGHT, "value=clique direito");
+        dagger("HEARTFIRE_DAGGER", 1);
+        ctx.waitTicks(4);
+        dagger("HEARTFIRE_DAGGER", 0);
+        shows(FIGHT, "value=bata");
+        // Outro Blaze quase no mesmo lugar, com outra sintonia: a dica não pode piscar
+        server(tagged("blaze", "1.3 -60 6.5", "vizinho", ""));
+        server(mark("1.3 -57.7 6.5", "CRYSTAL ♨2", "vizinho"));
+        server(mark("1.3 -57.1 6.5", "Spawned by: Fulano", "vizinho"));
+        for (int i = 0; i < 12; i++) {
+            ctx.waitTicks(2);
+            check(rows(FIGHT).contains("label=ASHEN"), "a sintonia do Blaze vizinho: " + rows(FIGHT));
+        }
+        server("kill @e[tag=vizinho]");
+        dagger("HEARTMAW_DAGGER", 2);
+        shows(FIGHT, "value=falta a Firedust");
+        ctx.runOnClient(mc -> {
+            ItemStack other = real(Items.GOLDEN_SWORD, "Dagger", "BURSTFIRE_DAGGER", 1);
+            net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, other, x -> x.putInt("td_attune_mode", 1));
+            mc.player.getInventory().setItem(4, other);
+        });
+        shows(FIGHT, "value=Kindlebane (5) + clique direito");
+        server("title @a clear");
+        ctx.waitTicks(4);
+        shots("slayer-adaga");
+        server(sign("3.5 -57 8.5", "7s 8 hits"));
+        alerted("Pilar de fogo: 8 golpes");
+        shows(FIGHT, "label=Pilar, value=7s");
+        server("data merge entity @e[tag=placa,limit=1] {CustomName:\"☠ Inferno Demonlord IV 49M❤\"}");
+        alerted("Poços de fogo: saia do laranja");
+        // Ele se divide: some, e os dois demônios lutam no lugar dele
+        // Ao lado já lutam os demônios de outra pessoa
+        server(tagged("wither_skeleton", "6.5 -60 8.5", "velho", ""));
+        server(mark("6.5 -57.4 8.5", "ⓆⓊⒶⓏⒾⒾ 9M❤", "velho"));
+        server(mark("6.5 -57.7 8.5", "CRYSTAL ♨3", "velho"));
+        ctx.waitTicks(60);
+        server("kill @e[tag=alvo,tag=!velho]");
+        ctx.waitTicks(10);
+        lacks("CRYSTAL");
+        server(tagged("wither_skeleton", "2.5 -60 6.5", "quazii", ""));
+        server(mark("2.5 -57.4 6.5", "ⓆⓊⒶⓏⒾⒾ 10M❤", "q"));
+        server(mark("2.5 -57.7 6.5", "SPIRIT ♨8", "qt"));
+        server(tagged("zombified_piglin", "-2.5 -60 6.5", "typhoeus", ""));
+        server(mark("-2.5 -57.8 6.5", "ⓉⓎⓅⒽⓄⒺⓊⓈ 10M❤", "t"));
+        server(mark("-2.5 -58.1 6.5", "IMMUNE", "tt"));
+        shows(FIGHT, "label=SPIRIT, value=bata");
+        seen("slayer-demonios", 0xFFFFFF, 100);
+        server("data merge entity @e[tag=qt,limit=1] {CustomName:\"IMMUNE\"}");
+        server("data merge entity @e[tag=tt,limit=1] {CustomName:\"AURIC ♨8\"}");
+        shows(FIGHT, "label=AURIC, value=Kindlebane (5)");
+        lacks("CRYSTAL");
+        ctx.runOnClient(mc -> {
+            mc.player.getInventory().setItem(mc.player.getInventory().getSelectedSlot(), ItemStack.EMPTY);
+            mc.player.getInventory().setItem(4, ItemStack.EMPTY);
+        });
+        fightOver();
+        ok("luta: Inferno Demonlord");
+    }
+
+    private void broodfather() {
+        boss("Tarantula Broodfather V", "Spider's Den", "spider", "☠ Tarantula Broodfather V 6M❤");
+        server(sign("1.5 -57 6.5", "9s 2/9"));
+        server(sign("1.5 -56.7 6.5", "SHOOT ME!"));
+        server(sign("-1.5 -57 6.5", "3s 5/9"));
+        server(sign("-1.5 -56.7 6.5", "SHOOT ME!"));
+        server(sign("-6.5 -57 6.5", "5s 1/3")); // sem o pedido de atirar, não é um ovo
+        alerted("Atire nos Egg Sacs");
+        shows(FIGHT, "label=2 Egg Sacs, value=abre em 3s");
+        seen("slayer-ovos", 0xFFD58A, 60);
+        tell("You need to kill the Broodfather's hatchlings before it can be damaged again!");
+        alerted("Boss imune: mate os Hatchlings");
+        shows(FIGHT, "imune");
+        server("data merge entity @e[tag=placa,limit=1] {CustomName:\"☠ Conjoined Brood 20M❤\"}");
+        alerted("Segunda vida: Conjoined Brood");
+        fightOver();
+        ok("luta: Tarantula");
+    }
+
+    private void packmaster() {
+        boss("Sven Packmaster V", "The Park", "wolf", "☠ Packmaster Soul");
+        String[] kinds = {"Warrior", "Ranger", "Howling", "Explosive"};
+        for (int i = 0; i < 4; i++) {
+            double x = -4.5 + 3 * i;
+            server(tagged("wolf", x + " -60 9.5", "lobo" + i, ""));
+            server(sign(x + " -58.9 9.5", "☠ " + kinds[i] + " Wolf 1M❤"));
+            server(sign(x + " -58.6 9.5", "Spawned by: " + me()));
+        }
+        ctx.waitTicks(20);
+        lacks("Possuído");
+        // Invisível, com a pilha de placas em cima do Howling
+        server("effect give @e[tag=boss] invisibility infinite 0 true");
+        server("tp @e[tag=placa] 1.5 -58.2 9.5");
+        server("tp @e[tag=dono] 1.5 -57.9 9.5");
+        shows(FIGHT, "value=Howling Wolf");
+        seen("slayer-possuido", 0xFF9ECF, 100);
+        server("tp @e[tag=placa] -4.5 -58.2 9.5");
+        server("tp @e[tag=dono] -4.5 -57.9 9.5");
+        shows(FIGHT, "value=Warrior Wolf");
+        server("effect clear @e[tag=boss]");
+        server("tp @e[tag=placa] 0.5 -57.4 6.5");
+        server("tp @e[tag=dono] 0.5 -57.1 6.5");
+        server(mark("0.5 -57.7 6.5", "Vulnerable (4s) 6 03:18", "relogio"));
+        shows(FIGHT, "label=Vulnerável, value=4s");
+        check(rows(FIGHT).contains("label=Bloodfrenzy, value=6"), "as cargas: " + rows(FIGHT));
+        lacks("Possuído");
+        fightOver();
+        boss("Sven Packmaster IV", "The Park", "wolf", "☠ Sven Packmaster IV 5M❤");
+        server(tagged("wolf", "3.5 -60 7.5", "filhote", ""));
+        server(sign("3.5 -58.9 7.5", "☠ Warrior Wolf 1M❤"));
+        shows(FIGHT, "label=Filhotes vivos, value=1");
+        fightOver();
+        ok("luta: Sven");
+    }
+
+    private void revenant() {
+        boss("Revenant Horror V", "Hub", "zombie", "☠ Atoned Horror 8M❤");
+        server(mark("0.5 -57.7 6.5", "Boom!", "bum"));
+        alerted("Explosão: afaste 7 blocos");
+        shows(FIGHT, "Afaste-se");
+        server("tp @a 0.5 -60 -2.5 0 0");
+        shows(FIGHT, "Longe o bastante");
+        ctx.takeScreenshot("slayer-explosao");
+        server("tp @a 0.5 -60 0.5 0 0");
+        server("kill @e[tag=bum]");
+        lacks("Afaste-se");
+        fightOver();
+        ok("luta: Revenant");
+    }
+
+    private void bloodfiend() {
+        boss("Riftstalker Bloodfiend V", "The Rift", "mannequin", "Bloodfiend V 1,500/3,000❤");
+        shows(FIGHT, "label=Até a estaca, value=900");
+        server(mark("0.5 -57.7 6.5", "TWINCLAWS 1.2s", "garras"));
+        alerted("Gelo sagrado agora");
+        server("kill @e[tag=garras]");
+        server(headed("3.5 -60 5.5", skin(SPRING_HEAD), "mola"));
+        server(headed("3.5 -59 5.5", skin(SPRING_HEAD), "mola"));
+        alerted("Killer Spring: esquerdo, direito");
+        shows(FIGHT, "label=Killer Spring");
+        check(rows(FIGHT).split("Killer Spring", -1).length == 2, "a pilha é uma Spring só: " + rows(FIGHT));
+        server(headed("-3.5 -60 5.5", skin(ICHOR_HEAD), "sangue"));
+        alerted("Blood Ichor: leve as garras até ele");
+        shots("slayer-vampiro");
+        server("kill @e[tag=mola]");
+        server("kill @e[tag=sangue]");
+        lacks("Spring");
+        server("fill 2 -61 3 3 -61 4 green_terracotta");
+        server(mark("0.5 -57.7 6.5", "MANIA", "mania"));
+        alerted("Mania: pise no verde");
+        shows(FIGHT, "vá ao verde");
+        seen("slayer-verde", 0x9BE8BF, 100);
+        server("tp @a 2.5 -60 3.5 0 0");
+        shows(FIGHT, "no verde");
+        server("kill @e[tag=mania]");
+        server("tp @a 0.5 -60 0.5 0 0");
+        server("fill 2 -61 3 3 -61 4 grass_block");
+        server("data merge entity @e[tag=placa,limit=1] {CustomName:\"Bloodfiend V 550/3,000❤ ҉\"}");
+        alerted("Estaca agora");
+        seen("slayer-estaca", 0x9BE8BF, 100);
+        fightOver();
+        ok("luta: Bloodfiend");
+    }
+
+    private void client(String name, int asked) { ctx.runOnClient(mc -> cfg().carries.add(new com.exemplo.paivapack.core.Carry(name, asked, 0))); }
+
+    private void clientBoss(String type, String x, String z, String name, String owner) {
+        server(tagged(type, x + " -60 " + z, owner, ",Invulnerable:1b"));
+        server(mark(x + " -57.4 " + z, name, owner));
+        server(mark(x + " -57.1 " + z, "Spawned by: " + owner, owner));
+    }
+
+    private void hit(String at) {
+        ctx.runOnClient(mc -> {
+            for (var e : mc.level.entitiesForRendering()) if (e instanceof net.minecraft.world.entity.monster.EnderMan && Math.abs(e.getX() - Double.parseDouble(at)) < 0.3) mc.gameMode.attack(mc.player, e);
+        });
+    }
+
+    /** O boss de quem está no /carry vale como o do jogador, sem precisar bater. */
+    private void carried() {
+        board("Hub");
+        tab("Area: The End");
+        client("Fulano", 5);
+        client("Bia", 2);
+        clientBoss("enderman", "0.5", "3.3", "☠ Voidgloom Seraph III 42 Hits", "Fulano");
+        shows(FIGHT, "42 golpes");
+        // Dois clientes juntos: o beacon da outra também mata
+        clientBoss("enderman", "-7.5", "9.5", "☠ Voidgloom Seraph IV 88 Hits", "Bia");
+        ctx.waitTicks(12);
+        check(rows(FIGHT).contains("42 golpes"), "trocou sozinho de cliente: " + rows(FIGHT));
+        server("data merge entity @e[tag=Bia,type=enderman,limit=1] {carriedBlockState:{Name:\"minecraft:beacon\"}}");
+        shows(FIGHT, "na mão dele");
+        server("data remove entity @e[tag=Bia,type=enderman,limit=1] carriedBlockState");
+        server(headed("-6.5 -59.5 8.5", "{id:\"minecraft:beacon\"}", "voo"));
+        alerted("Beacon lançado");
+        shows(FIGHT, "no ar");
+        server("kill @e[tag=voo]");
+        server("setblock -7 -60 7 beacon");
+        ctx.waitTicks(8);
+        check(rows(FIGHT).contains("label=Beacon") && !rows(FIGHT).contains("no ar"), "o beacon da segunda cliente: " + rows(FIGHT));
+        seen("slayer-carry", 0xFF8A8A, 150);
+        server("setblock -7 -60 7 air");
+        // O dele nasce junto: a ajuda vai para o dele, e o beacon do cliente continua valendo, também depois de ele matar o seu
+        board("Voidgloom Seraph IV", "Slay the boss!");
+        server(tagged("enderman", "3.5 -60 2.5", "meu", ",Invulnerable:1b"));
+        server(mark("3.5 -57.4 2.5", "☠ Voidgloom Seraph IV 71 Hits", "meu"));
+        server(mark("3.5 -57.1 2.5", "Spawned by: " + me(), "meu"));
+        for (int i = 0; i < 10 && !rows(FIGHT).contains("71 golpes"); i++) ctx.waitTicks(5);
+        check(rows(FIGHT).contains("71 golpes"), "o boss dele vem primeiro: " + rows(FIGHT));
+        server(headed("-6.5 -59.5 8.5", "{id:\"minecraft:beacon\"}", "voo"));
+        shows(FIGHT, "no ar");
+        server("kill @e[tag=voo]");
+        server("setblock -7 -60 7 beacon");
+        ctx.waitTicks(8);
+        hit("0.5");
+        shows(FIGHT, "42 golpes");
+        check(rows(FIGHT).contains("label=Beacon"), "trocar de boss esqueceu o beacon: " + rows(FIGHT));
+        hit("3.5");
+        shows(FIGHT, "71 golpes");
+        server("kill @e[tag=meu]");
+        tell("NICE! SLAYER BOSS SLAIN!");
+        ctx.waitTicks(6);
+        check(rows(FIGHT).contains("label=Beacon"), "matar o dele esqueceu o beacon do cliente: " + rows(FIGHT));
+        server("setblock -7 -60 7 air");
+        board("Hub");
+        for (int i = 0; i < 10 && !rows(FIGHT).contains("42 golpes"); i++) ctx.waitTicks(5);
+        check(rows(FIGHT).contains("42 golpes"), "não voltou ao cliente: " + rows(FIGHT));
+        // Desligada a opção, ou com o carry terminado, volta a ser o boss de outra pessoa
+        ctx.runOnClient(mc -> cfg().slayerCarry = false);
+        lacks("golpes");
+        for (int i = 0; i < 24 && !rows(FIGHT).equals("[]"); i++) ctx.waitTicks(10);
+        ctx.runOnClient(mc -> cfg().slayerCarry = true);
+        shows(FIGHT, "42 golpes");
+        ctx.runOnClient(mc -> cfg().carries.forEach(k -> k.done = k.asked));
+        ctx.waitTicks(30);
+        check(!rows(FIGHT).contains("golpes"), "carry terminado: " + rows(FIGHT));
+        server("kill @e[tag=alvo]");
+        // Blaze: a dica é a do que está mais perto, e os demônios de cada um valem
+        ctx.runOnClient(mc -> cfg().carries.forEach(k -> k.done = 0));
+        tab("Area: Crimson Isle");
+        clientBoss("blaze", "0.5", "8.5", "☠ Inferno Demonlord III 45M❤", "Fulano");
+        server(mark("0.5 -57.7 8.5", "ASHEN ♨5", "Fulano"));
+        shows(FIGHT, "label=ASHEN");
+        clientBoss("blaze", "2.5", "3.5", "☠ Inferno Demonlord III 45M❤", "Bia");
+        server(mark("2.5 -57.7 3.5", "CRYSTAL ♨4", "Bia"));
+        shows(FIGHT, "label=CRYSTAL");
+        server("kill @e[tag=Bia]");
+        server(tagged("wither_skeleton", "2.5 -60 4.5", "quazii", ""));
+        server(mark("2.5 -57.4 4.5", "ⓆⓊⒶⓏⒾⒾ 10M❤", "quazii"));
+        server(mark("2.5 -57.7 4.5", "SPIRIT ♨8", "quazii"));
+        shows(FIGHT, "label=SPIRIT");
+        ctx.runOnClient(mc -> cfg().carries.clear());
+        fightOver();
+        ok("luta: os bosses do carry");
+    }
+
+    /** Sem missão nenhuma, bater no boss de outra pessoa liga a ajuda nele. */
+    private void friendBoss() {
+        board("Hub");
+        tab("Area: The End");
+        server(tagged("enderman", "0.5 -60 3", "boss", ",Invulnerable:1b"));
+        server(sign("0.5 -57.4 3", "☠ Voidgloom Seraph III 42 Hits"));
+        server(sign("0.5 -57.1 3", "Spawned by: Fulano"));
+        ctx.waitTicks(20);
+        check(rows(FIGHT).equals("[]"), "ajudou sem o jogador ter batido: " + rows(FIGHT));
+        ctx.runOnClient(mc -> { for (var e : mc.level.entitiesForRendering()) if (e instanceof net.minecraft.world.entity.monster.EnderMan) mc.gameMode.attack(mc.player, e); });
+        shows(FIGHT, "42 golpes");
+        ctx.runOnClient(mc -> cfg().slayerHelp = false);
+        lacks("golpes");
+        ctx.runOnClient(mc -> cfg().slayerHelp = true);
+        board("Voidgloom Seraph IV", "Slay the boss!");
+        ctx.waitTicks(30);
+        for (int i = 0; i < 9; i++) lacks("42 golpes"); // o dele nasceu: o do amigo deixa de valer, também depois do tempo do /nick
+        // Com /nick a placa tem outro nome: vale o boss que nasceu junto com a luta
+        board("Hub");
+        ctx.waitTicks(30);
+        board("Voidgloom Seraph IV", "Slay the boss!");
+        server(tagged("enderman", "0.5 -60 7", "apelido", ""));
+        server(sign("0.5 -57.4 7", "☠ Voidgloom Seraph IV 77 Hits"));
+        server(sign("0.5 -57.1 7", "Spawned by: Apelido"));
+        for (int i = 0; i < 20 && !rows(FIGHT).contains("77 golpes"); i++) ctx.waitTicks(5);
+        check(rows(FIGHT).contains("77 golpes"), "o boss de quem usa /nick: " + rows(FIGHT));
+        fightOver();
+        ok("luta: o boss de um amigo");
     }
 
     /** Congela o jogo de propósito: o vigia tem de anotar em que função ele parou, no arquivo e sem o jogo andar. */

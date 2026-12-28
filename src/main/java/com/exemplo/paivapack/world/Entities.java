@@ -7,7 +7,9 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Passa pelas entidades uma vez só, 5 vezes por segundo, para todas as funções que precisam. */
@@ -42,6 +44,12 @@ public final class Entities {
 
     /** Para o que fica em um suporte invisível, como uma cabeça voando: o que se vê é a cabeça. */
     static boolean sight(Entity e) { return Minecraft.getInstance().player.hasLineOfSight(e); }
+
+    /** O mesmo para um ponto, como a cabeça de um suporte que não tem tamanho nenhum. */
+    static boolean sees(Vec3 at) {
+        var player = Minecraft.getInstance().player;
+        return player.level().clip(new ClipContext(player.getEyePosition(), at, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS;
+    }
 
     /** A caixa no ponto em que o jogo está desenhando a entidade neste quadro. */
     static AABB box(Entity e) {
