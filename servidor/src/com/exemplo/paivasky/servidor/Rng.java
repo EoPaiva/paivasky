@@ -31,6 +31,8 @@ final class Rng {
             "SPECIAL", 0xFF5555, "VERY SPECIAL", 0xFF5555, "ULTIMATE", 0xAA0000);
     private static final Map<String, String> NAMES = Map.of("COMMON", "Common", "UNCOMMON", "Uncommon", "RARE", "Rare", "EPIC", "Epic", "LEGENDARY", "Legendary", "MYTHIC", "Mythic", "DIVINE", "Divine",
             "SPECIAL", "Special", "VERY SPECIAL", "Very Special", "ULTIMATE", "Ultimate");
+    /** Uma linha em branco que o Discord não apaga. */
+    private static final String GAP = "\n\u200b";
     private static final String ICON = "https://raw.githubusercontent.com/EoPaiva/paivasky/main/src/main/resources/assets/paivapack/icon.png";
 
     private record Owner(String id, String name) { }
@@ -114,19 +116,24 @@ final class Rng {
     /** O cartão do canal. */
     static Map<String, Object> card(String id, String nick, RngPost p) {
         NumberFormat whole = NumberFormat.getIntegerInstance(Locale.of("pt", "BR"));
-        List<Map<String, Object>> fields = new ArrayList<>();
-        if (p.worth() > 0) fields.add(field("Valor", whole.format(p.worth()) + " coins"));
-        if (!p.tier().isEmpty()) fields.add(field("Raridade", NAMES.get(p.tier())));
-        if (p.find() > 0) fields.add(field("Magic Find", "+" + whole.format(p.find()) + "%"));
-        if (!p.place().isBlank()) fields.add(field("Onde", p.place()));
-        if (p.tries() > 0) fields.add(field("Tentativas", "Caiu depois de " + whole.format(p.tries())));
-        if (p.nth() > 0) fields.add(field("Quantos já teve", p.nth() == p.count() ? "É o primeiro" : whole.format(p.nth()) + ", com este"));
-        if (p.last() > 0) fields.add(field("O anterior", "<t:" + p.last() / 1000 + ":R>"));
+        boolean table = p.place().startsWith(RngPost.TABLE);
+        String rarity = p.tier().isEmpty() ? table ? "Ultra-rare" : "" : NAMES.get(p.tier());
+        // Três faixas, cada uma com uma linha em branco embaixo: como veio, onde foi, e a história dele com a pessoa
+        List<Map<String, Object>> what = new ArrayList<>(), story = new ArrayList<>(), fields = new ArrayList<>();
+        if (!rarity.isEmpty()) what.add(field("Raridade", rarity, true));
+        if (p.find() > 0) what.add(field("Magic Find", "+" + whole.format(p.find()) + "%", true));
+        if (p.tries() > 0) what.add(table ? field("Rodada", "Saiu na " + whole.format(p.tries()) + "ª", true) : field("Tentativas", "Caiu depois de " + whole.format(p.tries()), true));
+        if (p.nth() > 0) story.add(field("Quantos já teve", p.nth() == p.count() ? "É o primeiro" : whole.format(p.nth()) + ", com este", true));
+        if (p.last() > 0) story.add(field("O anterior", "<t:" + p.last() / 1000 + ":R>", true));
+        fields.addAll(what);
+        if (!p.place().isBlank()) fields.add(field("Onde", p.place(), false));
+        fields.addAll(story);
         Map<String, Object> embed = new LinkedHashMap<>();
         embed.put("author", Map.of("name", nick, "icon_url", "https://mc-heads.net/avatar/" + id + "/64", "url", "https://sky.shiiyu.moe/stats/" + nick));
-        embed.put("title", (p.count() > 1 ? p.count() + "x " : "") + p.name() + (p.pet() ? " (pet)" : ""));
-        if (p.worth() > 0) embed.put("description", "# +" + com.exemplo.paivapack.core.Prices.format(p.worth()).toLowerCase(Locale.ROOT));
-        embed.put("color", COLORS.getOrDefault(p.tier(), 0xE6E6E6));
+        String name = "## " + (p.count() > 1 ? p.count() + "x " : "") + p.name() + (p.pet() ? " (pet)" : "");
+        String worth = p.worth() > 0 ? "\n# +" + com.exemplo.paivapack.core.Prices.format(p.worth()).toLowerCase(Locale.ROOT) + "\n-# " + whole.format(p.worth()) + " coins" : "";
+        embed.put("description", name + worth + (fields.isEmpty() ? "" : GAP));
+        embed.put("color", COLORS.getOrDefault(p.tier(), table ? 0xAA00AA : 0xE6E6E6));
         embed.put("thumbnail", Map.of("url", "https://mc-heads.net/body/" + id + "/128"));
         embed.put("fields", fields);
         embed.put("footer", Map.of("text", "PaivaSky " + p.version()));
@@ -134,5 +141,5 @@ final class Rng {
         return Map.of("username", "PaivaSky RNG", "avatar_url", ICON, "embeds", List.of(embed), "allowed_mentions", Map.of("parse", List.of()));
     }
 
-    private static Map<String, Object> field(String name, String value) { return Map.of("name", name, "value", value, "inline", true); }
+    private static Map<String, Object> field(String name, String value, boolean inline) { return Map.of("name", name, "value", value + GAP, "inline", inline); }
 }

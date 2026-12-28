@@ -120,7 +120,8 @@ public final class DropReel {
         else if (!tier.isEmpty()) icon = PetPanel.find(name);
         else {
             String id = ItemDrawer.id(name);
-            icon = id == null ? ItemStack.EMPTY : ItemDrawer.of(id);
+            // Um livro é anunciado só pelo encantamento
+            icon = id != null ? ItemDrawer.of(id) : name.matches(".+ [IVX]+") ? new ItemStack(Items.ENCHANTED_BOOK) : ItemStack.EMPTY;
         }
         return icon.isEmpty() || icon.is(Items.BARRIER) ? null : new Slot(name, icon, color(name, tier));
     }

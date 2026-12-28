@@ -108,6 +108,7 @@ def testJar = tasks.register('jogoJar', Jar) {
 		timeout = Duration.ofSeconds((project.findProperty('espera') ?: '240') as long) // a ferramenta de teste às vezes trava ao abrir o jogo
 		runDir = layout.buildDirectory.dir("jogo$part")
 		if (part.startsWith('fotos')) programArgs.addAll('--username', 'Paiva')
+		if (project.hasProperty('nick')) programArgs.addAll('--username', project.property('nick'))
 		jvmArgs.addAll('-Djava.awt.headless=true', '-Dfabric.client.gametest', "-Dpaivapack.parte=$part",
 			"-Dpaivapack.mapa=${project.findProperty('mapa') ?: ''}",
 			"-Dpaivapack.servidor=${providers.gradleProperty('servidor').getOrElse('')}", "-Dpaivapack.jogadores=${project.findProperty('jogadores') ?: ''}", "-Dpaivapack.paginas=${project.findProperty('paginas') ?: ''}")

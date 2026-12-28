@@ -14239,6 +14239,41 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             ctx.waitTicks(60);
             check(got.size() == 2, "mandou depois do não: " + got);
             check(is(mc -> com.exemplo.paivapack.world.RngFeed.waiting().isEmpty()), "perguntou de novo depois do não");
+            // Um ultrarraro da mesa de experimentos, que o jogo não anuncia como drop: duas rodadas sem nada e ele na terceira
+            command("/canalrng sim");
+            board("Your Island", "Purse: 60,000,000");
+            tab("Area: Private Island");
+            tell("Profile ID: 0a1b2c3d-7777-aaaa-9999-444455556666");
+            ctx.waitTicks(40);
+            ctx.runOnClient(mc -> {
+                cfg().dropShow = true;
+                Market.set(Prices.parse("{\"products\":{\"ENCHANTMENT_PROSECUTE_6\":{\"quick_status\":{\"buyPrice\":98054008,\"sellPrice\":93105144,\"buyVolume\":10,\"sellVolume\":10}}}}", "{\"NADA\":1}"));
+            });
+            ItemStack common = lore(named(Items.ENCHANTED_BOOK, "Enchanted Book"), "Item Reward", "", "Growth VI");
+            ItemStack ultra = lore(named(Items.ENCHANTED_BOOK, "Enchanted Book"), "ULTRA-RARE BOOK!", "", "Prosecute VI");
+            superpairs("Metaphysical", Map.of(10, common), prize("Metaphysical", "100,000", "20,000", "Growth VI"), "120k", "Growth VI");
+            superpairs("Metaphysical", Map.of(10, common, 14, ultra), prize("Metaphysical", "80,000", "20,000"), "100k");
+            ctx.waitTicks(40);
+            check(got.size() == 2, "mandou um livro comum, ou um que só apareceu na mesa: " + got);
+            chest("Superpairs (Metaphysical)", cards(Map.of(10, common, 14, ultra, 15, ultra)));
+            ctx.waitTicks(8);
+            esc();
+            tell("You claimed the Superpairs rewards!");
+            tell(" +150k Enchanting Exp");
+            tell(" +Prosecute VI");
+            ctx.waitTicks(12);
+            check(is(mc -> com.exemplo.paivapack.hud.DropShow.showing().equals("Prosecute VI")), "o livro não foi para o centro: " + ctx.computeOnClient(mc -> com.exemplo.paivapack.hud.DropShow.text()));
+            for (int i = 0; i < 100 && got.size() < 3; i++) ctx.waitTicks(1);
+            shots("rng-mesa");
+            ctx.getInput().resizeWindow(1920, 1080);
+            var book = got.size() < 3 ? null : com.exemplo.paivapack.core.RngPost.parse(got.get(2).split("\n", 3)[2]);
+            check(book != null && book.name().equals("Prosecute VI") && book.worth() > 90_000_000 && book.tries() == 3 && book.nth() == 1 && book.place().equals("Experimentation Table (Metaphysical)"), "livro: " + got);
+            System.out.println("[CANAL] " + got.get(2).replace("\n", " | "));
+            // A página do resumo diz o mesmo que o chat: o outro livro conta uma vez só
+            superpairs("Metaphysical", Map.of(10, common, 14, ultra, 15, ultra), prize("Metaphysical", "100,000", "20,000", "Prosecute VI"), "120k", "Prosecute VI");
+            ctx.waitTicks(60);
+            var second = got.size() != 4 ? null : com.exemplo.paivapack.core.RngPost.parse(got.get(3).split("\n", 3)[2]);
+            check(second != null && second.tries() == 1 && second.nth() == 2 && second.last() > 0, "o segundo livro: " + got);
         } finally {
             api.stop(0);
             ctx.runOnClient(mc -> cfg().profileServer = before);

@@ -48,7 +48,10 @@ public final class Drops {
         return worth > 0 ? worth : drop.count() * MenuNotes.worth(ItemDrawer.id(drop.name()));
     }
 
-    static void note(DropText drop, double worth, long now) {
+    static void note(DropText drop, double worth, long now) { Highlights.drop(keep(drop, worth, now), drop.rarest()); }
+
+    /** Só guarda no histórico, para quem já tem o próprio destaque. */
+    static DropLog.Drop keep(DropText drop, double worth, long now) {
         boolean notable = drop.rarest() || drop.pet() || worth >= WORTH_KEEPING;
         // Dois drops iguais podem chegar no mesmo instante, e cada um conta
         now = Math.max(now, stamp + 1);
@@ -62,15 +65,15 @@ public final class Drops {
         d.find = drop.find();
         d.place = SkyBlock.area();
         d.when = now;
-        Highlights.drop(d, drop.rarest());
-        if (!PaivaPack.config().dropLog || !notable) return;
+        if (!PaivaPack.config().dropLog || !notable) return d;
         log.add(d);
-        if (Profile.id() == null) return;
+        if (Profile.id() == null) return d;
         try {
             log.save(file(Profile.id()));
         } catch (IOException e) {
             LoggerFactory.getLogger("PaivaPack").warn("Não consegui guardar o drop", e);
         }
+        return d;
     }
 
     private static Path file(String profile) { return folder.resolve(profile + "-drops.json"); }

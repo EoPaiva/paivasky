@@ -21,6 +21,8 @@ import java.util.regex.Pattern;
 public record RngPost(String name, String tier, boolean pet, int count, long worth, int find, String place, int nth, long last, int tries, long when, String version) {
     /** Um pedido maior que isto não é um drop. */
     public static final int MOST = 2000;
+    /** De onde vêm os ultrarraros do Superpairs. */
+    public static final String TABLE = "Experimentation Table";
     private static final Gson GSON = new Gson();
     private static final Set<String> TIERS = Set.of("", "COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "DIVINE", "SPECIAL", "VERY SPECIAL", "ULTIMATE");
     /** Sem barra, dois-pontos, arroba nem o que formata texto no Discord: um nome não vira link, menção nem título. */

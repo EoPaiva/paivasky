@@ -57,8 +57,8 @@ public final class RngFeed {
         });
     }
 
-    /** Um drop dos mais raros, ou de muito valor. */
-    static void drop(DropText loot, double worth, long now) {
+    /** Um drop dos mais raros, ou de muito valor. @param where onde foi, ou "" para o lugar de agora @param tries em qual tentativa, ou 0 */
+    static void drop(DropText loot, double worth, long now, String where, int tries) {
         Config c = PaivaPack.config();
         if (!PlayerSource.linked() || !c.rngPost && (c.rngAsked || asked)) return;
         if (next != null) flush();
@@ -70,8 +70,8 @@ public final class RngFeed {
             if (d.when < now) before = d; // do mais antigo ao mais novo, e o último é este
         }
         String floor = SkyBlock.inDungeon() ? Dungeon.run().floor() : null;
-        String place = SkyBlock.area() + (floor == null || floor.isEmpty() ? "" : " (" + floor + ")");
-        next = new RngPost(loot.name(), loot.pet() ? loot.tier() : tier(loot.name()), loot.pet(), loot.count(), Math.max(0, Math.round(worth)), loot.find(), place, had, before == null ? 0 : before.when, 0, now,
+        String place = !where.isEmpty() ? where : SkyBlock.area() + (floor == null || floor.isEmpty() ? "" : " (" + floor + ")");
+        next = new RngPost(loot.name(), loot.pet() ? loot.tier() : tier(loot.name()), loot.pet(), loot.count(), Math.max(0, Math.round(worth)), loot.find(), place, had, before == null ? 0 : before.when, tries, now,
                 PlayerSource.version() + (Edition.FULL ? " Completa" : " Básica"));
         left = WAIT;
         if (!next.good()) {

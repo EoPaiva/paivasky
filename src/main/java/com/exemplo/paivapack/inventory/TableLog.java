@@ -14,6 +14,7 @@ import com.exemplo.paivapack.core.Superpairs.Rules;
 import com.exemplo.paivapack.core.Superpairs.Streak;
 import com.exemplo.paivapack.core.Superpairs.View;
 import com.exemplo.paivapack.paint.Colors;
+import com.exemplo.paivapack.world.Activity;
 import com.exemplo.paivapack.world.Highlights;
 import com.exemplo.paivapack.world.SkyBlock;
 import com.exemplo.paivapack.world.Texts;
@@ -54,7 +55,11 @@ public final class TableLog {
         }
     }
 
-    private static boolean on() { return PaivaPack.config().dryStreak && SkyBlock.active(); }
+    /** O drop no centro e o canal RNG também precisam saber o que a mesa deu. */
+    private static boolean on() {
+        Config c = PaivaPack.config();
+        return (c.dryStreak || c.dropShow || c.rngPost) && SkyBlock.active();
+    }
 
     public static void register() {
         SlotMarks.add(title -> {
@@ -99,15 +104,28 @@ public final class TableLog {
     /** Muda o livro e, se um raro foi recebido agora, conta quanto tempo fazia. */
     private static void settle(Runnable job) {
         int before = BOOK.ready() ? report().ends().size() : -1;
+        Superpairs.Round was = last();
+        Set<String> had = was == null ? Set.of() : Set.copyOf(was.got);
         job.run();
         if (before < 0 || !BOOK.ready()) return;
         List<End> ends = report().ends();
-        if (ends.size() <= before) return;
+        Superpairs.Round now = last();
+        if (now != null) for (String name : now.got) {
+            if (RULES.other().contains(name) || now == was && had.contains(name)) continue;
+            int misses = ends.stream().filter(e -> e.round() == now).mapToInt(End::misses).findFirst().orElse(0);
+            Activity.prize(name, misses + 1, now.stake);
+        }
+        if (ends.size() <= before || !PaivaPack.config().dryStreak) return;
         End e = ends.getLast();
         String item = e.round().got.stream().filter(n -> !RULES.other().contains(n)).findFirst().orElse("");
         Offer.say(item + (e.misses() == 0 ? t(": saiu logo na primeira rodada.", ": it came on the very first round.")
                 : t(": saiu na ", ": it came on round ") + (e.misses() + 1) + t("ª rodada, depois de ", ", after ") + SkyTime.number(e.xp()) + t(" de XP sem nenhum.", " XP without one.")), Colors.READY);
         Highlights.table(item, e.round().start, e.misses(), e.sure());
+    }
+
+    private static Superpairs.Round last() {
+        List<Superpairs.Round> all = BOOK.get().rounds;
+        return all.isEmpty() ? null : all.getLast();
     }
 
     /** As cartas de uma rodada. A descrição só é lida quando a carta muda. */

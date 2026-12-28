@@ -89,10 +89,9 @@ class RngTest {
         assertEquals(200, send(ours, "paiva", drop(0).json(), true));
         JsonObject all = JsonParser.parseString(posted.getFirst()).getAsJsonObject(), card = all.getAsJsonArray("embeds").get(0).getAsJsonObject();
         assertEquals("Paiva", card.getAsJsonObject("author").get("name").getAsString(), "vale o nick da Mojang");
-        assertEquals("Warden Heart", card.get("title").getAsString());
-        assertEquals("# +54m", card.get("description").getAsString());
+        assertEquals("## Warden Heart\n# +54m\n-# 54.000.000 coins\n\u200b", card.get("description").getAsString());
         String fields = card.get("fields").toString();
-        for (String s : List.of("54.000.000 coins", "Mythic", "+312%", "Crimson Isle", "3, com este", ":R>")) assertTrue(fields.contains(s), s + " em " + fields);
+        for (String s : List.of("Mythic", "+312%", "Crimson Isle", "3, com este", ":R>")) assertTrue(fields.contains(s), s + " em " + fields);
         assertEquals(0, all.getAsJsonObject("allowed_mentions").getAsJsonArray("parse").size());
     }
 
@@ -147,5 +146,12 @@ class RngTest {
     @Test void onlyDiscordCanBeTheChannel() {
         assertTrue(Rng.discord("https://discord.com/api/webhooks/123/abc_D-e"));
         for (String s : List.of("http://discord.com/api/webhooks/1/a", "https://discord.com.x.io/api/webhooks/1/a", "https://exemplo.com/api/webhooks/1/a", "https://discord.com/api/webhooks/1/a/../b")) assertFalse(Rng.discord(s), s);
+    }
+
+    @Test void aBookFromTheTableSaysTheRound() {
+        String card = new com.google.gson.Gson().toJson(Rng.card(Invented.PLAYER, "Paiva",
+                new RngPost("Prosecute VI", "", false, 1, 93_105_144, 0, "Experimentation Table (Metaphysical)", 1, 0, 3, now.get(), "0.3.11-alpha Completa")));
+        for (String part : List.of("Prosecute VI", "# +93.1m", "Ultra-rare", "Saiu na 3ª", "Experimentation Table (Metaphysical)", "É o primeiro")) org.junit.jupiter.api.Assertions.assertTrue(card.contains(part), part + " em " + card);
+        org.junit.jupiter.api.Assertions.assertFalse(card.contains("Tentativas") || card.contains("Magic Find"), card);
     }
 }

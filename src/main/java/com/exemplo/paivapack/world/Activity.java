@@ -7,6 +7,7 @@ import com.exemplo.paivapack.chat.PartyChat;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.DropNews;
 import com.exemplo.paivapack.core.DropText;
+import com.exemplo.paivapack.core.RngPost;
 import com.exemplo.paivapack.core.DungeonText;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.SkillLog;
@@ -92,12 +93,30 @@ public final class Activity {
         double worth = Drops.worth(loot);
         Drops.note(loot, worth, now);
         if (!loot.rarest() && worth < WORTH_TELLING) return;
+        tell(loot, worth, now, "", 0);
+    }
+
+    /**
+     * Um ultrarraro da Experimentation Table: o jogo não o anuncia como drop.
+     *
+     * @param round em qual rodada ele saiu, contando desde o último
+     */
+    public static void prize(String name, int round, String stake) {
+        long now = System.currentTimeMillis();
+        DropText loot = new DropText(name, 1, "", true, 0);
+        double worth = Drops.worth(loot);
+        Drops.keep(loot, worth, now);
+        tell(loot, worth, now, RngPost.TABLE + (stake.isEmpty() ? "" : " (" + stake + ")"), round);
+    }
+
+    /** @param place onde foi, ou "" para o lugar de agora */
+    private static void tell(DropText loot, double worth, long now, String place, int tries) {
         String name = loot.count() > 1 ? loot.count() + "x " + loot.name() : loot.name();
         String value = worth > 0 ? " [+" + Prices.format(worth).toLowerCase(Locale.ROOT) + "]" : "";
         DropShow.tell(new DropNews(loot.name(), loot.tier(), name, worth));
         if (!loot.rarest() && worth < WORTH_SHARING) return;
         PartyChat.drop(name + value);
-        RngFeed.drop(loot, worth, now);
+        RngFeed.drop(loot, worth, now, place, tries);
     }
 
     private static List<Row> dungeonRows() {
