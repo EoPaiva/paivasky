@@ -4,6 +4,7 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.core.CombatText;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.SlayerSigns;
 import com.exemplo.paivapack.core.SlayerSigns.Attunement;
 import com.exemplo.paivapack.core.SlayerSigns.Dagger;
@@ -199,15 +200,15 @@ final class DemonlordHelp implements SlayerTactic {
     public void draw(Vec3 aim, long now) {
         for (Target x : targets) {
             if (!x.mob.isAlive() || !Entities.visible(x.mob)) continue;
-            Draw.visible(Entities.box(x.mob).inflate(0.05), CombatText.color(x.shield.mode()));
+            Draw.visible(Kind.SLAYER, Entities.box(x.mob).inflate(0.05), CombatText.color(x.shield.mode()));
         }
         if (focus != null && focus.mob.isAlive() && Entities.visible(focus.mob)) {
             AABB box = Entities.box(focus.mob);
             Labels.note(new Vec3(box.getCenter().x, box.minY + top, box.getCenter().z), focus.shield.mode() + "  " + order, shade);
         }
         if (pillar == null || pillarAt == null) return;
-        Draw.place(net.minecraft.core.BlockPos.containing(pillarAt), Colors.DANGER, t("Pilar ", "Pillar ") + pillar[0] + "s  " + pillar[1] + t(" golpes", " hits"));
-        Draw.line(aim, pillarAt, Colors.DANGER, 3);
+        Draw.place(Kind.SLAYER, net.minecraft.core.BlockPos.containing(pillarAt), Colors.DANGER, t("Pilar ", "Pillar ") + pillar[0] + "s  " + pillar[1] + t(" golpes", " hits"));
+        Draw.line(Kind.SLAYER_LINE, aim, pillarAt, Colors.DANGER, 3);
         Labels.arrow(pillarAt, Colors.DANGER, 1);
     }
 

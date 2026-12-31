@@ -5,6 +5,7 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.Offer;
+import com.exemplo.paivapack.core.Brand;
 import com.exemplo.paivapack.core.Earning;
 import com.exemplo.paivapack.core.ForgeFlips;
 import com.exemplo.paivapack.core.ForgePlan;
@@ -35,7 +36,7 @@ public final class Paces {
     private static final long KEPT = 30_000;
     private static final int SHOWN = 3;
     /** O jogo derruba quem manda mais de 256 letras. */
-    private static final int CHAT = 240;
+    private static final int CHAT = 240 - Brand.MARK.length();
     /** Quantas opções da Forge: os espaços podem fazer coisas diferentes. */
     private static final int FORGED = 5;
     /** Por quantos ticks esperar os preços. */
@@ -168,6 +169,6 @@ public final class Paces {
             return;
         }
         all.forEach((name, rooms) -> Offer.add(Offer.text(name, DungeonMap.color(name)).append(Offer.text("  " + rooms, Colors.WHITE))));
-        Offer.line("", t("[Mandar na party]", "[Send to party]"), "pc " + TeamPlan.line(all, CHAT));
+        Offer.line("", t("[Mandar na party]", "[Send to party]"), Brand.party(TeamPlan.line(all, CHAT)));
     }
 }

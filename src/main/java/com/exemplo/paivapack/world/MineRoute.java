@@ -146,17 +146,17 @@ public final class MineRoute {
     }
 
     private static void draw() {
-        for (Mark m : marks) Draw.place(m.at, Colors.MOON, m.name);
+        for (Mark m : marks) Draw.place(Kind.MINE_PLACE, m.at, Colors.MOON, m.name);
         if (ShaftRoute.portal() != null && goal != null) {
-            Draw.way(Kind.OTHER_LINE, Lead.ahead(Lead.player(), way), Colors.READY, 5);
-            Draw.place(goal, Colors.READY, ShaftRoute.label());
+            Draw.way(Kind.WAY, Lead.ahead(Lead.player(), way), Colors.READY, 5);
+            Draw.place(Kind.MINE_PLACE, goal, Colors.READY, ShaftRoute.label());
             return;
         }
         if (target == null || goal == null) return;
         int color = event != null ? Tunnels.now().isEmpty() ? MineEventWatch.GOLD : Tunnels.color(Tunnels.now()) : target.hand() ? Colors.READY : Colors.WHITE;
         Vec3 me = Lead.player();
-        Draw.way(Kind.OTHER_LINE, Lead.ahead(me, way), color, 5);
+        Draw.way(Kind.WAY, Lead.ahead(me, way), color, 5);
         String name = event != null && target.name().equals(MineGuide.GARRY) ? t("Garry leva até ", "Garry takes you to ") + event.place() : target.name();
-        Draw.place(goal, color, (target.hand() ? t("entregar: ", "hand in: ") : "") + name);
+        Draw.place(Kind.MINE_PLACE, goal, color, (target.hand() ? t("entregar: ", "hand in: ") : "") + name);
     }
 }

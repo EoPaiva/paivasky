@@ -16,15 +16,30 @@ import org.junit.jupiter.api.Test;
 class FeatureTest {
     /** Toda opção de ligar e desligar tem uma linha no menu, e toda linha tem uma opção de verdade. */
     @Test void everySwitchOfTheConfigIsInTheMenuOnce() {
-        Set<String> options = Arrays.stream(Config.class.getFields()).filter(f -> f.getType() == boolean.class && !f.getName().equals("rngAsked")) // uma resposta, não uma opção
+        Set<String> options = Arrays.stream(Config.class.getFields()).filter(f -> f.getType() == boolean.class && !f.getName().matches("rngAsked|rngNoted")) // uma resposta, não uma opção
                 .map(java.lang.reflect.Field::getName).collect(Collectors.toSet());
         // A edição do Modrinth não tem o que mostra algo através dos blocos
-        Set<String> through = Set.of("mobsThroughWalls", "batsThroughWalls", "matesThroughWalls", "dungeonAhead", "doorsAhead", "freeCamera", "cameraLook",
-                "hiddenMobs", "doorRooms", "glassDoors", "glassPillars", "shaftEsp", "enderNodeEsp", "hollowsScan");
+        Set<String> through = Set.of("mobsThroughWalls", "felEsp", "grindMode", "grindOnlyM7", "grindHealth", "batsThroughWalls", "matesThroughWalls", "dungeonAhead", "doorsAhead", "freeCamera", "cameraLook",
+                "hiddenMobs", "doorRooms", "glassDoors", "glassPillars", "shaftEsp", "safariEsp", "hideyhoSpot", "safariMates", "safariWater", "enderNodeEsp", "hollowsScan");
         if (!Edition.FULL) assertTrue(options.removeAll(through));
         List<String> shown = Feature.all().stream().map(Feature::option).filter(o -> !o.isEmpty()).toList();
         assertEquals(options, new HashSet<>(shown));
         assertEquals(options.size(), shown.size(), "nenhuma repetida");
+    }
+
+    /** As palavras com que alguém procuraria, e a opção que tem de vir entre as primeiras. */
+    @Test void theSearchFindsWhatPeopleType() {
+        var finder = MenuScreen.finder(new Config());
+        java.util.Map<String, String> expected = new java.util.LinkedHashMap<>();
+        for (String[] p : new String[][] {{"foraging", ""}, {"coleta", ""}, {"fragmento", ""}, {"shard", ""}, {"no cursor reset", "keepCursor"}, {"mouse", "keepCursor"}, {"pesquisar chat", "chatFind"}, {"safari", ""}, {"sparkling", ""},
+            {"assistente", "assistant"}, {"atualizar", "updateNotice"}}) expected.put(p[0], p[1]);
+        StringBuilder wrong = new StringBuilder();
+        expected.forEach((typed, option) -> {
+            List<String> found = finder.search(typed).stream().map(Feature::option).toList();
+            if (found.isEmpty() || !option.isEmpty() && !found.contains(option)) wrong.append('\n').append(typed).append(" -> ").append(found);
+        });
+        assertEquals("", wrong.toString());
+        for (Feature f : Feature.all()) if (!f.option().isEmpty()) assertTrue(finder.search(f.option()).contains(f), "não se acha pelo nome original: " + f.option());
     }
 
     @Test void bothLanguagesAreFilledAndFitOnTheLine() {
@@ -62,6 +77,16 @@ class FeatureTest {
     void umCodigoDeOutroNaoMexeNaPrivacidade() {
         for (String own : List.of("rngPost", "clipVideo", "clipClean", "luckLog", "momentLog", "shareNoNick", "shareNoMoney", "shareNoDate")) {
             assertFalse(OptionCopy.shared(Feature.all().stream().filter(f -> f.option().equals(own)).findFirst().orElseThrow()), own);
+        }
+    }
+
+    /** O aviso de função repetida só fala de função que existe. */
+    @Test
+    void doublesNameRealFeatures() {
+        var ours = Feature.all().stream().map(Feature::option).toList();
+        for (var other : com.exemplo.paivapack.core.Doubles.ALL) {
+            for (String option : other.options()) assertTrue(ours.contains(option) || !com.exemplo.paivapack.core.Edition.FULL, other.name() + ": " + option);
+            assertEquals(other.options().size(), new java.util.HashSet<>(other.options()).size(), other.name());
         }
     }
 }

@@ -27,6 +27,18 @@ class RunLogTest {
     }
 
     @Test
+    void aFloorOnlyLostHasNoRecord() {
+        RunLog log = new RunLog();
+        RunLog.Run lost = run("F7", 1000, 10_000, 60_000);
+        lost.lost = true;
+        log.add(lost);
+        assertEquals(0, log.record("F7"));
+        RunLog.Run won = run("F7", 2000, 20_000, 90_000);
+        log.add(won);
+        assertEquals(won.time, log.record("F7"));
+    }
+
+    @Test
     void comparesWithTheBestOfTheSameFloor() {
         run("F7", 0, 60_000, 300_000);
         RunLog.Run best = run("F7", 1, 70_000, 200_000);

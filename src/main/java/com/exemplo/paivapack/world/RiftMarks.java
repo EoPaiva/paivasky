@@ -4,6 +4,7 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.LapisSnake;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.RiftText;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.hud.Labels;
@@ -158,18 +159,18 @@ final class RiftMarks {
     private static void draw(Config c) {
         Minecraft mc = Minecraft.getInstance();
         long now = System.currentTimeMillis();
-        for (Entity e : mobs) if (e.isAlive() && Entities.visible(e)) Draw.visible(Entities.box(e), e instanceof Player && !Texts.plain(e.getName()).startsWith("Blobbercyst") ? Colors.READY : Colors.DANGER);
+        for (Entity e : mobs) if (e.isAlive() && Entities.visible(e)) Draw.visible(Kind.RIFT, Entities.box(e), e instanceof Player && !Texts.plain(e.getName()).startsWith("Blobbercyst") ? Colors.READY : Colors.DANGER);
         if (c.livingCave && Rift.in("Living Cave", "Living Stillness")) cave(now);
         for (Map.Entry<BlockPos, Long> e : timite.entrySet()) {
             long left = e.getValue() + TIMITE - now;
             if (left > 0 && left < TIMITE_SOON) Labels.note(Vec3.atCenterOf(e.getKey()), SkyTime.clock(left), Colors.DANGER);
         }
-        if (now - heartAt < HEARTS) for (Vec3 h : hearts) Draw.visible(new AABB(h.x - 0.5, h.y + 0.3, h.z - 0.5, h.x + 0.5, h.y + 1.3, h.z + 0.5), Colors.DANGER);
+        if (now - heartAt < HEARTS) for (Vec3 h : hearts) Draw.visible(Kind.RIFT, new AABB(h.x - 0.5, h.y + 0.3, h.z - 0.5, h.x + 0.5, h.y + 1.3, h.z + 0.5), Colors.DANGER);
         if (c.agaricus && Rift.in("Dreadfarm", "West Village")) mushroom(mc, now);
         for (Iterator<Spot> i = berberis.iterator(); i.hasNext();) {
             Spot s = i.next();
             if (now - s.last > SPOT) i.remove();
-            else if (s.at.distanceTo(mc.player.position()) < NEAR) Draw.visible(new AABB(s.at.x - 0.4, s.at.y - 1, s.at.z - 0.4, s.at.x + 0.4, s.at.y, s.at.z + 0.4), s.still ? Colors.READY : Colors.WHITE);
+            else if (s.at.distanceTo(mc.player.position()) < NEAR) Draw.visible(Kind.RIFT, new AABB(s.at.x - 0.4, s.at.y - 1, s.at.z - 0.4, s.at.x + 0.4, s.at.y, s.at.z + 0.4), s.still ? Colors.READY : Colors.WHITE);
         }
         for (Iterator<Spot> i = orbs.iterator(); i.hasNext();) {
             Spot s = i.next();
@@ -180,15 +181,15 @@ final class RiftMarks {
             // Um orbe solta de 60 a 90 partículas por segundo; os outros efeitos, bem menos
             double each = s.seen * 1000.0 / Math.max(1, now - s.since);
             if (now - s.since > SPOT && each > 55 && each < 95) {
-                Draw.visible(new AABB(s.at.x - 0.4, s.at.y - 0.4, s.at.z - 0.4, s.at.x + 0.4, s.at.y + 0.4, s.at.z + 0.4), Colors.MYTHIC);
+                Draw.visible(Kind.RIFT, new AABB(s.at.x - 0.4, s.at.y - 0.4, s.at.z - 0.4, s.at.x + 0.4, s.at.y + 0.4, s.at.z + 0.4), Colors.MYTHIC);
             }
         }
     }
 
     private static void cave(long now) {
-        if (metal != null && now - metalAt < METAL) Draw.place(metal, Colors.READY, "Living Metal");
+        if (metal != null && now - metalAt < METAL) Draw.place(Kind.RIFT, metal, Colors.READY, "Living Metal");
         for (BlockPos b : guards) {
-            Draw.visible(new AABB(b).inflate(0.01), Colors.DANGER);
+            Draw.visible(Kind.RIFT, new AABB(b).inflate(0.01), Colors.DANGER);
             Labels.note(Vec3.atCenterOf(b).add(0, 0.9, 0), t("Quebre", "Break"), Colors.DANGER);
         }
         String held = Rift.held();
@@ -198,7 +199,7 @@ final class RiftMarks {
             boolean calm = s.calm(now);
             LapisSnake.Block b = calm && breaks ? s.tail() : s.head();
             Vec3 at = new Vec3(b.x(), b.y(), b.z());
-            Draw.visible(new AABB(at, at.add(1, 1, 1)).inflate(0.01), calm ? Colors.READY : 0xFFD58A);
+            Draw.visible(Kind.RIFT, new AABB(at, at.add(1, 1, 1)).inflate(0.01), calm ? Colors.READY : 0xFFD58A);
             Labels.note(at.add(0.5, 1.4, 0.5), calm && breaks ? t("Quebre o rabo  ", "Break the tail  ") + s.size() : "" + s.size(), calm ? Colors.READY : 0xFFD58A);
         }
     }

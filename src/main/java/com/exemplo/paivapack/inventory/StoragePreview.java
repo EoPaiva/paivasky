@@ -10,6 +10,7 @@ import com.exemplo.paivapack.inventory.SlotMarks.Mark;
 import com.exemplo.paivapack.mixin.ContainerScreenAccessor;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
+import com.exemplo.paivapack.paint.Kit;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
 import com.google.gson.JsonArray;
@@ -143,7 +144,7 @@ public final class StoragePreview {
         float top = at.paivapack$top();
         Type title = Style.VALUE.at(u);
         ink.start();
-        ink.round(left * gui, top * gui, width * gui, ((rows * CELL + 10) * scale) * gui + 26 * u, 16 * u, Colors.argb(0.82, Colors.BLACK));
+        Kit.sheet(ink, left * gui, top * gui, width * gui, ((rows * CELL + 10) * scale) * gui + 26 * u, 16 * u, 0.82);
         ink.text(title, label(page), (left + 7 * scale) * gui, top * gui + 20 * u, Colors.argb(1, Colors.WHITE));
         float cell = CELL * scale * gui;
         float line = Math.max(1, Math.round(u));

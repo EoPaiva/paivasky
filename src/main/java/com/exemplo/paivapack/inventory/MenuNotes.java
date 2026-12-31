@@ -140,7 +140,9 @@ public final class MenuNotes {
         Prices now = Market.prices();
         String id = ItemDrawer.id(name);
         double known = id == null ? 0 : worth(id);
-        return known > 0 || now == null ? known : DungeonChest.worth(name.replaceAll("^[^\\p{ASCII}]+ ?", ""), now);
+        if (known > 0 || now == null) return known;
+        String text = name.replaceAll("^[^\\p{ASCII}]+ ?", "");
+        return com.exemplo.paivapack.core.PriceKey.own(DungeonChest.key(text, now), id, now) ? DungeonChest.worth(text, now) : 0;
     }
 
     /** O que uma unidade vale: o maior entre o mercado e o NPC. */

@@ -12,8 +12,8 @@ import com.exemplo.paivapack.core.PadMaze;
 import com.exemplo.paivapack.core.PuzzleBook;
 import com.exemplo.paivapack.core.Quiz;
 import com.exemplo.paivapack.core.SlideRoute;
+import com.exemplo.paivapack.core.Solver;
 import com.exemplo.paivapack.core.Water;
-import com.exemplo.paivapack.hud.Labels;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.world.DungeonRooms.Room;
 import java.io.IOException;
@@ -61,17 +61,21 @@ abstract class Puzzle {
 
     /** O enigma desta sala, ou nulo. */
     static Puzzle of(Room room) {
-        String name = room.name();
-        if (name.startsWith("Boxes-Room")) return new Boulder(room);
-        if (name.startsWith("Creeper-Room")) return new Beams(room);
-        if (name.startsWith("Blaze-Room")) return new Blazes(room);
-        if (name.startsWith("Ice-Silverfish")) return new Slide(room);
-        if (name.startsWith("Ice-Path")) return new Ice(room);
-        if (name.startsWith("Trivia")) return new Trivia(room);
-        if (name.startsWith("Teleport-Pad")) return new Pads(room);
-        if (name.startsWith("Three-Chests")) return new Chests(room);
-        if (name.startsWith("Tic-Tac-Toe")) return new TicTacToe(room);
-        return name.startsWith("Water") ? new Board(room) : null;
+        Solver solver = Solver.room(room.name());
+        if (solver == null) return null;
+        return switch (solver) {
+            case BOULDER -> new Boulder(room);
+            case BEAMS -> new Beams(room);
+            case BLAZE -> new Blazes(room);
+            case ICE_PATH -> new Slide(room);
+            case ICE_FILL -> new Ice(room);
+            case QUIZ -> new Trivia(room);
+            case MAZE -> new Pads(room);
+            case WEIRDOS -> new Chests(room);
+            case TIC_TAC_TOE -> new TicTacToe(room);
+            case WATER -> new Board(room);
+            default -> null;
+        };
     }
 
     /** Cinco vezes por segundo, só com o jogador na sala. */
@@ -90,20 +94,18 @@ abstract class Puzzle {
 
     // ---- as marcas dos enigmas: a cor diz se é agora, depois ou errado
 
-    private static Kind kind(int color) { return color == LATER ? Kind.SOON : color == Colors.DANGER ? Kind.WRONG : Kind.NOW; }
+    static void mark(BlockPos pos, int color, String text) { Draw.place(Solvers.kind(color), pos, Solvers.tint(color), text); }
 
-    static void mark(BlockPos pos, int color, String text) { Draw.place(kind(color), pos, color, text); }
+    static void hint(BlockPos pos, int color) { Draw.faint(Solvers.kind(color), pos, Solvers.tint(color)); }
 
-    static void hint(BlockPos pos, int color) { Draw.faint(kind(color), pos, color); }
+    static void frame(AABB box, int color) { Draw.visible(Solvers.kind(color), box, Solvers.tint(color)); }
 
-    static void frame(AABB box, int color) { Draw.visible(kind(color), box, color); }
-
-    static void line(Vec3 from, Vec3 to, int color, float width) { Draw.line(Kind.PUZZLE_LINE, from, to, color, width); }
+    static void line(Vec3 from, Vec3 to, int color, float width) { Draw.line(Kind.PUZZLE_LINE, from, to, Solvers.tint(color), width); }
 
     /** O que fazer agora: com uma seta na borda da tela se ficou fora da vista. */
     static void now(BlockPos pos, String text) {
         mark(pos, NEXT, text);
-        Labels.arrow(Vec3.atCenterOf(pos), NEXT, 1);
+        Solvers.arrow(Vec3.atCenterOf(pos), NEXT);
     }
 
     void message(String line) { }
@@ -123,7 +125,7 @@ abstract class Puzzle {
         for (int x = 0; x <= 30; x += 15) {
             for (int z = 0; z <= 30; z += 15) {
                 BlockPos p = room.world(x, 0, z);
-                if (!level.hasChunk(p.getX() >> 4, p.getZ() >> 4)) return false;
+                if (!level.getChunkSource().hasChunk(p.getX() >> 4, p.getZ() >> 4)) return false;
             }
         }
         return whole = true;
@@ -402,14 +404,14 @@ abstract class Puzzle {
                 if (i == 0) {
                     // O jogo já mostra o nome dele por trás dos blocos: o da vez nunca fica sem marca
                     String text = order.size() == 1 && watch.seen() >= ALL ? t("o último", "the last one") : t("este", "this one");
-                    Labels.add(top, watch.seen() >= ALL ? text : text + t(", vi ", ", seen ") + watch.seen() + t(" de ", " of ") + ALL, NEXT, false);
-                    Labels.arrow(top, NEXT, 1);
+                    Solvers.text(top, watch.seen() >= ALL ? text : text + t(", vi ", ", seen ") + watch.seen() + t(" de ", " of ") + ALL, NEXT);
+                    Solvers.arrow(top, NEXT);
                 }
                 boolean seen = m.seen();
                 if (seen) {
                     // Um errado na frente do certo perde o enigma: todos os outros ficam marcados como tal
                     frame(m.box(), i == 0 ? NEXT : i == 1 ? LATER : Colors.DANGER);
-                    if (i == 1) Labels.note(top, t("depois", "next"), LATER);
+                    if (i == 1) Solvers.note(top, t("depois", "next"), LATER);
                     if (i == 1 && last != null) line(last.box().getCenter(), m.box().getCenter(), LATER, 4);
                 }
                 last = seen ? m : null;
@@ -449,7 +451,7 @@ abstract class Puzzle {
         void draw() {
             for (int i = way.size() - 1; i > 0; i--) {
                 line(at(way.get(i - 1)), at(way.get(i)), i == 1 ? NEXT : LATER, i == 1 ? 7 : 3);
-                if (i > 1) Labels.note(at(way.get(i - 1)).add(0, 0.5, 0), String.valueOf(i), LATER);
+                if (i > 1) Solvers.note(at(way.get(i - 1)).add(0, 0.5, 0), String.valueOf(i), LATER);
             }
             if (way.size() < 2) return;
             // Ele foge de quem bate: o lugar é do lado contrário
@@ -457,8 +459,8 @@ abstract class Puzzle {
             int r = a[0] - Integer.signum(way.get(1)[0] - a[0]);
             int c = a[1] - Integer.signum(way.get(1)[1] - a[1]);
             Vec3 from = middle(23 - c, open(r, c) ? 67 : 68, 24 - r);
-            Draw.floor(Kind.NOW, from.add(0, -0.45, 0), NEXT, 1);
-            Labels.add(from.add(0, 0.6, 0), t("bata daqui", "hit from here"), NEXT, false);
+            Draw.floor(Kind.NOW, from.add(0, -0.45, 0), Solvers.tint(NEXT), 1);
+            Solvers.text(from.add(0, 0.6, 0), t("bata daqui", "hit from here"), NEXT);
         }
 
         private Vec3 at(int[] cell) { return middle(23 - cell[1], 67, 24 - cell[0]); }
@@ -520,7 +522,7 @@ abstract class Puzzle {
 
         /** A letra grande no meio da tela enquanto a pergunta vale. */
         @Override
-        Countdown.Beat beat() { return quiz.choice() == 0 ? null : new Countdown.Beat(quiz.answer(), Puzzles.letter(quiz.choice()), NEXT, 1); }
+        Countdown.Beat beat() { return quiz.choice() == 0 || !Solvers.look(Solver.QUIZ).notices ? null : new Countdown.Beat(quiz.answer(), Puzzles.letter(quiz.choice()), NEXT, 1); }
 
         /** Os botões ficam um pouco à frente de cada letra. */
         @Override
@@ -859,7 +861,7 @@ abstract class Puzzle {
         /** Antes da água, a alavanca e quantas faltam; depois, o tempo até a próxima. */
         @Override
         Countdown.Beat beat() {
-            if (plan == null || done || !PaivaPack.config().waterCount) return null;
+            if (plan == null || done || !PaivaPack.config().waterCount || !Solvers.look(Solver.WATER).notices) return null;
             List<Water.Pull> next = left();
             if (next.isEmpty()) return null;
             Water.Pull first = next.getFirst();
@@ -877,7 +879,7 @@ abstract class Puzzle {
             List<Water.Pull> next = flowing ? left() : List.of();
             Water.Pull first = next.isEmpty() ? null : next.getFirst();
             boolean now = first != null && first.in() <= 0;
-            if (now && !due && PaivaPack.config().waterCount) {
+            if (now && !due && PaivaPack.config().waterCount && Solvers.look(Solver.WATER).sounds) {
                 Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.6F));
             }
             due = now;
@@ -899,7 +901,7 @@ abstract class Puzzle {
                 name(l, row, text, turn ? NEXT : LATER);
                 if (i > 0) continue;
                 mark(room.world(l.x, l.y, l.z), now ? NEXT : SOON, null);
-                Labels.arrow(middle(l.x, l.y, l.z), now ? NEXT : SOON, 1);
+                Solvers.arrow(middle(l.x, l.y, l.z), now ? NEXT : SOON);
                 line(Minecraft.getInstance().player.position().add(0, 0.1, 0), middle(l.x, l.y, l.z), now ? NEXT : SOON, 4);
             }
             if (next.size() > 1 && next.get(0).lever() != next.get(1).lever()) {
@@ -910,7 +912,7 @@ abstract class Puzzle {
         }
 
         private void name(Water.Lever l, int row, String text, int color) {
-            Labels.add(middle(l.x, l.y, l.z).add(0, 0.8 + row * 0.5, 0), text, color, false);
+            Solvers.text(middle(l.x, l.y, l.z).add(0, 0.8 + row * 0.5, 0), text, color);
         }
     }
 

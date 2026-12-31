@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.mixin;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.world.SafariView;
 import net.minecraft.client.renderer.LightmapRenderStateExtractor;
 import net.minecraft.client.renderer.state.LightmapRenderState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,6 +29,7 @@ abstract class LightmapMixin {
 
     @Inject(method = "extract", at = @At("TAIL"))
     private void paivapack$bright(LightmapRenderState state, float partial, CallbackInfo ci) {
+        if (SafariView.lights()) state.darknessEffectScale = 0;
         if (!PaivaPack.config().fullBright) return;
         state.ambientColor = LightmapRenderStateExtractor.WHITE;
         state.darknessEffectScale = 0;

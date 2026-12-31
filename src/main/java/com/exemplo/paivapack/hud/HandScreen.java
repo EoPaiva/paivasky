@@ -72,7 +72,7 @@ public final class HandScreen extends Screen {
         if (!Edition.FULL) return;
         sheet.head(t("Câmera: pode ferir a regra do Hypixel", "Camera: may break a Hypixel rule"))
                 .toggle(t("Câmera do meu jeito", "My own camera"), () -> c.cameraLook, v -> c.cameraLook = v)
-                .slider(t("Distância no F5", "F5 distance"), 1, 12, 0.5, () -> c.cameraDistance, v -> {
+                .slider(t("Distância no F5", "F5 distance"), 1, 12, 0.1, () -> c.cameraDistance, v -> {
                     c.cameraDistance = v;
                     c.cameraLook = true;
                     behind(true);

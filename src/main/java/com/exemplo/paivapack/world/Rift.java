@@ -5,6 +5,7 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Places;
 import com.exemplo.paivapack.core.Rate;
 import com.exemplo.paivapack.core.RiftText;
@@ -96,14 +97,14 @@ public final class Rift {
         WorldDrawing.add(camera -> {
             if (!here()) return;
             if (c.effigies && in("Stillgore Château", "Oubliette")) {
-                for (int i : standing) Draw.place(new BlockPos(RiftText.EFFIGIES[i][0], RiftText.EFFIGIES[i][1], RiftText.EFFIGIES[i][2]), Colors.DANGER, t("Efígie", "Effigy"));
+                for (int i : standing) Draw.place(Kind.RIFT, new BlockPos(RiftText.EFFIGIES[i][0], RiftText.EFFIGIES[i][1], RiftText.EFFIGIES[i][2]), Colors.DANGER, t("Efígie", "Effigy"));
             }
             if (c.mirrorverse && in("Mirrorverse")) {
-                for (Places.Spot s : Places.mirror()) if (s.away(camera.x, camera.y, camera.z) < MIRROR) Draw.place(new BlockPos(s.x(), s.y(), s.z()), Colors.READY, null);
+                for (Places.Spot s : Places.mirror()) if (s.away(camera.x, camera.y, camera.z) < MIRROR) Draw.place(Kind.RIFT, new BlockPos(s.x(), s.y(), s.z()), Colors.READY, null);
             }
             if (c.kloon && wearsVisor()) {
                 for (RiftText.Terminal k : RiftText.TERMINALS) {
-                    if (!Notes.book().has("kloon." + k.color())) Draw.place(BlockPos.containing(k.x(), k.y(), k.z()), k.rgb(), "Terminal");
+                    if (!Notes.book().has("kloon." + k.color())) Draw.place(Kind.RIFT, BlockPos.containing(k.x(), k.y(), k.z()), k.rgb(), "Terminal");
                 }
             }
         });

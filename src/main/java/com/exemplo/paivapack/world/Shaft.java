@@ -419,8 +419,8 @@ public final class Shaft {
         int order = 0;
         for (BlockPos p : route) mark(p, ++order + "  " + corpses.get(p));
         corpses.forEach((p, kind) -> { if (!route.contains(p)) mark(p, kind + t(" sem chave", " no key")); });
-        if (c.shaftLine && !route.isEmpty() && me.distanceTo(Vec3.atBottomCenterOf(route.getFirst())) > 4) Draw.way(Kind.OTHER_LINE, lead.line(me), COLOURS.get(corpses.get(route.getFirst())), 5);
-        if (c.shaftPlaces) maybe.keySet().forEach(p -> Draw.place(p.above(), Colors.MOON, t("talvez um corpo", "maybe a corpse")));
+        if (c.shaftLine && !route.isEmpty() && me.distanceTo(Vec3.atBottomCenterOf(route.getFirst())) > 4) Draw.way(Kind.WAY, lead.line(me), COLOURS.get(corpses.get(route.getFirst())), 5);
+        if (c.shaftPlaces) maybe.keySet().forEach(p -> Draw.place(Kind.MINE_PLACE, p.above(), Colors.MOON, t("talvez um corpo", "maybe a corpse")));
         special.forEach((e, name) -> {
             if (!e.isAlive()) return;
             AABB box = name.equals("Littlefoot") ? Entities.box(e).inflate(0.1) : AABB.ofSize(e.position().add(0, 1, 0), 1, 1, 1);
@@ -430,10 +430,10 @@ public final class Shaft {
             Draw.name(Kind.CORPSE, new Vec3(box.getCenter().x, box.maxY + 0.4, box.getCenter().z), name, color, false);
         });
         if (c.shaftFossil && fossil != null) {
-            Draw.wall(Kind.OTHER, fossil, GOLD);
-            Draw.name(Kind.OTHER, new Vec3(fossil.getCenter().x, fossil.maxY + 0.6, fossil.getCenter().z), t("Fóssil", "Fossil"), GOLD, false);
+            Draw.wall(Kind.MINE_PLACE, fossil, GOLD);
+            Draw.name(Kind.MINE_PLACE, new Vec3(fossil.getCenter().x, fossil.maxY + 0.6, fossil.getCenter().z), t("Fóssil", "Fossil"), GOLD, false);
         }
-        if (c.shaftExit && door != null && me.distanceTo(door) > 12) Draw.place(BlockPos.containing(door), leaving ? Colors.DANGER : Colors.WHITE, t("Saída", "Exit"));
+        if (c.shaftExit && door != null && me.distanceTo(door) > 12) Draw.place(Kind.MINE_PLACE, BlockPos.containing(door), leaving ? Colors.DANGER : Colors.WHITE, t("Saída", "Exit"));
     }
 
     private static void mark(BlockPos p, String name) { Draw.place(Kind.CORPSE, p.above(), COLOURS.get(corpses.get(p)), name); }

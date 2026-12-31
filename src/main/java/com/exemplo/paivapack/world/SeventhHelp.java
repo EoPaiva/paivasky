@@ -123,7 +123,7 @@ final class SeventhHelp {
         });
         WorldDrawing.add(camera -> {
             if (c.gateMark) gate();
-            if (c.relics && relic != null && Dungeon.boss('7')) Draw.place(relic.cauldron, relic.color, t("Coloque aqui", "Place it here"));
+            if (c.relics && relic != null && Dungeon.boss('7')) Draw.place(Kind.DUNGEON_PLACE, relic.cauldron, relic.color, t("Coloque aqui", "Place it here"));
         });
     }
 

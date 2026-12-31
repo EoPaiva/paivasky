@@ -30,6 +30,7 @@ public final class Attributes {
     private static Map<String, Shard> names;
     private static Map<String, Shard> abilities;
     private static Map<String, Shard> codes;
+    private static Map<String, Shard> ids = Map.of();
     private static final Map<String, int[]> levels = new HashMap<>();
 
     private Attributes() { }
@@ -38,6 +39,12 @@ public final class Attributes {
     public static Shard named(String name) {
         load();
         return names.get(name.replaceFirst("^(?:BUY|SELL) ", "").replaceFirst(" Shards?(?: x\\d+)?$", "").strip());
+    }
+
+    /** Todos, pelo id do Bazar. */
+    public static Map<String, Shard> byId() {
+        load();
+        return ids;
     }
 
     /** O shard do atributo guardado no item, como "hunters_fang"; nulo se não é conhecido. */
@@ -125,6 +132,9 @@ public final class Attributes {
                 for (int i = 0; i < costs.length; i++) costs[i] = a.get(i).getAsInt();
                 levels.put(e.getKey(), costs);
             });
+            Map<String, Shard> byId = new HashMap<>();
+            for (Shard s : byName.values()) byId.put(s.id, s);
+            ids = byId;
             names = byName;
         } catch (IOException e) {
             throw new UncheckedIOException(e);

@@ -65,20 +65,6 @@ class SmallThingsTest {
         assertEquals(List.of(), Enchants.missing("COMPASS", Set.of("sharpness")));
     }
 
-    @Test void safari() {
-        Safari s = new Safari();
-        s.chat("[VIP] Ana entered Critter Safari!");
-        assertNull(s.chat("CAPTURE! You caught a Foxtrot and got 3x Foxtrot Shard!"));
-        assertEquals("Macaw", s.chat("CAPTURE! You caught a Macaw and got 1x Macaw Shard!"));
-        assertNull(s.chat("LOOT SHARE! You got 2x Wumpa Shard from Ana catching a Wumpa!"), "rara, mas do outro");
-        s.chat("You threw a Critter Capsule at the Tepid!");
-        s.chat("The Tepid escaped your Critter Capsule!");
-        assertEquals(2, s.done("Forest"));
-        assertEquals(1, s.done("Icy"));
-        assertEquals(6, s.shards());
-        assertEquals(1, s.escaped());
-    }
-
     @Test void tps() {
         Tps t = new Tps();
         for (int i = 0; i < 10; i++) t.time(i * 20, i * 1250);

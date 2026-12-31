@@ -2,6 +2,7 @@ package com.exemplo.paivapack.world;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.CombatText;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.hud.Labels;
 import com.exemplo.paivapack.inventory.SkyBlockItem;
 import com.exemplo.paivapack.paint.Colors;
@@ -95,17 +96,17 @@ final class Dojo {
 
     private static void draw() {
         long now = System.currentTimeMillis();
-        targets.forEach((e, color) -> { if (e.isAlive()) Draw.visible(Entities.box(e).inflate(0.05), color); });
+        targets.forEach((e, color) -> { if (e.isAlive()) Draw.visible(Kind.GAMES, Entities.box(e).inflate(0.05), color); });
         zombies.forEach((e, end) -> {
             if (e.isAlive() && Entities.visible(e)) label(Entities.box(e).getCenter().add(0, 1.4, 0), end - now);
         });
-        if (step != null) Draw.visible(new AABB(step).inflate(0.01), Colors.READY);
+        if (step != null) Draw.visible(Kind.GAMES, new AABB(step).inflate(0.01), Colors.READY);
         BlockPos before = null;
         for (var w : wool.entrySet()) {
             Vec3 at = Vec3.atCenterOf(w.getKey());
             long flight = Math.round(Minecraft.getInstance().player.position().distanceTo(at) / ARROW * 1000);
             label(at.add(0, 1, 0), w.getValue() - flight - now);
-            if (before == null) Draw.visible(new AABB(w.getKey()).inflate(0.01), Colors.READY);
+            if (before == null) Draw.visible(Kind.GAMES, new AABB(w.getKey()).inflate(0.01), Colors.READY);
             before = w.getKey();
         }
     }

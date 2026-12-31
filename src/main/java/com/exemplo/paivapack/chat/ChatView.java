@@ -7,6 +7,7 @@ import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.performance.Background;
 import com.exemplo.paivapack.core.ChatLine;
 import com.exemplo.paivapack.core.ChatLine.Channel;
+import com.exemplo.paivapack.core.ChatSearch;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Ease;
 import com.exemplo.paivapack.core.Input;
@@ -219,6 +220,9 @@ public final class ChatView {
     /** Verdadeiro só enquanto o jogo manda o que foi escrito no campo do chat. */
     public static void typed(boolean now) { typed = now; }
 
+    /** Para os testes. */
+    public static boolean typing() { return typed; }
+
     /** Na aba das privadas, sem ninguém escolhido. */
     private static boolean alone() { return KeyCommands.onHypixel() && tab == Tab.PRIVATE && partner.isEmpty(); }
 
@@ -309,12 +313,12 @@ public final class ChatView {
     private static void filter() {
         if (shownFor == version) return;
         shownFor = version;
-        String find = search == null ? "" : search.text().strip().toLowerCase(Locale.ROOT);
+        ChatSearch.Query find = ChatSearch.query(search == null ? "" : search.text());
         ChatLines game = game();
         List<ChatEntry> now = new ArrayList<>();
         for (ChatEntry e : entries) {
             if (!tab.has(e) || tab == Tab.PRIVATE && !partner.isEmpty() && !e.line.name().equals(partner)) continue;
-            if (!find.isEmpty() && !e.text.toLowerCase(Locale.ROOT).contains(find) || !game.paivapack$allowed(e.message)) continue;
+            if (!find.empty() && !e.found(find) || !game.paivapack$allowed(e.message)) continue;
             now.add(e);
         }
         shown = now;
@@ -403,7 +407,7 @@ public final class ChatView {
             ink.start();
             for (int i = 0; i < visible.size(); i++) {
                 Placed p = visible.get(i);
-                paint(p.entry, p.shape, bottom - p.y + rise, alphas.get(i) * strength, true, ink, "");
+                paint(p.entry, p.shape, bottom - p.y + rise, alphas.get(i) * strength, true, ink, List.of());
             }
             // Parado, o desenho pronto serve para os próximos quadros
             stillKey = moving ? 0 : java.util.Objects.hash(version, visible.size(), used, w, h, z, room, strength, Atlas.generation());
@@ -423,7 +427,7 @@ public final class ChatView {
     }
 
     /** @param shade com a sombra que deixa a letra legível em cima do mundo */
-    private static void paint(ChatEntry e, ChatEntry.Shape shape, float y, float alpha, boolean shade, Ink to, String find) {
+    private static void paint(ChatEntry e, ChatEntry.Shape shape, float y, float alpha, boolean shade, Ink to, List<int[]> marks) {
         float x = left + GUTTER * z;
         if (e.blank || alpha <= 0) return;
         to.fade(alpha);
@@ -439,7 +443,7 @@ public final class ChatView {
         if (named && e.line.player() && PaivaPack.config().chatFaces) face(e, top, alpha, to);
         for (ChatEntry.Row row : shape.rows()) {
             float base = y + row.base();
-            for (ChatEntry.Piece p : row.pieces()) piece(e, p, x + shape.indent(), base, alpha, shade, to, find);
+            for (ChatEntry.Piece p : row.pieces()) piece(e, p, x + shape.indent(), base, alpha, shade, to, marks);
         }
         if (PaivaPack.config().timestamps && (named || !e.line.said())) {
             Type small = Style.LABEL.at(z);
@@ -465,7 +469,7 @@ public final class ChatView {
         to.text(type, letter, x + (FACE * z - type.width(letter)) / 2, y + FACE * z / 2 + 4.6F * z, Colors.argb(1, e.color()));
     }
 
-    private static void piece(ChatEntry e, ChatEntry.Piece p, float x, float base, float alpha, boolean shade, Ink to, String find) {
+    private static void piece(ChatEntry e, ChatEntry.Piece p, float x, float base, float alpha, boolean shade, Ink to, List<int[]> marks) {
         x += p.x();
         boolean hot = p == overPiece && e == over;
         if (p.pill()) {
@@ -479,12 +483,10 @@ public final class ChatView {
             to.text(p.type(), p.text(), x + 11 * z, base - 0.5F * z, hot ? 0xFF000000 : Colors.argb(1, p.rgb()));
             return;
         }
-        if (!find.isEmpty() && p.game() == null) {
-            String low = p.text().toLowerCase(Locale.ROOT);
-            for (int i = low.indexOf(find); i >= 0 && low.length() == p.text().length(); i = low.indexOf(find, i + find.length())) {
-                float a = p.type().width(p.text().substring(0, i));
-                back.round(x + a - 2 * z, base - 14 * z, p.type().width(p.text().substring(i, i + find.length())) + 4 * z, 19 * z, 4 * z, Colors.argb(0.26, Colors.READY));
-            }
+        if (p.game() == null && p.text().length() == p.to() - p.from()) for (int[] m : marks) {
+            int from = Math.max(m[0], p.from()) - p.from(), end = Math.min(m[1], p.to()) - p.from(); // um trecho pode atravessar pedaços de cores diferentes
+            if (from >= end) continue;
+            back.round(x + p.type().width(p.text().substring(0, from)) - 2 * z, base - 14 * z, p.type().width(p.text().substring(from, end)) + 4 * z, 19 * z, 4 * z, Colors.argb(0.26, Colors.READY));
         }
         int rgb = Colors.argb(1, p.rgb());
         if (p.game() != null) extras.add(new Extra(null, p, x, base - 7 * ChatEntry.gameScale(z), alpha));
@@ -552,7 +554,7 @@ public final class ChatView {
             ChatEntry.Shape shape = e.shape(head(entries, i), z, room);
             used += shape.height();
             float y = base - used;
-            if (used > 0 && y < base && y + shape.height() > top) paint(e, shape, y, in * Math.clamp((y + shape.height() - top) / (30 * s), 0, 1), false, peek, "");
+            if (used > 0 && y < base && y + shape.height() > top) paint(e, shape, y, in * Math.clamp((y + shape.height() - top) / (30 * s), 0, 1), false, peek, List.of());
         }
         peekMost = Math.max(0, used + peekUp - (base - top) + (all ? 0 : 400 * s));
         peek.noClip();
@@ -649,7 +651,7 @@ public final class ChatView {
         anchor = shown.isEmpty() ? null : shown.getFirst();
         scroll = Ease.follow(scroll, scrollTo, seconds, 18);
         if (scroll < 1) late = 0;
-        String find = search == null ? "" : search.text().strip().toLowerCase(Locale.ROOT);
+        ChatSearch.Query find = ChatSearch.query(search == null ? "" : search.text());
         ink.clip(0, top, w, bottom - top + 4 * s);
         back.clip(0, 0, w, h);
         over = pointed = null;
@@ -687,10 +689,10 @@ public final class ChatView {
                 back.noClip();
             }
         }
-        for (Placed p : visible) paint(p.entry, p.shape, bottom - p.y + rise, Math.min(1, (bottom - p.y + p.shape.height() - top) / (30 * s)), true, ink, find);
+        for (Placed p : visible) paint(p.entry, p.shape, bottom - p.y + rise, Math.min(1, (bottom - p.y + p.shape.height() - top) / (30 * s)), true, ink, find.what().isEmpty() ? List.of() : ChatSearch.find(p.entry.folded(), find.what()));
         ink.noClip();
         if (shown.isEmpty()) {
-            String nothing = find.isEmpty() ? t("Nada por aqui ainda.", "Nothing here yet.") : t("Nenhuma mensagem com esse texto.", "No message with that text.");
+            String nothing = find.empty() ? t("Nada por aqui ainda.", "Nothing here yet.") : t("Nenhuma mensagem com esse texto.", "No message with that text.");
             ink.text(Style.BODY.at(s), nothing, left + GUTTER * z, bottom - 14 * s, Colors.argb(in, Colors.DIM));
         }
         rail(top, view, below + scroll);

@@ -4,6 +4,7 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.core.CombatText;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.SlayerSigns;
 import com.exemplo.paivapack.hud.Alerts;
@@ -130,14 +131,14 @@ final class BloodfiendHelp implements SlayerTactic {
     @Override
     public void draw(Vec3 aim, long now) {
         if (mania > 0 && green != null) {
-            Draw.place(green, Colors.READY, t("Pise aqui", "Stand here"));
-            Draw.line(aim, Vec3.atCenterOf(green), Colors.READY, 3);
+            Draw.place(Kind.SLAYER, green, Colors.READY, t("Pise aqui", "Stand here"));
+            Draw.line(Kind.SLAYER_LINE, aim, Vec3.atCenterOf(green), Colors.READY, 3);
         }
         things.forEach((e, thing) -> {
             long left = (thing.spring ? SPRINGS : ICHORS) - (now - thing.at);
             Vec3 at = SlayerHelp.head(e);
             if (left <= 0 || !e.isAlive() || !Entities.sees(at)) return;
-            Draw.visible(AABB.ofSize(at, 0.9, 0.9, 0.9), Colors.DANGER);
+            Draw.visible(Kind.SLAYER, AABB.ofSize(at, 0.9, 0.9, 0.9), Colors.DANGER);
             Labels.note(at.add(0, 0.9, 0), (thing.spring ? "Spring " : "Ichor ") + SlayerHelp.seconds(left), SlayerTactic.hurry(left));
             Labels.arrow(at, Colors.DANGER, 1);
         });

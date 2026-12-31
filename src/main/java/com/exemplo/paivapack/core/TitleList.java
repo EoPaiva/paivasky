@@ -8,8 +8,8 @@ import java.util.function.Predicate;
 
 /** Onde cada botão do menu principal fica no desenho do mod. Os botões são os do jogo e os dos outros mods; aqui só se decide o lugar. */
 public final class TitleList {
-    /** LEAVE: não tem o que escrever, e continua como o dono dele fez. */
-    public enum Place { MAIN, SMALL, CREDIT, LEAVE }
+    /** NEWS: o aviso de versão nova, ao lado do número da versão. LEAVE: não tem o que escrever, e continua como o dono dele fez. */
+    public enum Place { MAIN, SMALL, CREDIT, NEWS, LEAVE }
 
     /** Mods que fazem o próprio menu ou a própria abertura. Com um deles, o do PaivaSky não aparece. */
     private static final List<String> MENUS = List.of("fancymenu");

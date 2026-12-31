@@ -5,12 +5,13 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Boards;
+import com.exemplo.paivapack.core.Brand;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.NextTarget;
 import com.exemplo.paivapack.core.SimonWatch;
+import com.exemplo.paivapack.core.Solver;
 import com.exemplo.paivapack.hud.Alerts;
-import com.exemplo.paivapack.hud.Labels;
 import com.exemplo.paivapack.paint.Colors;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -76,16 +77,29 @@ public final class Devices {
 
     private Devices() { }
 
-    private static boolean on() { return PaivaPack.config().devices && Dungeon.boss('7'); }
+    private static boolean on() { return Dungeon.boss('7') && (Solvers.on(Solver.SIMON) || Solvers.on(Solver.ARROWS) || Solvers.on(Solver.TARGETS) || Solvers.on(Solver.LIGHTS) || Solvers.on(Solver.SPOTS)); }
 
     public static void register() {
         SkyBlock.onLeave(Devices::reset);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.player == null || !on()) return;
+            // Desligado, o aparelho não é lido e o que ele já sabia é esquecido
+            if (!Solvers.on(Solver.SIMON)) {
+                simon.clear();
+                lit.clear();
+            }
+            if (!Solvers.on(Solver.TARGETS)) {
+                hit.clear();
+                green.clear();
+            }
+            if (!Solvers.on(Solver.ARROWS)) {
+                frames = List.of();
+                turns = null;
+            }
             Vec3 me = mc.player.position();
-            if (me.closerThan(Vec3.atCenterOf(SIMON_START), NEAR)) simon(mc);
-            if (me.closerThan(Vec3.atCenterOf(PLATE), NEAR)) targets(mc);
-            if (++ticks % 5 == 0) arrows(mc, me);
+            if (Solvers.on(Solver.SIMON) && me.closerThan(Vec3.atCenterOf(SIMON_START), NEAR)) simon(mc);
+            if (Solvers.on(Solver.TARGETS) && me.closerThan(Vec3.atCenterOf(PLATE), NEAR)) targets(mc);
+            if (++ticks % 5 == 0 && Solvers.on(Solver.ARROWS)) arrows(mc, me);
         });
         UseBlockCallback.EVENT.register((player, level, hand, at) -> {
             if (level.isClientSide() && on()) {
@@ -163,7 +177,7 @@ public final class Devices {
         boolean broke = news == SimonWatch.News.BROKE;
         String text = broke ? t("Simon Says quebrou", "Simon Says broke") : t("Simon Says de novo", "Simon Says again");
         if (c.simonAlert) Alerts.show(text, broke ? Colors.DANGER : Colors.READY);
-        if (c.simonTell) KeyCommands.send("pc " + text);
+        if (c.simonTell) KeyCommands.send(Brand.party(text));
     }
 
     // ---- alvos: o bloco de esmeralda que voltou a azul já foi
@@ -268,34 +282,50 @@ public final class Devices {
     // ---- desenho
 
     private static void draw() {
+        if (Solvers.on(Solver.SIMON)) Solvers.draw(Solver.SIMON, Devices::buttons);
+        if (Solvers.on(Solver.TARGETS)) Solvers.draw(Solver.TARGETS, () -> {
+            guess();
+            for (BlockPos p : hit) Puzzle.frame(new AABB(p).inflate(0.01), Colors.DANGER);
+        });
+        if (Solvers.on(Solver.LIGHTS)) Solvers.draw(Solver.LIGHTS, Devices::lights);
+        if (Solvers.on(Solver.ARROWS)) Solvers.draw(Solver.ARROWS, Devices::clicks);
+        if (Solvers.on(Solver.SPOTS)) Solvers.draw(Solver.SPOTS, () -> { for (Spot s : left) spot(s); });
+    }
+
+    private static void buttons() {
         var level = Minecraft.getInstance().level;
         int i = 0;
         for (BlockPos lantern : simon) {
             BlockPos button = lantern.west();
             if (!level.getBlockState(button).is(Blocks.STONE_BUTTON)) break; // ainda está mostrando a sequência
-            Draw.place(button, i == 0 ? Colors.READY : Colors.WHITE, i == 0 ? t("agora", "now") : null);
+            Puzzle.mark(button, i == 0 ? Colors.READY : Colors.WHITE, i == 0 ? t("agora", "now") : null);
             if (++i == 2) break;
         }
-        guess();
-        for (BlockPos p : hit) Draw.visible(new AABB(p).inflate(0.01), Colors.DANGER);
+    }
+
+    private static void lights() {
         for (BlockPos p : LEVERS) {
-            BlockState state = level.getBlockState(p);
-            if (state.is(Blocks.LEVER) && !state.getValue(LeverBlock.POWERED)) Draw.visible(new AABB(p).deflate(0.15), Colors.READY);
+            BlockState state = Minecraft.getInstance().level.getBlockState(p);
+            if (state.is(Blocks.LEVER) && !state.getValue(LeverBlock.POWERED)) Puzzle.frame(new AABB(p).deflate(0.15), Colors.READY);
         }
+    }
+
+    private static void clicks() {
         for (ItemFrame f : frames) {
             int row = row(f);
             int column = column(f);
             if (turns == null || !f.isAlive() || row < 0 || row > 4 || column < 0 || column > 4 || turns[row][column] < 0) continue;
             int clicks = (turns[row][column] + 8 - f.getRotation()) % 8;
-            if (clicks > 0) Labels.add(f.position().add(0.2, -0.1, 0), "" + clicks, Colors.READY, false);
+            if (clicks > 0) Solvers.text(f.position().add(0.2, -0.1, 0), "" + clicks, Colors.READY);
         }
-        for (Spot s : left) {
-            Draw.place(s.pos, s.kind.equals("terminal") ? Colors.READY : s.kind.equals("lever") ? 0xFFD58A : Colors.MOON,
-                    switch (s.kind) {
-                        case "lever" -> t("alavanca", "lever");
-                        case "device" -> t("aparelho", "device");
-                        default -> "terminal";
-                    });
-        }
+    }
+
+    private static void spot(Spot s) {
+        Puzzle.mark(s.pos, s.kind.equals("terminal") ? Colors.READY : s.kind.equals("lever") ? 0xFFD58A : Colors.MOON,
+                switch (s.kind) {
+                    case "lever" -> t("alavanca", "lever");
+                    case "device" -> t("aparelho", "device");
+                    default -> "terminal";
+                });
     }
 }

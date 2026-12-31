@@ -4,9 +4,11 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.Offer;
+import com.exemplo.paivapack.core.Brand;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Coords;
 import com.exemplo.paivapack.core.FishingText;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Labels;
 import com.exemplo.paivapack.paint.Colors;
@@ -19,8 +21,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.gizmos.GizmoStyle;
-import net.minecraft.gizmos.Gizmos;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -69,8 +69,8 @@ public final class Hotspots {
         WorldDrawing.add(camera -> {
             if (!c.hotspots) return;
             for (Spot s : spots.values()) {
-                if (s.radius > 1) Gizmos.circle(s.center, (float) s.radius, GizmoStyle.strokeAndFill(Colors.argb(0.95, s.color), 3, Colors.argb(0.1, s.color)));
-                Labels.add(s.center.add(0, 1.6, 0), s.buff.isEmpty() ? "Hotspot" : s.buff, s.color, false);
+                if (s.radius > 1) Draw.ring(Kind.HOTSPOT, s.center, (float) s.radius, s.color, 3, false);
+                Draw.name(Kind.HOTSPOT, s.center.add(0, 1.6, 0), s.buff.isEmpty() ? "Hotspot" : s.buff, s.color, false);
             }
         });
     }
@@ -130,7 +130,7 @@ public final class Hotspots {
             if (c.shareHotspot && !s.offered && away < SHARE && !s.buff.isEmpty()) {
                 s.offered = true;
                 Offer.line("Hotspot, " + s.buff + ". ", t("[Contar ao grupo]", "[Tell the party]"),
-                        "pc " + Coords.format((int) s.center.x, (int) s.center.y, (int) s.center.z) + " | " + s.buff + " Hotspot");
+                        Brand.party(Coords.format((int) s.center.x, (int) s.center.y, (int) s.center.z) + " | " + s.buff + " Hotspot"));
             }
         }
         FishingHook hook = mc.player.fishing;

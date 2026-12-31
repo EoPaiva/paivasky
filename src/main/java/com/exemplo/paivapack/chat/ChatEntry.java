@@ -5,6 +5,7 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.core.ChatLine;
+import com.exemplo.paivapack.core.ChatSearch;
 import com.exemplo.paivapack.core.ChatLine.Channel;
 import com.exemplo.paivapack.paint.Atlas;
 import com.exemplo.paivapack.paint.Colors;
@@ -59,9 +60,18 @@ final class ChatEntry {
     /** Em que pé está a tradução desta mensagem. */
     boolean asking;
     private String translated;
+    private ChatSearch.Folded folded;
     private boolean doubt;
     private Shape first;
     private Shape next;
+
+    /** O texto para a busca; só é feito quando alguém procura. */
+    ChatSearch.Folded folded() {
+        if (folded == null) folded = ChatSearch.fold(text);
+        return folded;
+    }
+
+    boolean found(ChatSearch.Query q) { return ChatSearch.matches(folded(), line.player() ? line.name() : "", q); }
 
     ChatEntry(GuiMessage message) {
         this.message = message;

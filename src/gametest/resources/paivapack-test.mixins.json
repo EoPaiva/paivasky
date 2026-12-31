@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.exemplo.paivapack.test.odin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["OdinCameraFirstMixin", "OdinCameraMixin", "OdinCameraTypeMixin", "OdinChatMixin", "OdinMouseMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

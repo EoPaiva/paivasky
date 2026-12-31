@@ -9,6 +9,7 @@ import com.exemplo.paivapack.core.DoorKey;
 import com.exemplo.paivapack.core.DoorWay;
 import com.exemplo.paivapack.core.DungeonGrid;
 import com.exemplo.paivapack.core.Edition;
+import com.exemplo.paivapack.core.Guide;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.RoomBook;
 import com.exemplo.paivapack.core.RoomPrint;
@@ -64,7 +65,7 @@ public final class DungeonDoors {
             else if (mc.player.tickCount % EVERY == 0) {
                 way = DoorWay.of(grid, DungeonGrid.cell(mc.player.getX(), mc.player.getZ()), key);
                 if (way != null && open(way.door())) way = null;
-                if (way == null || BloodRush.active()) trail.stop();
+                if (way == null || !Guides.is(Guide.KEY)) trail.stop();
                 else trail.go(mc, grid, way, List.of());
             }
         });
@@ -73,14 +74,14 @@ public final class DungeonDoors {
                 int[] at = d.corner();
                 Draw.wall(kind(d), new AABB(at[0], FLOOR, at[1], at[0] + WIDE, FLOOR + TALL, at[1] + WIDE), color(d));
             }
-            if (way != null && !BloodRush.active()) route();
+            if (way != null && Guides.is(Guide.KEY)) route();
         });
         Labels.source(() -> {
             for (DungeonGrid.Door d : closed()) {
                 int[] at = d.corner();
                 Vec3 top = new Vec3(at[0] + WIDE / 2.0, FLOOR + TALL + 0.6, at[1] + WIDE / 2.0);
                 Draw.name(kind(d), top, name(d) + rooms.getOrDefault(d, ""), color(d), false);
-                if (way != null && way.door().equals(d)) Labels.arrow(top, Colors.READY, 1);
+                if (Guides.is(Guide.BLOOD) || Guides.is(Guide.KEY) && way != null && way.door().equals(d)) Labels.arrow(top, Colors.READY, 1);
             }
         });
     }
@@ -115,6 +116,11 @@ public final class DungeonDoors {
     /** Para os testes: o que se sabe da sala do outro lado de cada porta trancada. */
     public static List<String> beyond() { return List.copyOf(rooms.values()); }
 
+    static boolean held() { return key.held(); }
+
+    /** Para os testes: quantas portas estão marcadas. */
+    public static int marked() { return closed().size(); }
+
     /** Quem abriu a última porta do Wither, ou vazio. */
     public static String opener() { return key.opener(); }
 
@@ -134,6 +140,10 @@ public final class DungeonDoors {
 
     private static List<DungeonGrid.Door> closed() {
         Config c = PaivaPack.config();
+        if (Guides.is(Guide.BLOOD)) { // no Blood rusher, só a próxima
+            DungeonGrid.Door next = BloodRush.door();
+            return next == null || !next.locked() || open(next) ? List.of() : List.of(next);
+        }
         DungeonGrid grid = Edition.FULL && c.doorsAhead ? DungeonMap.doors() : c.dungeonDoors ? DungeonMap.grid() : null;
         return grid == null ? List.of() : grid.doors().stream().filter(d -> d.locked() && !open(d)).toList();
     }
@@ -142,7 +152,7 @@ public final class DungeonDoors {
     static boolean open(DungeonGrid.Door d) {
         var level = Minecraft.getInstance().level;
         BlockPos middle = new BlockPos(d.corner()[0] + 1, FLOOR + 1, d.corner()[1] + 1);
-        return level == null || level.hasChunk(middle.getX() >> 4, middle.getZ() >> 4) && level.getBlockState(middle).isAir();
+        return level == null || level.getChunkSource().hasChunk(middle.getX() >> 4, middle.getZ() >> 4) && level.getBlockState(middle).isAir();
     }
 
     private static Kind kind(DungeonGrid.Door d) { return key.opens(d) ? Kind.OPEN_DOOR : d.color() == DungeonGrid.BLOOD ? Kind.BLOOD_DOOR : Kind.WITHER_DOOR; }

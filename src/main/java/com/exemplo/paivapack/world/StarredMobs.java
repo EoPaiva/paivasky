@@ -7,13 +7,21 @@ import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.DungeonGrid;
 import com.exemplo.paivapack.core.DungeonText;
 import com.exemplo.paivapack.core.Edition;
+import com.exemplo.paivapack.core.Guide;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.MarkStyle;
 import com.exemplo.paivapack.core.Sightings;
 import com.exemplo.paivapack.hud.Labels;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -47,13 +55,18 @@ public final class StarredMobs {
     private static final double NEAR = 4;
     private static final double BAT_NEAR = 24;
     private static final Map<Entity, Integer> marked = new LinkedHashMap<>();
+    /** De quem é cada nome. Depois que o mob morre, o nome ainda fica no ar por um instante: ele não pode passar para quem estiver por perto. */
+    private static final Map<Entity, Entity> owners = new WeakHashMap<>();
+    /** Os que já saíram do mundo, para o nome que chega atrasado; e os que o nome já diz que morreram. */
+    private static final Set<Integer> gone = new HashSet<>();
+    private static final Set<Entity> fallen = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Sightings<Entity> sightings = new Sightings<>();
 
     private StarredMobs() { }
 
     /** Um mob da dungeon que se esconde: Fel no chão, Shadow Assassin e os que o Watcher deixa invisíveis. Como o HiddenMobs do NoammAddons (GPL-3.0). */
     public static boolean reveals(Entity e) {
-        if (!Edition.FULL || !PaivaPack.config().hiddenMobs || !SkyBlock.inDungeon() || !e.isInvisible()) return false;
+        if (!Edition.FULL || !PaivaPack.config().hiddenMobs || !SkyBlock.inDungeon() || !e.isInvisible() || !alive(e)) return false;
         if (e instanceof EnderMan) return Texts.plain(e.getName()).equals("Dinnerbone");
         if (e instanceof Giant g) return g.hasItemInSlot(EquipmentSlot.FEET);
         return e instanceof Player && e != Minecraft.getInstance().player && e.getUUID().version() != 4; // pessoas têm id da versão 4
@@ -68,16 +81,27 @@ public final class StarredMobs {
         SkyBlock.onLeave(() -> {
             marked.clear();
             sightings.clear();
+            owners.clear();
+            gone.clear();
+            fallen.clear();
         });
-        Entities.watch(() -> (on() || BloodRush.active()) && SkyBlock.inDungeon(), marked::clear, StarredMobs::look, StarredMobs::settle);
+        Entities.watch(() -> watching() && SkyBlock.inDungeon(), marked::clear, StarredMobs::look, StarredMobs::settle);
+        // Na hora em que o servidor tira o mob do mundo, e não só na próxima passada
+        ClientEntityEvents.ENTITY_UNLOAD.register((e, level) -> {
+            if (!(e instanceof LivingEntity) || !SkyBlock.inDungeon()) return;
+            forget(e);
+            if (!(e instanceof ArmorStand)) gone.add(e.getId());
+        });
+        ClientEntityEvents.ENTITY_LOAD.register((e, level) -> gone.remove(e.getId()));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> { if (!marked.isEmpty()) for (Entity e : List.copyOf(marked.keySet())) if (!alive(e)) forget(e); });
         WorldDrawing.add(camera -> {
-            if (!on()) return;
+            if (!on() || !SkyBlock.inDungeon()) return;
             boolean strong = PaivaPack.config().strongOutline;
-            boolean lines = PaivaPack.config().batLines && SkyBlock.inDungeon();
+            boolean lines = PaivaPack.config().batLines && !Guides.is(Guide.BLOOD);
             // Um pouco à frente do olho, bem no meio da tela
             Vec3 aim = camera.add(new Vec3(Minecraft.getInstance().gameRenderer.mainCamera().forwardVector()).scale(0.5));
             marked.forEach((e, color) -> {
-                if (!e.isAlive()) return;
+                if (!alive(e) || SkeletonMasters.marks(e)) return;
                 boolean through = through(color);
                 int shade = strong ? vivid(color) : color;
                 Kind kind = kind(color);
@@ -89,23 +113,44 @@ public final class StarredMobs {
                 if (!through) Draw.visible(kind, Entities.box(e).inflate(0.05), shade);
                 else if (Draw.style(kind).shape != MarkStyle.Shape.BODY) Draw.through(kind, Entities.box(e).inflate(0.05), shade);
             });
-            if (SkyBlock.inDungeon()) spots();
+            if (!Guides.is(Guide.BLOOD)) spots(); // correndo até o sangue, um mob que ficou para trás não importa
         });
     }
 
-    /** Onde estão os mobs com estrela e os minibosses que o jogador vê, ou viu há pouco. Com a opção de ver através da parede, todos. */
-    static List<Vec3> known() {
-        List<Vec3> all = new java.util.ArrayList<>();
-        marked.forEach((e, color) -> { if (e.isAlive() && color != BAT && color != WITHER) all.add(e.position()); });
-        if (!through()) for (Sightings.Mark m : lost()) all.add(new Vec3(m.x(), m.y(), m.z()));
+    /**
+     * Para onde os modos de limpar podem levar: só mob com estrela e miniboss, nesta sala. Nunca um Fel escondido, um morcego ou um Wither, que são só
+     * marcas.
+     */
+    static List<Vec3> targets() {
+        List<Vec3> all = new ArrayList<>();
+        marked.forEach((e, color) -> { if (alive(e) && target(color) && DungeonMap.withMe(e.getX(), e.getZ())) all.add(e.position()); });
+        if (!through()) for (Sightings.Mark m : lost()) if (target(m.color()) && DungeonMap.withMe(m.x(), m.z())) all.add(new Vec3(m.x(), m.y(), m.z()));
         return all;
     }
+
+    private static boolean target(int color) { return color == STARRED || MINIBOSSES.containsValue(color); }
+
+    static boolean alive(Entity e) { return e.isAlive() && !e.isRemoved() && !fallen.contains(e); }
+
+    /** O nome dele já diz zero de vida: não é mais marcado, mesmo que o corpo ainda esteja caindo. */
+    static void fell(Entity mob) {
+        fallen.add(mob);
+        forget(mob);
+    }
+
+    private static void forget(Entity e) {
+        marked.remove(e);
+        sightings.forget(e);
+    }
+
+    /** Para os testes: quantos Fels escondidos estão marcados. */
+    public static long fels() { return marked.values().stream().filter(c -> c == FEL).count(); }
 
     /** O brilho em volta do corpo, que atravessa blocos: só para quem ligou isso. Nulo se este não brilha. */
     static Integer glow(Entity e) {
         if (marked.isEmpty()) return null;
         Integer color = marked.get(e);
-        if (color == null || !on() || !through(color)) return null;
+        if (color == null || !on() || !through(color) || !alive(e)) return null;
         MarkStyle m = Draw.style(kind(color));
         return m.on && m.shape == MarkStyle.Shape.BODY ? (Integer) m.color(PaivaPack.config().strongOutline ? vivid(color) : color) : null;
     }
@@ -115,10 +160,13 @@ public final class StarredMobs {
     /** Quem ligou vê os mobs atrás de blocos. Como o StarMobESP do NoammAddons (GPL-3.0). */
     static boolean through() { return Edition.FULL && PaivaPack.config().mobsThroughWalls; }
 
-    private static boolean through(int color) { return through() || Edition.FULL && color == BAT && PaivaPack.config().batsThroughWalls; }
+    private static boolean through(int color) { return through() || color == FEL || Edition.FULL && color == BAT && PaivaPack.config().batsThroughWalls; }
 
     /** Só os morcegos também funcionam sozinhos, sem os mobs com estrela. */
-    private static boolean on() { return PaivaPack.config().starredMobs || Edition.FULL && PaivaPack.config().batsThroughWalls; }
+    private static boolean on() { return PaivaPack.config().starredMobs || Edition.FULL && (PaivaPack.config().batsThroughWalls || PaivaPack.config().felEsp); }
+
+    /** Os modos de limpar precisam saber onde eles estão mesmo sem marca nenhuma na tela. */
+    private static boolean watching() { return on() || BloodRush.clearing(); }
 
     private static int vivid(int color) { return VIVID.getOrDefault(color, color); }
 
@@ -139,7 +187,7 @@ public final class StarredMobs {
     }
 
     private static void settle() {
-        for (Entity e : sightings.keys()) if (!e.isAlive()) sightings.forget(e);
+        for (Entity e : sightings.keys()) if (!alive(e)) sightings.forget(e);
         Vec3 me = Minecraft.getInstance().player.position();
         sightings.clean(System.currentTimeMillis(), me.x, me.y, me.z);
     }
@@ -150,26 +198,36 @@ public final class StarredMobs {
     }
 
     private static void look(Entity e) {
-        if (!PaivaPack.config().starredMobs && !BloodRush.active() && !(e instanceof Bat)) return;
-        Integer color = null;
-        Entity mob = e;
+        Config c = PaivaPack.config();
         if (e instanceof ArmorStand) {
-            if (!e.hasCustomName() || !DungeonText.starred(Texts.plain(e.getCustomName()))) return;
-            mob = owner(e);
-            color = STARRED;
-        } else if (e instanceof Bat) {
-            color = BAT;
-        } else if (e instanceof Player && e != Minecraft.getInstance().player) {
-            color = MINIBOSSES.get(Texts.plain(e.getName()).strip());
-        } else if (through() && e instanceof EnderMan && Texts.plain(e.getName()).equals("Dinnerbone")) {
-            color = FEL; // a cabeça no chão, antes de ele levantar
-        } else if (through() && e instanceof WitherBoss w && Dungeon.boss('7') && w.getInvulnerableTicks() != ARMOR_WITHER) {
-            color = WITHER;
+            String name = Entities.name(e);
+            if (name.indexOf('✯') < 0) return;
+            Entity mob = owner(e, name);
+            if (mob != null && DungeonText.dead(name)) {
+                fell(mob);
+            } else if (mob != null && (c.starredMobs || BloodRush.clearing())) mark(mob, STARRED);
+            return;
         }
-        if (mob == null || color == null || color == BAT && !near(mob)) return;
+        if (!alive(e)) return;
+        if (e instanceof Bat) {
+            if (near(e)) mark(e, BAT);
+            return;
+        }
+        if (e instanceof EnderMan) { // a cabeça no chão, antes de ele levantar: uma marca à parte, e só na sala do jogador
+            if (Edition.FULL && c.felEsp && Texts.plain(e.getName()).equals("Dinnerbone") && DungeonMap.withMe(e.getX(), e.getZ())) marked.putIfAbsent(e, FEL);
+            return;
+        }
+        if (!c.starredMobs && !BloodRush.clearing()) return;
+        if (e instanceof Player && e != Minecraft.getInstance().player) {
+            Integer color = MINIBOSSES.get(Texts.plain(e.getName()).strip());
+            if (color != null) mark(e, color);
+        } else if (through() && e instanceof WitherBoss w && Dungeon.boss('7') && w.getInvulnerableTicks() != ARMOR_WITHER) mark(e, WITHER);
+    }
+
+    private static void mark(Entity mob, int color) {
         if (through(color)) {
             // Morcego invisível ou montado é enfeite de outra coisa
-            if (color == STARRED || color == FEL || !mob.isInvisible() && !mob.isPassenger()) marked.putIfAbsent(mob, color);
+            if (color == STARRED || !mob.isInvisible() && !mob.isPassenger()) marked.put(mob, color);
             return;
         }
         if (!Entities.visible(mob)) return;
@@ -187,12 +245,29 @@ public final class StarredMobs {
         return DungeonGrid.cell(bat.getX(), bat.getZ()).equals(DungeonGrid.cell(player.getX(), player.getZ()));
     }
 
-    /** O suporte do nome é criado logo depois do mob; entre o Withermancer e o nome dele vêm as duas caveiras. */
-    private static Entity owner(Entity stand) {
-        int before = Texts.plain(stand.getCustomName()).contains("Withermancer") ? 3 : 1;
-        Entity mob = stand.level().getEntity(stand.getId() - before);
-        return mob instanceof LivingEntity && !(mob instanceof ArmorStand) && mob != Minecraft.getInstance().player && flat(mob, stand) < NEAR ? mob : under(stand);
+    /**
+     * O suporte do nome é criado logo depois do mob; entre o Withermancer e o nome dele vêm as duas caveiras.
+     *
+     * @return nulo se o dono deste nome já morreu, mesmo que outro mob ou jogador esteja no lugar dele
+     */
+    static Entity owner(Entity stand, String name) {
+        Entity old = owners.get(stand);
+        if (old != null && !alive(old)) {
+            Entity again = stand.level().getEntity(old.getId()); // saiu de vista e voltou
+            if (again == null || again == old || !alive(again)) return null;
+            owners.put(stand, again);
+            return again;
+        }
+        int id = stand.getId() - (name.contains("Withermancer") ? 3 : 1);
+        Entity mob = stand.level().getEntity(id);
+        if (!(mob instanceof LivingEntity) || mob instanceof ArmorStand || person(mob) || flat(mob, stand) >= NEAR) mob = gone.contains(id) ? null : old != null ? old : under(stand);
+        if (mob == null || person(mob) || !alive(mob)) return null;
+        owners.put(stand, mob);
+        return mob;
     }
+
+    /** Uma pessoa tem id da versão 4; os mobs com corpo de jogador, não. */
+    private static boolean person(Entity e) { return e instanceof Player && (e == Minecraft.getInstance().player || e.getUUID().version() == 4); }
 
     /** O nome fica em um suporte de armadura logo acima do mob. */
     static Entity under(Entity stand) {

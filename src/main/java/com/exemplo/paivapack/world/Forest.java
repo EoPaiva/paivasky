@@ -5,6 +5,7 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.ForestText;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Rate;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.Stack;
@@ -46,7 +47,6 @@ public final class Forest {
     private static final Set<String> THROWN = Set.of("JUNGLE_AXE", "TREECAPITATOR_AXE", "FIG_AXE", "FIGSTONE_AXE", "HELIX_CHOPPER");
     private static final int THROW = 50;
     private static final long CUT_LIFE = 8_000;
-    private static final long HIVE = 3_600_000;
     private static final long BEACON_REST = 540_000;
 
     private static ForestText.Tree tree;
@@ -106,6 +106,7 @@ public final class Forest {
         SkyBlock.onRead(() -> timers(c));
         WorldDrawing.add(camera -> { if (c.sweepLogs) sweep(); });
         Plants.register(c);
+        HiveWatch.register(c);
         ForestPuzzles.register(c);
         Hunting.register(c);
     }
@@ -121,10 +122,7 @@ public final class Forest {
                 cutAt = System.currentTimeMillis();
             }
         }
-        if (text.startsWith("You stick your hand into the honeyhive")) {
-            Notes.book().set("forest.hive", System.currentTimeMillis() + HIVE);
-            return;
-        }
+        if (text.startsWith("You stick your hand into the honeyhive")) return;
         if (!here()) return;
         long now = System.currentTimeMillis();
         if (c.treeProgress && ForestText.felled(text)) Alerts.quiet(t("Árvore inteira cortada", "Whole tree felled"));
@@ -152,11 +150,6 @@ public final class Forest {
         if (c.beacon && now - beaconAt > BEACON_REST && SkyBlock.tab().section("Moonglade Beacon").stream().anyMatch(l -> l.strip().equals("Cooldown: AVAILABLE"))) {
             beaconAt = now;
             Alerts.show(t("Farol pronto", "Beacon ready"), Colors.READY);
-        }
-        long hive = c.forestPlants ? Notes.book().get("forest.hive") : 0;
-        if (hive > 0 && now > hive) {
-            Notes.book().remove("forest.hive");
-            Alerts.show(t("As colmeias do Torrhus encheram", "Torrhus Honeyhives are full"), 0xFFD58A);
         }
     }
 
@@ -194,7 +187,7 @@ public final class Forest {
                 logs = connected(mc.level, aimed, most);
             }
         }
-        for (AABB b : logs) Draw.visible(b, Colors.READY);
+        for (AABB b : logs) Draw.visible(Kind.FOREST, b, Colors.READY);
     }
 
     private static boolean birch(BlockState s) { return s.is(Blocks.STRIPPED_BIRCH_LOG) || s.is(Blocks.STRIPPED_BIRCH_WOOD); }

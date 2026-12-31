@@ -29,7 +29,7 @@ public final class ForestText {
             Pattern.compile("CHARM! You charmed the .+ and received ([\\d,]+) (.+?) Shards?!"));
     private static final Pattern FUSED = Pattern.compile("FUSION! You obtained (?:an? )?(.+?) Shard(?: x([\\d,]+))?!(?: NEW!)?");
 
-    private static final Pattern CAPTURE = Pattern.compile("CAPTURE! You caught .+ and gained (?:an? |([\\d,]+) )(.+?) Shards?!");
+    private static final Pattern CAPTURE = Pattern.compile("CAPTURE! You caught .+ and (?:gained|received|got) (?:an? .+ and )?(?:an? |([\\d,]+)x? )(.+?) Shards?!");
     private static final Pattern SENT = Pattern.compile("You sent (?:an? |([\\d,]+) )(.+?) Shards? to your Hunting Box\\.");
     private static final Pattern SYPHONED = Pattern.compile("\\+([\\d,]+) (.+) Attribute \\(Level (\\d+)\\) (?:- ([\\d,]+) more to upgrade!|MAXED)");
 

@@ -90,7 +90,7 @@ final class HollowsScan {
             int jump = Math.abs(dx) == ring ? 1 : 2 * ring; // nas pontas a coluna inteira; no meio, só em cima e embaixo
             for (int dz = -ring; dz <= ring; dz += jump) {
                 int x = mx + dx, z = mz + dz;
-                if (x < 0 || z < 0 || x >= SIDE || z >= SIDE || read.get(x * SIDE + z) || !level.hasChunk(LOW + x, LOW + z)) continue;
+                if (x < 0 || z < 0 || x >= SIDE || z >= SIDE || read.get(x * SIDE + z) || !level.getChunkSource().hasChunk(LOW + x, LOW + z)) continue;
                 read.set(x * SIDE + z);
                 look(level.getChunk(LOW + x, LOW + z));
                 return;

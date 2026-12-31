@@ -9,6 +9,7 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Attributes;
+import com.exemplo.paivapack.chat.ChatHelp;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.CraftShare;
 import com.exemplo.paivapack.core.Enchants;
@@ -125,6 +126,11 @@ public final class Tooltips {
 
     public static void register() {
         ItemTooltipCallback.EVENT.register((item, context, type, lines) -> {
+            if (SkyBlock.active() && !item.isEmpty() && !lines.isEmpty()) {
+                Config own = PaivaPack.config();
+                if (own.safariNames && !own.critterNames.isEmpty()) lines.replaceAll(ChatHelp::named);
+                if (own.skillOver) SkillTips.write(lines);
+            }
             Config c = PaivaPack.config();
             if (!SkyBlock.active() || item.isEmpty() || Untouched.open() || !(c.itemPrice || c.slowSale || c.priceHours || c.goalDelay || c.craftKeep || c.beginnerTips || c.paidPrice || c.salvageValue || c.starCost || c.itemInfo || c.enchantColors || c.partyFinder || c.museum || c.masterStars || c.petNames || c.coflPrices || c.trophyValue || c.shopDeals || c.itemCompare || c.missingEnchants || c.averagePrice || c.craftCost)) return;
             Prices now = c.itemPrice || c.slowSale || c.priceHours || c.goalDelay || c.averagePrice || c.craftCost || c.salvageValue || c.starCost || c.enchantColors || c.missingEnchants ? Market.prices() : null;

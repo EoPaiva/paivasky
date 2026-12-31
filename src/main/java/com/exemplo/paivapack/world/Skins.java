@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.world;
 
+import com.mojang.authlib.GameProfile;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.HashMap;
@@ -25,6 +26,12 @@ final class Skins {
             if (known.size() > MAX) known.clear();
             return known.computeIfAbsent(p.value(), Skins::read);
         }
+        return "";
+    }
+
+    /** O mesmo para um jogador. */
+    static String of(GameProfile profile) {
+        for (var p : profile.properties().get("textures")) return known.computeIfAbsent(p.value(), Skins::read);
         return "";
     }
 

@@ -51,8 +51,16 @@ public final class PriceKey {
             key = shard == null ? null : priced(shard.id(), prices);
         }
         if (key == null) key = priced(TWICE.containsKey(text) ? TWICE.get(text) : ids.apply(text), prices);
-        return key != null ? key : priced(DungeonChest.key(text, prices), prices);
+        if (key != null) return key;
+        key = DungeonChest.key(text, prices);
+        return own(key, ids.apply(text), prices) ? priced(key, prices) : null;
     }
+
+    /**
+     * Se o código adivinhado pelo nome é mesmo deste item. "Carrot" é CARROT_ITEM: o CARROT do leilão é outra coisa, que ninguém compra.
+     * @param id o código na lista do jogo, ou nulo se o nome não está nela
+     */
+    public static boolean own(String guess, String id, Prices prices) { return id == null || id.equals(guess) || prices.bazaar(guess) || prices.average(guess) > 0; }
 
     private static String priced(String key, Prices prices) { return prices.buy(key) > 0 || prices.average(key) > 0 ? key : null; }
 

@@ -2,6 +2,8 @@ package com.exemplo.paivapack.hud;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.core.MarkStyle;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.ClickRate;
@@ -115,7 +117,7 @@ public final class ScreenExtras {
     private static float titleTop(float s) { return Math.max(Minecraft.getInstance().getWindow().getHeight() * 0.16F, Hud.busy() + 38 * s); }
 
     /** Onde o nome do lugar acaba enquanto está na tela; zero sem ele. Os avisos ficam abaixo. */
-    static float titleEnd(float s) { return System.currentTimeMillis() - shownAt < TITLE_LIFE ? titleTop(s) + 18 * s : 0; }
+    static float titleEnd(float s) { return System.currentTimeMillis() - shownAt < TITLE_LIFE ? titleTop(s) + 18 * s * (float) PaivaPack.config().mark(Kind.PLACE_TITLE).letters : 0; }
 
     private static void draw(GuiGraphicsExtractor g, boolean title) {
         var window = Minecraft.getInstance().getWindow();
@@ -123,29 +125,33 @@ public final class ScreenExtras {
         float h = window.getHeight();
         float s = Ink.scale(Size.ALERTS);
         ink.start(Size.ALERTS);
-        if (blue > 0.02F) edges(w, h, blue, 0x9FD4FF);
-        if (red > 0.02F) edges(w, h, red, 0xE04848);
+        if (blue > 0.02F) edges(w, h, blue, Kind.COLD, 0x9FD4FF);
+        if (red > 0.02F) edges(w, h, red, Kind.LOW_HEALTH, 0xE04848);
         if (title) {
+            MarkStyle look = PaivaPack.config().mark(Kind.PLACE_TITLE);
+            s *= (float) look.letters;
             long age = System.currentTimeMillis() - shownAt;
             float in = Ease.expoOut(Math.min(1, age / (float) TITLE_ENTER));
-            ink.fade(Math.min(in, Math.min(1, (TITLE_LIFE - age) / (float) TITLE_LEAVE)));
+            ink.fade((float) look.line * Math.min(in, Math.min(1, (TITLE_LIFE - age) / (float) TITLE_LEAVE)));
             Type type = Style.TITLE_SMALL.at(s);
             String text = type.fit(shown, w * 0.8F);
             float width = type.width(text);
             float y = titleTop(s) + (1 - in) * 14 * s;
-            ink.shaded(type, text, (w - width) / 2, y, Colors.argb(1, Colors.WHITE));
+            ink.shaded(type, text, (w - width) / 2, y, Colors.argb(1, look.color(Colors.WHITE)));
             float line = width * 0.36F * in;
-            ink.rect((w - line) / 2, y + 18 * s, line, Math.max(1, 1.5F * s), Colors.argb(0.6F, Colors.WHITE));
+            ink.rect((w - line) / 2, y + 18 * s, line, Math.max(1, 1.5F * s * (float) look.width), Colors.argb(0.6F, look.color(Colors.WHITE)));
         }
         ink.show(g);
     }
 
     /** Só as bordas ganham cor; o meio da tela fica livre. */
-    private static void edges(float w, float h, float power, int rgb) {
-        float step = Math.min(w, h) * 0.13F / STEPS;
+    private static void edges(float w, float h, float power, Kind kind, int normal) {
+        MarkStyle look = PaivaPack.config().mark(kind);
+        int rgb = look.color(normal);
+        float step = Math.min(w, h) * 0.13F * (float) look.width / STEPS;
         for (int i = 0; i < STEPS; i++) {
             float part = 1 - i / (float) STEPS;
-            int color = Colors.argb(0.3F * power * part * part, rgb);
+            int color = Colors.argb(0.3F * (float) look.line * power * part * part, rgb);
             float at = i * step;
             ink.rect(at, at, w - 2 * at, step, color);
             ink.rect(at, h - at - step, w - 2 * at, step, color);

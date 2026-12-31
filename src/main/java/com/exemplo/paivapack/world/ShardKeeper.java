@@ -70,7 +70,10 @@ public final class ShardKeeper {
         return table;
     }
 
-    private static boolean on() { return PaivaPack.config().fusionPlan && SkyBlock.active() && BOOK.ready(); }
+    /** As páginas da caixa vistas desde que ela abriu. */
+    public static ShardStock stock() { return stock; }
+
+    private static boolean on() { return (PaivaPack.config().fusionPlan || PaivaPack.config().shardBudget || PaivaPack.config().boxValue || PaivaPack.config().shardSale) && SkyBlock.active() && BOOK.ready(); }
 
     /** Os menus em que o plano aparece ao lado. */
     public static boolean menu(String title) { return MENU.matcher(title).matches() || title.equals("Shard Fusion"); }
@@ -138,16 +141,29 @@ public final class ShardKeeper {
             if (h == null) continue;
             if (lore.stream().anyMatch(l -> l.contains("Owned: "))) own.put(h.shard().id(), h.owned());
             if (h.level() > 0 || h.next() > 0) held.put(h.shard().id(), h);
+            double per = h.level() > 0 ? measured(h, lore) : -1;
+            if (per > 0 && !Double.valueOf(per).equals(BOOK.get().per.get(h.shard().id()))) BOOK.change(b -> b.per.put(h.shard().id(), per));
         }
         if (own.isEmpty() && held.isEmpty()) return;
         Book b = BOOK.get();
         boolean news = of > 0 && !own.isEmpty() ? stock.page(b, page, of, own, whole, System.currentTimeMillis()) : false;
-        if (of == 0) for (var e : own.entrySet()) news |= !Long.valueOf(e.getValue()).equals(b.own.put(e.getKey(), (long) e.getValue()));
+        if (of == 0) news |= ShardStock.shown(b, own, System.currentTimeMillis());
         for (var e : held.entrySet()) {
             news |= !Integer.valueOf(e.getValue().level()).equals(b.level.put(e.getKey(), e.getValue().level()));
             news |= !Integer.valueOf(e.getValue().next()).equals(b.next.put(e.getKey(), e.getValue().next()));
         }
         if (news) BOOK.change(x -> { });
+    }
+
+    /** O efeito escrito no item, juntando as linhas até a primeira vazia. */
+    private static double measured(Attributes.Held h, List<String> lore) {
+        StringBuilder text = new StringBuilder();
+        for (String line : lore) {
+            if (text.isEmpty() && !line.strip().startsWith("Grants ")) continue;
+            if (line.isBlank()) break;
+            text.append(line.strip()).append(' ');
+        }
+        return text.isEmpty() ? -1 : com.exemplo.paivapack.core.ShardEffects.measured(h.shard().id(), h.level(), text.toString().strip());
     }
 
     private static void confirming(List<Slot> slots) {
@@ -189,7 +205,7 @@ public final class ShardKeeper {
         if (out == null) return;
         Step next = step();
         boolean mine = next != null && next.out() == out;
-        BOOK.change(b -> ShardStock.fused(b, table(), out, fused.count(), now - confirmed < FRESH ? confirm : Set.of(), mine ? next.a() : -1, mine ? next.b() : -1));
+        BOOK.change(b -> ShardStock.fused(b, table(), out, fused.count(), now - confirmed < FRESH ? confirm : Set.of(), mine ? next.a() : -1, mine ? next.b() : -1, now));
         confirm = Set.of();
     }
 

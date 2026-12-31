@@ -33,6 +33,11 @@ public final class Config {
     public String language = "";
     /** Quanto o fundo dos painéis escurece o jogo, de 0 a 0,8. */
     public double panelBackground;
+    /** Os painéis no visual do menu: vidro roxo, cantos suaves e barras lilás. */
+    public boolean panelFrame = true;
+    public boolean panelIcons = true;
+    /** Quanto o vidro cobre o mundo atrás dele. */
+    public double panelGlass = 0.66;
 
     public List<Shortcut> shortcuts = new ArrayList<>();
     public boolean keys = true;
@@ -77,6 +82,14 @@ public final class Config {
     public boolean starredMobs = true;
     /** Contra as regras do Hypixel: só liga quem quiser assumir o risco. */
     public boolean mobsThroughWalls = false;
+    /** Fels no chão, só na sala do jogador. Não tem nada com as rotas nem com os mobs com estrela. */
+    public boolean felEsp;
+    /** Skeleton Masters da sala atual, com ou sem estrela. */
+    public boolean grindMode;
+    public boolean grindOnlyM7 = true;
+    public boolean grindHealth = true;
+    /** Em blocos. */
+    public int grindRange = 48;
     /** O mesmo, só para os morcegos. */
     public boolean batsThroughWalls = false;
     /** As salas que ninguém abriu ainda, no mapa. */
@@ -90,10 +103,33 @@ public final class Config {
     public boolean dungeonPanel = true;
     public boolean dungeonScore = true;
     public boolean dungeonTimes = true;
-    public boolean puzzles = true;
+    /** Um por solver, na ordem de {@link Solver}. */
+    public boolean solveBoulder = true;
+    public boolean solveBeams = true;
+    public boolean solveBlaze = true;
+    public boolean solveIcePath = true;
+    public boolean solveIceFill = true;
+    public boolean solveQuiz = true;
+    public boolean solveMaze = true;
+    public boolean solveWeirdos = true;
+    public boolean solveTicTacToe = true;
+    public boolean solveWater = true;
+    public boolean solveOrder = true;
+    public boolean solvePanes = true;
+    public boolean solveStarts = true;
+    public boolean solveColors = true;
+    public boolean solveSame = true;
+    public boolean solveSimon = true;
+    public boolean solveArrows = true;
+    public boolean solveTargets = true;
+    public boolean solveLights = true;
+    public boolean solveSpots = true;
+    public boolean solveLivid = true;
+    /** As chaves de antes, que ligavam vários de uma vez. Só lidas de um arquivo antigo; nulas depois. */
+    private Boolean puzzles, terminals, devices;
+    /** Só o que foi mudado em cada solver. */
+    public Map<Solver, SolverLook> solvers = new EnumMap<>(Solver.class);
     public boolean waterCount = true;
-    public boolean terminals = true;
-    public boolean devices = true;
     public boolean targetGuess = true;
     public boolean simonAlert = true;
     public boolean simonTell;
@@ -323,12 +359,147 @@ public final class Config {
     /** Passos a mais ou a menos no tamanho das descrições (Ctrl e a roda). */
     public int tooltipSize;
     public boolean keepCursor = true;
+    /** 0 só entre menus em sequência, 1 também ao reabrir o inventário. */
+    public int cursorMode = CursorMemory.BAG_TOO;
     public boolean priceWarning = true;
     public boolean askPrice = true;
     public boolean paidPrice = true;
     public boolean auctionDeals = true;
     public boolean protectorSummary = true;
     public boolean safari = true;
+    public boolean safariMissing = true;
+    public boolean safariGoals = true;
+    public boolean safariCaptures;
+    public boolean safariSplits;
+    public boolean safariMarks = true;
+    /** Só na Completa. */
+    public boolean safariEsp;
+    public boolean hideyhoSpot;
+    public boolean safariExtra = true;
+    public boolean safariPlaces = true;
+    public boolean safariReady = true;
+    /** Quais criaturas marcar, em {@link CritterMarks}. */
+    public int critterWhich;
+    /** 0 pela raridade, 1 pelo bioma. */
+    public int critterPaint;
+    /** Só o que foge do filtro: sempre ou nunca. */
+    public Map<String, Integer> critterShow = new LinkedHashMap<>();
+    public Map<String, Integer> critterColors = new LinkedHashMap<>();
+    /** Avisos, marcas, cores, tempos e comemoração do Safari. O que esconde, troca nomes ou fala pelo jogador fica fora daqui: vindo de outra pessoa, cada um pede o seu sim. */
+    public SafariStyle safariStyle = new SafariStyle();
+    /** O nome que o jogador deu a cada criatura, pelo nome do jogo. */
+    public Map<String, String> critterNames = new LinkedHashMap<>();
+    /** Os tipos de mensagem do Safari que somem com a limpeza do chat ligada. */
+    public Set<SafariChat> safariQuiet = SafariChat.usual();
+    /** O que o mod escreve na party com o ticket garantido; vazio usa o de fábrica. */
+    public String safariTicketText = "";
+    public boolean safariNotices = true;
+    public boolean safariChat;
+    public boolean safariNames = true;
+    public boolean safariBests = true;
+    public boolean safariRecatch = true;
+    public boolean safariWait = true;
+    public boolean safariScrappy = true;
+    public boolean safariPaid;
+    public boolean safariFeast = true;
+    public boolean safariDoneTell;
+    public boolean safariStartTell;
+    public boolean safariAwardTell;
+    public boolean safariHotspotAll;
+    public boolean safariTicketTell;
+    public boolean safariJoin = true;
+    public boolean safariGuard;
+    public boolean safariInstant;
+    public boolean skillOver = true;
+    public boolean skillOverChat = true;
+    public boolean skillNumbers;
+    public boolean safariTries = true;
+    public boolean safariMates;
+    public boolean shywormPath = true;
+    public boolean gazerBed = true;
+    public boolean safariWater = true;
+    public int waterForest = SafariWater.USUAL;
+    public int waterCavern = SafariWater.USUAL;
+    public int waterIcy = SafariWater.USUAL;
+    public int waterHaunted = SafariWater.USUAL;
+    public boolean safariFrost = true;
+    public boolean safariDark = true;
+    public boolean safariPaintings;
+    public boolean safariGround;
+    public boolean safariFlying = true;
+    public double capsuleNear = 2;
+    public boolean safariCandle = true;
+    public boolean doomThrow = true;
+    public boolean doomReel;
+    public int doomDelay = DoomClock.EMERGES;
+    public int doomLead = DoomClock.LEAD;
+    public boolean safariSpark = true;
+    public boolean safariSparkPanel = true;
+    public boolean safariSparkTell;
+    public boolean hives = true;
+    public boolean safariBook = true;
+    public boolean safariAwards = true;
+    public boolean safariAsk;
+    /** Quem fica com qual hotspot. */
+    public boolean safariHotspot = true;
+    public boolean safariHotspotTell;
+    public String hotspotOrder = HotspotPlan.USUAL;
+
+    /** O assistente: com quem falar e o que ele pode ver. A chave nunca fica aqui. */
+    public static final class Ai {
+        public String site = "openai";
+        public java.util.Map<String, String> models = new java.util.HashMap<>();
+        /** Para um serviço que não está na lista. */
+        public String address = "";
+        /** O endereço que o jogador confirmou. */
+        public String trusted = "";
+        public boolean levels = true;
+        public boolean stock = true;
+        public boolean prices = true;
+        public boolean safari = true;
+        /** O tamanho máximo de cada resposta, em tokens. */
+        public int most = 8000;
+
+        void fill() {
+            site = AiWire.Site.named(site).name().toLowerCase(java.util.Locale.ROOT);
+            if (models == null) models = new java.util.HashMap<>();
+            models.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || !AiWire.model(e.getValue()));
+            if (address == null) address = "";
+            if (trusted == null) trusted = "";
+            most = Math.clamp(most, 1000, 32000);
+        }
+    }
+
+    public Ai ai = new Ai();
+
+    /** O que fazer com uma versão nova. O "nada" é o aviso desligado. */
+    public static final class Update {
+        /** 1 avisar, 2 baixar e perguntar, 3 instalar ao fechar. */
+        public int mode = 1;
+        /** O número da folha mais nova já vista: uma antiga não volta a valer. */
+        public long seen;
+        /** A versão que o jogador recusou ou desfez. */
+        public String skip = "";
+
+        void fill() {
+            mode = Math.clamp(mode, 1, 3);
+            seen = Math.max(0, seen);
+            if (skip == null) skip = "";
+        }
+    }
+
+    public Update update = new Update();
+    /** A última versão com que ele jogou; vazio na primeira vez. */
+    public String lastVersion = "";
+    /** Não havia arquivo de opções: é a primeira vez. */
+    private transient boolean fresh;
+    public boolean safariInvite = true;
+    public boolean miria = true;
+    public boolean miriaAlerts = true;
+    /** O alvo é o ticket de primeira classe, e não qualquer um. */
+    public boolean miriaBest;
+    /** 0 uma de cada, 1 todas, 2 as que o grupo não tem brilhantes. */
+    public int safariMode;
     public boolean scatha = true;
     public boolean smallTimers = true;
     public boolean sessionPanel;
@@ -376,11 +547,16 @@ public final class Config {
     public boolean huntMobs = true;
     public boolean floorDrops = true;
     public boolean capsulePath = true;
+    public double capsuleWidth = 2;
     public boolean huntPanel = true;
     public boolean shardMenus = true;
+    public boolean shardBudget = true;
+    public boolean assistant = false;
     public boolean fusionPlan = true;
     public boolean fusionMarks = true;
     public boolean fusionPanel = true;
+    public boolean boxValue = true;
+    public boolean shardSale = true;
 
     // Eventos, Garden e minas, parte 2
     public boolean eggHunt = true;
@@ -768,6 +944,7 @@ public final class Config {
     public boolean chatMention = true;
     /** Dez mil mensagens em vez de cem, e elas continuam depois de trocar de servidor. */
     public boolean chatHistory = true;
+    public boolean chatFind = true;
     public boolean translate = true;
     public boolean translateAll;
     /** O jogo em português, só com o dicionário do mod: nada sai do computador. */
@@ -786,10 +963,12 @@ public final class Config {
     public boolean timestamps;
     public boolean dropShare = true;
     public boolean dropShareAuto;
-    /** Manda os drops raros para o canal do Discord; só depois de o jogador dizer que sim. */
-    public boolean rngPost;
-    /** Se ele já respondeu. */
+    /** Manda os drops raros para o canal do Discord. Nada sai antes de o jogador ver o aviso. */
+    public boolean rngPost = true;
+    /** Se ele já decidiu; um não vale para sempre. */
     public boolean rngAsked;
+    /** Se já viu o aviso de que ela está ligada. */
+    public boolean rngNoted;
     public boolean spookHelp = true;
     /** O texto procurado e o que mostrar no aviso; vazio mostra a mensagem. */
     public boolean chatAlert = true;
@@ -809,6 +988,18 @@ public final class Config {
     public Map<String, Place> panels = new LinkedHashMap<>();
     /** Só os painéis que o jogador ajustou. */
     public Map<String, PanelLook> looks = new LinkedHashMap<>();
+    /** Os painéis que o jogador tirou da tela. A função de cada um segue ligada. */
+    public Set<String> hiddenPanels = new LinkedHashSet<>();
+    /** Os que não saem do lugar nem mudam de tamanho por engano. */
+    public Set<String> lockedPanels = new LinkedHashSet<>();
+    public boolean panelSnap = true;
+    /** Os layouts guardados. O que está em uso é o que as quatro opções acima dizem, e o nome dele é {@link #layoutNow}. */
+    public Map<String, Layouts.Layout> layouts = new LinkedHashMap<>();
+    public String layoutNow = Layouts.GENERAL;
+    /** As funções com estrela no menu. */
+    public Set<String> favourites = new LinkedHashSet<>();
+    /** As últimas funções ligadas ou desligadas pelo menu, da mais nova para a mais antiga. */
+    public List<String> recentOptions = new ArrayList<>();
     public MapLook map = new MapLook();
     /** O F3 do pacote. */
     public boolean f3 = true;
@@ -849,10 +1040,20 @@ public final class Config {
     public OwnSound.Pick own(OwnSound sound) { return ownSounds.computeIfAbsent(sound, k -> new OwnSound.Pick().fix(k)); }
 
     /** Para só olhar. */
-    public MarkStyle mark(MarkStyle.Kind kind) { return marks.isEmpty() ? kind.normal : marks.getOrDefault(kind.name(), kind.normal); }
+    public MarkStyle mark(MarkStyle.Kind kind) {
+        if (marks.isEmpty()) return kind.normal;
+        MarkStyle own = marks.get(kind.name());
+        return own == null ? usual(kind) : own;
+    }
+
+    /** Como ela fica sem um visual próprio. */
+    public MarkStyle usual(MarkStyle.Kind kind) {
+        MarkStyle from = kind.parent() == null ? null : marks.get(kind.parent().name());
+        return from == null ? kind.normal : from;
+    }
 
     /** Para mudar. */
-    public MarkStyle markToChange(MarkStyle.Kind kind) { return marks.computeIfAbsent(kind.name(), k -> kind.normal.copy()); }
+    public MarkStyle markToChange(MarkStyle.Kind kind) { return marks.computeIfAbsent(kind.name(), k -> usual(kind).copy()); }
 
     public PanelLook seen(String panel) { return looks.getOrDefault(panel, PLAIN); }
 
@@ -892,6 +1093,7 @@ public final class Config {
     /** Negativo é o preto de sempre. */
     public int chestColor = -1;
     public boolean titleJoin = true;
+    public boolean updateNotice = true;
     public boolean titleSoon = true;
     public boolean lowWorld;
     public boolean tinyWorld;
@@ -926,6 +1128,21 @@ public final class Config {
         return list;
     }
 
+    /** O arquivo é de quando uma chave valia por vários solvers, e a de ver mobs através da parede também marcava os Fels: quem escolheu continua com o que tinha. */
+    private void old() {
+        for (Solver s : Solver.values()) {
+            Boolean was = s.puzzle() ? puzzles : s.menu() ? terminals : s == Solver.LIVID ? (Boolean) bossHelp : devices;
+            if (was != null && !was) s.set(this, false);
+        }
+        felEsp |= starredMobs && mobsThroughWalls;
+        puzzles = terminals = devices = null;
+    }
+
+    public SolverLook solver(Solver s) { return solvers.isEmpty() ? SolverLook.PLAIN : solvers.getOrDefault(s, SolverLook.PLAIN); }
+
+    /** Para mudar: passa a guardar o visual deste. */
+    public SolverLook solverToChange(Solver s) { return solvers.computeIfAbsent(s, k -> new SolverLook()); }
+
     /** @param oldChat arquivo do CompactChat separado, usado só enquanto não houver opções novas */
     public static Config load(Path file, Path oldChat) {
         Config config = null;
@@ -946,9 +1163,14 @@ public final class Config {
         }
         config.file = file;
         config.writable = writable;
+        config.fresh = !Files.exists(file);
         config.fill();
         return config;
     }
+
+    public boolean firstTime() { return fresh; }
+
+    public void firstTime(boolean yes) { fresh = yes; }
 
     public void save() {
         if (!writable) return;
@@ -969,7 +1191,16 @@ public final class Config {
         return list;
     }
 
+    /** O fundo de todos os painéis, no visual em uso. */
+    public double panelBack() { return panelFrame ? panelGlass : panelBackground; }
+
+    public void panelBack(double value) {
+        if (panelFrame) panelGlass = value;
+        else panelBackground = value;
+    }
+
     void fill() {
+        if (!rngAsked && !rngNoted) rngPost = true; // antes ela nascia desligada
         if (shortcuts == null) shortcuts = new ArrayList<>();
         shortcuts.removeIf(Objects::isNull);
         if (profileServer == null) profileServer = "";
@@ -991,6 +1222,7 @@ public final class Config {
         chatWide = Math.clamp(chatWide, CHAT_WIDE[0], CHAT_WIDE[1]);
         chatTall = Math.clamp(chatTall, CHAT_TALL[0], CHAT_TALL[1]);
         panelBackground = Double.isFinite(panelBackground) ? Math.clamp(panelBackground, 0, 0.8) : 0;
+        panelGlass = Double.isFinite(panelGlass) ? Math.clamp(panelGlass, 0, PanelLook.SOLID) : 0.66;
         if (!(reserve >= 0 && reserve < 1e13)) reserve = 0;
         if (!(croesusCap >= 0 && croesusCap < 1e13)) croesusCap = 0;
         if (carries == null) carries = new ArrayList<>();
@@ -1015,6 +1247,15 @@ public final class Config {
         zoomTimes = HandLook.within(zoomTimes, Zoom.LEAST, Zoom.MOST, Zoom.USUAL);
         if (panels == null) panels = new LinkedHashMap<>();
         panels.values().removeIf(p -> p == null || !(p.scale >= 0.5 && p.scale <= 2)); // arquivo editado à mão
+        panels.values().forEach(Place::fix);
+        if (hiddenPanels == null) hiddenPanels = new LinkedHashSet<>();
+        hiddenPanels.removeIf(Objects::isNull);
+        if (lockedPanels == null) lockedPanels = new LinkedHashSet<>();
+        lockedPanels.removeIf(Objects::isNull);
+        if (favourites == null) favourites = new LinkedHashSet<>();
+        favourites.removeIf(Objects::isNull);
+        if (recentOptions == null) recentOptions = new ArrayList<>();
+        recentOptions.removeIf(Objects::isNull);
         if (looks == null) looks = new LinkedHashMap<>();
         looks.values().removeIf(Objects::isNull);
         panels.forEach((id, p) -> { // antes, o tamanho era guardado junto do lugar
@@ -1022,6 +1263,7 @@ public final class Config {
             p.scale = 1;
         });
         looks.values().forEach(PanelLook::fix);
+        Layouts.fix(this);
         map = (map == null ? new MapLook() : map).fix();
         debug = (debug == null ? new DebugLook() : debug).fix();
         hand = (hand == null ? new HandLook() : hand).fix();
@@ -1031,6 +1273,9 @@ public final class Config {
         for (OwnSound o : OwnSound.values()) own(o).fix(o);
         if (soundVolumes == null) soundVolumes = new LinkedHashMap<>();
         OwnSound.fixVolumes(soundVolumes);
+        if (solvers == null) solvers = new EnumMap<>(Solver.class);
+        solvers.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || e.getValue().fix().plain());
+        if (puzzles != null || terminals != null || devices != null) old();
         if (marks == null) marks = new LinkedHashMap<>();
         marks.values().removeIf(Objects::isNull);
         for (MarkStyle.Kind k : MarkStyle.Kind.values()) if (marks.containsKey(k.name())) marks.get(k.name()).fix(k);
@@ -1044,6 +1289,28 @@ public final class Config {
         tints.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || e.getValue() < 0);
         tints.replaceAll((k, v) -> v & 0xFFFFFF);
         backgroundFps = Math.clamp(backgroundFps, 4, 60);
+        grindRange = Math.clamp(grindRange, 8, 64);
+        CritterMarks.fix(this);
+        if (safariStyle == null) safariStyle = new SafariStyle();
+        safariStyle.fill();
+        critterNames = CritterNames.fixed(critterNames);
+        safariQuiet = safariQuiet == null ? SafariChat.usual() : SafariStyle.kept(SafariChat.class, safariQuiet);
+        safariTicketText = SafariStyle.clean(safariTicketText, SafariStyle.TEXT);
+        hotspotOrder = HotspotPlan.order(hotspotOrder);
+        if (ai == null) ai = new Ai();
+        ai.fill();
+        if (update == null) update = new Update();
+        update.fill();
+        if (lastVersion == null) lastVersion = "";
+        waterForest = Math.clamp(waterForest, 0, 100);
+        waterCavern = Math.clamp(waterCavern, 0, 100);
+        waterIcy = Math.clamp(waterIcy, 0, 100);
+        waterHaunted = Math.clamp(waterHaunted, 0, 100);
+        capsuleNear = HandLook.within(capsuleNear, 0.5, 6, 2);
+        capsuleWidth = HandLook.within(capsuleWidth, 1, 5, 2);
+        doomDelay = Math.clamp(doomDelay, 40, 200);
+        doomLead = Math.clamp(doomLead, 0, 40);
+        safariMode = Math.clamp(safariMode, 0, SafariRun.Mode.values().length - 1);
         menuDark = Double.isFinite(menuDark) ? Math.clamp(menuDark, 0.3, 1) : MENU_DARK;
         textShadow = PanelLook.within(textShadow, 0, 1);
         alertTime = PanelLook.within(alertTime, 0.4, 3);

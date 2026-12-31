@@ -114,12 +114,17 @@ public final class PartyCommands {
     public static final class Pace {
         private static final long GAP = 1000;
         private static final long SPAN = 30_000;
-        private static final int MOST = 8;
+        private final int most;
         private final Deque<Long> ran = new ArrayDeque<>();
+
+        public Pace() { this(8); }
+
+        /** @param most quantas vezes a cada meio minuto */
+        public Pace(int most) { this.most = most; }
 
         public boolean take(long now) {
             while (!ran.isEmpty() && now - ran.peekFirst() >= SPAN) ran.pollFirst();
-            if (ran.size() >= MOST || !ran.isEmpty() && now - ran.peekLast() < GAP) return false;
+            if (ran.size() >= most || !ran.isEmpty() && now - ran.peekLast() < GAP) return false;
             ran.addLast(now);
             return true;
         }
@@ -160,17 +165,23 @@ public final class PartyCommands {
             case "cf", "coinflip" -> "cf";
             case "dice", "dado" -> "dice";
             case "8ball" -> "8ball";
+            case "safari", "tickets", "weight", "dry", "dyes", "profit", "pb" -> ask.what;
+            case "ticket" -> "tickets";
+            case "since", "seca" -> "dry";
+            case "dye" -> "dyes";
+            case "lucro" -> "profit";
+            case "m", "missing", "falta" -> "missing";
             default -> null;
         };
         if (fact != null) {
             // "!coords Ana" é só para a Ana
             if (!target.isEmpty() && !target.equalsIgnoreCase(me) && fact.equals("coords")) return null;
             String text = facts.apply(fact);
-            return text == null || text.isBlank() ? null : new Answer(t("[Responder]", "[Answer]"), "pc " + text);
+            return text == null || text.isBlank() ? null : new Answer(t("[Responder]", "[Answer]"), Brand.party(text));
         }
         return switch (ask.what) {
             case "inv", "invite" -> target.isEmpty() ? null : new Answer(t("[Convidar ", "[Invite ") + target + "]", "p invite " + target);
-            case "help", "h", "cmds", "ajuda" -> new Answer(t("[Mandar a lista]", "[Send the list]"), "pc " + ALL.substring(1));
+            case "help", "h", "cmds", "ajuda" -> new Answer(t("[Mandar a lista]", "[Send the list]"), Brand.party(ALL.substring(1)));
             case "dt", "downtime", "pausa" -> new Answer(t("quer uma pausa", "needs a break"), null);
             default -> null;
         };

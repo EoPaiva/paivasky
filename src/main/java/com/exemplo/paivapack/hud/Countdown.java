@@ -1,5 +1,8 @@
 package com.exemplo.paivapack.hud;
 
+import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.MarkStyle;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
@@ -39,21 +42,22 @@ public final class Countdown {
         List<Beat> all = shown();
         if (all.isEmpty()) return;
         var window = Minecraft.getInstance().getWindow();
-        float s = Ink.scale(Size.ALERTS);
+        MarkStyle look = PaivaPack.config().mark(Kind.COUNTDOWN);
+        float s = Ink.scale(Size.ALERTS) * (float) look.letters;
         float middle = window.getWidth() / 2F;
         float y = window.getHeight() * 0.56F;
         ink.start(Size.ALERTS);
-        ink.fade(1);
+        ink.fade((float) look.line);
         Type label = Style.BODY.at(s);
         Type value = Style.ALERT.at(s);
         for (Beat b : all) {
             ink.shaded(label, b.label, Math.round(middle - label.width(b.label) / 2), y + 15 * s, Colors.argb(0.8, Colors.WHITE));
-            ink.shaded(value, b.value, Math.round(middle - value.width(b.value) / 2), y + 62 * s, Colors.argb(1, b.color));
-            float thick = Math.max(2, Math.round(2 * s));
+            ink.shaded(value, b.value, Math.round(middle - value.width(b.value) / 2), y + 62 * s, Colors.argb(1, look.color(b.color)));
+            float thick = Math.max(1, Math.round(2 * s * (float) look.width));
             float wide = LINE * s;
             ink.rect(middle - wide / 2, y + 80 * s, wide, thick, Colors.argb(0.22, Colors.WHITE));
             float left = wide * Math.clamp(b.part, 0, 1);
-            ink.rect(middle - left / 2, y + 80 * s, left, thick, Colors.argb(1, b.color));
+            ink.rect(middle - left / 2, y + 80 * s, left, thick, Colors.argb(1, look.color(b.color)));
             y += 104 * s;
         }
         ink.show(g);

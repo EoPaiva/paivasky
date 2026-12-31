@@ -1,7 +1,9 @@
 package com.exemplo.paivapack.mixin;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.world.SafariView;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import net.minecraft.client.renderer.fog.environment.DarknessFogEnvironment;
 import net.minecraft.client.renderer.fog.environment.MobEffectFogEnvironment;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -11,5 +13,5 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class EffectFogMixin {
 
     @ModifyReturnValue(method = "isApplicable", at = @At("RETURN"))
-    private boolean paivapack$see(boolean applies) { return applies && !PaivaPack.config().noBlindness; }
+    private boolean paivapack$see(boolean applies) { return applies && !PaivaPack.config().noBlindness && !(SafariView.lights() && (Object) this instanceof DarknessFogEnvironment); }
 }

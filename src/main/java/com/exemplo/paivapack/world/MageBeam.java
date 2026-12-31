@@ -2,6 +2,7 @@ package com.exemplo.paivapack.world;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.BeamLine;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.paint.Colors;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +34,7 @@ public final class MageBeam {
             if (beams.isEmpty()) return;
             long now = System.currentTimeMillis();
             beams.removeIf(b -> now - b.at > LIFE);
-            for (BeamLine b : beams) if (b.shown()) Draw.sight(at(b.from), at(b.to), Colors.MOON, 1 - (now - b.at) / (float) LIFE);
+            for (BeamLine b : beams) if (b.shown()) Draw.sight(Kind.BEAM, at(b.from), at(b.to), Colors.MOON, 1 - (now - b.at) / (float) LIFE);
         });
     }
 

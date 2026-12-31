@@ -54,8 +54,8 @@ final class NpcGuide {
         });
         WorldDrawing.add(camera -> {
             if (target == null || !target.area().equals(SkyBlock.area())) return;
-            Draw.way(Kind.OTHER_LINE, lead.line(Lead.player()), Colors.MOON, 4);
-            Labels.add(Vec3.atCenterOf(at()).add(0, 1.8, 0), target.name(), Colors.MOON, true);
+            Draw.way(Kind.WAY, lead.line(Lead.player()), Colors.MOON, 4);
+            Labels.add(Kind.WAYPOINT, Vec3.atCenterOf(at()).add(0, 1.8, 0), target.name(), Colors.MOON, true);
         });
     }
 

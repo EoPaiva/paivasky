@@ -12,6 +12,7 @@ import com.exemplo.paivapack.core.Shortcuts;
 import com.exemplo.paivapack.mixin.ContainerScreenAccessor;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
+import com.exemplo.paivapack.paint.Kit;
 import java.util.List;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
@@ -93,8 +94,8 @@ public final class InventoryExtras {
 
     private static void tile(int x, int y, boolean over) {
         float gui = Minecraft.getInstance().getWindow().getGuiScale();
-        ink.round(x * gui, y * gui, TILE * gui, TILE * gui, RADIUS * gui, Colors.argb(over ? 0.8 : 0.58, Colors.BLACK));
-        ink.ring(x * gui, y * gui, TILE * gui, TILE * gui, RADIUS * gui, Math.max(1, Math.round(Ink.scale())), Colors.argb(over ? 0.95 : 0.16, Colors.WHITE));
+        ink.round(x * gui, y * gui, TILE * gui, TILE * gui, RADIUS * gui, Colors.argb(over ? 0.8 : 0.58, Kit.back()));
+        ink.ring(x * gui, y * gui, TILE * gui, TILE * gui, RADIUS * gui, Math.max(1, Math.round(Ink.scale())), Colors.argb(over ? 0.95 : 0.16, Kit.themed() ? Colors.MOON : Colors.WHITE));
     }
 
     private static int buttonY(ContainerScreenAccessor at, int i) {

@@ -7,6 +7,8 @@ import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Party;
 import com.exemplo.paivapack.hud.Labels;
 import com.exemplo.paivapack.inventory.MenuHelp;
+import com.exemplo.paivapack.chat.PartyChat;
+import com.exemplo.paivapack.paint.Colors;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -25,7 +27,9 @@ final class Mates {
 
     private Mates() { }
 
-    private static boolean on() { return Edition.FULL && PaivaPack.config().matesThroughWalls && SkyBlock.inDungeon(); }
+    private static boolean on() { return Edition.FULL && (PaivaPack.config().matesThroughWalls && SkyBlock.inDungeon() || safari()); }
+
+    private static boolean safari() { return PaivaPack.config().safariMates && Forest.safari(); }
 
     static void register() {
         SkyBlock.onLeave(() -> {
@@ -35,7 +39,8 @@ final class Mates {
         SkyBlock.onRead(() -> {
             if (!on()) return;
             team.clear();
-            Party.classes(SkyBlock.tab().lines()).forEach((name, role) -> team.put(name, MenuHelp.color(role)));
+            if (safari()) for (String name : PartyChat.names()) team.put(name, Colors.MOON);
+            else Party.classes(SkyBlock.tab().lines()).forEach((name, role) -> team.put(name, MenuHelp.color(role)));
         });
         Entities.watch(Mates::on, seen::clear, e -> {
             Integer color = e instanceof Player p && p != Minecraft.getInstance().player ? team.get(p.getGameProfile().name()) : null;

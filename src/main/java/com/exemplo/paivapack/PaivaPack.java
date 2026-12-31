@@ -204,6 +204,7 @@ public class PaivaPack implements ClientModInitializer {
         com.exemplo.paivapack.inventory.TableLog.register();
         com.exemplo.paivapack.world.HotmKeeper.register();
         com.exemplo.paivapack.world.ShardKeeper.register();
+        com.exemplo.paivapack.hud.LayoutKeeper.register();
         com.exemplo.paivapack.inventory.Croesus.register(folder.resolve("paivapack/croesus"));
         ItemDrawer.register(folder.resolve("paivapack"));
         Tooltips.register();
@@ -230,6 +231,7 @@ public class PaivaPack implements ClientModInitializer {
         com.exemplo.paivapack.chat.NpcTalk.register();
         ChatPeek.register(category);
         com.exemplo.paivapack.world.MouseLock.register(category);
+        com.exemplo.paivapack.world.CursorKeeper.register();
         com.exemplo.paivapack.world.ZoomKey.register(category);
         Flipper.register(category, () -> next = FlipScreen::new);
         com.exemplo.paivapack.inventory.Upgrader.register(() -> next = com.exemplo.paivapack.ui.UpgradeScreen::new);
@@ -244,6 +246,9 @@ public class PaivaPack implements ClientModInitializer {
         Purse.register();
         Drops.register(folder.resolve("paivapack/anotacoes"));
         com.exemplo.paivapack.world.RngFeed.register();
+        com.exemplo.paivapack.world.Updates.register();
+        com.exemplo.paivapack.world.Updater.register();
+        com.exemplo.paivapack.world.Greeting.register();
         Mayor.register();
         FullBag.register();
         Status.register();
@@ -281,6 +286,7 @@ public class PaivaPack implements ClientModInitializer {
         ClientSendMessageEvents.MODIFY_COMMAND.register(command ->
                 config.aliasesOn && KeyCommands.onHypixel() ? Aliases.expand(config.aliases, command) : command);
 
+        HudEditor.register(category);
         KeyMapping key = Keys.add("menu", InputConstants.UNKNOWN.getValue(), category);
         KeyMapping hub = Keys.add("menus", InputConstants.KEY_K, category);
         KeyMapping trip = Keys.add("viagem", InputConstants.UNKNOWN.getValue(), category);
@@ -446,12 +452,31 @@ public class PaivaPack implements ClientModInitializer {
                     return 1;
                 }));
             }
+            for (String name : new String[] {"shards", "orcamento", "budget"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.shardBudget).executes(c -> {
+                    next = com.exemplo.paivapack.ui.BudgetScreen::new;
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"atualizar", "atualizacoes", "updates"}) {
+                dispatcher.register(ClientCommands.literal(name).executes(c -> {
+                    next = () -> new com.exemplo.paivapack.ui.UpdateScreen(null);
+                    return 1;
+                }));
+            }
+            for (String name : new String[] {"ia", "assistente", "assistant"}) {
+                dispatcher.register(ClientCommands.literal(name).executes(c -> {
+                    next = () -> new com.exemplo.paivapack.ui.AssistantScreen(null, "");
+                    return 1;
+                }));
+            }
             for (String name : new String[] {"fusao", "fusion"}) {
                 dispatcher.register(ClientCommands.literal(name).requires(c -> config.fusionPlan).executes(c -> {
                     next = com.exemplo.paivapack.ui.FusionScreen::new;
                     return 1;
                 }));
             }
+            com.exemplo.paivapack.world.Critters.screen(page -> next = () -> new com.exemplo.paivapack.ui.SafariScreen(com.exemplo.paivapack.ui.SafariScreen.Page.valueOf(page)));
             for (String name : new String[] {"pesca", "fishing"}) {
                 dispatcher.register(ClientCommands.literal(name).requires(c -> config.fishingTrips).executes(c -> {
                     next = com.exemplo.paivapack.ui.FishScreen::new;
@@ -613,9 +638,9 @@ public class PaivaPack implements ClientModInitializer {
                 boolean on = config.seeThrough();
                 config.save();
                 Hud.touch();
-                c.getSource().sendFeedback(Component.literal(on
+                c.getSource().sendFeedback(Offer.marked(Component.literal(on
                         ? t("ESP da dungeon ligado: mobs, morcegos, time, portas e mapa inteiro. É contra as regras do Hypixel e pode dar ban.", "Dungeon ESP on: mobs, bats, team, doors and whole map. It is against Hypixel rules and can get you banned.")
-                        : t("ESP da dungeon desligado.", "Dungeon ESP off.")).withColor(on ? Colors.DANGER : Colors.READY));
+                        : t("ESP da dungeon desligado.", "Dungeon ESP off.")).withColor(on ? Colors.DANGER : Colors.READY)));
                 return 1;
             }));
             for (String name : new String[] {"sons", "sounds"}) {
@@ -661,9 +686,9 @@ public class PaivaPack implements ClientModInitializer {
             dispatcher.register(ClientCommands.literal("compactchat").executes(c -> {
                 config.compactChat = !config.compactChat;
                 config.save();
-                c.getSource().sendFeedback(Component.literal(
+                c.getSource().sendFeedback(Offer.marked(Component.literal(
                         config.compactChat ? t("Chat compacto ligado", "Compact chat is on")
-                                : t("Chat compacto desligado", "Compact chat is off")));
+                                : t("Chat compacto desligado", "Compact chat is off"))));
                 return 1;
             }));
         });
@@ -707,7 +732,7 @@ public class PaivaPack implements ClientModInitializer {
         }
         ItemNames.set(item, FancyName.typed(name.strip()));
         config.save();
-        to.sendFeedback(Component.literal(t("Nome novo, só para você: ", "New name, only for you: ")).append(ItemNames.draw(ItemNames.now(item))));
+        to.sendFeedback(Offer.marked(Component.literal(t("Nome novo, só para você: ", "New name, only for you: ")).append(ItemNames.draw(ItemNames.now(item)))));
         return 1;
     }
 
@@ -717,7 +742,7 @@ public class PaivaPack implements ClientModInitializer {
         if (name.isBlank()) config.pageNames.remove(page);
         else config.pageNames.put(page, name.strip());
         config.save();
-        to.sendFeedback(Component.literal(t("Mochila ", "Backpack ") + number + ": " + (name.isBlank() ? t("sem nome", "no name") : name.strip())));
+        to.sendFeedback(Offer.marked(Component.literal(t("Mochila ", "Backpack ") + number + ": " + (name.isBlank() ? t("sem nome", "no name") : name.strip()))));
         return 1;
     }
 

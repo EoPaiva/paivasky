@@ -50,7 +50,7 @@ public final class IslandChests {
             for (String page : OtherChests.chests()) {
                 int[] at = Storage.spot(page);
                 BlockPos pos = new BlockPos(at[0], at[1], at[2]);
-                if (pos.distToCenterSqr(mc.player.position()) > NEAR * NEAR || !mc.level.hasChunkAt(pos)) continue;
+                if (pos.distToCenterSqr(mc.player.position()) > NEAR * NEAR || !mc.level.isLoaded(pos)) continue;
                 // Quebrado, ou virou a metade de um baú duplo que se lembra pelo outro lado
                 if (!(mc.level.getBlockState(pos).getBlock() instanceof ChestBlock) || !whole(mc.level, pos).equals(pos)) OtherChests.forget(page);
             }

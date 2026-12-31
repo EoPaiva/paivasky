@@ -52,12 +52,12 @@ final class MimicChest {
     }
 
     private static void look(Minecraft mc) {
-        found.removeIf(pos -> mc.level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4) && !(mc.level.getBlockEntity(pos) instanceof TrappedChestBlockEntity));
+        found.removeIf(pos -> mc.level.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4) && !(mc.level.getBlockEntity(pos) instanceof TrappedChestBlockEntity));
         int cx = mc.player.blockPosition().getX() >> 4;
         int cz = mc.player.blockPosition().getZ() >> 4;
         for (int x = cx - AROUND; x <= cx + AROUND; x++) {
             for (int z = cz - AROUND; z <= cz + AROUND; z++) {
-                if (!mc.level.hasChunk(x, z)) continue;
+                if (!mc.level.getChunkSource().hasChunk(x, z)) continue;
                 for (var e : mc.level.getChunk(x, z).getBlockEntities().entrySet()) {
                     BlockPos pos = e.getKey();
                     if (!(e.getValue() instanceof TrappedChestBlockEntity) || found.contains(pos) || !secret(pos) || !StarredMobs.through() && !sees(mc, pos)) continue;

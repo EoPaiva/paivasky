@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.hud;
 
+import com.exemplo.paivapack.core.BriefNumbers;
 import com.exemplo.paivapack.paint.Colors;
 
 /**
@@ -11,6 +12,12 @@ import com.exemplo.paivapack.paint.Colors;
  * @param big   o número principal do painel, em letra grande
  */
 public record Row(String label, String value, int color, double bar, boolean big) {
+
+    /** Com os números grandes curtos. */
+    Row brief() {
+        String shorter = BriefNumbers.of(value);
+        return shorter.equals(value) ? this : new Row(label, shorter, color, bar, big);
+    }
 
     public static Row text(String text) { return text(text, Colors.WHITE); }
 

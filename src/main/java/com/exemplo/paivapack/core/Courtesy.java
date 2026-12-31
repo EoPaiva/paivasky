@@ -20,7 +20,7 @@ public final class Courtesy {
     /** @return o comando do gg, ou nulo se a mensagem não é o fim de nada */
     public String cheer(String chat, boolean party, long now) {
         String line = chat.strip();
-        String command = line.equals("> EXTRA STATS <") || line.equals("KUUDRA DOWN!") ? party ? "pc gg" : null : GAME.matcher(chat).matches() ? "ac gg" : null;
+        String command = line.equals("> EXTRA STATS <") || line.equals("KUUDRA DOWN!") ? party ? Brand.party("gg") : null : GAME.matcher(chat).matches() ? "ac gg" : null;
         if (command == null || now - cheeredAt < REST) return null;
         cheeredAt = now;
         return command;

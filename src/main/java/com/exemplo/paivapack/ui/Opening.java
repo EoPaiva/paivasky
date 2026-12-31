@@ -10,6 +10,7 @@ import com.exemplo.paivapack.core.TitleList;
 import com.exemplo.paivapack.core.TitleList.Place;
 import com.exemplo.paivapack.mixin.WidgetAccessor;
 import com.exemplo.paivapack.paint.Colors;
+import com.exemplo.paivapack.world.Updates;
 import com.exemplo.paivapack.paint.Ink;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
@@ -37,6 +38,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
@@ -68,6 +70,8 @@ public final class Opening {
     private static final Map<AbstractWidget, Float> heat = new WeakHashMap<>();
     private static final List<Entry> entries = new ArrayList<>();
     private static Button join;
+    /** O aviso de versão nova. A resposta pode chegar com o menu já aberto. */
+    private static Button newer;
     private static boolean showing;
     /** O quadro começou e o menu ainda não foi desenhado. */
     private static boolean pending;
@@ -90,7 +94,11 @@ public final class Opening {
 
     public static void register() {
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
-            if (!mine(screen) || !Startup.config().titleJoin) return;
+            if (!mine(screen)) return;
+            newer = Button.builder(Component.empty(), b -> { if (Updates.news() != null && com.exemplo.paivapack.world.Updater.cannot() == null) mc.gui.setScreen(new UpdateScreen(mc.gui.screen())); else if (Updates.news() != null) ConfirmLinkScreen.confirmLinkNow(screen, Updates.news().page()); }).bounds(0, 0, 98, 20).build();
+            newer.visible = false;
+            Screens.getWidgets(screen).add(newer);
+            if (!Startup.config().titleJoin) return;
             join = Button.builder(Component.literal(t("Entrar no Hypixel", "Join Hypixel")), b -> join(mc, screen)).bounds(0, 0, 200, 20).build();
             join.active = mc.allowsMultiplayer();
             join.visible = false; // só aparece quando o menu do mod o põe no lugar
@@ -191,8 +199,14 @@ public final class Opening {
         }
         entries.clear();
         if (join != null) join.visible = true; // para entrar na conta
+        var news = Updates.news();
+        if (newer != null) {
+            newer.visible = news != null;
+            if (news != null) newer.setMessage(Component.literal(t("Baixar a versão " + news.version(), "Download version " + news.version())));
+        }
         showing = pending = mine(screen) && plan(screen);
         if (join != null) join.visible = showing;
+        if (newer != null) newer.visible &= showing;
     }
 
     /** @return falso se este menu não é para o mod desenhar */
@@ -203,7 +217,7 @@ public final class Opening {
             if (!(child instanceof AbstractButton b) || !b.visible) continue;
             String key = b.getMessage().getContents() instanceof TranslatableContents c ? c.getKey() : "";
             String text = TitleList.label(b.getMessage().getString());
-            Place place = TitleList.place(key, text, b == join ? 200 : wide(b));
+            Place place = b == newer ? Place.NEWS : TitleList.place(key, text, b == join ? 200 : wide(b));
             keys.add(key);
             if (place == Place.LEAVE) continue;
             if (!text.codePoints().allMatch(type::knows)) return false; // um idioma que a letra do mod não escreve
@@ -281,8 +295,14 @@ public final class Opening {
             at += wide + 28 * s;
         }
         Type fine = Style.LABEL.at(s);
-        ink.text(fine, "Minecraft " + SharedConstants.getCurrentVersion().name() + "   PaivaSky " + version(), x, h - 30 * s, Colors.argb(in * 0.42, Colors.WHITE));
+        String versions = "Minecraft " + SharedConstants.getCurrentVersion().name() + "   PaivaSky " + version();
+        ink.text(fine, versions, x, h - 30 * s, Colors.argb(in * 0.42, Colors.WHITE));
         for (Entry e : entries) {
+            if (e.place == Place.NEWS) {
+                float from = x + fine.width(versions) + 20 * s;
+                float hot = touch(g, e, from - 6 * s, h - 48 * s, fine.width(e.text) + 12 * s, 26 * s, mouseX, mouseY, seconds);
+                ink.text(fine, e.text, from, h - 30 * s, Colors.argb(in * (0.8 + 0.2 * hot), Colors.READY));
+            }
             if (e.place != Place.CREDIT) continue;
             float wide = fine.width(e.text);
             float hot = touch(g, e, w - left() - wide - 6 * s, h - 48 * s, wide + 12 * s, 26 * s, mouseX, mouseY, seconds);

@@ -12,9 +12,9 @@ class CourtesyTest {
         assertNull(c.cheer("[MVP+] Bob: gg", true, 0));
         assertNull(c.cheer("Bob: Winner - me", true, 0));
         assertNull(c.cheer("> EXTRA STATS <", false, 0), "sozinho não há para quem falar");
-        assertEquals("pc gg", c.cheer("                             > EXTRA STATS <", true, 0));
+        assertEquals("pc [PaivaSky] gg", c.cheer("                             > EXTRA STATS <", true, 0));
         assertNull(c.cheer("KUUDRA DOWN!", true, 1000), "um gg por fim de jogo");
-        assertEquals("pc gg", c.cheer("KUUDRA DOWN!", true, 60_000));
+        assertEquals("pc [PaivaSky] gg", c.cheer("KUUDRA DOWN!", true, 60_000));
         assertEquals("ac gg", c.cheer("                    1st Killer - [VIP] Ana - 12", false, 120_000));
     }
 
@@ -66,7 +66,7 @@ class CourtesyTest {
         mine.menuDark = 0.5;
         mine.sizes.put(Size.ALERTS, 1.4);
         mine.recentPlayers.add("Segredo");
-        String code = OptionCode.write(mine, Map.of("zoom", true, "pets", false));
+        String code = OptionCode.write(mine, Map.of("zoom", true, "pets", false), Map.of("grupo", java.util.Set.of("Total")));
         assertTrue(code.startsWith("PAIVASKY1:"));
         OptionCode.Read read = OptionCode.read(" " + code + "\n");
         assertEquals(Map.of("zoom", true, "pets", false), read.on());

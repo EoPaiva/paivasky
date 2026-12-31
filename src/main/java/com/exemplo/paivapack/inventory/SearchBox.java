@@ -6,6 +6,7 @@ import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Calculator;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
+import com.exemplo.paivapack.paint.Kit;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
 import net.minecraft.client.Minecraft;
@@ -55,8 +56,8 @@ final class SearchBox extends EditBox {
         float outH = h + 2 * PAD_Y * gui;
         boolean on = isFocused() || !getValue().isEmpty();
         ink.start();
-        ink.round(outX, outY, outW, outH, outH / 2, Colors.argb(0.78, Colors.BLACK));
-        ink.ring(outX, outY, outW, outH, outH / 2, Math.max(1, Math.round(s)), Colors.argb(on ? 1 : isMouseOver(mouseX, mouseY) ? 0.6 : 0.3, Colors.WHITE));
+        ink.round(outX, outY, outW, outH, outH / 2, Colors.argb(0.78, Kit.back()));
+        ink.ring(outX, outY, outW, outH, outH / 2, Math.max(1, Math.round(s)), Colors.argb(on ? 1 : isMouseOver(mouseX, mouseY) ? 0.6 : 0.3, Kit.themed() ? Colors.MOON : Colors.WHITE));
         String text = getValue();
         String result = sum() == null ? null : (text.contains("=") ? "" : "= ") + sum;
         if (result != null) { // no canto direito; a conta ocupa o que sobra

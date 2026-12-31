@@ -39,7 +39,7 @@ final class Lead {
             way = null;
             return;
         }
-        way = Walk.soften(Walk.line(Walk.corners(path))).stream().map(p -> new Vec3(p[0], p[1], p[2])).toList();
+        way = Walk.soften(Walk.line(Walk.corners(blocks, path))).stream().map(p -> new Vec3(p[0], p[1], p[2])).toList();
     }
 
     /** A que distância o jogador está da linha. */

@@ -2,6 +2,8 @@ package com.exemplo.paivapack.mixin;
 
 import com.exemplo.paivapack.chat.ChatTyping;
 import com.exemplo.paivapack.chat.ChatView;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
@@ -36,11 +38,15 @@ abstract class ChatScreenMixin implements ChatTyping {
     }
 
     /** Só o que você digitou aqui segue a aba escolhida; mensagem mandada por outro mod vai para onde ele quis. */
-    @Inject(method = "handleChatInput", at = @At("HEAD"))
-    private void paivapack$typed(String text, boolean remember, CallbackInfo info) { ChatView.typed(true); }
-
-    @Inject(method = "handleChatInput", at = @At("RETURN"))
-    private void paivapack$sent(String text, boolean remember, CallbackInfo info) { ChatView.typed(false); }
+    @WrapMethod(method = "handleChatInput")
+    private void paivapack$typed(String text, boolean remember, Operation<Void> original) {
+        ChatView.typed(true);
+        try {
+            original.call(text, remember);
+        } finally { // outro mod pode segurar a mensagem no começo: a próxima não pode achar que foi digitada
+            ChatView.typed(false);
+        }
+    }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     private void paivapack$draw(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta, CallbackInfo info) {

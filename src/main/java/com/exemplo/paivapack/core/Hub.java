@@ -39,7 +39,6 @@ public final class Hub {
         add(g, "montar", "Montar item", "Craft an item");
         add(g, "upgrade", "Melhorias", "Upgrades");
         add(g, "drops", "Drops raros", "Rare drops");
-        add(g, "fusao", "Fusão de shards", "Shard fusion");
         add(g, "guardado", "Itens guardados", "Stored items");
         add(g, "novidades", "Novidades", "What's new");
 
@@ -56,6 +55,11 @@ public final class Hub {
         add(g, "compostagem", "Composter", "Composter");
         add(g, "concurso", "Concurso do Jacob", "Jacob's contest");
         add(g, "pesca", "Lucro da pesca", "Fishing profit");
+        add(g, "safari historico", "Safari", "Safari");
+        add(g, "safari marcas", "Marcas do Safari", "Safari marks");
+        add(g, "shards", "Orçamento de shards", "Shard budget");
+        add(g, "fusao", "Fusão de shards", "Shard fusion");
+        add(g, "ia", "Assistente", "Assistant");
 
         g = Group.DAY;
         add(g, "hoje", "Hoje", "Today");
@@ -80,7 +84,7 @@ public final class Hub {
         add(g, "comandos", "Comandos", "Commands");
         add(g, "paineis", "Painéis", "Panels");
         add(g, "mapa", "Mapa da dungeon", "Dungeon map");
-        add(g, "marcas", "Marcas do mundo", "World marks");
+        add(g, "marcas", "Cores e linhas", "Colors and lines");
         add(g, "sons", "Sons", "Sounds");
         add(g, "mao", "Mão e câmera", "Hand and camera");
         add(g, "f3", "F3", "F3");
@@ -102,7 +106,7 @@ public final class Hub {
             case DUNGEON -> "Dungeon";
             case MONEY -> t("Dinheiro e itens", "Money and items");
             case MINE -> t("Mineração", "Mining");
-            case FARM -> t("Garden e pesca", "Garden and fishing");
+            case FARM -> t("Garden, pesca e caça", "Garden, fishing and hunting");
             case DAY -> t("Dia a dia", "Day to day");
             case MOMENTS -> t("Momentos", "Moments");
             case LOOK -> t("Ajustes", "Settings");

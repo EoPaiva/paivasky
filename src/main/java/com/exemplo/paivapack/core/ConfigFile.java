@@ -16,18 +16,18 @@ import java.util.stream.Stream;
 public final class ConfigFile {
     public enum Part {
         /** Tamanhos, cores, lugares dos painéis e ajustes. Os liga e desliga são lidos à parte, com {@link Read#on}. */
-        SETTINGS(Set.of("language", "panelBackground", "fireFreezeWait", "momentWorth", "momentMargin", "clipBefore", "clipAfter", "clipQuota", "musicVolume", "tooltipSize", "darkness", "skyTime", "hand", "zoomTimes",
-                "cameraDistance", "cameraFov", "ownSounds", "soundVolumes", "chatSize", "chatWide", "chatTall", "panels", "looks", "map", "debug", "marks", "sizes", "fades", "tints", "menuDark", "textShadow", "alertTime",
+        SETTINGS(Set.of("language", "panelBackground", "panelGlass", "fireFreezeWait", "momentWorth", "momentMargin", "clipBefore", "clipAfter", "clipQuota", "musicVolume", "tooltipSize", "cursorMode", "darkness", "skyTime", "hand", "zoomTimes",
+                "cameraDistance", "cameraFov", "ownSounds", "soundVolumes", "chatSize", "chatWide", "chatTall", "panels", "looks", "hiddenPanels", "lockedPanels", "layouts", "layoutNow", "map", "debug", "marks", "solvers", "grindRange", "sizes", "fades", "tints", "menuDark", "textShadow", "alertTime",
                 "alertHeight", "backgroundFps", "chestDark", "chestLines", "chestColor")),
         /** O que manda comandos em nome do jogador. */
         COMMANDS(Set.of("shortcuts", "inventory", "aliases")),
         /** O que o jogador escreveu ou escolheu para a conta dele. */
         LISTS(Set.of("slotPairs", "dailyTasks", "places", "alarms", "priceWatches", "crafts", "goals", "pageNames", "itemNames", "tunnelOre", "hoops", "roomNotes",
-                "upgradeGoal", "upgradeMode", "upgradeBudget", "flipBudget", "flipTurn", "flipStars")),
+                "upgradeGoal", "upgradeMode", "safariMode", "critterWhich", "critterPaint", "critterShow", "critterColors", "safariStyle", "hotspotOrder", "doomDelay", "doomLead", "waterForest", "waterCavern", "waterIcy", "waterHaunted", "capsuleNear", "capsuleWidth", "upgradeBudget", "flipBudget", "flipTurn", "flipStars", "favourites")),
         /** O que esconde ou troca o que aparece no chat: pode enganar quem não leu. */
-        CHAT(Set.of("chatAlerts", "chatHidden", "chatWords")),
-        /** O que segura um engano: itens protegidos, espaços trancados e limites de gasto. */
-        GUARDS(Set.of("protectedItems", "lockedSlots", "reserve", "croesusCap"));
+        CHAT(Set.of("chatAlerts", "chatHidden", "chatWords", "critterNames", "safariQuiet")),
+        /** O que segura um engano (itens protegidos, espaços trancados e limites de gasto) e o que o mod escreve na party pelo jogador. */
+        GUARDS(Set.of("protectedItems", "lockedSlots", "reserve", "croesusCap", "safariTicketText"));
 
         public final Set<String> fields;
 
@@ -38,7 +38,7 @@ public final class ConfigFile {
      * Nunca saem nem entram: quem o jogador procurou, os clientes, os recordes, o servidor de perfis (um arquivo de fora mandaria as buscas
      * para outro lugar) e o vídeo, que depende do PC.
      */
-    static final Set<String> KEPT = Set.of("profileServer", "recentPlayers", "carries", "signHistory", "zealots", "slayerBests", "dungeonBests", "cakeUntil", "bazaarTax", "videoBackup", "turnedOff", "lightVideo", "minVideo", "rngAsked");
+    static final Set<String> KEPT = Set.of("profileServer", "recentPlayers", "carries", "signHistory", "zealots", "slayerBests", "dungeonBests", "cakeUntil", "bazaarTax", "videoBackup", "turnedOff", "lightVideo", "minVideo", "rngAsked", "rngNoted", "recentOptions", "ai", "update", "lastVersion");
 
     private static final String MARK = "paivasky";
     private static final String KIND = "config";

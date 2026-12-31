@@ -20,11 +20,12 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-/** O visual de cada marca do mundo: a lista à esquerda, uma amostra viva no meio e os ajustes à direita. */
+/** O visual de tudo que o mod desenha fora dos painéis, no mundo e na tela: a lista à esquerda, uma amostra viva no meio e os ajustes à direita. */
 public final class MarksScreen extends Screen {
-    private static final int GROUPS = 5;
     private static final float MARGIN = 56;
     private static final float ROW = 36;
+    /** Menos que isso, uma linha encosta na outra: a lista passa a rolar. */
+    private static final float LEAST = 28;
     /** Quanto da caixa de amostra fica atrás da parede. */
     private static final float WALL = 0.55F;
     /** Um giro da amostra, em segundos. */
@@ -39,6 +40,9 @@ public final class MarksScreen extends Screen {
     private final List<Spot> spots = new ArrayList<>();
     private final long opened = System.currentTimeMillis();
     private Kind kind;
+    /** Quanto a lista rolou, em pontos da tela, e quem tem de ficar à vista. */
+    private float down;
+    private Kind seek;
     private Sheet sheet;
     private float s;
     private double mx;
@@ -47,7 +51,7 @@ public final class MarksScreen extends Screen {
     public MarksScreen(Screen back) { this(back, Kind.STAR); }
 
     public MarksScreen(Screen back, Kind first) {
-        super(Component.literal(t("Marcas do mundo", "World marks")));
+        super(Component.literal(t("Cores e linhas", "Colors and lines")));
         this.back = back;
         choose(first);
     }
@@ -55,32 +59,37 @@ public final class MarksScreen extends Screen {
     private static MarkStyle to(Kind k) { return PaivaPack.config().markToChange(k); }
 
     private void choose(Kind k) {
-        kind = k;
+        if (kind == null || kind.group != k.group) down = 0;
+        kind = seek = k;
         MarkStyle m = to(k);
         Sheet next = sheet = new Sheet(k.label(), () -> { }, this::onClose);
-        next.toggle(t("Aparece", "Shown"), () -> m.on, v -> m.on = v)
-                .color(t("Cor", "Color"), k.sample, () -> m.color, v -> m.color = v);
+        if (k.switched()) next.toggle(t("Aparece", "Shown"), () -> m.on, v -> m.on = v);
+        if (k.painted()) next.color(t("Cor", "Color"), k.sample, () -> m.color, v -> m.color = v);
         if (k.mob()) {
             next.choice(t("Formato", "Shape"), List.of(t("Corpo", "Body"), t("Cantos", "Corners"), t("Linhas", "Lines"), t("Fundo", "Fill")),
                     () -> m.shape.ordinal(), v -> m.shape = Shape.values()[v]);
             next.head(t("Quando não é o corpo", "When it is not the body"));
-        } else if (!k.line()) {
+        } else if (k.shape.ordinal() <= Shape.PLAIN.ordinal()) {
             next.choice(t("Formato", "Shape"), List.of(t("Cantos", "Corners"), t("Linhas", "Lines"), t("Fundo", "Fill")),
                     () -> List.of(MarkStyle.BOXES).indexOf(m.shape), v -> m.shape = MarkStyle.BOXES[v]);
         }
-        next.percent(t("Grossura da linha", "Line width"), 0.4, 4, () -> m.width, v -> m.width = v)
-                .percent(t("Opacidade da linha", "Line opacity"), 0, 1, () -> m.line, v -> m.line = v);
-        if (!k.line()) next.slider(t("Opacidade do fundo", "Fill opacity"), 0, 1, 0.02, () -> m.fill, v -> m.fill = v, v -> Math.round(v * 100) + "%");
+        if (k.thick()) next.percent(k.shape == Shape.SCREEN ? t("Largura da borda", "Edge width") : t("Grossura da linha", "Line width"), 0.4, 4, () -> m.width, v -> m.width = v);
+        if (k.lined()) next.percent(k.screen() && k.shape != Shape.SLOT && !k.line() ? t("Opacidade", "Opacity") : t("Opacidade da linha", "Line opacity"), 0, 1, () -> m.line, v -> m.line = v);
+        if (k.filled()) next.slider(t("Opacidade do fundo", "Fill opacity"), 0, 1, 0.02, () -> m.fill, v -> m.fill = v, v -> Math.round(v * 100) + "%");
         if (k.hidden()) next.percent(t("Força atrás da parede", "Strength behind walls"), 0, 1, () -> m.behind, v -> m.behind = v);
-        if (k == Kind.ROUTE || k == Kind.DOOR_ROUTE) next.toggle(t("Luzes que andam", "Moving lights"), () -> m.lights, v -> m.lights = v);
+        if (k.lit()) next.toggle(t("Luzes que andam", "Moving lights"), () -> m.lights, v -> m.lights = v);
         if (k.named()) {
             next.head(t("Nome", "Name")).toggle(t("Mostrar o nome", "Show the name"), () -> m.name, v -> m.name = v)
                     .toggle(t("Mostrar a distância", "Show the distance"), () -> m.distance, v -> m.distance = v)
                     .percent(t("Tamanho da letra", "Letter size"), 0.5, 3, () -> m.letters, v -> m.letters = v);
         }
-        next.head("").button(t("Usar em todas as marcas", "Use on all marks"), () -> {
-            for (Kind other : Kind.values()) if (other != kind) to(other).take(m);
-        }).button(t("Voltar ao normal", "Reset to normal"), () -> {
+        if (k == Kind.WAYPOINT) next.toggle(t("Mostrar a distância", "Show the distance"), () -> m.distance, v -> m.distance = v);
+        if (k.letters() && !k.named()) next.percent(t("Tamanho da letra", "Letter size"), 0.5, 3, () -> m.letters, v -> m.letters = v);
+        next.head("");
+        if (!k.screen()) next.button(t("Usar em todas as marcas", "Use on all marks"), () -> {
+            for (Kind other : Kind.values()) if (other != kind && !other.screen()) to(other).take(m);
+        });
+        next.button(t("Voltar ao normal", "Reset to normal"), () -> {
             PaivaPack.config().marks.remove(kind.name());
             choose(kind);
         });
@@ -88,6 +97,9 @@ public final class MarksScreen extends Screen {
 
     /** Para os testes: a folha aberta. */
     public Sheet sheet() { return sheet; }
+
+    /** Para os testes: traz um nome da lista para a vista. */
+    public void reveal(String name) { for (Kind k : Kind.values()) if (k.group == kind.group && k.name().equals(name)) seek = k; }
 
     /** Para os testes: o meio de um nome da lista, em pontos da tela; nulo se não está à vista. */
     public float[] spot(String name) {
@@ -126,35 +138,66 @@ public final class MarksScreen extends Screen {
         ink.text(Style.MARK.at(s), getTitle().getString(), x, 62 * s, 0xFFFFFFFF);
         float at = x;
         float y = 112 * s;
-        for (int i = 0; i < GROUPS; i++) {
+        float end = x;
+        for (int i = 0; i < Kind.GROUPS; i++) {
             int n = i;
             String name = Kind.group(i);
             float w = body.width(name);
+            if (at > x && at + w > x + 520 * s) {
+                at = x;
+                y += 34 * s;
+            }
+            end = Math.max(end, at + w + 22 * s);
             boolean over = spot("g" + i, at - 8 * s, y - 22 * s, w + 16 * s, 34 * s, () -> choose(first(n)));
             ink.text(body, name, at, y, Colors.argb(over || kind.group == i ? 1 : 0.5, Colors.WHITE));
             if (kind.group == i) ink.rect(at, y + 7 * s, w, Math.max(1, Math.round(s)), 0xFFFFFFFF);
             at += w + 22 * s;
         }
-        float end = at;
         y += 48 * s;
+        int many = 0;
+        for (Kind k : Kind.values()) if (k.group == kind.group) many++;
+        float top = y - 26 * s, floor = h - 92 * s;
+        float row = Math.clamp((floor - 4 * s - y) / many, LEAST * s, ROW * s);
+        float over = Math.max(0, many * row + 8 * s - (floor - top));
+        int n = 0;
         for (Kind k : Kind.values()) {
             if (k.group != kind.group) continue;
+            if (k == seek) down = Math.clamp(down, Math.max(0, (n + 1) * row + 8 * s - (floor - top)), n * row);
+            n++;
+        }
+        seek = null;
+        down = Math.clamp(down, 0, over);
+        y -= down;
+        ink.clip(0, top, x + 700 * s, floor - top);
+        for (Kind k : Kind.values()) {
+            if (k.group != kind.group) continue;
+            if (y - row * 0.64F < top - row * 0.5F || y - row * 0.64F > floor - row * 0.5F) {
+                end = Math.max(end, x + 34 * s + body.width(k.label()));
+                y += row;
+                continue;
+            }
             MarkStyle m = PaivaPack.config().mark(k);
             float w = 34 * s + body.width(k.label());
-            boolean over = spot(k.name(), x - 8 * s, y - 23 * s, w + 16 * s, ROW * s, () -> choose(k));
+            boolean here = spot(k.name(), x - 8 * s, y - row * 0.64F, w + 16 * s, row, () -> choose(k));
             float dot = (k == kind ? 14 : 10) * s;
             int color = Colors.argb(m.on ? 1 : 0.3, m.color(k.sample));
             ink.round(x + 8 * s - dot / 2, y - 5 * s - dot / 2, dot, dot, dot / 2, color);
-            ink.text(body, k.label(), x + 34 * s, y, Colors.argb(k == kind || over ? 1 : m.on ? 0.66 : 0.32, Colors.WHITE));
+            ink.text(body, k.label(), x + 34 * s, y, Colors.argb(k == kind || here ? 1 : m.on ? 0.66 : 0.32, Colors.WHITE));
             end = Math.max(end, x + w);
-            y += ROW * s;
+            y += row;
+        }
+        ink.noClip();
+        if (over > 0) {
+            float track = floor - top, bar = track * track / (track + over);
+            ink.round(x - 22 * s, top, 4 * s, track, 2 * s, Colors.argb(0.08, Colors.WHITE));
+            ink.round(x - 22 * s, top + (track - bar) * down / over, 4 * s, bar, 2 * s, Colors.argb(0.4, Colors.WHITE));
         }
         String all = t("Todas ao normal", "Reset all");
-        boolean over = spot("reset", x - 8 * s, h - 78 * s, body.width(all) + 16 * s, 34 * s, () -> {
+        boolean reset = spot("reset", x - 8 * s, h - 78 * s, body.width(all) + 16 * s, 34 * s, () -> {
             PaivaPack.config().marks.clear();
             choose(kind);
         });
-        ink.text(body, all, x, h - 56 * s, Colors.argb(over ? 1 : 0.5, Colors.WHITE));
+        ink.text(body, all, x, h - 56 * s, Colors.argb(reset ? 1 : 0.5, Colors.WHITE));
         return end;
     }
 
@@ -179,7 +222,9 @@ public final class MarksScreen extends Screen {
         int color = m.color(kind.sample);
         float y = h / 2F;
         float dim = m.on ? 1 : 0.25F;
-        if (m.shape == Shape.BODY) {
+        if (m.shape.ordinal() > Shape.LINE.ordinal()) {
+            special(m, middle, y, size, color, dim);
+        } else if (m.shape == Shape.BODY) {
             body(middle, y, size, color, dim);
         } else if (kind.hidden()) {
             float wall = middle + size * (WALL - 0.5F);
@@ -211,6 +256,66 @@ public final class MarksScreen extends Screen {
     private void shape(MarkStyle m, float x, float y, float size, int color, float strength) {
         if (kind.line()) path(m, x, y, size, color, strength);
         else box(m, x, y, size, color, strength);
+    }
+
+    /** O que não é caixa nem linha: círculos, letras, barras, bordas e espaços do inventário. */
+    private void special(MarkStyle m, float x, float y, float size, int color, float strength) {
+        int stroke = Colors.argb(m.line * strength, color);
+        int thick = Math.max(1, Math.round(3 * s * (float) m.width));
+        switch (m.shape) {
+            case RING -> {
+                float flat = 0.42F;
+                if (m.fill > 0) for (float up = -size * flat; up < size * flat; up += 2) {
+                    float half = size * (float) Math.sqrt(Math.max(0, 1 - up * up / (size * size * flat * flat)));
+                    ink.rect(x - half, y + up, 2 * half, 2, Colors.argb(m.fill * strength, color));
+                }
+                int parts = 48;
+                for (int i = 0; i < parts; i++) {
+                    double a = 2 * Math.PI * i / parts, b = 2 * Math.PI * (i + 1) / parts;
+                    ink.line(x + size * (float) Math.cos(a), y + size * flat * (float) Math.sin(a), x + size * (float) Math.cos(b), y + size * flat * (float) Math.sin(b), thick, stroke);
+                }
+            }
+            case SLOT -> {
+                float cell = size * 0.5F, gap = cell * 0.18F, left = x - 1.5F * cell - gap;
+                for (int i = 0; i < 9; i++) {
+                    float cx = left + i % 3 * (cell + gap), cy = y - 1.5F * cell - gap + i / 3 * (cell + gap);
+                    ink.round(cx, cy, cell, cell, cell * 0.16F, Colors.argb(0.1, Colors.WHITE));
+                    boolean mine = kind == Kind.REST_SLOT ? i != 4 : kind == Kind.BOUND_SLOT ? i == 3 || i == 5 : kind == Kind.LOCKED_SLOT ? i % 2 == 0 : i == 4;
+                    if (!mine) continue;
+                    if (m.fill > 0) ink.round(cx, cy, cell, cell, cell * 0.16F, Colors.argb(m.fill * strength, color));
+                    if (kind == Kind.RARITY_SLOT) ink.rect(cx, cy + cell - thick, cell, thick, stroke);
+                    else if (kind.lined()) ink.ring(cx, cy, cell, cell, cell * 0.16F, thick, stroke);
+                }
+                if (kind == Kind.BOUND_SLOT) ink.line(left + cell / 2, y, left + 2.5F * cell + 2 * gap, y, thick, Colors.argb(0.55 * m.line * strength, color));
+            }
+            case BAR -> {
+                float high = Math.max(1, 6 * s * (float) m.width);
+                ink.round(x - size, y, 2 * size, high, high / 2, Colors.argb(m.fill * strength, Colors.BLACK));
+                ink.ring(x - size - 1, y - 1, 2 * size + 2, high + 2, high / 2 + 1, 1, Colors.argb(0.16 * strength, Colors.WHITE));
+                ink.round(x - size, y, 1.4F * size, high, high / 2, stroke);
+                ink.shaded(Style.VALUE.at(1.4F * s * (float) m.letters), kind == Kind.HEALTH ? "1.420 / 2.030" : "840 / 1.200", x - size, y - 12 * s, Colors.argb(strength, Colors.WHITE));
+            }
+            case SCREEN -> {
+                float tall = size * 1.1F, step = tall * 0.22F * (float) m.width / 10;
+                ink.rect(x - size, y - tall / 2, 2 * size, tall, Colors.argb(0.08, Colors.WHITE));
+                for (int i = 0; i < 10 && i * step < tall / 2; i++) {
+                    float part = 1 - i / 10F, at = i * step;
+                    int c = Colors.argb(0.6 * m.line * strength * part * part, color);
+                    ink.rect(x - size + at, y - tall / 2 + at, 2 * (size - at), step, c);
+                    ink.rect(x - size + at, y + tall / 2 - at - step, 2 * (size - at), step, c);
+                    ink.rect(x - size + at, y - tall / 2 + at + step, step, tall - 2 * (at + step), c);
+                    ink.rect(x + size - at - step, y - tall / 2 + at + step, step, tall - 2 * (at + step), c);
+                }
+            }
+            default -> {
+                if (kind == Kind.TAB) ink.rect(x - size, y - size * 0.4F, 2 * size, size * 0.6F, Colors.argb(m.fill * strength, Colors.BLACK));
+                Type type = (kind == Kind.WAYPOINT || kind == Kind.FLOATING || kind == Kind.DEFENSE || kind == Kind.TAB ? Style.MARK : Style.ALERT).at(s * (float) m.letters);
+                String text = type.fit(kind == Kind.COUNTDOWN ? "4,2s" : kind == Kind.FLOATING ? "3,5s" : kind == Kind.DEFENSE ? "1.150" : kind.label(), 3 * size);
+                ink.shaded(type, text, x - type.width(text) / 2, y, Colors.argb(m.line * strength, kind == Kind.WAYPOINT ? Colors.WHITE : color));
+                if (kind == Kind.WAYPOINT) ink.round(x - type.width(text) / 2 - 18 * s, y - 14 * s, 10 * s, 10 * s, 5 * s, stroke);
+                if (kind.thick()) ink.rect(x - size * 0.6F, y + 20 * s, 1.2F * size, thick, stroke);
+            }
+        }
     }
 
     /** Uma caixa que gira devagar, com as mesmas faces e linhas do desenho no mundo. */
@@ -284,7 +389,7 @@ public final class MarksScreen extends Screen {
         float[][] at = {{x - size, y + size * 0.6F}, {x - size * 0.35F, y + size * 0.2F}, {x + size * 0.1F, y - size * 0.35F}, {x + size, y - size * 0.55F}};
         float thick = 4 * s * (float) m.width;
         for (int i = 1; i < at.length; i++) ink.line(at[i - 1][0], at[i - 1][1], at[i][0], at[i][1], thick, Colors.argb(m.line * strength, color));
-        if (!m.lights || kind != Kind.ROUTE && kind != Kind.DOOR_ROUTE) return;
+        if (!m.lights || !kind.lit()) return;
         List<double[]> points = new ArrayList<>();
         for (float[] p : at) points.add(new double[] {p[0], p[1], 0});
         double gap = 60 * s;
@@ -337,15 +442,16 @@ public final class MarksScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        if (scrollY == 0 || !sheet.covers(px(x))) return false;
-        sheet.scroll(scrollY);
+        if (scrollY == 0) return false;
+        if (sheet.covers(px(x))) sheet.scroll(scrollY);
+        else down -= (float) scrollY * 2 * LEAST * s;
         return true;
     }
 
     @Override
     public void removed() {
         Config c = PaivaPack.config();
-        for (Kind k : Kind.values()) if (c.mark(k).fix(k).plain(k)) c.marks.remove(k.name());
+        for (Kind k : Kind.values()) if (c.marks.containsKey(k.name()) && c.mark(k).fix(k).same(c.usual(k))) c.marks.remove(k.name());
         c.save();
     }
 

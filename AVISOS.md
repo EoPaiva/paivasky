@@ -54,11 +54,17 @@ formats, starting on the date in each row, and changed again in later versions. 
 | [PackDisabler](https://github.com/Noamm9/PackDisabler), Noamm, jcnlk | GPL-3.0 | 2026-12-27 |
 | quoi, jcnlk | GPL-3.0 | 2026-12-24 |
 | [Odin](https://github.com/odtheking/Odin) | BSD-3-Clause | 2026-12-23 |
+| [OdinClient](https://github.com/skies-starred/OdinClient) | BSD-3-Clause | 2026-12-31 |
 | [SkyBlock Overhaul](https://github.com/SkyblockOverhaul/SBO) | Apache-2.0 | 2026-12-23 |
 | Minion_Calculator, Herodirk | GPL-3.0 | 2026-12-23 |
 | CritterMod; Divine-Golem | MIT | 2026-12-23 |
+| [Sparkling Mutuals](https://github.com/johnceoskyblock/sparkling-mutuals), JohnCEO | LGPL-2.1-only | 2026-12-30 |
+| SafariUtils, Serkosea e MrCloudy2 | MIT | 2026-12-30 |
+| Nebulune, Starred | BSD-3-Clause | 2026-12-30 |
+| Shiny Hunter, GamingLegend123 | MIT | 2026-12-30 |
 | GanKura | LGPL-3.0 | 2026-12-23 |
 | SkyShards, Campion | MIT | 2026-12-27 |
+| sb-ui-kit, SB Mod Menu | MIT | 2026-12-30 |
 | [Surveyor](https://github.com/forenick/Surveyor), forenick | LGPL-3.0 | 2026-12-26 |
 | [waypointer](https://github.com/ethanrjs/waypointer), ethanrjs | GPL-3.0 | 2026-12-26 |
 | [Stray](https://github.com/camberX/Stray), camberX | CC0-1.0 | 2026-12-26 |
@@ -69,5 +75,5 @@ section 3 of LGPL-2.1 allows.
 ## Textos das licenças / License texts
 
 Dentro do `.jar`, em `META-INF/licencas`; no código, em `src/main/resources/META-INF/licencas`. / Inside the `.jar`, in `META-INF/licencas`; in the source, in
-`src/main/resources/META-INF/licencas`: `LICENSE` (GPL-3.0), `LGPL-3.0.txt`, `LGPL-2.1.txt`, `Apache-2.0.txt`, `Odin.txt` (BSD-3-Clause),
+`src/main/resources/META-INF/licencas`: `LICENSE` (GPL-3.0), `LGPL-3.0.txt`, `LGPL-2.1.txt`, `Apache-2.0.txt`, `Odin.txt`, `OdinClient.txt` e/and `Nebulune.txt` (BSD-3-Clause),
 `Dados-MIT.txt` (MIT), `Inter.txt` (SIL OFL 1.1).

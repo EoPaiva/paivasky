@@ -49,14 +49,14 @@ class PartyCommandsTest {
     }
 
     @Test void anyoneAnswers() {
-        assertEquals("pc coords", command("Party > Ana: !coords", false));
-        assertEquals("pc coords", command("Party > Ana: !c Eu", false));
+        assertEquals("pc [PaivaSky] coords", command("Party > Ana: !coords", false));
+        assertEquals("pc [PaivaSky] coords", command("Party > Ana: !c Eu", false));
         assertNull(command("Party > Ana: !coords Bia", false));
         assertEquals("p invite Bia", command("Party > Ana: !inv Bia", false));
         assertNull(command("Party > Ana: !inv Bia;x", false));
         assertNull(command("Party > Ana: !nada", false));
         assertFalse(command("Party > Ana: !help", false).startsWith("pc !"), "a resposta não pode virar outro pedido");
-        for (String one : new String[] {"ping", "tps", "fps", "area", "item", "time", "cf", "dice", "8ball"}) assertEquals("pc " + one, command("Party > Ana: !" + one, false));
+        for (String one : new String[] {"ping", "tps", "fps", "area", "item", "time", "cf", "dice", "8ball"}) assertEquals("pc [PaivaSky] " + one, command("Party > Ana: !" + one, false));
         assertNull(command("Party > Ana: !dt", false));
         assertTrue(PartyCommands.answer(PartyCommands.read("Party > Ana: !dt"), "Eu", false, f -> f).button().length() > 3);
     }

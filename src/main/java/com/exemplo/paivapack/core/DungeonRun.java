@@ -69,6 +69,7 @@ public final class DungeonRun {
     private boolean mimic;
     private boolean prince;
     private boolean bloodDone;
+    private boolean bloodDoor;
     private int score;
     private Points points = Points.NONE;
     private double secrets;
@@ -113,6 +114,7 @@ public final class DungeonRun {
     /** @param bests recordes por "andar:parte"; ganha os novos. @return verdadeiro se um recorde mudou */
     public boolean message(String line, long now, Map<String, Long> bests) {
         String text = line.strip();
+        if (text.equals("The BLOOD DOOR has been opened!")) bloodDoor = true; // vale até para quem entrou no meio
         if (!running() && START.matcher(text).matches()) {
             begin(now);
             return false;
@@ -146,7 +148,7 @@ public final class DungeonRun {
         score = 0;
         facts = null;
         points = Points.NONE;
-        mimic = prince = bloodDone = false;
+        mimic = prince = bloodDone = bloodDoor = false;
     }
 
     public void leave() {
@@ -155,7 +157,7 @@ public final class DungeonRun {
         ends.clear();
         started = ended = 0;
         score = deaths = 0;
-        mimic = prince = bloodDone = false; // o aviso do Mimic olha isto antes de a próxima corrida começar
+        mimic = prince = bloodDone = bloodDoor = false; // o aviso do Mimic olha isto antes de a próxima corrida começar
     }
 
     public boolean running() { return started > 0 && ended == 0; }
@@ -170,6 +172,9 @@ public final class DungeonRun {
     public String floor() { return floor; }
 
     public boolean master() { return floor.startsWith("M"); }
+
+    /** A porta do sangue já abriu, ou o Watcher já falou. */
+    public boolean bloodOpen() { return bloodDoor || !ends.isEmpty(); }
 
     /** Verdadeiro a partir do momento em que o boss começa a falar. */
     public boolean inBoss() { return parts.size() > 2 && ends.size() > 2; }

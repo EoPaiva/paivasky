@@ -5,6 +5,8 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.Keys;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.MarkStyle;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.mixin.ContainerScreenAccessor;
 import com.exemplo.paivapack.paint.Colors;
@@ -100,22 +102,29 @@ public final class SlotBinds {
         int other = over == null || !c.slotBinds ? NONE : partner(c.slotPairs, over.index);
         if (first == NONE && other == NONE) return;
         int gui = Minecraft.getInstance().getWindow().getGuiScale();
+        MarkStyle look = PaivaPack.config().mark(Kind.BOUND_SLOT);
+        float thick = Math.max(1, Math.max(2, gui * 0.8F) * (float) look.width);
         ink.start();
         if (first != NONE) {
             float[] a = middle(screen, first, gui);
             ring(a, gui);
-            ink.line(a[0], a[1], mx * gui, my * gui, Math.max(2, gui * 0.8F), Colors.argb(0.9, Colors.MOON));
+            ink.line(a[0], a[1], mx * gui, my * gui, thick, Colors.argb(0.9 * look.line, look.color(Colors.MOON)));
         } else {
             float[] a = middle(screen, over.index, gui);
             float[] b = middle(screen, other, gui);
             ring(a, gui);
             ring(b, gui);
-            ink.line(a[0], a[1], b[0], b[1], Math.max(2, gui * 0.8F), Colors.argb(0.55, Colors.MOON));
+            ink.line(a[0], a[1], b[0], b[1], thick, Colors.argb(0.55 * look.line, look.color(Colors.MOON)));
         }
         ink.show(g);
     }
 
-    private static void ring(float[] at, int gui) { ink.ring(at[0] - 8 * gui, at[1] - 8 * gui, 16 * gui, 16 * gui, 3 * gui, Math.max(1, gui / 2), Colors.argb(1, Colors.MOON)); }
+    private static void ring(float[] at, int gui) {
+        MarkStyle look = PaivaPack.config().mark(Kind.BOUND_SLOT);
+        int color = look.color(Colors.MOON);
+        if (look.fill > 0) ink.round(at[0] - 8 * gui, at[1] - 8 * gui, 16 * gui, 16 * gui, 3 * gui, Colors.argb(look.fill, color));
+        ink.ring(at[0] - 8 * gui, at[1] - 8 * gui, 16 * gui, 16 * gui, 3 * gui, Math.max(1, Math.round(gui / 2 * (float) look.width)), Colors.argb(look.line, color));
+    }
 
     private static float[] middle(InventoryScreen screen, int index, int gui) {
         ContainerScreenAccessor at = (ContainerScreenAccessor) screen;

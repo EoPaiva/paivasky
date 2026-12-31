@@ -67,4 +67,122 @@ class MarkStyleTest {
         for (Kind k : new Kind[] {Kind.SECRET, Kind.NOW, Kind.KEY, Kind.ROUTE, Kind.OPEN_DOOR, Kind.WITHER_DOOR, Kind.BLOOD_DOOR}) assertEquals(0.85, k.normal.behind, k.name());
         assertEquals(0.6, Kind.OTHER_SECRET.normal.behind);
     }
+
+    @Test void splitKindsKeepWhatThePlayerHadChosen() {
+        Config c = new Config();
+        MarkStyle outside = c.markToChange(Kind.OTHER);
+        outside.color = 0x112233;
+        outside.width = 2;
+        assertEquals(0x112233, c.mark(Kind.SLAYER).color);
+        assertEquals(2, c.mark(Kind.FARM).width);
+        assertEquals(-1, c.mark(Kind.OTHER_LINE).color);
+        assertEquals(-1, c.mark(Kind.SECRET).color);
+        assertEquals(-1, c.mark(Kind.GYRO).color, "os círculos nunca foram parte dela");
+        MarkStyle own = c.markToChange(Kind.SLAYER);
+        assertTrue(own.same(c.usual(Kind.SLAYER)), "abrir a tela não muda nada");
+        own.color = 0xFF0000;
+        assertEquals(0x112233, c.mark(Kind.OTHER).color);
+        assertEquals(0xFF0000, c.mark(Kind.SLAYER).color);
+        c.markToChange(Kind.OTHER_LINE).width = 3;
+        assertEquals(3, c.mark(Kind.WAY).width);
+        for (Kind k : Kind.values()) if (k.parent() != null) {
+            assertEquals(k.line(), k.parent().line(), k.name());
+            assertNull(k.parent().parent(), k.name());
+        }
+    }
+
+    @Test void shapesThatAreNotBoxesStayThemselves() {
+        for (Kind k : Kind.values()) {
+            MarkStyle m = k.normal.copy();
+            m.take(Kind.SECRET.normal);
+            assertEquals(k.shape.free() ? k.shape == Shape.PLAIN ? Shape.PLAIN : Shape.CORNERS : k.shape, m.shape, k.name());
+            m.shape = Shape.RING;
+            assertEquals(k.shape, m.fix(k).shape, k.name());
+            assertTrue(k.group < Kind.GROUPS && !Kind.group(k.group).isBlank(), k.name());
+        }
+    }
+
+    /** Cor, traço e opacidade: cada uma tem o que ajustar, e o pedido foi "tudo o que fica na tela". */
+    @Test void everythingDrawnCanBeChanged() {
+        for (Kind k : Kind.values()) {
+            assertTrue(k.painted() || k == Kind.RARITY_SLOT, k.name());
+            assertTrue(k.lined() || k.filled(), k.name() + " sem opacidade");
+            assertTrue(k.thick() || k.letters() || k.filled(), k.name() + " sem largura nem tamanho");
+        }
+    }
+
+    /** Um desenho feito por fora destes tipos nasceria com cor e largura fixas. */
+    @Test void nothingDrawsAroundTheStyles() throws java.io.IOException {
+        java.nio.file.Path root = java.nio.file.Path.of("src/main/java");
+        java.util.Map<String, String> files = new java.util.TreeMap<>();
+        try (var all = java.nio.file.Files.walk(root)) {
+            for (var f : (Iterable<java.nio.file.Path>) all.filter(p -> p.toString().endsWith(".java"))::iterator) files.put(f.getFileName().toString(), java.nio.file.Files.readString(f));
+        }
+        assertTrue(files.get("Draw.java").contains("Gizmos."), "o teste não está lendo os arquivos");
+        assertEquals(List.of("Draw.java"), files.entrySet().stream().filter(e -> e.getValue().contains("Gizmos.")).map(java.util.Map.Entry::getKey).toList());
+        for (Kind k : Kind.values()) {
+            var use = java.util.regex.Pattern.compile("Kind\\." + k.name() + "\\b");
+            assertTrue(files.entrySet().stream().anyMatch(e -> !java.util.Set.of("MarkStyle.java", "MarksScreen.java", "MenuScreen.java").contains(e.getKey()) && use.matcher(e.getValue()).find()), k.name() + " não muda nada");
+        }
+    }
+
+    private static String kinds(java.util.function.Predicate<Kind> which) {
+        return String.join(" ", java.util.Arrays.stream(Kind.values()).filter(which).map(Kind::name).toList());
+    }
+
+    /** O que cada folha da tela mostra: um ajuste que não faz nada seria um botão morto. */
+    @Test void eachSheetOffersOnlyWhatWorks() {
+        assertEquals("ALERT COUNTDOWN DROP PLACE_TITLE WAYPOINT FLOATING ARROW HEALTH MANA DEFENSE LOW_HEALTH COLD TAB FOUND_SLOT REST_SLOT HELP_SLOT LOCKED_SLOT BOUND_SLOT RARITY_SLOT COOLDOWN_SLOT", kinds(Kind::screen));
+        assertEquals("ALERT COUNTDOWN DROP PLACE_TITLE WAYPOINT FLOATING HEALTH MANA DEFENSE TAB", kinds(k -> k.screen() && k.letters()));
+        assertEquals("WAYPOINT FLOATING DEFENSE TAB REST_SLOT COOLDOWN_SLOT", kinds(k -> !k.thick()));
+        assertEquals("REST_SLOT COOLDOWN_SLOT", kinds(k -> !k.lined()));
+        assertEquals("HEALTH MANA TAB FOUND_SLOT REST_SLOT HELP_SLOT LOCKED_SLOT BOUND_SLOT RARITY_SLOT COOLDOWN_SLOT", kinds(k -> k.screen() && k.filled()));
+        assertEquals(kinds(k -> !k.screen() && !k.line()), kinds(k -> !k.screen() && k.filled()));
+        assertEquals("WAYPOINT FLOATING ARROW", kinds(k -> k.screen() && k.switched()));
+        assertEquals("DOOR_ROUTE ROUTE WAY", kinds(Kind::lit));
+        assertEquals("BLOCK AIM WAND GYRO LOOT_RANGE", kinds(k -> k.group == 5 && !k.line() && !k.named() && k != Kind.FISHING && k != Kind.FOREST));
+        for (Kind k : new Kind[] {Kind.LIVID, Kind.MATE, Kind.SKELETON_MASTER, Kind.SECRET, Kind.HOTSPOT, Kind.TRAPPER, Kind.SLAYER}) assertTrue(k.named(), k.name());
+        for (Kind k : new Kind[] {Kind.STAR, Kind.ROUTE, Kind.WRONG, Kind.ALERT, Kind.FOUND_SLOT}) assertFalse(k.named(), k.name());
+        assertEquals("BLOOD_LINE DRAGON_TIME CLICKED DUNGEON_PLACE NODE_LINE MINE_PLACE CAPSULE AIM WAND WAY RACE GHOST BEAM SLAYER SLAYER_LINE END KUUDRA RIFT HUNT FISHING FARM FOREST DIANA DIANA_LINE FINDS GAMES", kinds(k -> k.parent() != null));
+    }
+
+    /** De fábrica, tudo fica como era antes de poder mudar. */
+    @Test void factoryLooksDidNotMove() {
+        StringBuilder all = new StringBuilder();
+        for (Kind k : Kind.values()) if (k.normal.line != 1 || k.normal.fill != 0.14) all.append(k).append(' ').append(k.normal.line).append(' ').append(k.normal.fill).append('\n');
+        assertEquals("""
+                BLOCK 0.95 0.16
+                GYRO 0.95 0.1
+                HOTSPOT 0.95 0.1
+                LOOT_RANGE 0.8 0.0
+                TRAPPER 0.9 0.0
+                HEALTH 1.0 0.42
+                MANA 1.0 0.42
+                TAB 1.0 0.84
+                FOUND_SLOT 1.0 0.22
+                REST_SLOT 1.0 0.72
+                HELP_SLOT 1.0 0.45
+                LOCKED_SLOT 0.55 0.0
+                BOUND_SLOT 1.0 0.0
+                RARITY_SLOT 0.9 0.42
+                COOLDOWN_SLOT 1.0 0.63
+                """, all.toString());
+    }
+
+    @Test void anyChangeCounts() {
+        assertEquals(0, black().color(0x123456), "preto também é uma escolha");
+        List<java.util.function.Consumer<MarkStyle>> changes = List.of(m -> m.on = false, m -> m.color = 0, m -> m.shape = Shape.EDGES, m -> m.width = 2, m -> m.line = 0.5, m -> m.fill = 0.5,
+                m -> m.behind = 0.1, m -> m.name = false, m -> m.distance = false, m -> m.letters = 2, m -> m.lights = false);
+        for (int i = 0; i < changes.size(); i++) {
+            MarkStyle m = Kind.SECRET.normal.copy();
+            changes.get(i).accept(m);
+            assertFalse(m.plain(Kind.SECRET), "mudança " + i);
+        }
+    }
+
+    private static MarkStyle black() {
+        MarkStyle m = Kind.SECRET.normal.copy();
+        m.color = 0;
+        return m;
+    }
 }

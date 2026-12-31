@@ -9,6 +9,7 @@ import com.exemplo.paivapack.core.BossOwners;
 import com.exemplo.paivapack.core.CarryBook;
 import com.exemplo.paivapack.core.CombatText;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.MarkStyle;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.SlayerSigns.Kind;
 import com.exemplo.paivapack.core.Stack;
@@ -506,16 +507,16 @@ public final class SlayerHelp {
 
     private static void draw(Vec3 camera) {
         Config c = PaivaPack.config();
-        if (c.minibosses) for (Entity e : minis) if (e.isAlive()) Draw.visible(Entities.box(e).inflate(0.05), MINI);
+        if (c.minibosses) for (Entity e : minis) if (e.isAlive()) Draw.visible(MarkStyle.Kind.SLAYER, Entities.box(e).inflate(0.05), MINI);
         if (kind == null || !on()) return;
         SlayerTactic tactic = tactic();
         LivingEntity mob = boss();
         if (c.slayerOutline && mob != null && Entities.visible(mob) && !(tactic instanceof DemonlordHelp blaze && blaze.paints(mob))) {
-            Draw.visible(Entities.box(mob).inflate(0.05), tactic == null ? SlayerTactic.BODY : tactic.color());
+            Draw.visible(MarkStyle.Kind.SLAYER, Entities.box(mob).inflate(0.05), tactic == null ? SlayerTactic.BODY : tactic.color());
         }
         if (c.slayerOutline) for (Ally a : allies.values()) {
             if (a.body == null || !a.body.isAlive() || !Entities.visible(a.body) || tactic instanceof DemonlordHelp blaze && blaze.paints(a.body)) continue;
-            Draw.visible(Entities.box(a.body).inflate(0.05), SlayerTactic.BODY);
+            Draw.visible(MarkStyle.Kind.SLAYER, Entities.box(a.body).inflate(0.05), SlayerTactic.BODY);
         }
         // Um pouco à frente do olho, bem no meio da tela
         if (tactic != null) tactic.draw(camera.add(new Vec3(Minecraft.getInstance().gameRenderer.mainCamera().forwardVector()).scale(0.5)), System.currentTimeMillis());

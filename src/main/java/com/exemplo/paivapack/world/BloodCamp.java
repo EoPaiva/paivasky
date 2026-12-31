@@ -152,7 +152,7 @@ final class BloodCamp {
             long left = f.left(now) - ahead;
             int color = left <= 0 ? Colors.READY : left <= SOON ? Colors.DANGER : FLYING;
             Draw.visible(Kind.BLOOD_MOB, new AABB(at, at).inflate(0.5), color);
-            Draw.sight(e.getKey().position().add(0, 2, 0), at, color, 0.5F);
+            Draw.sight(Kind.BLOOD_LINE, e.getKey().position().add(0, 2, 0), at, color, 0.5F);
             Labels.note(at.add(0, 0.9, 0), left > 0 ? seconds(left) : t("bata", "hit"), color);
             if (left < least) {
                 least = left;

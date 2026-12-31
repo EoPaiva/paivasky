@@ -16,4 +16,18 @@ public interface ChatLines {
 
     /** Falso para o que as configurações da conta do jogador não deixam aparecer. */
     boolean paivapack$allowed(GuiMessage message);
+
+    /** As linhas já quebradas, da de baixo para a de cima. */
+    List<GuiMessage.Line> paivapack$lines();
+
+    int paivapack$scroll();
+
+    void paivapack$scroll(int line);
+
+    /** Quantas linhas cabem. */
+    int paivapack$page();
+
+    double paivapack$scale();
+
+    int paivapack$lineHeight();
 }

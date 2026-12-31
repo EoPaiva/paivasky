@@ -163,7 +163,7 @@ public final class DungeonRooms {
     /** Dois quadrados são da mesma sala quando o teto segue na mesma altura entre eles; entre salas há um vão. */
     private static boolean joined(ClientLevel level, Cell a, Cell b) {
         Cell middle = new Cell((a.x + b.x) / 2, (a.z + b.z) / 2);
-        for (Cell c : List.of(a, middle, b)) if (!level.hasChunk(c.x >> 4, c.z >> 4)) return false;
+        for (Cell c : List.of(a, middle, b)) if (!level.getChunkSource().hasChunk(c.x >> 4, c.z >> 4)) return false;
         int roof = roof(level, a);
         return roof > 0 && roof == roof(level, middle) && roof == roof(level, b);
     }
@@ -197,7 +197,7 @@ public final class DungeonRooms {
     private static boolean blue(BlockState state) { return state.is(Blocks.DYED_TERRACOTTA.blue()); }
 
     private static DungeonData.Room roomAt(ClientLevel level, Cell c) {
-        if (!level.hasChunk(c.x >> 4, c.z >> 4)) return null;
+        if (!level.getChunkSource().hasChunk(c.x >> 4, c.z >> 4)) return null;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         List<DungeonData.Room> found = data.byCore(RoomPrint.hash(roof(level, c),
                 y -> BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos.set(c.x, y, c.z)).getBlock()).toString()));

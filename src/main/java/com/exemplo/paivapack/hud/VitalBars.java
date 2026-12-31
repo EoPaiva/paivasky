@@ -2,6 +2,8 @@ package com.exemplo.paivapack.hud;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.core.MarkStyle;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Ease;
@@ -107,23 +109,23 @@ public final class VitalBars {
         float middle = g.guiWidth() / 2F * gui;
         float base = (g.guiHeight() - 32) * gui;
         float width = (HALF - 6) * gui;
-        float thick = Math.max(2, Math.round(3 * u));
-        Type type = Style.VALUE.at(u);
+        MarkStyle life = PaivaPack.config().mark(Kind.HEALTH), magic = PaivaPack.config().mark(Kind.MANA), guard = PaivaPack.config().mark(Kind.DEFENSE);
+        Type type = Style.VALUE.at(u * (float) life.letters), blue = Style.VALUE.at(u * (float) magic.letters);
         ink.start(Size.VITALS);
-        bar(middle - HALF * gui, base, width, thick, health, HEALTH);
-        bar(middle + 6 * gui, base, width, thick, mana, MANA);
-        float text = base - 7 * u;
+        bar(middle - HALF * gui, base, width, u, health, life, HEALTH);
+        bar(middle + 6 * gui, base, width, u, mana, magic, MANA);
+        float text = base - 7 * u - Math.max(0, 3 * u * (float) (Math.max(life.width, magic.width) - 1));
         ink.shaded(type, healthText, middle - HALF * gui, text, Colors.argb(1, Colors.WHITE));
-        ink.shaded(type, manaText, middle + HALF * gui - type.width(manaText), text, Colors.argb(1, Colors.WHITE));
+        ink.shaded(blue, manaText, middle + HALF * gui - blue.width(manaText), text, Colors.argb(1, Colors.WHITE));
         if (!defenseText.isEmpty()) {
             // Um número solto não diz o que é: sem espaço para o nome, a defesa não aparece
-            Type small = Style.DETAIL.at(u);
+            Type small = Style.DETAIL.at(u * (float) guard.letters), number = Style.VALUE.at(u * (float) guard.letters);
             String name = t("defesa", "defense");
             float nameLeft = middle - 6 * gui - small.width(name);
-            float left = nameLeft - 5 * u - type.width(defenseText);
+            float left = nameLeft - 5 * u - number.width(defenseText);
             if (left > middle - HALF * gui + type.width(healthText) + 10 * u) {
-                ink.shaded(type, defenseText, left, text, Colors.argb(1, Colors.READY));
-                ink.shaded(small, name, nameLeft, text, Colors.argb(0.75, Colors.WHITE));
+                ink.shaded(number, defenseText, left, text, Colors.argb(guard.line, guard.color(Colors.READY)));
+                ink.shaded(small, name, nameLeft, text, Colors.argb(0.75 * guard.line, Colors.WHITE));
             }
         }
         ink.show(g);
@@ -131,8 +133,11 @@ public final class VitalBars {
 
     private static float part(long value, long max) { return max <= 0 ? 0 : Math.clamp((float) value / max, 0, 1); }
 
-    private static void bar(float x, float y, float width, float thick, float part, int color) {
-        ink.round(x, y, width, thick, thick / 2, Colors.argb(0.42, Colors.BLACK));
-        if (part > 0.01F) ink.round(x, y, Math.max(thick, width * part), thick, thick / 2, Colors.argb(1, color));
+    /** Mais grossa, ela cresce para baixo só até onde a linha de itens deixa; o resto sobe. */
+    private static void bar(float x, float base, float width, float u, float part, MarkStyle m, int color) {
+        float thick = Math.max(1, Math.round(3 * u * (float) m.width));
+        float y = base - Math.max(0, thick - Math.max(2, Math.round(3 * u)));
+        ink.round(x, y, width, thick, thick / 2, Colors.argb(m.fill, Colors.BLACK));
+        if (part > 0.01F) ink.round(x, y, Math.max(thick, width * part), thick, thick / 2, Colors.argb(m.line, m.color(color)));
     }
 }

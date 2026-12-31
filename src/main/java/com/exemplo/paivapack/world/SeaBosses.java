@@ -6,6 +6,7 @@ import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.FishingText;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.SeaBoss;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.hud.Alerts;
@@ -22,8 +23,6 @@ import java.util.Map;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.gizmos.GizmoStyle;
-import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.Vec3;
@@ -68,7 +67,7 @@ final class SeaBosses {
                 if (!Entities.sight(e)) continue; // só o que o jogador já vê
                 Vec3 at = e.getPosition(1);
                 boolean in = Math.hypot(at.x - me.x, at.z - me.z) <= LOOT;
-                Gizmos.circle(new Vec3(at.x, me.y + 0.05, at.z), (float) LOOT, GizmoStyle.stroke(Colors.argb(0.8, in ? Colors.READY : Colors.DANGER), 2.5F));
+                Draw.ring(Kind.LOOT_RANGE, new Vec3(at.x, me.y + 0.05, at.z), (float) LOOT, in ? Colors.READY : Colors.DANGER, 2.5F, false);
             }
         });
     }

@@ -58,7 +58,7 @@ public final class RoomScan {
         int z = cell[1] - HALF + row % RoomPrint.SIZE;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = cell[0] - HALF; x < cell[0] + HALF; x++) {
-            if (!level.hasChunk(x >> 4, z >> 4)) return; // espera o pedaço chegar
+            if (!level.getChunkSource().hasChunk(x >> 4, z >> 4)) return; // espera o pedaço chegar
             int[] in = room.inside(pos.set(x, 0, z));
             for (int y = RoomShape.LOW; y <= RoomShape.HIGH; y++) if (level.getBlockState(pos.set(x, y, z)).blocksMotion()) shape.set(in[0], y, in[2]);
         }

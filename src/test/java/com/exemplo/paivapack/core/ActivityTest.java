@@ -82,11 +82,11 @@ class ActivityTest {
 
     @Test void panelStaysOnTheScreen() {
         Place place = new Place(0.5, 1, 1);
-        assertEquals(150, place.left(400, 100));
-        assertEquals(180, place.top(200, 20));
-        place.move(-30, 398, 400, 100, 200, 20);
-        assertEquals(0, place.left(400, 100));
-        assertEquals(180, place.top(200, 20));
+        assertEquals(150, place.left(400, 100, 1));
+        assertEquals(180, place.top(200, 20, 1));
+        place.move(-30, 398, 400, 100, 200, 20, 1);
+        assertEquals(0, place.left(400, 100, 1));
+        assertEquals(180, place.top(200, 20, 1));
         PanelLook look = new PanelLook();
         look.zoom(100);
         assertEquals(PanelLook.MOST, look.size, 0.001);

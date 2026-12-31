@@ -3,6 +3,7 @@ package com.exemplo.paivapack.world;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.SlayerSigns;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Labels;
@@ -79,10 +80,10 @@ final class BroodfatherHelp implements SlayerTactic {
         for (Egg e : eggs) {
             Vec3 at = e.sign.position().add(0, -0.4, 0);
             if (!e.sign.isAlive() || !Entities.sees(at)) continue;
-            Draw.visible(AABB.ofSize(at, 0.9, 0.9, 0.9), e.seconds <= 3 ? Colors.DANGER : EGG);
+            Draw.visible(Kind.SLAYER, AABB.ofSize(at, 0.9, 0.9, 0.9), e.seconds <= 3 ? Colors.DANGER : EGG);
             Labels.arrow(at, EGG, 1);
         }
-        for (LivingEntity e : hatched) if (e.isAlive() && Entities.visible(e)) Draw.visible(Entities.box(e).inflate(0.05), Colors.DANGER);
+        for (LivingEntity e : hatched) if (e.isAlive() && Entities.visible(e)) Draw.visible(Kind.SLAYER, Entities.box(e).inflate(0.05), Colors.DANGER);
     }
 
     @Override

@@ -7,6 +7,7 @@ import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Digits;
 import com.exemplo.paivapack.core.FishingText;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Notebook;
 import com.exemplo.paivapack.core.SeaCreatures;
 import com.exemplo.paivapack.core.SkyTime;
@@ -93,7 +94,7 @@ final class FishingKit {
             if (!overlay && SkyBlock.active()) heard(Texts.plain(message).strip(), creatures);
         });
         WorldDrawing.add(camera -> {
-            if (c.sulphurRange) for (BlockPos p : sponges) Draw.visible(new AABB(p).inflate(4), 0xFFE08A);
+            if (c.sulphurRange) for (BlockPos p : sponges) Draw.visible(Kind.FISHING, new AABB(p).inflate(4), 0xFFE08A);
             if (c.lilypads && SkyBlock.area().equals("Lotus Atoll")) lilypads();
             FishingHook hook = Minecraft.getInstance().player.fishing;
             if (c.bobberTimer && hook != null) bobber(hook);

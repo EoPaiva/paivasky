@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.chat;
 
+import com.exemplo.paivapack.core.Brand;
 import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
@@ -42,6 +43,9 @@ public final class PartyChat {
     private static final PartyRoster roster = new PartyRoster();
     private static final Reparty again = new Reparty();
     private static final PartyCommands.Pace pace = new PartyCommands.Pace();
+    /** Uma pessoa sozinha não gasta a vez das outras. */
+    private static final java.util.Map<String, PartyCommands.Pace> each = new java.util.HashMap<>();
+    private static final int EACH = 4;
     private static PartyCommands.Ask last;
     private static long at;
     private static String told;
@@ -56,7 +60,7 @@ public final class PartyChat {
     public static boolean tell(String text) {
         if (!KeyCommands.onHypixel() || !party.inParty() && (party.outside() || tried)) return false;
         tried = !party.inParty();
-        KeyCommands.send("pc " + text);
+        KeyCommands.send(Brand.party(text));
         return true;
     }
 
@@ -116,6 +120,11 @@ public final class PartyChat {
         roster.message(text, Minecraft.getInstance().getUser().getName(), System.currentTimeMillis());
     }
 
+    /** Quem está no grupo agora, sem os convidados; vazio se o jogador está sozinho. */
+    public static List<String> names() {
+        return roster.list(System.currentTimeMillis()).stream().filter(m -> m.role() != PartyRoster.Role.INVITED).map(PartyRoster.Member::name).toList();
+    }
+
     private static List<Row> rows() {
         List<Row> rows = new ArrayList<>();
         List<PartyRoster.Member> all = roster.list(System.currentTimeMillis());
@@ -147,7 +156,7 @@ public final class PartyChat {
         told = what;
         boolean soon = now - toldAt < REPEAT;
         toldAt = now;
-        String command = "pc " + t("Dropei ", "I got ") + what;
+        String command = Brand.party(t("Dropei ", "I got ") + what);
         if (PaivaPack.config().dropShareAuto && !soon && (party.inParty() || SkyBlock.inDungeon())) KeyCommands.send(command);
         else Offer.line(what + " ", t("[Contar ao grupo]", "[Tell the party]"), command);
     }
@@ -161,15 +170,27 @@ public final class PartyChat {
         last = ask;
         at = now;
         if (answer.command() == null) Alerts.show(ask.who() + " " + answer.button(), Colors.MOON);
-        else if (alone(answer.command(), party.leads(me), party.stranger(ask.who(), me), now)) {
+        else if (alone(answer.command(), ask.who(), party.leads(me), party.stranger(ask.who(), me), now)) {
             KeyCommands.send(answer.command());
             Offer.say(ask.who() + ": !" + ask.what() + " " + ask.arg(), Colors.DIM);
         } else Offer.line(ask.who() + ": !" + ask.what() + " ", answer.button(), answer.command(), !PartyCommands.careful(answer.command()));
     }
 
-    private static boolean alone(String command, boolean leads, boolean stranger, long now) {
+    /** Falso quando esta pessoa já pediu demais. */
+    public static boolean often(String who, long now) {
+        if (each.size() > 50) each.clear();
+        return each.computeIfAbsent(who.toLowerCase(java.util.Locale.ROOT), k -> new PartyCommands.Pace(EACH)).take(now);
+    }
+
+    /** O mod pode responder a esta pessoa sem clique; é a mesma regra dos outros pedidos do grupo. */
+    public static boolean freely(String who, long now) { return PaivaPack.config().partyAuto && often(who, now) && pace.take(now); }
+
+    /** Mais uma parte de uma resposta comprida. */
+    public static boolean more(long now) { return pace.take(now); }
+
+    private static boolean alone(String command, String who, boolean leads, boolean stranger, long now) {
         var c = PaivaPack.config();
-        return c.partyAuto && (!stranger || c.partyAutoStrangers || !PartyCommands.careful(command)) && PartyCommands.alone(command, leads) && pace.take(now);
+        return c.partyAuto && (!stranger || c.partyAutoStrangers || !PartyCommands.careful(command)) && PartyCommands.alone(command, leads) && often(who, now) && pace.take(now);
     }
 
     private static String fact(String what) {
@@ -190,7 +211,7 @@ public final class PartyChat {
             case "cf" -> random.nextBoolean() ? t("Cara", "Heads") : t("Coroa", "Tails");
             case "dice" -> t("Dado: ", "Dice: ") + random.nextInt(1, 7);
             case "8ball" -> new String[] {t("Sim", "Yes"), t("Não", "No"), t("Talvez", "Maybe"), t("Com certeza", "For sure"), t("Nem pensar", "No way")}[random.nextInt(5)];
-            default -> null;
+            default -> com.exemplo.paivapack.world.SafariKeeper.fact(what);
         };
     }
 }

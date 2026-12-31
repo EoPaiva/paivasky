@@ -8,6 +8,7 @@ import com.exemplo.paivapack.world.Clutter;
 import com.exemplo.paivapack.world.Forest;
 import com.exemplo.paivapack.world.Glow;
 import com.exemplo.paivapack.world.Hotspots;
+import com.exemplo.paivapack.world.SafariView;
 import com.exemplo.paivapack.world.MageBeam;
 import com.exemplo.paivapack.world.PetTags;
 import com.exemplo.paivapack.world.SkyBlock;
@@ -87,7 +88,7 @@ public final class Performance {
         if (c.hideHooks && e instanceof FishingHook hook) return hook.getPlayerOwner() != Minecraft.getInstance().player;
         if (c.petNames && PetTags.hides(e)) return true;
         if (LeapMenu.hides(e)) return true;
-        if (Hotspots.hides(e) || Clutter.hides(e)) return true;
+        if (Hotspots.hides(e) || Clutter.hides(e) || SafariView.hides(e, x, y, z)) return true;
         if (c.cleanTrees && Forest.flying(e)) return true;
         if (c.skipBehindWalls && Glow.of(e) == null && Walls.hide(e, x, y, z)) return true;
         if (!c.hidePlayers && !c.hideEntities) return false;

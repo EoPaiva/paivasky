@@ -6,6 +6,7 @@ import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.KillCredit;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.SmallText;
 import com.exemplo.paivapack.core.Stack;
@@ -115,8 +116,8 @@ final class EndIsland {
         WorldDrawing.add(camera -> {
             if (!here()) return;
             if (c.endPanel) {
-                for (Entity e : special) if (e.isAlive()) Draw.visible(Entities.box(e).inflate(0.05), EYE);
-                if (head != null && stage == 5) Draw.place(new BlockPos(head.x, 5, head.z), Colors.DANGER, "Protector");
+                for (Entity e : special) if (e.isAlive()) Draw.visible(Kind.END, Entities.box(e).inflate(0.05), EYE);
+                if (head != null && stage == 5) Draw.place(Kind.END, new BlockPos(head.x, 5, head.z), Colors.DANGER, "Protector");
             }
         });
     }
@@ -189,7 +190,7 @@ final class EndIsland {
     private static void heads() {
         var level = Minecraft.getInstance().level;
         for (Head h : HEADS) {
-            if (!level.hasChunkAt(h.x, h.z)) continue;
+            if (!level.getChunkSource().hasChunk(h.x >> 4, h.z >> 4)) continue;
             for (int i = 0; i < 5; i++) {
                 var block = level.getBlockState(new BlockPos(h.x, 5 + i, h.z));
                 if (!block.is(Blocks.PLAYER_HEAD) && !block.is(Blocks.PLAYER_WALL_HEAD)) continue;

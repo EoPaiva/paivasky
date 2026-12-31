@@ -4,7 +4,10 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.chat.Offer;
+import com.exemplo.paivapack.core.Brand;
 import com.exemplo.paivapack.core.Coords;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.SavedPlace;
 import com.exemplo.paivapack.core.SlayerKills;
 import com.exemplo.paivapack.hud.Alerts;
@@ -98,8 +101,8 @@ public final class Waypoints {
                 dispatcher.register(ClientCommands.literal(name).executes(c -> {
                     int many = marks.size();
                     marks.clear();
-                    c.getSource().sendFeedback(Component.literal(many == 0 ? t("Nenhuma marca do chat para limpar.", "No chat marks to clear.")
-                            : many + (many == 1 ? t(" marca do chat limpa.", " chat mark cleared.") : t(" marcas do chat limpas.", " chat marks cleared."))));
+                    c.getSource().sendFeedback(Offer.marked(Component.literal(many == 0 ? t("Nenhuma marca do chat para limpar.", "No chat marks to clear.")
+                            : many + (many == 1 ? t(" marca do chat limpa.", " chat mark cleared.") : t(" marcas do chat limpas.", " chat marks cleared.")))));
                     return 1;
                 }));
             }
@@ -126,11 +129,11 @@ public final class Waypoints {
             marks.removeIf(m -> now > m.until || m.pos.distanceToSqr(mc.player.position()) < ARRIVED * ARRIVED);
         });
         Labels.source(() -> {
-            for (Mark m : marks) Labels.add(m.pos, m.name, Colors.MOON, true);
+            for (Mark m : marks) Labels.add(Kind.WAYPOINT, m.pos, m.name, Colors.MOON, true);
             saved();
             if (own.isEmpty() || !PaivaPack.config().slayerMarks) return;
             Vec3 me = Minecraft.getInstance().player.position();
-            for (Mark m : own.values()) if (m.pos.distanceToSqr(me) > OWN_NEAR * OWN_NEAR) Labels.add(m.pos, m.name, Colors.MOON, true);
+            for (Mark m : own.values()) if (m.pos.distanceToSqr(me) > OWN_NEAR * OWN_NEAR) Labels.add(Kind.WAYPOINT, m.pos, m.name, Colors.MOON, true);
         });
     }
 
@@ -138,7 +141,7 @@ public final class Waypoints {
     private static void saved() {
         if (!PaivaPack.config().placesOn) return;
         String here = SkyBlock.area();
-        for (SavedPlace p : PaivaPack.config().places) if (p.area.equals(here)) Labels.add(new Vec3(p.x + 0.5, p.y + 1, p.z + 0.5), p.name, Colors.MOON, false);
+        for (SavedPlace p : PaivaPack.config().places) if (p.area.equals(here)) Labels.add(Kind.WAYPOINT, new Vec3(p.x + 0.5, p.y + 1, p.z + 0.5), p.name, Colors.MOON, false);
     }
 
     /** O nome do lugar salvo, uma vez a cada chegada: é preciso se afastar para ele aparecer de novo. */
@@ -157,7 +160,7 @@ public final class Waypoints {
 
     /** Manda para o grupo. */
     static void share(BlockPos pos, String note) {
-        KeyCommands.send("pc " + Coords.format(pos.getX(), pos.getY(), pos.getZ()) + (note.isEmpty() ? "" : " | " + note));
+        KeyCommands.send(Brand.party(Coords.format(pos.getX(), pos.getY(), pos.getZ()) + (note.isEmpty() ? "" : " | " + note)));
     }
 
     private static void add(String name, int x, int y, int z) {

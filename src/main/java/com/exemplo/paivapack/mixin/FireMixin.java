@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.mixin;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.world.SafariView;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
@@ -22,6 +23,6 @@ abstract class FireMixin {
 
     @Inject(method = "submitWater", at = @At("HEAD"), cancellable = true)
     private static void paivapack$noWater(Minecraft mc, PoseStack pose, SubmitNodeCollector out, CallbackInfo ci) {
-        if (PaivaPack.config().noWater) ci.cancel();
+        if (PaivaPack.config().noWater || SafariView.clear()) ci.cancel();
     }
 }

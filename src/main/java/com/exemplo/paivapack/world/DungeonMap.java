@@ -3,6 +3,7 @@ package com.exemplo.paivapack.world;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Digits;
 import com.exemplo.paivapack.core.DoorWay;
 import com.exemplo.paivapack.core.DungeonGrid;
@@ -169,7 +170,7 @@ public final class DungeonMap extends Panel {
             String now = overlay && SkyBlock.inDungeon() && !Dungeon.run.inBoss() ? DungeonText.secrets(Texts.plain(message)) : null;
             if (now != null) map.count(now);
         });
-        Entities.watch(() -> PaivaPack.config().roomAlerts && SkyBlock.inDungeon() && !Dungeon.run.inBoss(), () -> map.counting = 0, map::star, () -> map.stars = map.counting);
+        Entities.watch(() -> minds() && SkyBlock.inDungeon() && !Dungeon.run.inBoss(), () -> map.counting = 0, map::star, () -> map.stars = map.counting);
         Hud.add(map);
     }
 
@@ -364,7 +365,7 @@ public final class DungeonMap extends Panel {
     /** Se já não há mobs para matar neste quadrado. Sem o mapa não dá para saber, e vale que sim. */
     public static boolean cleared(int col, int row) {
         DungeonGrid grid = grid();
-        if (grid == null) return true;
+        if (grid == null) return false; // sem mapa não se sabe, e na dúvida nada é mostrado
         Cell at = new Cell(col, row);
         for (DungeonGrid.Room r : grid.rooms()) if (r.cells().contains(at)) return r.color() == DungeonGrid.ENTRANCE || only.progress.clean(r);
         return false;
@@ -445,22 +446,34 @@ public final class DungeonMap extends Panel {
     }
 
     /** Um mob com estrela, vivo, na sala do jogador. */
-    private void star(Entity e) {
-        if (grid == null || !(e instanceof ArmorStand) || !e.hasCustomName() || !DungeonText.starred(Texts.plain(e.getCustomName()))) return;
+    private void star(Entity e) { if (grid != null && e instanceof ArmorStand && DungeonText.starred(Entities.name(e)) && withMe(e.getX(), e.getZ())) counting++; }
+
+    /** Se este lugar é da mesma sala em que o jogador está. */
+    static boolean withMe(double x, double z) {
+        Cell its = DungeonGrid.cell(x, z);
         Cell here = DungeonGrid.cell(Minecraft.getInstance().player.getX(), Minecraft.getInstance().player.getZ());
-        Cell its = DungeonGrid.cell(e.getX(), e.getZ());
-        if (here.equals(its) || grid.rooms().stream().anyMatch(r -> r.cells().contains(here) && r.cells().contains(its))) counting++;
+        if (here.equals(its)) return true;
+        DungeonGrid grid = seen();
+        if (grid != null) for (DungeonGrid.Room r : grid.rooms()) if (r.cells().contains(here)) return r.cells().contains(its);
+        DungeonRooms.Room room = DungeonRooms.here();
+        return room != null && DungeonRooms.at(its.col(), its.row()) == room;
+    }
+
+    /** Saber na hora que a sala ficou limpa serve aos avisos e à rota que espera por isso. */
+    private static boolean minds() {
+        Config c = PaivaPack.config();
+        return c.roomAlerts || c.routeAfterClear && (c.secretRoute || c.allSecrets) || c.clearFirst || c.clearMode;
     }
 
     private void count(String secrets) {
         Minecraft mc = Minecraft.getInstance();
-        if (grid == null || !PaivaPack.config().roomAlerts || mc.player == null) return;
+        if (grid == null || !minds() || mc.player == null) return;
         DungeonRooms.Room seen = DungeonRooms.here();
         tell(progress.secrets(grid, DungeonGrid.cell(mc.player.getX(), mc.player.getZ()), secrets, seen == null ? 0 : seen.data.secrets(), System.currentTimeMillis()), secrets);
     }
 
     private void tell(Minecraft mc) {
-        if (grid == null || !PaivaPack.config().roomAlerts) return;
+        if (grid == null || !minds()) return;
         Cell here = DungeonGrid.cell(mc.player.getX(), mc.player.getZ());
         long now = System.currentTimeMillis();
         count(Activity.roomSecrets());
@@ -469,7 +482,7 @@ public final class DungeonMap extends Panel {
     }
 
     private void tell(RoomProgress.Told told, String secrets) {
-        if (told == null) return;
+        if (told == null || !PaivaPack.config().roomAlerts) return;
         DungeonRooms.Room seen = seen(told.room());
         List<String> parts = new ArrayList<>();
         if (seen != null) parts.add(RoomBook.name(seen.name()));

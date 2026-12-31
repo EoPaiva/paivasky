@@ -8,6 +8,7 @@ import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.PuzzleBook;
 import com.exemplo.paivapack.core.Quiz;
 import com.exemplo.paivapack.core.SkyTime;
+import com.exemplo.paivapack.core.Solver;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.world.DungeonRooms.Room;
 import java.util.IdentityHashMap;
@@ -33,11 +34,12 @@ public final class Puzzles {
     /** O que os três dos baús já disseram nesta dungeon. */
     static final java.util.Set<String> weirdos = new java.util.LinkedHashSet<>();
     private static Puzzle here;
+    private static Solver solver;
     private static int ticks;
 
     private Puzzles() { }
 
-    private static boolean on() { return PaivaPack.config().puzzles; }
+    private static boolean on() { return Solver.anyPuzzle(PaivaPack.config()); }
 
     /** Verdadeiro se há um enigma sendo resolvido nesta sala. */
     public static boolean solving() { return here != null; }
@@ -60,8 +62,16 @@ public final class Puzzles {
             here = null;
         });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (!Solvers.on(Solver.QUIZ)) quiz.clear();
+            if (!Solvers.on(Solver.WEIRDOS)) weirdos.clear();
             Room room = on() ? DungeonRooms.here() : null;
-            if (room == null || mc.player == null) {
+            solver = room == null ? null : Solver.room(room.name());
+            if (solver == null || mc.player == null) {
+                here = null;
+                return;
+            }
+            if (!Solvers.on(solver)) { // nem calcula, e esquece o que já sabia: religado, começa do zero
+                known.remove(room);
                 here = null;
                 return;
             }
@@ -101,8 +111,11 @@ public final class Puzzles {
             Devices.stop();
             return true;
         });
-        Countdown.source(() -> here != null ? here.beat() : null);
-        WorldDrawing.add(camera -> { if (here != null) here.draw(); });
+        Countdown.source(() -> {
+            Countdown.Beat beat = here != null ? here.beat() : null;
+            return beat == null ? null : new Countdown.Beat(beat.label(), beat.value(), Solvers.tint(Solvers.look(solver), beat.color()), beat.part());
+        });
+        WorldDrawing.add(camera -> { if (here != null) Solvers.draw(solver, here::draw); });
     }
 
     private static boolean wrongShot(Player player) {
@@ -111,10 +124,12 @@ public final class Puzzles {
 
     /** A resposta também fica no chat: vale para quem ainda está no corredor. */
     private static void ask(String line) {
-        if (Quiz.rewardOwner(line) != null || Quiz.emptyOwner(line) != null) weirdos.add(line);
+        if (Solvers.on(Solver.WEIRDOS) && (Quiz.rewardOwner(line) != null || Quiz.emptyOwner(line) != null)) weirdos.add(line);
+        if (!Solvers.on(Solver.QUIZ)) return;
         boolean before = quiz.complete();
         quiz.message(line, SkyTime.year(System.currentTimeMillis()));
         if (before || !quiz.complete()) return; // no meio das opções ela separaria uma da outra
+        if (!Solvers.look(Solver.QUIZ).notices) return;
         if (!quiz.lost()) Offer.say("Quiz: " + letter(quiz.choice()) + ", " + quiz.answer(), Colors.READY);
         else Offer.say(t("Quiz: esta resposta eu não conheço. Confira antes de clicar.", "Quiz: I do not know this one. Check before clicking."), Colors.DANGER);
     }

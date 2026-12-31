@@ -6,6 +6,7 @@ import com.exemplo.paivapack.mixin.ContainerScreenAccessor;
 import com.exemplo.paivapack.paint.Atlas;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
+import com.exemplo.paivapack.paint.Kit;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
 import com.exemplo.paivapack.world.Texts;
@@ -73,7 +74,7 @@ public final class ChestLook {
         }
         Config c = PaivaPack.config();
         float gui = Minecraft.getInstance().getWindow().getGuiScale();
-        int state = Objects.hash(at.paivapack$left(), at.paivapack$top(), at.paivapack$height(), gui, c.chestDark, c.chestLines, c.chestColor, c.ownChestsGlass, Atlas.generation());
+        int state = Objects.hash(at.paivapack$left(), at.paivapack$top(), at.paivapack$height(), gui, c.chestDark, c.chestLines, c.chestColor, Kit.back(), c.ownChestsGlass, Atlas.generation());
         for (Slot s : screen.getMenu().slots) state = 31 * state + (s.isActive() ? filler(screen, s) ? 1 : 2 : 0);
         if (state != drawn) { // o mesmo desenho serve até algo mudar
             drawn = state;
@@ -87,7 +88,7 @@ public final class ChestLook {
         float left = at.paivapack$left() * gui, top = at.paivapack$top() * gui, wide = at.paivapack$width() * gui, tall = at.paivapack$height() * gui;
         int thin = Math.max(1, Math.round(gui / 3));
         shape.start();
-        shape.round(left, top, wide, tall, ROUND * gui, Colors.argb(c.chestDark, c.chestColor < 0 ? Colors.BLACK : c.chestColor));
+        shape.round(left, top, wide, tall, ROUND * gui, Colors.argb(c.chestDark, c.chestColor < 0 ? Kit.back() : c.chestColor));
         shape.ring(left, top, wide, tall, ROUND * gui, thin, Colors.argb(0.2 * c.chestLines * 2, Colors.WHITE));
         if (screen instanceof InventoryScreen) shape.round(left + BODY[0] * gui, top + BODY[1] * gui, BODY[2] * gui, BODY[3] * gui, CORNER * gui, Colors.argb(0.06, Colors.WHITE));
         float gap = (18 - CELL) / 2;

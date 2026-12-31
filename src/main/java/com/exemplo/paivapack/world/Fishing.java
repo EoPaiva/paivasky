@@ -5,6 +5,7 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.Offer;
+import com.exemplo.paivapack.core.Brand;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Coords;
 import com.exemplo.paivapack.core.FishingLog;
@@ -155,7 +156,7 @@ public final class Fishing {
             if (c.rare() && PaivaPack.config().shareCreature) {
                 Vec3 at = Minecraft.getInstance().player.position();
                 Offer.line(t("Você fisgou: ", "You caught: ") + c.name() + ". ", t("[Chamar o grupo]", "[Call the party]"),
-                        "pc " + Coords.format((int) Math.floor(at.x), (int) Math.floor(at.y), (int) Math.floor(at.z)) + " " + c.name());
+                        Brand.party(Coords.format((int) Math.floor(at.x), (int) Math.floor(at.y), (int) Math.floor(at.z)) + " " + c.name()));
             }
         }
         FishingText.Trophy trophy = FishingText.trophy(text);

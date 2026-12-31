@@ -3,6 +3,7 @@ package com.exemplo.paivapack.inventory;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.KeyCommands;
+import com.exemplo.paivapack.core.Brand;
 import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.LeapList;
@@ -10,6 +11,7 @@ import com.exemplo.paivapack.core.Party;
 import com.exemplo.paivapack.hud.Curtain;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
+import com.exemplo.paivapack.paint.Kit;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
 import com.exemplo.paivapack.world.DungeonDoors;
@@ -124,7 +126,8 @@ public final class LeapMenu extends Screen implements Curtain {
             float x = cardX(i) * gui;
             float y = cardY(i) * gui;
             int color = color(mates.get(i));
-            ink.round(x, y, cardWidth() * gui, cardHeight() * gui, 14 * u, Colors.argb(i == over ? 0.92 : 0.74, 0x121116));
+            if (Kit.themed()) Kit.card(ink, x, y, cardWidth() * gui, cardHeight() * gui, 14 * u, i == over ? 0.95 : 0.8);
+            else ink.round(x, y, cardWidth() * gui, cardHeight() * gui, 14 * u, Colors.argb(i == over ? 0.92 : 0.74, 0x121116));
             DungeonMap.Where where = places.get(mates.get(i).name());
             if (i != over && where != null && where.best() && !mates.get(i).dead()) ink.ring(x, y, cardWidth() * gui, cardHeight() * gui, 14 * u, Math.max(1, Math.round(1.5F * u)), Colors.argb(0.9, Colors.READY));
             if (i == over) ink.ring(x, y, cardWidth() * gui, cardHeight() * gui, 14 * u, Math.max(2, Math.round(2 * u)), Colors.argb(1, color));
@@ -183,7 +186,7 @@ public final class LeapMenu extends Screen implements Curtain {
         if (i < 0 || i >= mates.size() || mates.get(i).dead() || now - pressed < PAUSE) return false;
         pressed = now;
         hidden = now + HIDE;
-        if (PaivaPack.config().leapTell) KeyCommands.send("pc " + t("Pulando para ", "Leaping to ") + mates.get(i).name());
+        if (PaivaPack.config().leapTell) KeyCommands.send(Brand.party(t("Pulando para ", "Leaping to ") + mates.get(i).name()));
         minecraft.gameMode.handleContainerInput(menu.getMenu().containerId, mates.get(i).slot(), 0, ContainerInput.PICKUP, minecraft.player);
         return true;
     }

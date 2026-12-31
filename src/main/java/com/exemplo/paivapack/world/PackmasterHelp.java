@@ -4,6 +4,7 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.core.BossOwners;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Possession;
 import com.exemplo.paivapack.core.SlayerSigns;
 import com.exemplo.paivapack.hud.Alerts;
@@ -204,13 +205,13 @@ final class PackmasterHelp implements SlayerTactic {
     @Override
     public void draw(Vec3 aim, long now) {
         if (!soulFight()) {
-            for (LivingEntity e : pack.keySet()) if (e.isAlive() && Entities.visible(e)) Draw.visible(Entities.box(e).inflate(0.05), WOLF);
+            for (LivingEntity e : pack.keySet()) if (e.isAlive() && Entities.visible(e)) Draw.visible(Kind.SLAYER, Entities.box(e).inflate(0.05), WOLF);
             return;
         }
         if (possessed == null || !possessed.isAlive() || !Entities.visible(possessed)) return;
         var box = Entities.box(possessed);
-        Draw.visible(box.inflate(0.08), POSSESSED);
-        Draw.sight(aim, box.getCenter(), POSSESSED, 1);
+        Draw.visible(Kind.SLAYER, box.inflate(0.08), POSSESSED);
+        Draw.sight(Kind.SLAYER_LINE, aim, box.getCenter(), POSSESSED, 1);
         Labels.note(new Vec3(box.getCenter().x, box.maxY + 1.1, box.getCenter().z), t("possuído: bata neste", "possessed: hit this one"), POSSESSED);
         Labels.arrow(box.getCenter(), POSSESSED, 1);
     }

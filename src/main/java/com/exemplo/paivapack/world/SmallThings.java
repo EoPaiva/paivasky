@@ -6,8 +6,8 @@ import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Edition;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Rarity;
-import com.exemplo.paivapack.core.Safari;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.SmallText;
 import com.exemplo.paivapack.core.Stack;
@@ -24,19 +24,16 @@ import java.util.Map;
 import java.util.Set;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.gizmos.GizmoStyle;
-import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.Vec3;
 
-/** Funções pequenas de mods menores: Scatha, Critter Safari, tempos soltos, a dica do Trapper e as moedas da sessão. */
+/** Funções pequenas de mods menores: Scatha, tempos soltos, a dica do Trapper e as moedas da sessão. */
 final class SmallThings {
     private static final long WORM_REST = 30_000;
     private static final long CHEESE = 60_000;
     private static final long SOON = 60_000;
     private static final long HINT_LIFE = 120_000;
     private static final int SCATHA = 0xFFC08A;
-    private static final Safari safari = new Safari();
     private static final Set<Integer> worms = new HashSet<>();
     private static long wormAt;
     private static boolean wormTold = true;
@@ -53,8 +50,6 @@ final class SmallThings {
         Config c = PaivaPack.config();
         Hud.add(new Panel("scatha", "Scatha", "Scatha", Stack.Side.RIGHT, () -> c.scatha, SmallThings::wormRows, () -> List.of(
                 Row.of("Scathas", "37"), Row.of(t("Minhocas", "Worms"), "164"), Row.of(t("Seguidas sem Scatha", "Worms in a row"), "5"))));
-        Hud.add(new Panel("safari", "Critter Safari", "Critter Safari", Stack.Side.RIGHT, () -> c.safari, SmallThings::safariRows, () -> List.of(
-                Row.bar("Forest", "7/9", Colors.WHITE, 0.78), Row.bar("Icy", "9/9", Colors.READY, 1), Row.of("Shards", "46"))));
         Hud.add(new Panel("cronometros", "Tempos", "Timers", Stack.Side.RIGHT, () -> c.smallTimers, SmallThings::timerRows, () -> List.of(
                 Row.of("Ubik's Cube", "1h 12m"), Row.of("Cheese", "0:41"))));
         Hud.add(new Panel("sessao", "Sessão", "Session", Stack.Side.RIGHT, () -> c.sessionPanel, SmallThings::sessionRows, () -> List.of(
@@ -62,7 +57,6 @@ final class SmallThings {
         SkyBlock.onLeave(() -> {
             worms.clear();
             hint = null;
-            safari.leave();
         });
         SkyBlock.onRead(() -> {
             long now = System.currentTimeMillis();
@@ -87,7 +81,7 @@ final class SmallThings {
             worm(rare);
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay && SkyBlock.active()) heard(c, Texts.plain(message).strip());
+            if (!overlay && SkyBlock.active()) heard(Texts.plain(message).strip());
         });
         WorldDrawing.add(camera -> {
             if (!c.trapper || hint == null) return;
@@ -96,10 +90,9 @@ final class SmallThings {
                 return;
             }
             Vec3 center = hintAt.add(0, hint.height(), 0);
-            var ring = Gizmos.circle(center, (float) hint.away(), GizmoStyle.stroke(Colors.argb(0.9, Colors.READY), 3));
-            if (Edition.FULL) ring.setAlwaysOnTop();
+            Draw.ring(Kind.TRAPPER, center, (float) hint.away(), Colors.READY, 3, true);
             Vec3 ahead = new Vec3(Minecraft.getInstance().gameRenderer.mainCamera().forwardVector()).multiply(1, 0, 1).normalize();
-            Labels.add(center.add(ahead.scale(hint.away())), t("na altura ", "at height ") + Math.round(center.y), Colors.READY, false);
+            Draw.name(Kind.TRAPPER, center.add(ahead.scale(hint.away())), t("na altura ", "at height ") + Math.round(center.y), Colors.READY, false);
         });
     }
 
@@ -113,7 +106,7 @@ final class SmallThings {
         Alerts.show(rare ? "Scatha" : t("Minhoca", "Worm"), rare ? SCATHA : Colors.WHITE);
     }
 
-    private static void heard(Config c, String text) {
+    private static void heard(String text) {
         long now = System.currentTimeMillis();
         long ubik = SmallText.ubik(text);
         if (ubik > 0) Notes.book().set("timer.Ubik's Cube", now + ubik);
@@ -125,8 +118,6 @@ final class SmallThings {
             hintAt = Minecraft.getInstance().player.position();
             hintUntil = now + HINT_LIFE;
         } else if (text.startsWith("Return to the Trapper soon") || text.startsWith("You ran out of time and the animal")) hint = null;
-        String critter = safari.chat(text);
-        if (critter != null && c.safari) Alerts.show(critter, Rarity.soft("LEGENDARY"));
     }
 
     private static List<Row> wormRows() {
@@ -141,21 +132,6 @@ final class SmallThings {
         if (book.get("worm.pets") > 0) rows.add(Row.of("Pets", "" + book.get("worm.pets")));
         long rest = wormAt + WORM_REST - System.currentTimeMillis();
         if (rest > 0) rows.add(Row.of(t("Próxima em", "Next in"), SkyTime.clock(rest)));
-        return rows;
-    }
-
-    private static List<Row> safariRows() {
-        if (!safari.started()) return List.of();
-        List<Row> rows = new ArrayList<>();
-        Safari.BIOMES.forEach((biome, all) -> {
-            int done = safari.done(biome);
-            boolean full = done == all.size();
-            rows.add(Row.bar(biome + (biome.equals(safari.hotspot()) ? "  hotspot" : ""), done + "/" + all.size(), full ? Colors.READY : Colors.WHITE, (double) done / all.size()));
-            List<String> left = safari.missing(biome);
-            if (!full && left.size() <= 3) rows.add(Row.text(String.join(", ", left)));
-        });
-        rows.add(Row.of("Shards", "" + safari.shards()));
-        if (safari.thrown() > 0) rows.add(Row.of(t("Escaparam", "Escaped"), safari.escaped() + "/" + safari.thrown()));
         return rows;
     }
 

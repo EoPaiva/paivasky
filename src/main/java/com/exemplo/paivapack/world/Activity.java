@@ -4,13 +4,16 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.PartyChat;
+import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.DropNews;
 import com.exemplo.paivapack.core.DropText;
 import com.exemplo.paivapack.core.RngPost;
 import com.exemplo.paivapack.core.DungeonText;
 import com.exemplo.paivapack.core.Prices;
+import com.exemplo.paivapack.core.Roman;
 import com.exemplo.paivapack.core.SkillLog;
+import com.exemplo.paivapack.core.SkillOver;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.SlayerLog;
 import com.exemplo.paivapack.core.Stack;
@@ -37,6 +40,7 @@ public final class Activity {
     private static final double WORTH_TELLING = 1_000_000;
     private static final double WORTH_SHARING = 5_000_000;
     private static final SkillLog skills = new SkillLog();
+    private static final SkillOver over = new SkillOver();
     static final SlayerLog slayer = new SlayerLog();
     private static String roomSecrets = "";
 
@@ -61,11 +65,13 @@ public final class Activity {
                 Row.of("Dark Auction", "12:40"))));
 
         SkyBlock.onLeave(() -> roomSecrets = "");
+        com.exemplo.paivapack.Profile.onChange(p -> over.clear());
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!SkyBlock.active()) return;
             String text = Texts.plain(message);
             long now = System.currentTimeMillis();
             if (overlay) {
+                if (c.skillOverChat) for (SkillOver.Up up : over.bar(text)) Offer.line(up.skill() + ": " + level(c, up.from()) + " → " + level(c, up.to()) + t(". Nível além do máximo do jogo. ", ". Past the game's top level. "), t("[Ver skills]", "[View skills]"), "skills");
                 double gained = skills.bar(text, now);
                 if (gained > 0) TableLog.bar(skills.skill(), gained, now);
                 String secrets = DungeonText.secrets(text);
@@ -75,11 +81,13 @@ public final class Activity {
             int before = slayer.count();
             slayer.message(text, now);
             if (slayer.count() > before) slain(now);
-            if (c.rngAsked && !c.rngPost && !c.dropAlert && !c.dropReel && !c.dropShow && !c.dropShare && !c.dropLog && !c.luckLog && !c.momentLog || !text.contains("DROP!") && !text.contains("REWARD!") && !text.startsWith("WOW!")) return;
+            if (!c.rngPost && !c.dropAlert && !c.dropReel && !c.dropShow && !c.dropShare && !c.dropLog && !c.luckLog && !c.momentLog || !text.contains("DROP!") && !text.contains("REWARD!") && !text.startsWith("WOW!")) return;
             DropText drop = DropText.read(text, Texts.coded(message), Minecraft.getInstance().getUser().getName());
             if (drop != null) dropped(c, drop, now);
         });
     }
+
+    private static String level(Config c, int n) { return c.skillNumbers ? "" + n : Roman.write(n); }
 
     private static void slain(long now) {
         String quest = SlayerBoss.lately();

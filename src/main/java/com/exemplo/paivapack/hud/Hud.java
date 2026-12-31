@@ -7,6 +7,7 @@ import com.exemplo.paivapack.inventory.ChestValue;
 import com.exemplo.paivapack.inventory.ProfitPanel;
 import com.exemplo.paivapack.paint.Atlas;
 import com.exemplo.paivapack.paint.Ink;
+import com.exemplo.paivapack.paint.Kit;
 import com.exemplo.paivapack.world.SkyBlock;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,9 +21,13 @@ import net.minecraft.resources.Identifier;
 
 /** Todos os painéis da tela, em um desenho só. Ele fica pronto e é repetido até algum painel mudar. */
 public final class Hud {
+    /** A camada dos painéis; os nomes no mundo ficam embaixo dela. */
+    static final Identifier PANELS = Identifier.fromNamespaceAndPath("paivapack", "panels");
     private static final int EVERY = 5;
     private static final float EDGE = 8;
     private static final float GAP = 2;
+    /** Entre dois quadros de vidro. */
+    private static final float APART = 6;
     private static final float[] SIZES = {1, 0.9F, 0.8F};
     private static final float[] SMALLER = {0.8F, 0.7F, 0.6F, 0.5F};
     private static final Stack.Side[] SIDES = {Stack.Side.TOP, Stack.Side.LEFT, Stack.Side.CORNER, Stack.Side.RIGHT}; // cada lado foge dos que vêm antes
@@ -74,6 +79,32 @@ public final class Hud {
     /** Alguma opção mudou: remonta no próximo quadro. */
     public static void touch() { changed = true; }
 
+    /** Todos os que existem nesta edição, ligados ou não. */
+    static List<Panel> registered() { return List.copyOf(panels); }
+
+    /** Os nomes de linha que o próprio mod escreve, por painel: os do exemplo. */
+    public static java.util.Map<String, java.util.Set<String>> fixedRows() {
+        java.util.Map<String, java.util.Set<String>> all = new java.util.HashMap<>();
+        for (Panel p : panels) all.put(p.id, p.sampled());
+        return all;
+    }
+
+    /** Um painel foi oculto ou voltou: vale já no próximo quadro, sem esperar a contagem. */
+    static void visibility() {
+        shown = drawn(enabled());
+        changed = true;
+    }
+
+    private static List<Panel> drawn(List<Panel> on) {
+        return PaivaPack.config().hiddenPanels.isEmpty() ? on : on.stream().filter(p -> !hidden(p)).toList();
+    }
+
+    static boolean hidden(Panel p) { return PaivaPack.config().hiddenPanels.contains(p.id); }
+
+    /** Para os testes: os painéis que estão sendo desenhados no jogo. */
+    public static List<String> seen() { return shown.stream().filter(p -> !p.empty() && !waits(p)).map(p -> p.id).toList(); }
+
+    /** Os que têm a função ligada, até os ocultos. */
     static List<Panel> enabled() {
         List<Panel> on = new ArrayList<>(panels.size());
         for (Panel p : panels) if (p.on.getAsBoolean()) on.add(p);
@@ -97,7 +128,7 @@ public final class Hud {
         int[] talk = chat ? Occupied.chat() : null;
         List<Panel> done = new ArrayList<>();
         for (Stack.Side side : SIDES) {
-            Stack stack = new Stack(side, width, height, Math.round(EDGE * s), Math.round(GAP * s));
+            Stack stack = new Stack(side, width, height, Math.round(EDGE * s), Math.round((Kit.themed() ? APART : GAP) * s));
             if (board != null) stack.avoid(width - board[2], board[0], width, board[1], true);
             if (talk != null) stack.avoid(0, talk[0], talk[2], talk[1], true);
             for (Panel p : done) stack.avoid(p.left(), p.top(), p.left() + p.width(), p.top() + p.height(), p.side != Stack.Side.TOP || side == Stack.Side.CORNER);
@@ -127,11 +158,17 @@ public final class Hud {
         return new int[] {p.left(), p.top(), p.width(), p.height()};
     }
 
+    /** Para os testes: os itens que um painel desenhou, com o lugar de cada um. */
+    public static List<PanelOwners.Mark> marks(String id) { return panels.stream().filter(k -> k.id.equals(id)).findFirst().orElseThrow().marks(); }
+
     /** Para os testes: o placar do jogo, como {@link Occupied#board()}. */
     public static int[] board() { return Occupied.board(); }
 
     private static void draw(GuiGraphicsExtractor g) {
-        if (taken != null && !(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?>)) make(null); // a tela que pediu o lugar fechou
+        if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?>)) { // a tela que pediu o lugar fechou
+            make(null);
+            cover(Integer.MAX_VALUE); // o editor desenha o baú atrás dele, e a lista de itens pede o lugar de novo
+        }
         var window = Minecraft.getInstance().getWindow();
         if (changed || drawnWith != Atlas.generation() || drawnWidth != window.getWidth() || drawnHeight != window.getHeight()) {
             changed = false;
@@ -148,11 +185,16 @@ public final class Hud {
             }
         }
         ink.show(g);
-        for (Panel p : shown) if (!p.empty() && !waits(p)) p.over(g);
+        float gui = window.getGuiScale();
+        for (Panel p : shown) {
+            if (p.empty() || waits(p)) continue;
+            p.icons(g, gui);
+            p.over(g);
+        }
     }
 
     /** Verdadeiro se a interface está à vista: o F1 esconde a do jogo e a nossa. */
-    static boolean visible() {
+    public static boolean visible() {
         return !Minecraft.getInstance().gui.hud.isHidden() && !(Minecraft.getInstance().gui.screen() instanceof Curtain c && c.closed()) && !DebugPanel.alone();
     }
 
@@ -168,17 +210,18 @@ public final class Hud {
             if (++ticks % EVERY != 0) return;
             Words.use(PaivaPack.config().language, mc.options.languageCode);
             if (!SkyBlock.active()) return;
-            List<Panel> now = enabled();
+            List<Panel> on = enabled();
+            List<Panel> now = drawn(on);
             changed |= !now.equals(shown);
             shown = now;
             changed |= Occupied.update();
             boolean editing = mc.gui.screen() instanceof HudEditor;
-            for (Panel p : now) {
+            for (Panel p : on) { // o oculto segue contando: ele volta com tudo o que aconteceu
                 changed |= p.update();
                 if (editing) p.showSample();
             }
         });
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("paivapack", "panels"),
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, PANELS,
                 (g, delta) -> {
                     if (SkyBlock.active() && visible() && !ChestValue.listing() && !ProfitPanel.showing()
                             && !(Minecraft.getInstance().gui.screen() instanceof HudEditor)) draw(g);

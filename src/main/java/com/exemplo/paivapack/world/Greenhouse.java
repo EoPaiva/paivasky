@@ -6,6 +6,7 @@ import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.GardenText;
 import com.exemplo.paivapack.core.LeafFinder;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.Rate;
 import com.exemplo.paivapack.core.SeasonText;
@@ -62,7 +63,7 @@ public final class Greenhouse {
         });
         WorldDrawing.add(camera -> {
             if (!c.phantomleaf || !Farming.inGarden()) return;
-            for (double[] p : spots) Draw.place(BlockPos.containing(p[0], GROUND, p[1]), GREEN, spots.size() == 1 ? "Phantomleaf" : t("talvez aqui", "maybe here"));
+            for (double[] p : spots) Draw.place(Kind.FARM, BlockPos.containing(p[0], GROUND, p[1]), GREEN, spots.size() == 1 ? "Phantomleaf" : t("talvez aqui", "maybe here"));
         });
     }
 

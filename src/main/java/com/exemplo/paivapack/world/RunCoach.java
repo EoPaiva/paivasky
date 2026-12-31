@@ -6,6 +6,7 @@ import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.Profile;
 import com.exemplo.paivapack.chat.Offer;
+import com.exemplo.paivapack.core.Brand;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.CroesusRun;
 import com.exemplo.paivapack.core.Digits;
@@ -157,7 +158,7 @@ public final class RunCoach {
         List<RunLog.Run> last = Session.last(log.runs()).stream().filter(r -> !r.floor.startsWith("K")).toList();
         if (last.size() < Session.ENOUGH) return;
         String story = Session.story(last);
-        Offer.line(t("Sua sessão: ", "Your session: ") + story + " ", t("[Mandar na party]", "[Send to party]"), "pc " + story);
+        Offer.line(t("Sua sessão: ", "Your session: ") + story + " ", t("[Mandar na party]", "[Send to party]"), Brand.party(story));
     }
 
     /** Uma vez por sessão, se as últimas corridas ficaram bem mais lentas. */
@@ -379,7 +380,8 @@ public final class RunCoach {
         rows.add(Row.of("Runs", session.size() + "  " + (same.size() == session.size() ? last.floor : "")));
         rows.add(Row.of(t("Última ", "Last ") + last.floor, SkyTime.clock(last.time)));
         rows.add(Row.of(t("Média ", "Average ") + last.floor, SkyTime.clock((long) same.stream().mapToLong(r -> r.time).average().orElse(0))));
-        rows.add(Row.of(t("Melhor ", "Best ") + last.floor, SkyTime.clock(log.best(last.floor, null).time), Colors.READY));
+        long record = log.record(last.floor);
+        if (record > 0) rows.add(Row.of(t("Melhor ", "Best ") + last.floor, SkyTime.clock(record), Colors.READY));
         if (profit != 0) {
             rows.add(Row.of(t("Lucro", "Profit"), Prices.format(profit), profit > 0 ? Colors.READY : Colors.DANGER));
             rows.add(Row.of(t("Por hora", "Per hour"), Prices.format(profit * 3_600_000 / spent)));

@@ -4,6 +4,7 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Places;
 import com.exemplo.paivapack.core.Places.Spot;
 import com.exemplo.paivapack.core.Stack;
@@ -51,7 +52,7 @@ final class Finds {
             // Vale mesmo com a função desligada: quem ligar depois já começa com as que pegou
             if (!overlay && SkyBlock.active() && got.test(Texts.plain(message).strip())) found();
         });
-        WorldDrawing.add(camera -> { if (on.getAsBoolean()) for (Spot s : left) Draw.place(new BlockPos(s.x(), s.y(), s.z()), color, name); });
+        WorldDrawing.add(camera -> { if (on.getAsBoolean()) for (Spot s : left) Draw.place(Kind.FINDS, new BlockPos(s.x(), s.y(), s.z()), color, name); });
     }
 
     static void register() {
@@ -86,7 +87,7 @@ final class Finds {
     /** O mapa aberto marca onde se fica de pé perto da relíquia: se o bloco dela já carregou, a marca vai para ele. */
     static Spot head(Level level, Spot s) {
         BlockPos from = new BlockPos(s.x(), s.y(), s.z());
-        if (!level.hasChunkAt(from)) return s;
+        if (!level.isLoaded(from)) return s;
         return BlockPos.findClosestMatch(from, NEAR, NEAR, p -> level.getBlockState(p).getBlock() instanceof AbstractSkullBlock)
                 .map(p -> new Spot(p.getX(), p.getY(), p.getZ())).orElse(s);
     }

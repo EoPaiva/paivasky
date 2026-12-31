@@ -39,6 +39,27 @@ public record DropText(String name, int count, String tier, boolean rarest, int 
         return m.find() ? TIERS[CODES.indexOf(m.group(1))] : "";
     }
 
+    /**
+     * Quanto vale, sem acreditar em qualquer anúncio: um item esquecido no leilão pode ter o código de um comum e um preço inventado.
+     *
+     * @param id o código do item com este nome na lista do jogo, ou nulo
+     */
+    public double worth(Prices prices, String id) {
+        if (prices == null) return 0;
+        if (pet()) return count * sold(prices, petKey(), prices.of(petKey()));
+        if (id != null && prices.of(id) > 0) return count * sold(prices, id, prices.of(id));
+        String text = name;
+        // Alguns livros vêm só com o nome do encantamento
+        if (prices.of(DungeonChest.key(text, prices)) <= 0) text = "Enchanted Book (" + name + ")";
+        String key = DungeonChest.key(text, prices);
+        return PriceKey.own(key, id, prices) ? count * sold(prices, key, DungeonChest.worth(text, prices)) : 0;
+    }
+
+    /** O Bazar e os drops conhecidos valem o que dizem; o resto do leilão, só o que alguém pagou nos últimos dias. */
+    private double sold(Prices prices, String key, double price) {
+        return rarest || prices.bazaar(key) || DropList.find(name, tier) != null ? price : Math.min(price, prices.average(key));
+    }
+
     public boolean pet() { return !tier.isEmpty(); }
 
     /** O nome na lista de preços, para um pet. */

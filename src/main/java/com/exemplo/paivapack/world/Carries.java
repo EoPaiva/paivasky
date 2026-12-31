@@ -6,6 +6,7 @@ import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.AuctionText;
 import com.exemplo.paivapack.core.BossOwners;
+import com.exemplo.paivapack.core.Brand;
 import com.exemplo.paivapack.core.Carry;
 import com.exemplo.paivapack.core.CarryBook;
 import com.exemplo.paivapack.core.Config;
@@ -95,7 +96,7 @@ public final class Carries {
 
     /** A mensagem que o botão manda ao grupo. */
     public static String report(Carry carry) {
-        return "pc " + carry.name + " " + carry.done + "/" + carry.asked + (carry.owes() > 0 ? t(", falta pagar ", ", still to pay ") + Prices.format(carry.owes()) : "");
+        return Brand.party(carry.name + " " + carry.done + "/" + carry.asked + (carry.owes() > 0 ? t(", falta pagar ", ", still to pay ") + Prices.format(carry.owes()) : ""));
     }
 
     private static List<Row> rows() {

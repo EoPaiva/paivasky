@@ -192,14 +192,23 @@ public final class Ink implements GuiElementRenderState {
     }
 
     /** Só o contorno. */
-    public void ring(float left, float top, float width, float height, float radius, int thick, int argb) {
+    public void ring(float left, float top, float width, float height, float radius, int thick, int argb) { ring(left, top, width, height, radius, thick, argb, 0, 0); }
+
+    /** O contorno aberto no alto, de um ponto a outro, para um título ficar nele. */
+    public void ring(float left, float top, float width, float height, float radius, int thick, int argb, float open, float close) {
         int x = Math.round(left);
         int y = Math.round(top);
         int w = Math.round(left + width) - x;
         int h = Math.round(top + height) - y;
         int r = Math.min(Math.round(radius), Math.min(w, h) / 2);
         corners(x, y, w, h, r, curve(r, thick), argb);
-        rect(x + r, y, w - 2 * r, thick, argb);
+        if (close > open) {
+            int a = Math.clamp(Math.round(open), x + r, x + w - r), b = Math.clamp(Math.round(close), x + r, x + w - r);
+            rect(x + r, y, a - x - r, thick, argb);
+            rect(b, y, x + w - r - b, thick, argb);
+        } else {
+            rect(x + r, y, w - 2 * r, thick, argb);
+        }
         rect(x + r, y + h - thick, w - 2 * r, thick, argb);
         rect(x, y + r, thick, h - 2 * r, argb);
         rect(x + w - thick, y + r, thick, h - 2 * r, argb);
@@ -344,12 +353,17 @@ public final class Ink implements GuiElementRenderState {
         return at;
     }
 
+    private double shade = -1;
+
+    /** A sombra das próximas letras, de 0 a 1; negativo volta à das opções. */
+    public void shade(double strength) { shade = strength; }
+
     /** Texto por cima do jogo: primeiro as sombras de todas as letras, depois as letras. */
     public float shaded(Type first, String text, float x, float baseline, int argb) {
         Atlas.check(first.madeWith());
         float at = x;
         int bottom = Math.round(baseline);
-        int shade = Math.round((argb >>> 24) * (float) PaivaPack.config().textShadow) << 24;
+        int shade = Math.round((argb >>> 24) * (float) (this.shade < 0 ? PaivaPack.config().textShadow : this.shade)) << 24;
         if (shade == 0) return text(first, text, x, baseline, argb);
         Type type = first;
         for (int i = 0; i < text.length(); i++) {

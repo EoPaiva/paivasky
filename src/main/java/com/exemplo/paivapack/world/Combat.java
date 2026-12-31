@@ -30,6 +30,7 @@ public final class Combat {
         Counters.register();
         Soulflow.register();
         SmallThings.register();
+        Critters.register();
         Finds.register();
         NpcGuide.register();
         Rift.register();
@@ -44,6 +45,8 @@ public final class Combat {
         Fights.register(PaivaPack.config());
         DungeonKeys.register();
         AheadScan.register();
+        Guides.register();
+        SkeletonMasters.register();
         DungeonDoors.register();
         BloodRush.register();
         Mates.register();

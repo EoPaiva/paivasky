@@ -44,6 +44,22 @@ class DungeonRunTest {
     }
 
     /** Em 25/12/2026 o "Mimic morto" foi para a party na entrada da dungeon seguinte. */
+    /** O Blood rusher descansa quando ela abre, e a próxima dungeon começa com ela fechada. */
+    @Test
+    void theBloodDoorIsForgottenInTheNextDungeon() {
+        DungeonRun run = new DungeonRun();
+        assertFalse(run.bloodOpen());
+        run.message("The BLOOD DOOR has been opened!", 5, new HashMap<>());
+        assertTrue(run.bloodOpen(), "quem entrou no meio também vê");
+        run.leave();
+        assertFalse(run.bloodOpen(), "saiu da dungeon");
+        run.message("The BLOOD DOOR has been opened!", 5, new HashMap<>());
+        run.message(START, 10, new HashMap<>());
+        assertFalse(run.bloodOpen(), "começou outra");
+        run.message("Party > Ana: The BLOOD DOOR has been opened!", 20, new HashMap<>());
+        assertFalse(run.bloodOpen(), "alguém escreveu no chat");
+    }
+
     @Test
     void theNextDungeonHasItsOwnMimic() {
         begin("F6");

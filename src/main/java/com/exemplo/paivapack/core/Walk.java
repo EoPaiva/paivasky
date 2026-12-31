@@ -110,6 +110,40 @@ public final class Walk {
         return out;
     }
 
+    /** Até onde olhar por uma reta mais comprida. */
+    private static final int AHEAD = 48;
+    /** Meia largura do jogador, com uma folga. */
+    private static final double SIDE = 0.35;
+
+    /** O caminho em retas compridas: de um bloco a outro há muitos jeitos igualmente curtos, e o que a busca escolhe costuma ir em zigue-zague. */
+    public static List<int[]> corners(Blocks blocks, List<int[]> path) {
+        List<int[]> out = new ArrayList<>();
+        for (int i = 0; i < path.size(); ) {
+            int[] from = path.get(i);
+            out.add(from);
+            int next = i + 1;
+            for (int j = i + 1; j < path.size() && j <= i + AHEAD && path.get(j)[1] == from[1]; j++) if (j == i + 1 || clear(blocks, from, path.get(j))) next = j;
+            i = next;
+        }
+        return out;
+    }
+
+    /** Se dá para andar reto de um ao outro, com chão em todo lugar e sem raspar em nada. */
+    private static boolean clear(Blocks b, int[] from, int[] to) {
+        double dx = to[0] - from[0];
+        double dz = to[2] - from[2];
+        int y = from[1];
+        int count = (int) Math.ceil(Math.max(Math.abs(dx), Math.abs(dz)) * 5);
+        for (int k = 0; k <= count; k++) {
+            double x = from[0] + 0.5 + dx * k / count;
+            double z = from[2] + 0.5 + dz * k / count;
+            for (int bx = (int) Math.floor(x - SIDE); bx <= (int) Math.floor(x + SIDE); bx++) {
+                for (int bz = (int) Math.floor(z - SIDE); bz <= (int) Math.floor(z + SIDE); bz++) if (!free(b, bx, y, bz) || !b.solid(bx, y - 1, bz)) return false;
+            }
+        }
+        return true;
+    }
+
     private static boolean straight(int[] a, int[] b, int[] c) { return b[0] - a[0] == c[0] - b[0] && b[1] - a[1] == c[1] - b[1] && b[2] - a[2] == c[2] - b[2]; }
 
     /** Os cantos do caminho no mundo, um pouco acima do chão. Em um degrau, sobe antes de entrar nele e desce depois de sair. */

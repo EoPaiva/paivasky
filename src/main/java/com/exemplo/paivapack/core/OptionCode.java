@@ -12,6 +12,7 @@ import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.InflaterInputStream;
 
@@ -21,8 +22,8 @@ public final class OptionCode {
     /** O maior que um código aberto pode ser; muito acima do que um de verdade usa. */
     private static final int LIMIT = 256 * 1024;
     /** O visual. Nenhum destes campos guarda nome, comando, mensagem ou lugar por onde o jogador passou. */
-    private static final List<String> LOOKS = List.of("panels", "looks", "map", "debug", "marks", "sizes", "fades", "tints", "menuDark", "chestDark", "chestLines", "chestColor", "textShadow", "alertTime", "alertHeight",
-            "panelBackground", "chatSize", "chatWide", "chatTall", "darkness", "backgroundFps");
+    private static final List<String> LOOKS = List.of("panels", "looks", "map", "debug", "marks", "solvers", "grindRange", "sizes", "fades", "tints", "menuDark", "chestDark", "chestLines", "chestColor", "textShadow", "alertTime", "alertHeight",
+            "panelBackground", "panelGlass", "chatSize", "chatWide", "chatTall", "darkness", "backgroundFps");
     private static final Gson GSON = new Gson();
 
     /** @param on o que ligar e desligar @param look o visual, ainda sem conferir */
@@ -48,12 +49,20 @@ public final class OptionCode {
 
     private OptionCode() { }
 
-    public static String write(Config config, Map<String, Boolean> on) {
+    /** @param rows os nomes de linha fixos de cada painel: os outros podem ser nomes de jogadores, e não saem daqui */
+    public static String write(Config config, Map<String, Boolean> on, Map<String, Set<String>> rows) {
         JsonObject all = new JsonObject();
         all.add("on", GSON.toJsonTree(on));
         JsonObject tree = GSON.toJsonTree(config).getAsJsonObject();
         JsonObject look = new JsonObject();
         for (String field : LOOKS) if (tree.has(field)) look.add(field, tree.get(field));
+        Map<String, PanelLook> looks = new LinkedHashMap<>();
+        config.looks.forEach((id, one) -> {
+            PanelLook copy = GSON.fromJson(GSON.toJson(one), PanelLook.class);
+            copy.keep(rows.getOrDefault(id, Set.of()));
+            looks.put(id, copy);
+        });
+        look.add("looks", GSON.toJsonTree(looks));
         all.add("look", look);
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (var out = new DeflaterOutputStream(bytes)) {

@@ -13,6 +13,7 @@ import com.exemplo.paivapack.core.Words;
 import com.exemplo.paivapack.mixin.ContainerScreenAccessor;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
+import com.exemplo.paivapack.paint.Kit;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
 import java.io.IOException;
@@ -173,7 +174,7 @@ public final class OtherChests {
             float inside = x + 16 * s;
             float right = x + width - 16 * s;
             ink.start(Size.BOARDS);
-            ink.round(x, y, width, (HEAD + (lines + (more > 0 ? 1 : 0)) * LINE + 10) * s, 16 * s, Colors.argb(0.72, Colors.BLACK));
+            Kit.sheet(ink, x, y, width, (HEAD + (lines + (more > 0 ? 1 : 0)) * LINE + 10) * s, 16 * s, 0.72);
             ink.text(small, t("Também está em", "Also found in"), inside, y + 26 * s, Colors.argb(1, 0xB4B4B4));
             int hovered = lineAt(mx, my);
             for (int i = 0; i < lines; i++) {

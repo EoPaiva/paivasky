@@ -7,6 +7,7 @@ import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Digits;
 import com.exemplo.paivapack.core.DungeonData;
 import com.exemplo.paivapack.core.DungeonText;
+import com.exemplo.paivapack.core.Guide;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.RoomBook;
 import com.exemplo.paivapack.core.RouteRun;
@@ -60,8 +61,6 @@ public final class DungeonRoute {
         final Map<DungeonData.Secret, Boolean> switches = new HashMap<>();
         /** Todos os da sala, também os que já saíram da lista. */
         final List<DungeonData.Secret> all;
-        /** A sala ainda tem mobs. */
-        boolean busy;
         /** A rota gravada pelo jogador segue a ordem que ele escolheu. */
         boolean own;
         boolean planned;
@@ -81,6 +80,14 @@ public final class DungeonRoute {
             this.all = DungeonRooms.data().secrets(room.name());
             this.secrets = new ArrayList<>(all);
             for (DungeonData.Secret s : all) if (s.kind().equals("superboom")) watch(new int[] {s.x(), s.y(), s.z()});
+        }
+
+        /** O caminho que estava feito não vale mais; o que já foi pego continua pego. */
+        void rest() {
+            planned = false;
+            way = null;
+            wayTo = null;
+            astray = 0;
         }
 
         BlockPos world(int[] p) { return room.world(p); }
@@ -158,6 +165,9 @@ public final class DungeonRoute {
     /** O lugar do secret que a rota mostra agora, ou nulo. */
     public static BlockPos target() { return here == null || here.run == null || here.run.current() == null ? null : here.world(here.run.current().at()); }
 
+    /** Não falta nenhum secret na sala do jogador. */
+    static boolean done() { return here != null && here.room == DungeonRooms.here() && here.cleared; }
+
     public static boolean finished() { return here != null && (here.cleared || here.run != null && here.run.collected()); }
 
     public static void register(KeyMapping.Category category) {
@@ -194,7 +204,6 @@ public final class DungeonRoute {
             }
             double[] at = {mc.player.getX(), mc.player.getY(), mc.player.getZ()};
             int[] in = here.inside(BlockPos.containing(at[0], at[1], at[2]));
-            here.busy = PaivaPack.config().routeAfterClear && !DungeonMap.cleared(Math.floorDiv((int) Math.floor(at[0]) + 200, 32), Math.floorDiv((int) Math.floor(at[2]) + 200, 32));
             if (here.run != null) {
                 if (here.run.near(in[0] + 0.5, at[1], in[2] + 0.5)) {
                     DungeonData.Step last = here.run.last();
@@ -279,7 +288,7 @@ public final class DungeonRoute {
             boolean opens = Switches.is(s.kind());
             if (!opens && !s.kind().equals("chest") && !s.kind().equals("wither")) continue;
             BlockPos pos = f.world(new int[] {s.x(), s.y(), s.z()});
-            if (!mc.level.hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) continue;
+            if (!mc.level.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) continue;
             BlockState state = mc.level.getBlockState(pos);
             if (opens) {
                 // Puxada por um companheiro: mudou desde que apareceu. A caveira some de um lugar e aparece no outro
@@ -298,9 +307,9 @@ public final class DungeonRoute {
     private static void walls(Minecraft mc, Trip f) {
         for (var wall : f.walls.entrySet()) {
             BlockPos at = wall.getKey();
-            if (f.opened.contains(at) || !mc.level.hasChunk(at.getX() >> 4, at.getZ() >> 4)) continue;
+            if (f.opened.contains(at) || !mc.level.getChunkSource().hasChunk(at.getX() >> 4, at.getZ() >> 4)) continue;
             for (BlockPos p : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
-                if (!mc.level.hasChunk(p.getX() >> 4, p.getZ() >> 4)) continue;
+                if (!mc.level.getChunkSource().hasChunk(p.getX() >> 4, p.getZ() >> 4)) continue;
                 if (mc.level.getBlockState(p).isSolidRender()) wall.getValue().add(p.immutable());
                 else if (mc.level.getBlockState(p).isAir() && wall.getValue().contains(p)) {
                     f.opened.add(at);
@@ -314,6 +323,22 @@ public final class DungeonRoute {
     /** As paredes de superboom que ainda estão marcadas nesta sala, para os testes. */
     public static long booms() {
         return here == null ? 0 : here.secrets.stream().filter(s -> s.kind().equals("superboom") && Switches.needed(here.all, here.secrets, s) && !here.open(new int[] {s.x(), s.y(), s.z()})).count();
+    }
+
+    /** Quantas vezes a linha troca de lado, para os testes: em zigue-zague são muitas. */
+    public static int bends() {
+        if (here == null || here.way == null) return -1;
+        int count = 0;
+        double side = 0;
+        for (int i = 2; i < here.way.size(); i++) {
+            Vec3 a = here.way.get(i - 1).subtract(here.way.get(i - 2));
+            Vec3 b = here.way.get(i).subtract(here.way.get(i - 1));
+            double turn = a.x * b.z - a.z * b.x;
+            if (Math.abs(turn) < 1e-6) continue;
+            if (turn * side < 0) count++;
+            side = turn;
+        }
+        return count;
     }
 
     /** Os tipos que ainda estão marcados nesta sala, para os testes. */
@@ -337,9 +362,8 @@ public final class DungeonRoute {
 
     /** Escolhe o próximo e acha o caminho a pé até ele. */
     private static void follow(Minecraft mc, Trip f, int[] in) {
-        if (f.busy || BloodRush.active()) {
-            f.planned = false; // limpando a sala, o jogador anda: a conta é feita quando ela acaba
-            f.way = null;
+        if (!Guides.is(Guide.SECRETS)) {
+            f.rest(); // ainda não é a hora dos secrets: a conta é feita quando ela chegar, de onde o jogador estiver
             return;
         }
         if (!PaivaPack.config().secretRoute) return;
@@ -384,7 +408,7 @@ public final class DungeonRoute {
         Walk.Blocks blocks = Lead.blocks(mc);
         List<int[]> path = Walk.to(blocks, Lead.feet(mc, blocks), goals, LOOK);
         if (path == null) return null;
-        List<double[]> points = Walk.line(Walk.corners(path));
+        List<double[]> points = Walk.line(Walk.corners(blocks, path));
         int[] last = path.getLast();
         int joined = recorded.size();
         for (int i = 0; i < recorded.size(); i++) if (f.world(step.path()[i]).equals(new BlockPos(last[0], last[1], last[2]))) joined = i + 1;
@@ -395,7 +419,9 @@ public final class DungeonRoute {
 
     private static void enter(Minecraft mc) {
         Room room = DungeonRooms.here();
+        Trip before = here;
         here = room == null ? null : trips.computeIfAbsent(room, Trip::new);
+        if (here != before && here != null) here.rest(); // de volta a esta sala: a rota sai daqui, só com os que faltam
         if (here == null || here.run != null) return;
         List<DungeonData.Step> own = RouteRecorder.of(room.name());
         if (own != null) {
@@ -418,7 +444,7 @@ public final class DungeonRoute {
 
     private static void draw(Vec3 camera) {
         Trip f = here;
-        if (f == null || f.cleared || f.busy || !on() || BloodRush.active() || RouteRecorder.recording()) return;
+        if (f == null || f.cleared || !on() || !Guides.is(Guide.SECRETS) || RouteRecorder.recording()) return;
         DungeonData.Step step = f.run == null || !PaivaPack.config().secretRoute || f.run.collected() ? null : f.run.current();
         if (PaivaPack.config().allSecrets || f.run == null) {
             for (DungeonData.Secret s : f.secrets) {

@@ -2,15 +2,21 @@ package com.exemplo.paivapack.hud;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Ease;
+import com.exemplo.paivapack.core.MarkStyle;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
+import com.exemplo.paivapack.core.SafariStyle;
+import com.exemplo.paivapack.core.SafariStyle.Notice;
 import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
+import com.exemplo.paivapack.paint.Kit;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
 import com.exemplo.paivapack.performance.Background;
 import com.exemplo.paivapack.performance.Outside;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -19,11 +25,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
 /** Avisos curtos no alto da tela, com som. Só aparecem para o jogador. */
 public final class Alerts {
-    private record Alert(String text, String detail, int color, long at, long life) {
+    private record Alert(String text, String detail, int color, long at, long life, boolean bar) {
+        Alert(String text, String detail, int color, long at, long life) { this(text, detail, color, at, life, false); }
+
         boolean big() { return life == LONG; }
     }
 
@@ -86,6 +95,25 @@ public final class Alerts {
         Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, pitch)));
     }
 
+    /** Um aviso do Safari, do jeito que o jogador escolheu para ele. @param tint a cor de fábrica quando ela depende do bioma */
+    public static void safari(Notice what, String detail, int tint, Map<String, String> words) {
+        SafariStyle style = PaivaPack.config().safariStyle;
+        SafariStyle.Look look = style.look(what);
+        if (look.off) return;
+        Outside.call();
+        if (look.mode != SafariStyle.SOUND) {
+            String text = style.text(what, words);
+            last = text;
+            alerts.removeIf(a -> a.text.equals(text));
+            if (alerts.size() >= MAX) alerts.removeFirst();
+            alerts.add(new Alert(text, detail, look.color >= 0 ? look.color : what.color >= 0 ? what.color : tint, System.currentTimeMillis(), Math.round(look.seconds * 1000 * PaivaPack.config().alertTime), style.bars));
+        }
+        if (look.mode == SafariStyle.SILENT || look.volume == 0) return;
+        Identifier id = Identifier.tryParse(style.sound(what));
+        if (id == null) return;
+        Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(id), (float) style.pitch(what), look.volume / 100F)));
+    }
+
     /** O que está escrito embaixo do último aviso. */
     public static String detail() { return alerts.isEmpty() ? "" : alerts.getLast().detail; }
 
@@ -108,14 +136,18 @@ public final class Alerts {
 
     static void register() {
         SignHelp.register();
+        FeastShow.register();
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("paivapack", "alerts"),
                 (g, delta) -> { if (!alerts.isEmpty() && !inMenu()) draw(g); });
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
-            if (screen instanceof AbstractContainerScreen) ScreenEvents.afterForeground(screen).register((s, g, mx, my, delta) -> { if (!alerts.isEmpty()) over(g); });
+            if (covers(screen)) ScreenEvents.afterForeground(screen).register((s, g, mx, my, delta) -> { if (!alerts.isEmpty()) over(g); });
         });
     }
 
-    private static boolean inMenu() { return Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen; }
+    private static boolean inMenu() { return covers(Minecraft.getInstance().gui.screen()); }
+
+    /** As telas que ficam por cima do aviso. A do Safari mostra a prévia de cada um. */
+    private static boolean covers(Object screen) { return screen instanceof AbstractContainerScreen || screen instanceof com.exemplo.paivapack.ui.SafariScreen; }
 
     /** Com um baú aberto, o aviso do meio da tela ficaria atrás dele: vai para o alto, por cima de tudo e em um fundo que se lê. */
     private static void over(GuiGraphicsExtractor g) {
@@ -123,7 +155,8 @@ public final class Alerts {
         alerts.removeIf(a -> now - a.at > a.life);
         if (!Hud.visible()) return;
         var window = Minecraft.getInstance().getWindow();
-        float s = Ink.scale(Size.ALERTS);
+        MarkStyle look = PaivaPack.config().mark(Kind.ALERT);
+        float s = Ink.scale(Size.ALERTS) * (float) look.letters;
         ink.start(Size.ALERTS);
         Type type = Style.MARK.at(s);
         Type small = Style.BODY.at(s);
@@ -137,9 +170,9 @@ public final class Alerts {
             float wide = Math.max(type.width(text), small.width(detail)) + 40 * s;
             float tall = (detail.isEmpty() ? 38 : 62) * s;
             float top = y - (1 - in) * 10 * s;
-            ink.fade(Math.min(in, (a.life - age) / (float) LEAVE));
-            ink.round((window.getWidth() - wide) / 2, top, wide, tall, 19 * s, Colors.argb(0.9, Colors.BLACK));
-            ink.text(type, text, (window.getWidth() - type.width(text)) / 2, top + 26 * s, Colors.argb(1, a.color));
+            ink.fade((float) look.line * Math.clamp(Math.min(in, (a.life - age) / (float) LEAVE), 0, 1));
+            Kit.sheet(ink, (window.getWidth() - wide) / 2, top, wide, tall, 19 * s, 0.9);
+            ink.text(type, text, (window.getWidth() - type.width(text)) / 2, top + 26 * s, Colors.argb(1, look.color(a.color)));
             if (!detail.isEmpty()) ink.text(small, detail, (window.getWidth() - small.width(detail)) / 2, top + 48 * s, Colors.argb(0.85, Colors.WHITE));
             y += tall + 6 * s;
         }
@@ -151,7 +184,8 @@ public final class Alerts {
         alerts.removeIf(a -> now - a.at > a.life);
         if (!Hud.visible()) return;
         var window = Minecraft.getInstance().getWindow();
-        float s = Ink.scale(Size.ALERTS);
+        MarkStyle look = PaivaPack.config().mark(Kind.ALERT);
+        float s = Ink.scale(Size.ALERTS) * (float) look.letters;
         ink.start(Size.ALERTS);
         float y = Math.max(window.getHeight() * (float) PaivaPack.config().alertHeight, Math.max(Hud.busy() + 52 * s, ScreenExtras.titleEnd(s) + 50 * s));
         for (int i = alerts.size() - 1; i >= 0; i--) { // o mais novo em cima e maior
@@ -166,12 +200,19 @@ public final class Alerts {
                 if (type.width(a.text) > most) type = Style.TITLE.at(1.5F * s * most / type.width(a.text));
             } else if (type.width(a.text) > room) type = Style.MARK.at(s);
             String text = type.fit(a.text, room);
-            ink.fade(Math.min(in, (a.life - age) / (float) LEAVE));
-            ink.shaded(type, text, (window.getWidth() - type.width(text)) / 2, y + (1 - in) * 16 * s, Colors.argb(1, a.color));
+            ink.fade((float) look.line * Math.clamp(Math.min(in, (a.life - age) / (float) LEAVE), 0, 1));
+            ink.shaded(type, text, (window.getWidth() - type.width(text)) / 2, y + (1 - in) * 16 * s, Colors.argb(1, look.color(a.color)));
             if (!a.detail.isEmpty()) {
                 Type small = Style.ROW.at(s);
                 ink.shaded(small, a.detail, (window.getWidth() - small.width(a.detail)) / 2, y + (30 + (1 - in) * 16) * s, Colors.argb(0.85, Colors.WHITE));
                 y += 32 * s;
+            }
+            if (a.bar) {
+                float line = Math.min(room, Math.max(90 * s, type.width(text) * 0.6F));
+                float full = line * Math.clamp(1 - age / (float) a.life, 0, 1), base = y + 10 * s;
+                ink.rect((window.getWidth() - line) / 2, base, line, Math.max(1, Math.round(2 * s * (float) look.width)), Colors.argb(0.22, look.color(a.color)));
+                ink.rect((window.getWidth() - line) / 2, base, full, Math.max(1, Math.round(2 * s * (float) look.width)), Colors.argb(0.9, look.color(a.color)));
+                y += 10 * s;
             }
             y += (a.big() ? 110 : i == alerts.size() - 1 ? 50 : 42) * s;
         }

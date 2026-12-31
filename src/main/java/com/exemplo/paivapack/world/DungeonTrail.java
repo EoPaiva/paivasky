@@ -248,7 +248,7 @@ final class DungeonTrail {
     private static boolean loaded(Minecraft mc, Cell c) {
         int x = Trail.WORLD + c.col() * Trail.SIDE;
         int z = Trail.WORLD + c.row() * Trail.SIDE;
-        for (int cx = x >> 4; cx <= x + 31 >> 4; cx++) for (int cz = z >> 4; cz <= z + 31 >> 4; cz++) if (!mc.level.hasChunk(cx, cz)) return false;
+        for (int cx = x >> 4; cx <= x + 31 >> 4; cx++) for (int cz = z >> 4; cz <= z + 31 >> 4; cz++) if (!mc.level.getChunkSource().hasChunk(cx, cz)) return false;
         return true;
     }
 

@@ -39,11 +39,13 @@ final class Draw {
 
     static void from(Vec3 at) { camera = at; }
 
-    static MarkStyle style(Kind kind) { return PaivaPack.config().mark(kind); }
+    static MarkStyle style(Kind kind) {
+        MarkStyle general = PaivaPack.config().mark(kind);
+        MarkStyle own = Solvers.style(kind, general);
+        return own == null ? general : own;
+    }
 
     // ---- lugares fixos do mapa: aparecem mesmo atrás de blocos. Nunca usar para mobs ou jogadores.
-
-    static void place(BlockPos pos, int color, String text) { place(Kind.OTHER, pos, color, text); }
 
     static void place(Kind kind, BlockPos pos, int color, String text) {
         MarkStyle m = style(kind);
@@ -53,8 +55,6 @@ final class Draw {
     }
 
     /** Um lugar do mapa que ainda não é a vez. */
-    static void faint(BlockPos pos, int color) { faint(Kind.OTHER, pos, color); }
-
     static void faint(Kind kind, BlockPos pos, int color) {
         MarkStyle m = style(kind);
         if (m.on) box(m, new AABB(pos).inflate(0.004), color, 0.4F, true);
@@ -74,8 +74,6 @@ final class Draw {
 
     // ---- o que se mexe: respeita as paredes, a não ser que o jogador tenha ligado o contrário
 
-    static void visible(AABB box, int color) { visible(Kind.OTHER, box, color); }
-
     static void visible(Kind kind, AABB box, int color) {
         MarkStyle m = style(kind);
         if (m.on) box(m, box, color, 1, false);
@@ -88,8 +86,6 @@ final class Draw {
     }
 
     // ---- linhas
-
-    static void line(Vec3 from, Vec3 to, int color, float width) { line(Kind.OTHER_LINE, from, to, color, width); }
 
     static void line(Kind kind, Vec3 from, Vec3 to, int color, float width) {
         MarkStyle m = style(kind);
@@ -104,8 +100,6 @@ final class Draw {
     }
 
     /** Uma linha que os blocos tapam. */
-    static void sight(Vec3 from, Vec3 to, int color, float alpha) { sight(Kind.OTHER_LINE, from, to, color, alpha); }
-
     static void sight(Kind kind, Vec3 from, Vec3 to, int color, float alpha) {
         MarkStyle m = style(kind);
         if (m.on) Gizmos.line(from, to, argb(0.9 * alpha * m.line, m.color(color)), 3 * (float) m.width);
@@ -129,7 +123,31 @@ final class Draw {
     }
 
     /** Um ponto que os blocos tapam. */
-    static void dot(Vec3 at, int color, float alpha, float size) { Gizmos.point(at, argb(alpha, color), size); }
+    static void dot(Kind kind, Vec3 at, int color, float alpha, float size) {
+        MarkStyle m = style(kind);
+        if (m.on) Gizmos.point(at, argb(alpha * m.line, m.color(color)), size * (float) m.width);
+    }
+
+    /** Um círculo deitado. @param width a grossura normal dele @param top se aparece por cima dos blocos */
+    static void ring(Kind kind, Vec3 at, float radius, int color, float width, boolean top) {
+        MarkStyle m = style(kind);
+        if (!m.on) return;
+        int c = m.color(color);
+        int stroke = argb(m.line, c);
+        float thick = width * (float) m.width;
+        top(Gizmos.circle(at, radius, m.fill > 0 ? GizmoStyle.strokeAndFill(stroke, thick, argb(m.fill, c)) : GizmoStyle.stroke(stroke, thick)), top);
+    }
+
+    /** Um bloco com a forma dele: cada parte ganha o fundo, e o conjunto, o contorno. */
+    static void block(Kind kind, List<AABB> parts, AABB whole, int color) {
+        MarkStyle m = style(kind);
+        if (!m.on) return;
+        int c = m.color(color);
+        if (m.fill > 0) for (AABB p : parts) Gizmos.cuboid(p, GizmoStyle.fill(argb(m.fill, c)));
+        if (m.shape == Shape.PLAIN || m.line <= 0) return;
+        if (m.shape == Shape.EDGES) Gizmos.cuboid(whole, GizmoStyle.stroke(argb(m.line, c), 2.5F * (float) m.width));
+        else outline(m, whole, BoxShape.faces(whole.minX, whole.minY, whole.minZ, whole.maxX, whole.maxY, whole.maxZ, camera.x, camera.y, camera.z), c, 1, false);
+    }
 
     // ---- o nome
 
@@ -156,7 +174,10 @@ final class Draw {
             GizmoStyle fill = GizmoStyle.fill(argb(m.fill * strength, color));
             for (int i = 0; i < 6; i++) if ((faces >> i & 1) != 0) side(b, i, fill, top);
         }
-        if (m.shape == Shape.PLAIN || m.line <= 0) return;
+        if (m.shape != Shape.PLAIN && m.line > 0) outline(m, b, faces, color, strength, top);
+    }
+
+    private static void outline(MarkStyle m, AABB b, int faces, int color, float strength, boolean top) {
         int argb = argb(m.line * strength, color);
         float width = THICK * (float) m.width;
         double size = Math.max(b.getXsize(), Math.max(b.getYsize(), b.getZsize()));

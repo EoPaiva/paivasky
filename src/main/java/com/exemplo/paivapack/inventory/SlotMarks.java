@@ -1,5 +1,8 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.MarkStyle;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.core.Terminal.Cell;
@@ -116,8 +119,9 @@ public final class SlotMarks {
                 g.itemDecorations(Minecraft.getInstance().font, m.item, slot.x, slot.y);
             }
             if (m.strength > 0) {
-                ink.round(x, y, size, size, 3 * gui, Colors.argb((m.item == null ? 0.45 : 0.22) * m.strength, m.color));
-                ink.ring(x, y, size, size, 3 * gui, Math.max(1, gui / 2), Colors.argb(m.strength, m.color));
+                MarkStyle look = PaivaPack.config().mark(Kind.HELP_SLOT);
+                ink.round(x, y, size, size, 3 * gui, Colors.argb((m.item == null ? 1 : 0.49) * look.fill * m.strength, look.color(m.color)));
+                ink.ring(x, y, size, size, 3 * gui, Math.max(1, Math.round(gui / 2 * (float) look.width)), Colors.argb(look.line * m.strength, look.color(m.color)));
             }
             if (!m.text.isEmpty()) {
                 Type fit = type.width(m.text) <= size ? type : small;

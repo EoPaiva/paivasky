@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.Solvers;
 import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
@@ -17,6 +18,7 @@ import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.SlotText;
 import com.exemplo.paivapack.core.SmallText;
+import com.exemplo.paivapack.core.SolverLook;
 import com.exemplo.paivapack.core.Terminal;
 import com.exemplo.paivapack.core.Terminal.Cell;
 import com.exemplo.paivapack.hud.Alerts;
@@ -67,9 +69,11 @@ public final class MenuHelp {
         ForestMenus.register(c);
         SeasonMenus.register(c);
         SlotMarks.add(title -> {
-            Terminal terminal = c.terminals ? Terminal.of(title) : null;
-            return terminal == null ? null : slots -> terminal.solve(SlotMarks.cells(slots, false)).stream()
-                    .map(m -> Mark.text(m.slot(), m.text(), Colors.READY, m.strength())).toList();
+            Terminal terminal = Terminal.of(title);
+            if (terminal == null || !terminal.solver().on(c)) return null;
+            SolverLook look = c.solver(terminal.solver());
+            return slots -> terminal.solve(SlotMarks.cells(slots, false)).stream()
+                    .map(m -> Mark.text(m.slot(), look.texts ? m.text() : "", Solvers.tint(look, Colors.READY), m.strength() * look.opacity)).toList();
         });
         SlotMarks.add(title -> !c.kuudraPerks || !title.equals("Perk Menu") ? null : slots -> SlotMarks.cells(slots, false).stream()
                 .filter(cell -> WEAK_PERKS.matcher(cell.name()).matches()).map(cell -> Mark.of(cell.slot(), Colors.BLACK, 1)).toList());

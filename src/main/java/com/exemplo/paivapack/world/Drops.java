@@ -42,10 +42,9 @@ public final class Drops {
 
     /** Quanto o drop vale agora; zero se não há preço. */
     static double worth(DropText drop) {
-        Prices prices = Market.prices();
-        if (drop.pet()) return prices == null ? 0 : prices.of(drop.petKey());
-        double worth = prices == null ? 0 : new ChatText.Loot(drop.name(), drop.count(), drop.rarest()).worth(prices);
-        return worth > 0 ? worth : drop.count() * MenuNotes.worth(ItemDrawer.id(drop.name()));
+        String id = drop.pet() ? null : ItemDrawer.id(drop.name());
+        double worth = drop.worth(Market.prices(), id);
+        return worth > 0 || id == null ? worth : drop.count() * Market.npc(id);
     }
 
     static void note(DropText drop, double worth, long now) { Highlights.drop(keep(drop, worth, now), drop.rarest()); }

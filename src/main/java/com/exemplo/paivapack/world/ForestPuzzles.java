@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.world;
 
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.SmallText;
 import com.exemplo.paivapack.core.Tuner;
 import com.exemplo.paivapack.hud.Labels;
@@ -71,7 +72,7 @@ final class ForestPuzzles {
                     if (at != null) Labels.note(Vec3.atCenterOf(at), "" + (i + 1), Colors.WHITE);
                 }
             }
-            for (BlockPos[] s : STATUES) Draw.line(Vec3.atCenterOf(s[0]), Vec3.atCenterOf(s[1]), Colors.READY, 3);
+            for (BlockPos[] s : STATUES) Draw.line(Kind.OTHER_LINE, Vec3.atCenterOf(s[0]), Vec3.atCenterOf(s[1]), Colors.READY, 3);
         });
     }
 

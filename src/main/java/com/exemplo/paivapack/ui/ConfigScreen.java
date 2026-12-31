@@ -8,6 +8,7 @@ import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.ConfigFile.Part;
 import com.exemplo.paivapack.core.FancyName;
 import com.exemplo.paivapack.core.Shortcut;
+import com.exemplo.paivapack.core.SafariChat;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Style;
@@ -155,7 +156,11 @@ public final class ConfigScreen extends InkScreen {
         for (Alias a : file.chatHidden) if (!known(now.chatHidden, a)) chat.add(t("Esconde ", "Hides ") + "\"" + bare(a.name) + "\"");
         for (Alias a : file.chatAlerts) if (!known(now.chatAlerts, a)) chat.add(t("Avisa ", "Alerts on ") + "\"" + bare(a.name) + "\"" + (a.command.isBlank() ? "" : ": \"" + bare(a.command) + "\""));
 
+        file.critterNames.forEach((critter, name) -> { if (!name.equals(now.critterNames.get(critter))) chat.add(critter + t(" aparece como ", " shows as ") + "\"" + bare(name) + "\""); });
+        if (plan.read().has().has("safariQuiet")) for (SafariChat one : file.safariQuiet) if (!now.safariQuiet.contains(one)) chat.add(t("Esconde no Safari: ", "Hides in the Safari: ") + one.label());
+
         List<String> guards = detail.get(Part.GUARDS);
+        if (plan.read().has().has("safariTicketText") && !file.safariTicketText.equals(now.safariTicketText)) guards.add(t("Escreve na party, com o ticket: ", "Writes to the party, with the ticket: ") + "\"" + (file.safariTicketText.isEmpty() ? "Ticket earned!" : bare(file.safariTicketText)) + "\"");
         for (Feature f : plan.careful()) guards.add(f.name() + ": " + (plan.read().on(f.option()) ? t("liga", "on") : t("desliga", "off")));
         if (plan.read().has().has("protectedItems")) differ(guards, t("Itens protegidos", "Protected items"), now.protectedItems.size(), file.protectedItems.size(), !now.protectedItems.equals(file.protectedItems));
         if (plan.read().has().has("lockedSlots")) differ(guards, t("Espaços trancados", "Locked slots"), now.lockedSlots.size(), file.lockedSlots.size(), !now.lockedSlots.equals(file.lockedSlots));

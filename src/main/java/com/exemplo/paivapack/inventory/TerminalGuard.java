@@ -23,7 +23,7 @@ public final class TerminalGuard {
     public static boolean keeps(AbstractContainerScreen<?> screen, Slot slot, int button) {
         if (!PaivaPack.config().wrongTerminal || slot == null || slot.container instanceof Inventory || !SkyBlock.inDungeon() || Minecraft.getInstance().hasShiftDown()) return false;
         Terminal terminal = Terminal.of(Texts.plain(screen.getTitle()).strip());
-        if (terminal == null || terminal.allows(SlotMarks.cells(screen.getMenu().slots, false), slot.index, button)) return false;
+        if (terminal == null || !terminal.solver().on(PaivaPack.config()) || terminal.allows(SlotMarks.cells(screen.getMenu().slots, false), slot.index, button)) return false;
         long now = System.currentTimeMillis();
         if (now - told > AGAIN) Alerts.quiet(t("Clique errado segurado. Shift clica mesmo assim.", "Wrong click stopped. Hold Shift to click anyway."));
         told = now;

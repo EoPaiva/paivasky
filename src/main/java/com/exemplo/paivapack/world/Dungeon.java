@@ -5,6 +5,7 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.Offer;
+import com.exemplo.paivapack.core.Brand;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Digits;
 import com.exemplo.paivapack.core.DungeonRun;
@@ -57,7 +58,7 @@ public final class Dungeon {
             if (c.dungeonScore || c.scoreTell) tell(c);
             if (run.mimic() && !mimicTold) {
                 mimicTold = true;
-                if (c.mimicTell) KeyCommands.send("pc " + t("Mimic morto", "Mimic dead"));
+                if (c.mimicTell) KeyCommands.send(Brand.party(t("Mimic morto", "Mimic dead")));
             }
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
@@ -69,7 +70,7 @@ public final class Dungeon {
             if (run.message(Texts.plain(message), System.currentTimeMillis(), c.dungeonBests)) c.save();
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(ClientCommands.literal(COMMAND).executes(x -> {
-            if (run.score() >= 270) KeyCommands.send("pc " + (run.score() >= 300 ? 300 : 270) + " score");
+            if (run.score() >= 270) KeyCommands.send(Brand.party((run.score() >= 300 ? 300 : 270) + " score"));
             return 1;
         })));
     }
@@ -80,7 +81,7 @@ public final class Dungeon {
         told = goal;
         if (c.dungeonScore) Alerts.show(goal + t(" pontos: ", " score: ") + DungeonRun.grade(goal), goal == 300 ? Colors.READY : Colors.MOON);
         if (c.scoreTell) {
-            KeyCommands.send("pc " + goal + " score");
+            KeyCommands.send(Brand.party(goal + " score"));
             return;
         }
         Offer.line(goal + t(" pontos. ", " score. "), t("[Avisar o grupo]", "[Tell the party]"), COMMAND);

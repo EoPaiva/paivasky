@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.mixin;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.chat.ChatHelp;
 import com.exemplo.paivapack.chat.ChatLines;
 import com.exemplo.paivapack.chat.ChatView;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -22,6 +23,7 @@ import net.minecraft.network.chat.MessageSignature;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -45,12 +47,21 @@ abstract class ChatComponentMixin implements ChatLines {
 
     @Shadow public abstract int getLinesPerPage();
 
+    @Shadow public abstract void resetChatScroll();
+
+    @Shadow public abstract void scrollChat(int lines);
+
     @Shadow private void refreshTrimmedMessages() { throw new AssertionError(); }
+
+    /** A mensagem de agora, quando ela não vai para a tela. */
+    @Unique private Component paivapack$quiet;
 
     @ModifyVariable(method = "addMessage", at = @At("HEAD"), argsOnly = true)
     private Component paivapack$compact(Component content, Component unused, MessageSignature signature,
             GuiMessageSource source, GuiMessageTag tag) {
-        return CompactChat.compact(content, source, this::paivapack$remove);
+        // Decidido uma vez, pelo que o servidor escreveu: depois daqui o texto já pode estar traduzido ou com outro nome
+        paivapack$quiet = source != GuiMessageSource.PLAYER && ChatHelp.quiet(content) ? content : null;
+        return paivapack$quiet != null ? content : CompactChat.compact(content, source, this::paivapack$remove);
     }
 
     @Override
@@ -77,6 +88,27 @@ abstract class ChatComponentMixin implements ChatLines {
     @Override
     public boolean paivapack$allowed(GuiMessage message) { return visibleMessageFilter.test(message); }
 
+    @Override
+    public List<GuiMessage.Line> paivapack$lines() { return trimmedMessages; }
+
+    @Override
+    public int paivapack$scroll() { return chatScrollbarPos; }
+
+    @Override
+    public void paivapack$scroll(int line) {
+        resetChatScroll();
+        scrollChat(line);
+    }
+
+    @Override
+    public int paivapack$page() { return getLinesPerPage(); }
+
+    @Override
+    public double paivapack$scale() { return getScale(); }
+
+    @Override
+    public int paivapack$lineHeight() { return getLineHeight(); }
+
     @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V", at = @At("HEAD"), cancellable = true)
     private void paivapack$draw(GuiGraphicsExtractor g, Font font, int ticks, int x, int y, ChatComponent.DisplayMode mode, boolean insert, CallbackInfo info) {
         if (!ChatView.on()) return;
@@ -89,6 +121,12 @@ abstract class ChatComponentMixin implements ChatLines {
     private void paivapack$hidden(CallbackInfo info) {
         if (ChatView.on()) info.cancel();
     }
+
+    /** O que o jogador escondeu do Safari não vira linha no chat, mas segue no registro do jogo e para todo o resto do mod. */
+    @WrapWithCondition(method = "addMessage", require = 2, at = {
+            @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/multiplayer/chat/GuiMessage;)V"),
+            @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToQueue(Lnet/minecraft/client/multiplayer/chat/GuiMessage;)V")})
+    private boolean paivapack$shown(ChatComponent chat, GuiMessage message) { return message.content() != paivapack$quiet; }
 
     /** Uma conversa cabe em muito mais que as 100 mensagens do jogo, e só é desenhado o que está à vista. */
     @ModifyExpressionValue(method = "addMessageToQueue", at = @At(value = "CONSTANT", args = "intValue=100"))

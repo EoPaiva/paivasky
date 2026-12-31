@@ -7,6 +7,7 @@ import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Digits;
 import com.exemplo.paivapack.core.Kings;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.MiningText;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.Rate;
@@ -136,11 +137,11 @@ public final class MiningMore {
         });
         WorldDrawing.add(camera -> {
             if (c.pickobulus) aim();
-            for (AABB box : blast) Draw.visible(box, BLUE);
-            if (c.miningMobs) for (Entity e : mobs) if (e.isAlive()) Draw.visible(Entities.box(e).inflate(0.05), Colors.READY);
+            for (AABB box : blast) Draw.visible(Kind.MINE_PLACE, box, BLUE);
+            if (c.miningMobs) for (Entity e : mobs) if (e.isAlive()) Draw.visible(Kind.MINE_PLACE, Entities.box(e).inflate(0.05), Colors.READY);
             if (spot != null && c.precision) {
                 if (System.currentTimeMillis() - spotAt > HIT_LIFE) spot = null;
-                else Draw.visible(AABB.ofSize(spot, 0.12, 0.12, 0.12), GOLD);
+                else Draw.visible(Kind.MINE_PLACE, AABB.ofSize(spot, 0.12, 0.12, 0.12), GOLD);
             }
         });
     }

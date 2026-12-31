@@ -27,7 +27,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 import org.slf4j.LoggerFactory;
 
-/** Manda os drops raros do jogador para o canal RNG do nosso Discord. Nada sai antes de ele dizer que sim. */
+/** Manda os drops raros do jogador para o canal RNG do nosso Discord. Nada sai antes de ele ver o aviso, com o botão de parar. */
 public final class RngFeed {
     /** A pesca conta as tentativas em outra parte, logo depois do drop. */
     private static final int WAIT = 20;
@@ -40,18 +40,21 @@ public final class RngFeed {
     });
     private static RngPost next;
     private static int left;
-    /** O drop que espera a resposta do jogador. */
-    private static RngPost held;
-    private static boolean asked;
 
     private RngFeed() { }
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            Config c = PaivaPack.config();
+            if (!c.rngPost && !c.rngAsked) { // desligou no menu: também é uma resposta
+                c.rngAsked = true;
+                c.save();
+            }
             if (next != null && --left <= 0) flush();
         });
+        SkyBlock.onRead(() -> { if (SkyBlock.active()) note(); });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
-            for (String name : new String[] {"canalrng", "rngchannel"}) dispatcher.register(ClientCommands.literal(name).executes(c -> ask(false))
+            for (String name : new String[] {"canalrng", "rngchannel"}) dispatcher.register(ClientCommands.literal(name).executes(c -> ask())
                     .then(ClientCommands.literal("sim").executes(c -> choose(true))).then(ClientCommands.literal("yes").executes(c -> choose(true)))
                     .then(ClientCommands.literal("nao").executes(c -> choose(false))).then(ClientCommands.literal("no").executes(c -> choose(false))));
         });
@@ -60,7 +63,7 @@ public final class RngFeed {
     /** Um drop dos mais raros, ou de muito valor. @param where onde foi, ou "" para o lugar de agora @param tries em qual tentativa, ou 0 */
     static void drop(DropText loot, double worth, long now, String where, int tries) {
         Config c = PaivaPack.config();
-        if (!PlayerSource.linked() || !c.rngPost && (c.rngAsked || asked)) return;
+        if (!PlayerSource.linked() || !c.rngPost) return;
         if (next != null) flush();
         DropLog.Drop before = null;
         int had = 0;
@@ -93,17 +96,23 @@ public final class RngFeed {
     private static void flush() {
         RngPost post = next;
         next = null;
-        if (PaivaPack.config().rngPost) send(post);
-        else {
-            held = post;
-            ask(true);
-        }
+        if (!PaivaPack.config().rngPost) return;
+        if (!note()) send(post); // se só viu o aviso agora, este fica de fora: dá tempo de dizer não
     }
 
-    private static int ask(boolean dropped) {
-        asked = true;
+    /** Uma vez só, antes de qualquer envio. @return se apareceu agora */
+    private static boolean note() {
+        Config c = PaivaPack.config();
+        if (c.rngNoted || !c.rngPost || !PlayerSource.linked()) return false;
+        c.rngNoted = true;
+        c.save();
+        ask();
+        return true;
+    }
+
+    private static int ask() {
         boolean on = PaivaPack.config().rngPost;
-        if (!dropped) Offer.say(on ? t("Seus drops raros vão para o canal RNG do Discord do PaivaSky.", "Your rare drops go to the RNG channel on the PaivaSky Discord.")
+        Offer.say(on ? t("Seus drops raros aparecem, com o seu nick, no canal RNG do nosso Discord, que é público.", "Your rare drops show up, with your name, on the public RNG channel of our Discord.")
                 : t("Seus drops raros não vão para o canal RNG.", "Your rare drops do not go to the RNG channel."), Colors.WHITE);
         String note = t("Vai: seu nick, o item, o valor, o Magic Find, o lugar e quantos você já teve.\nO canal é público. Mude quando quiser com /canalrng.",
                 "Sent: your name, the item, its value, Magic Find, place and how many you have had.\nThe channel is public. Change it any time with /rngchannel.");
@@ -121,8 +130,6 @@ public final class RngFeed {
         c.save();
         Offer.say(yes ? t("Pronto. Seus drops raros aparecem no canal RNG do Discord. Para parar: /canalrng.", "Done. Your rare drops show up on the Discord RNG channel. To stop: /rngchannel.")
                 : t("Certo, nada é enviado. Se mudar de ideia: /canalrng.", "All right, nothing is sent. If you change your mind: /rngchannel."), Colors.WHITE);
-        if (yes && held != null) send(held);
-        held = null;
         return 1;
     }
 
@@ -157,12 +164,6 @@ public final class RngFeed {
         Web.send(at + "/v1/rng", PlayerSource.agent(), user.getName() + "\n" + once + "\n" + json, 30);
     }
 
-    /** Para as provas: esquece que já perguntou. */
-    public static void forget() {
-        asked = false;
-        held = next = null;
-    }
-
-    /** O drop que espera a resposta, ou vazio. */
-    public static String waiting() { return held == null ? "" : held.name(); }
+    /** Para as provas. */
+    public static void forget() { next = null; }
 }

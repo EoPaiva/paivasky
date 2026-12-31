@@ -24,7 +24,7 @@ import org.lwjgl.util.freetype.FreeType;
 public final class Type {
     /** As fontes Inter, com licença OFL. */
     enum Family {
-        REGULAR("Inter-Regular"), MEDIUM("Inter-Medium"), LIGHT("InterDisplay-Light");
+        REGULAR("Inter-Regular"), MEDIUM("Inter-Medium"), LIGHT("InterDisplay-Light"), /** A média, engrossada ao desenhar. */ BOLD("Inter-Medium");
 
         final String file;
         private FT_Face face;
@@ -53,6 +53,8 @@ public final class Type {
 
     final int px;
     private final Family family;
+    /** Quanto o traço cresce, em pontos. */
+    private final float heavier;
     private final float track;
     private final int steps;
     private final int madeWith;
@@ -63,6 +65,7 @@ public final class Type {
 
     private Type(Family family, int px, float track) {
         this.family = family;
+        heavier = family == Family.BOLD ? px * 0.03F : 0;
         this.px = px;
         this.track = track;
         steps = px < SMALL ? STEPS : 1;
@@ -140,7 +143,7 @@ public final class Type {
         FT_Face face = family.at(px);
         int index = FreeType.FT_Get_Char_Index(face, code);
         if (index == 0 || FreeType.FT_Load_Glyph(face, index, FreeType.FT_LOAD_NO_HINTING) != 0) return 0;
-        return face.glyph().linearHoriAdvance() / 65536F;
+        return face.glyph().linearHoriAdvance() / 65536F + heavier * 0.6F;
     }
 
     /** Nulo se a fonte não tem o símbolo: ele é pulado. */
@@ -173,7 +176,11 @@ public final class Type {
             return new Glyph(Atlas.NOTHING, 0, 0, 0, 0, 0);
         }
         FT_GlyphSlot slot = face.glyph();
-        float advance = slot.linearHoriAdvance() / 65536F;
+        float advance = slot.linearHoriAdvance() / 65536F + (code == ' ' ? 0 : heavier * 0.6F);
+        if (heavier > 0) {
+            FreeType.FT_Outline_Embolden(slot.outline(), Math.round(heavier * 64));
+            FreeType.FT_Outline_Translate(slot.outline(), 0, -Math.round(heavier * 32));
+        }
         if (step > 0) FreeType.FT_Outline_Translate(slot.outline(), step * 64L / STEPS, 0);
         FreeType.FT_Render_Glyph(slot, FreeType.FT_RENDER_MODE_NORMAL);
         FT_Bitmap bitmap = slot.bitmap();
@@ -199,7 +206,7 @@ public final class Type {
     int steps() { return steps; }
 
     /** A mesma letra, mais grossa. */
-    Type bold() { return family == Family.MEDIUM ? this : get(Family.MEDIUM, px, track); }
+    Type bold() { return family == Family.MEDIUM || family == Family.BOLD ? this : get(Family.MEDIUM, px, track); }
 
     /** O que vem depois de um "§": cor nova desfaz o negrito, como no jogo. */
     Type after(char code, Type now) { return code == 'l' || code == 'L' ? bold() : code == 'r' || code == 'R' || Colors.code(code) >= 0 ? this : now; }

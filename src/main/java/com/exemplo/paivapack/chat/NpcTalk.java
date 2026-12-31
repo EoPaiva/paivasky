@@ -59,7 +59,7 @@ public final class NpcTalk {
             if (said == null) return;
             Translator.incoming(said, true, (made, unsure) -> {
                 if (made != null && !made.equalsIgnoreCase(said))
-                    Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(Component.literal("  " + made).withColor(Colors.DIM));
+                    Offer.say(made, Colors.DIM);
             });
         });
         SkyBlock.onLeave(() -> {
@@ -72,7 +72,7 @@ public final class NpcTalk {
             next = null;
             if (!PaivaPack.config().npcTalk || !KeyCommands.onHypixel()) return;
             if (mc.gui.screen() instanceof ChatScreen || mc.options.keyShift.isDown()) return;
-            mc.gui.hud.getChat().addClientSystemMessage(Component.literal(t("Respondi: ", "Answered: ") + now.label).withColor(Colors.DIM));
+            Offer.say(t("Respondi: ", "Answered: ") + now.label, Colors.DIM);
             now.press();
         });
     }

@@ -4,6 +4,7 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.FruitDig;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.SeasonText;
 import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.hud.Hud;
@@ -88,7 +89,7 @@ final class Carnival {
             if (!c.carnival) return;
             if (game == Game.ZOMBIES) targets();
             FruitDig.Pick now = pick;
-            if (game == Game.FRUITS && now != null) Draw.place(new BlockPos(X + now.column(), Y, Z + now.row()), Colors.READY, t("cave aqui", "dig here"));
+            if (game == Game.FRUITS && now != null) Draw.place(Kind.GAMES, new BlockPos(X + now.column(), Y, Z + now.row()), Colors.READY, t("cave aqui", "dig here"));
         });
     }
 
@@ -158,12 +159,12 @@ final class Carnival {
     }
 
     private static void targets() {
-        if (lamp != null) Draw.place(lamp, 0xFFC08A, t("alvo", "target"));
+        if (lamp != null) Draw.place(Kind.GAMES, lamp, 0xFFC08A, t("alvo", "target"));
         long now = System.currentTimeMillis();
         zombies.forEach((e, seen) -> {
             if (!e.isAlive() || !Entities.visible(e)) return;
             AABB box = Entities.box(e);
-            Draw.visible(box.inflate(0.05), seen.helmet.color);
+            Draw.visible(Kind.GAMES, box.inflate(0.05), seen.helmet.color);
             double left = seen.helmet.life - (now - seen.since) / 1000.0;
             if (left > 0) Labels.add(new Vec3(box.getCenter().x, box.maxY + 0.4, box.getCenter().z), String.format(Locale.ROOT, "%.1f", left), seen.helmet.color, false);
         });

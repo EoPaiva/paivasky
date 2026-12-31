@@ -101,7 +101,7 @@ final class Dragons {
         long now = ServerClock.now();
         for (Dragon d : Dragon.values()) {
             int left = all.left(d, now);
-            if (c.dragonTimers && left > 0) Draw.place(new BlockPos(d.x, GROUND, d.z), d.color, d.label() + " " + SeventhFloor.seconds(left));
+            if (c.dragonTimers && left > 0) Draw.place(Kind.DRAGON_TIME, new BlockPos(d.x, GROUND, d.z), d.color, d.label() + " " + SeventhFloor.seconds(left));
             if (c.dragonAreas && (left > 0 || all.alive().containsKey(d))) Draw.visible(Kind.DRAGON, new AABB(d.box[0], d.box[1], d.box[2], d.box[3], d.box[4], d.box[5]), d.color);
         }
         if (!c.dragonLine || mine == null) return;

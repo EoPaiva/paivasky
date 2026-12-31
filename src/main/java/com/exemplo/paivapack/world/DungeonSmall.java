@@ -6,6 +6,7 @@ import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.DungeonText;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.RunText;
 import com.exemplo.paivapack.core.SeventhFloor;
 import com.exemplo.paivapack.hud.Alerts;
@@ -71,12 +72,12 @@ final class DungeonSmall {
             if (back != null) {
                 long left = backAt - ServerClock.now();
                 if (left <= 0) back = null;
-                else Draw.place(back, 0xD0A6FF, t("Volta em ", "Back in ") + SeventhFloor.seconds(left));
+                else Draw.place(Kind.DUNGEON_PLACE, back, 0xD0A6FF, t("Volta em ", "Back in ") + SeventhFloor.seconds(left));
             }
             if (clicked.isEmpty()) return;
             long now = System.currentTimeMillis();
             clicked.values().removeIf(until -> now > until);
-            clicked.keySet().forEach(p -> Draw.faint(p, Colors.READY));
+            clicked.keySet().forEach(p -> Draw.faint(Kind.CLICKED, p, Colors.READY));
         });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (rejoinAt == 0 || mc.player == null || System.currentTimeMillis() < rejoinAt) return;

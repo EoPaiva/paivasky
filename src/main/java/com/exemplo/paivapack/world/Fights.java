@@ -6,6 +6,7 @@ import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.DragonFight;
 import com.exemplo.paivapack.core.FightText;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.Rate;
 import com.exemplo.paivapack.core.SkyTime;
@@ -88,7 +89,7 @@ final class Fights {
         });
         WorldDrawing.add(camera -> {
             long left = spawns - System.currentTimeMillis();
-            if (c.arachne && left > 0) Draw.place(ALTAR, Colors.DANGER, SlayerHelp.seconds(left));
+            if (c.arachne && left > 0) Draw.place(Kind.SLAYER, ALTAR, Colors.DANGER, SlayerHelp.seconds(left));
         });
     }
 

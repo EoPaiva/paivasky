@@ -143,7 +143,7 @@ public final class DungeonChest {
         return prices.of(found.key) * found.count;
     }
 
-    static String key(String name, Prices prices) { return find(name, prices).key; }
+    public static String key(String name, Prices prices) { return find(name, prices).key; }
 
     private static Found find(String name, Prices prices) {
         String text = name.replace("✪", "").strip();

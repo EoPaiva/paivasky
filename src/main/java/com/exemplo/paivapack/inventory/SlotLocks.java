@@ -4,6 +4,8 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.LockedSlots;
+import com.exemplo.paivapack.core.MarkStyle;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
@@ -84,13 +86,15 @@ public final class SlotLocks {
     public static void draw(GuiGraphicsExtractor g, AbstractContainerScreen<?> screen) {
         if (!any()) return;
         int gui = Minecraft.getInstance().getWindow().getGuiScale();
+        MarkStyle look = PaivaPack.config().mark(Kind.LOCKED_SLOT);
         ink.start();
         for (Slot slot : screen.getMenu().slots) {
             if (!slot.isActive() || !has(slot)) continue;
             float x = slot.x * gui;
             float y = slot.y * gui;
-            ink.ring(x, y, 16 * gui, 16 * gui, 3 * gui, Math.max(1, gui / 2), Colors.argb(0.55, Colors.WHITE));
-            Protect.lock(ink, x + 11 * gui, y, gui, Colors.argb(1, Colors.WHITE));
+            if (look.fill > 0) ink.round(x, y, 16 * gui, 16 * gui, 3 * gui, Colors.argb(look.fill, look.color(Colors.WHITE)));
+            ink.ring(x, y, 16 * gui, 16 * gui, 3 * gui, Math.max(1, Math.round(gui / 2 * (float) look.width)), Colors.argb(look.line, look.color(Colors.WHITE)));
+            Protect.lock(ink, x + 11 * gui, y, gui, Colors.argb(1, look.color(Colors.WHITE)));
         }
         ink.show(g);
     }

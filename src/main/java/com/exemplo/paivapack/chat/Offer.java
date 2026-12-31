@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.chat;
 
+import com.exemplo.paivapack.core.Brand;
 import com.exemplo.paivapack.paint.Colors;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,10 +21,14 @@ public final class Offer {
     static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (waiting.isEmpty()) return;
-            waiting.forEach(mc.gui.hud.getChat()::addClientSystemMessage);
+            // Linhas que saem juntas são uma mensagem só: a marca vai na primeira e as outras ficam recuadas
+            for (int i = 0; i < waiting.size(); i++) mc.gui.hud.getChat().addClientSystemMessage(i == 0 ? marked(waiting.get(i)) : Component.literal("  ").append(waiting.get(i)));
             waiting.clear();
         });
     }
+
+    /** A mensagem com a marca do mod na frente. */
+    public static MutableComponent marked(Component line) { return Component.empty().append(Component.literal(Brand.MARK).withColor(0xB794FF)).append(line); }
 
     /** Uma linha já montada. */
     public static void add(Component line) { waiting.add(line); }
@@ -46,7 +51,7 @@ public final class Offer {
 
     public static void say(String text, int color) { waiting.add(Component.literal(text).withColor(color)); }
 
-    public static void line(String text, String button, String command) { line(text, button, command, true); }
+    public static void line(String text, String button, String command) { line(text, button, command, !com.exemplo.paivapack.core.PartyCommands.careful(command)); }
 
     /** @param quick se a tecla do último botão manda já no primeiro aperto */
     static void line(String text, String button, String command, boolean quick) {

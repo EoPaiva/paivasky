@@ -5,6 +5,7 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.core.Attributes;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.ForestText;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Rate;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.Stack;
@@ -19,7 +20,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -34,21 +34,18 @@ import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Shulker;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Caçar shards: o laço, as criaturas à vista, o que está no chão, a curva da cápsula e a sessão. */
+/** Caçar shards: o laço, as criaturas à vista, o que está no chão e a sessão. */
 final class Hunting {
     private static final long BUG = 500;
     private static final long DROP = 5_000;
     private static final int BAR = 20;
     private static final int MOB = 0xFFD58A;
-    private static final Set<String> CAPSULES = Set.of("CRITTER_CAPSULE", "MASTERFUL_CRITTER_CAPSULE");
 
     private static final List<Entity> mobs = new ArrayList<>();
-    private static final List<Entity> targets = new ArrayList<>();
     private static final Map<Vec3, Long> bugs = new HashMap<>();
     private static final Map<BlockPos, Long> drops = new HashMap<>();
     private static final List<ArmorStand> names = new ArrayList<>();
@@ -72,7 +69,6 @@ final class Hunting {
                 Row.big(t("por hora", "per hour"), "+2.1M", Colors.READY), Row.of("Shards", "64"), Row.of(t("Shards por hora", "Shards per hour"), "118"))));
         SkyBlock.onLeave(() -> {
             mobs.clear();
-            targets.clear();
             bugs.clear();
             drops.clear();
             names.clear();
@@ -91,9 +87,7 @@ final class Hunting {
             if (e instanceof Shulker) mobs.add(e);
             else if (e instanceof LivingEntity && Texts.plain(e.getName()).contains("Birries")) mobs.add(e);
         });
-        Entities.watch(() -> c.capsulePath && Forest.safari(), targets::clear, e -> {
-            if (e instanceof LivingEntity && !(e instanceof Player) && !(e instanceof ArmorStand)) targets.add(e);
-        });
+        CapsuleAim.register();
         Particles.listen(p -> particle(c, p));
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active()) heard(Texts.plain(message)); });
         WorldDrawing.add(camera -> draw(c));
@@ -153,45 +147,16 @@ final class Hunting {
 
     private static void draw(Config c) {
         long now = System.currentTimeMillis();
-        for (Entity e : mobs) if (e.isAlive() && Entities.visible(e)) Draw.visible(Entities.box(e), MOB);
+        for (Entity e : mobs) if (e.isAlive() && Entities.visible(e)) Draw.visible(Kind.HUNT, Entities.box(e), MOB);
         for (Iterator<Map.Entry<Vec3, Long>> i = bugs.entrySet().iterator(); i.hasNext();) {
             var e = i.next();
             if (now - e.getValue() > BUG) i.remove();
-            else Draw.visible(AABB.ofSize(e.getKey(), 0.6, 0.6, 0.6), MOB);
+            else Draw.visible(Kind.HUNT, AABB.ofSize(e.getKey(), 0.6, 0.6, 0.6), MOB);
         }
         for (Iterator<Map.Entry<BlockPos, Long>> i = drops.entrySet().iterator(); i.hasNext();) {
             var e = i.next();
             if (now - e.getValue() > DROP) i.remove();
-            else Draw.visible(new AABB(e.getKey()).setMaxY(e.getKey().getY() + 0.3), Colors.READY);
-        }
-        if (c.capsulePath && Forest.safari() && CAPSULES.contains(Rift.held())) capsule();
-    }
-
-    /** O caminho da cápsula. Curva medida pelo Skyblocker (LGPL). */
-    private static void capsule() {
-        Minecraft mc = Minecraft.getInstance();
-        float part = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        Vec3 from = mc.player.getEyePosition(part);
-        Vec3 look = mc.player.getViewVector(part);
-        Vec3 last = from;
-        for (int i = 0; i < 50; i++) {
-            double fall = -0.85614 * Math.exp(-0.29696 * 0.093157 * i) * Math.sin(0.093157 * Math.sqrt(1 - 0.29696 * 0.29696) * i + 3.6507)
-                    - 36.584 + 35.962 * Math.sin(-0.027059 * i + 14.087);
-            Vec3 at = from.add(look.scale(i)).add(0, fall, 0);
-            if (i > 1) Draw.line(last, at, Colors.WHITE, 2);
-            for (Entity e : targets) {
-                if (e.isAlive() && e.getBoundingBox().inflate(0.05).clip(last, at).isPresent()) {
-                    Draw.visible(Entities.box(e), Colors.READY);
-                    return;
-                }
-            }
-            BlockPos block = BlockPos.containing(at);
-            var state = mc.level.getBlockState(block);
-            if (i > 1 && !state.isAir() && state.getFluidState().isEmpty()) {
-                Draw.visible(new AABB(block).inflate(0.005), Colors.WHITE);
-                return;
-            }
-            last = at;
+            else Draw.visible(Kind.HUNT, new AABB(e.getKey()).setMaxY(e.getKey().getY() + 0.3), Colors.READY);
         }
     }
 

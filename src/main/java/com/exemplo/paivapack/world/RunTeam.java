@@ -4,6 +4,7 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.Offer;
+import com.exemplo.paivapack.core.Brand;
 import com.exemplo.paivapack.core.DungeonGrid;
 import com.exemplo.paivapack.core.DungeonRun;
 import com.exemplo.paivapack.core.RunLog;
@@ -187,6 +188,6 @@ public final class RunTeam {
     private static void tell(List<TeamRun.Part> team) {
         for (TeamRun.Part p : team) Offer.add(Offer.text(p.name, color(p)).append(Offer.text("  " + p.story(), Colors.WHITE)));
         if (team.stream().anyMatch(p -> p.secrets >= 0 && p.guess)) Offer.add(Offer.text(t("~ é uma estimativa pelo mapa.", "~ is an estimate from the map."), Colors.DIM));
-        Offer.line("", t("[Mandar o resumo na party]", "[Send the summary to party]"), "pc " + TeamRun.line(team));
+        Offer.line("", t("[Mandar o resumo na party]", "[Send the summary to party]"), Brand.party(TeamRun.line(team)));
     }
 }

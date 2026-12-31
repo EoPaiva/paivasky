@@ -334,7 +334,7 @@ public abstract class InkScreen extends Screen implements Curtain {
             return true;
         }
         if (input == null) return key(event.key());
-        boolean shift = event.hasShiftDown();
+        boolean shift = minecraft.hasShiftDown();
         String before = input.text();
         if (event.isSelectAll()) input.selectAll();
         else if (event.isCopy() || event.isCut()) {

@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.world;
 
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.paint.Colors;
 import java.util.HashMap;
 import java.util.Map;
@@ -8,7 +9,6 @@ import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -19,7 +19,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * O que dá para colher por perto: Lushlilac, Sea Lumies, Ruby Veilshroom e colmeias cheias. Olha um pedaço do mapa por tick,
+ * O que dá para colher por perto: Lushlilac, Sea Lumies e Ruby Veilshroom. Olha um pedaço do mapa por tick,
  * e só abre os pedaços que têm uma dessas plantas.
  */
 final class Plants {
@@ -29,7 +29,7 @@ final class Plants {
     private static final int MOST = 80;
     private static final double SHOWN = 32;
     private static final Predicate<BlockState> GALATEA = s -> s.is(Blocks.FLOWERING_AZALEA) || s.is(Blocks.SEA_PICKLE) && s.getValue(SeaPickleBlock.PICKLES) >= LUMIES;
-    private static final Predicate<BlockState> TORRHUS = s -> s.is(Blocks.CRIMSON_FUNGUS) || s.is(Blocks.BEE_NEST) && s.getValue(BeehiveBlock.HONEY_LEVEL) == BeehiveBlock.MAX_HONEY_LEVELS;
+    private static final Predicate<BlockState> TORRHUS = s -> s.is(Blocks.CRIMSON_FUNGUS);
     /** Achados de cada chunk da volta. */
     private static final Map<Integer, Map<BlockPos, Integer>> found = new HashMap<>();
     private static int turn;
@@ -53,7 +53,7 @@ final class Plants {
             for (Map<BlockPos, Integer> some : found.values()) {
                 for (var e : some.entrySet()) {
                     Vec3 at = Vec3.atCenterOf(e.getKey());
-                    if (at.distanceTo(camera) < SHOWN) Draw.visible(new AABB(e.getKey()).deflate(0.05), e.getValue());
+                    if (at.distanceTo(camera) < SHOWN) Draw.visible(Kind.FOREST, new AABB(e.getKey()).deflate(0.05), e.getValue());
                 }
             }
         });
@@ -72,9 +72,7 @@ final class Plants {
                 BlockState state = sections[i].getBlockState(n & 15, n >> 8, n >> 4 & 15);
                 if (!wanted.test(state)) continue;
                 BlockPos at = new BlockPos((cx << 4) + (n & 15), bottom + (n >> 8), (cz << 4) + (n >> 4 & 15));
-                // As colmeias das árvores protegidas ficam penduradas em uma cerca e não dão nada
-                if (state.is(Blocks.BEE_NEST) && mc.level.getBlockState(at.above()).is(Blocks.BIRCH_FENCE)) continue;
-                all.put(at, state.is(Blocks.SEA_PICKLE) ? 0x9BE8E0 : state.is(Blocks.BEE_NEST) ? 0xFFD58A : Colors.MYTHIC);
+                all.put(at, state.is(Blocks.SEA_PICKLE) ? 0x9BE8E0 : Colors.MYTHIC);
             }
         }
         return all;

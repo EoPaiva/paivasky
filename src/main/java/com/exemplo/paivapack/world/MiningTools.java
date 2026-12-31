@@ -6,6 +6,7 @@ import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Compass;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.HollowsPlace;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.MiningText;
 import com.exemplo.paivapack.core.Rate;
 import com.exemplo.paivapack.core.SkyTime;
@@ -230,10 +231,10 @@ final class MiningTools {
     }
 
     private static void draw(Config c) {
-        if (c.titanium) for (BlockPos p : titanium) Draw.visible(new AABB(p).inflate(0.005), TITANIUM);
+        if (c.titanium) for (BlockPos p : titanium) Draw.visible(Kind.MINE_PLACE, new AABB(p).inflate(0.005), TITANIUM);
         if (!Mining.inHollows()) return;
-        if (c.compass && target != null) Draw.place(target, Colors.READY, "Wishing Compass");
-        if (c.breadcrumbs) for (int i = 1; i < trail.size(); i++) Draw.line(trail.get(i - 1), trail.get(i), Colors.MOON, 1.5F);
+        if (c.compass && target != null) Draw.place(Kind.MINE_PLACE, target, Colors.READY, "Wishing Compass");
+        if (c.breadcrumbs) for (int i = 1; i < trail.size(); i++) Draw.line(Kind.WAY, trail.get(i - 1), trail.get(i), Colors.MOON, 1.5F);
         if (!c.chestLock || chests.isEmpty()) return;
         long now = System.currentTimeMillis();
         locks.values().removeIf(at -> now - at > LOCK_LIFE);
@@ -246,8 +247,8 @@ final class MiningTools {
                 sum = sum.add(p);
                 count++;
             }
-            Draw.visible(new AABB(chest).deflate(0.05), 0xFFD58A);
-            if (count > 0) Draw.visible(AABB.ofSize(sum.scale(1.0 / count), 0.12, 0.12, 0.12), Colors.READY);
+            Draw.visible(Kind.MINE_PLACE, new AABB(chest).deflate(0.05), 0xFFD58A);
+            if (count > 0) Draw.visible(Kind.MINE_PLACE, AABB.ofSize(sum.scale(1.0 / count), 0.12, 0.12, 0.12), Colors.READY);
         }
     }
 }

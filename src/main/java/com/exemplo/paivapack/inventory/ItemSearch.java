@@ -2,6 +2,9 @@ package com.exemplo.paivapack.inventory;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.core.MarkStyle;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
+import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Calculator;
@@ -29,7 +32,6 @@ public final class ItemSearch {
     private static final int MIN_WIDTH = 90;
     static final int HEIGHT = 16;
     static final int GAP = 4;
-    private static final int DARK = 0xB8000000;
 
     /** Continua valendo ao trocar de baú, para procurar o mesmo item em vários. */
     private static String query = "";
@@ -128,13 +130,16 @@ public final class ItemSearch {
     public static void highlight(GuiGraphicsExtractor g, AbstractContainerScreen<?> screen) {
         if (!PaivaPack.config().search || Search.isEmpty(query)
                 || screen instanceof CreativeModeInventoryScreen || screen instanceof AnvilScreen || Untouched.is(screen)) return;
+        MarkStyle right = PaivaPack.config().mark(Kind.FOUND_SLOT), rest = PaivaPack.config().mark(Kind.REST_SLOT);
+        int fill = Colors.argb(right.fill, right.color(Colors.WHITE)), line = Colors.argb(right.line, right.color(Colors.WHITE)), dark = Colors.argb(rest.fill, rest.color(Colors.BLACK));
+        int thick = Math.max(1, (int) Math.round(right.width));
         for (Slot slot : screen.getMenu().slots) {
             if (!slot.isActive()) continue;
             if (slot.hasItem() && found(slot.getItem())) {
-                g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x38FFFFFF);
-                g.outline(slot.x - 1, slot.y - 1, 18, 18, 0xFFFFFFFF);
+                g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, fill);
+                for (int i = 0; i < thick; i++) g.outline(slot.x - 1 + i, slot.y - 1 + i, 18 - 2 * i, 18 - 2 * i, line);
             } else {
-                g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, DARK);
+                g.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, dark);
             }
         }
     }

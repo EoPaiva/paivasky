@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-0.3.12-alpha.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-0.3.14-alpha.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -21,8 +21,9 @@ Se a pasta já tiver algum deles, o Fabric usa o mais novo.
   linha em volta e quais linhas aparecem. De fábrica, os painéis não têm fundo.
 - Em `/paineis`, "Visual do mod" muda as cores do mod inteiro, a sombra das letras, a opacidade e o tamanho de cada parte da tela, e quanto
   tempo os avisos ficam.
-- `/marcas` muda como aparece cada marca do mundo: mobs, portas, chaves, rota, secrets e enigmas. Cor, forma, grossura das linhas, opacidade,
-  preenchimento, força atrás da parede e tamanho do nome, com uma prévia ao lado.
+- `/marcas` abre "Cores e linhas": tudo o que o mod desenha fora dos painéis, em oito grupos, com uma prévia ao lado. Mobs, portas, rotas, solvers,
+  minas, Safari, círculos, avisos no meio da tela, contagens, barras de vida e mana, setas, bordas e os destaques do inventário. Cor, largura,
+  opacidade, preenchimento e tamanho da letra, cada um com o seu.
 - Os painéis só aparecem no lugar certo do SkyBlock e somem quando não há o que mostrar.
 - Descrição de item que não cabe na tela abre pelo começo. A roda do mouse sobe e desce, Shift e a roda andam para os lados quando ela é larga demais, e Ctrl e a roda
   mudam o tamanho, que fica guardado.
@@ -51,7 +52,7 @@ dungeon; de fábrica elas vêm sem tecla.
 | `/guardado` | Ender Chest e mochilas em uma tela só, com busca. |
 | `/pv nome` | O perfil de um jogador: skills, dungeon, itens, patrimônio e mais. |
 | `/lucro` | Quanto a sua mineração rendeu: total, por hora e item a item. |
-| `/marcas` ou `/marks` | O visual de cada marca do mundo, com prévia. |
+| `/marcas` ou `/marks` | Cores e linhas: o visual de tudo o que o mod desenha no mundo e na tela, com prévia. |
 | `/esp` | Liga ou desliga de uma vez mobs, morcegos, companheiros, portas e mapa inteiro da dungeon. Leia antes a parte das regras. |
 | `/rp` ou `/reparty` | Desfaz o grupo e convida todo mundo de novo, um por um. Só para o líder. |
 | `/baus` ou `/chests` | Quanto os baús da dungeon rendem para você em cada andar, por corrida e por hora, e quando vale a Kismet. |
@@ -106,6 +107,10 @@ dungeon; de fábrica elas vêm sem tecla.
 | `/escuro 1 a 80` ou `/darkmode` | Escurece o mundo atrás dos painéis. |
 | `/lembrar 10m pegar minions` | Um aviso daqui a dez minutos. |
 | `/mochila 3 Nome` | Dá nome a uma mochila. |
+| `/safari` | Troca o modo do Critter Safari. `/safari historico`, `/safari marcas`, `/safari grupo` e `/safari importar` abrem o resto. |
+| `/shards` ou `/orcamento` | O que melhorar primeiro nos atributos com as coins que você tem. |
+| `/atualizar` | A sua versão, o que saiu de novo e o que o mod faz quando sai uma versão. |
+| `/diagnostico` | Copia um resumo do jogo para você colar quando pedir ajuda. Não tem nomes, conversas nem chaves. |
 | `/renomear` ou `/renameitem` | Troca o nome de um item, com cores e degradê. Só você vê. Direto: `/renomear &6Espada &lBoa` com o item na mão. |
 
 **Chat novo:** fechado, é só a letra, sem fundo. Aberto (T), ele tem:
@@ -391,6 +396,18 @@ Dungeon Hub, só de ida. O mod também grava cada corrida: quando você faz um t
 você está na frente ou atrás. Na corrida da galinha do Jerry, ninguém publica onde ficam as argolas: o mod aprende cada uma quando você passa e
 mostra as próximas na tentativa seguinte, mesmo que você caia no meio.
 
+**Critter Safari (`/safari`):** três modos. **Única** pede uma de cada criatura, **completa** pede o mínimo de cada e **brilhantes** mostra só as
+sparklings que o grupo ainda não tem. Os painéis dizem o que falta no bioma, os objetivos, os tempos e a hora de jogar a cápsula. Em
+`/safari historico` ficam as partidas, os recordes, o lucro e 85 conquistas. O mod nunca joga cápsula, aceita missão nem convida ninguém sozinho.
+
+**O que melhorar (`/shards`):** diga quanto quer gastar e o objetivo. O mod compara comprar pronto com fundir, desconta os shards que você já tem e
+mostra a lista de compras e as fusões na ordem. Abra a Hunting Box e o menu de atributos uma vez para ele conhecer os seus. Ele não compra nem
+funde nada.
+
+**Assistente (`/ps ia`):** vem desligado. Responde dúvidas sobre o seu plano de shards e o seu Safari com o serviço de IA que você escolher e a sua
+própria chave, que o serviço pode cobrar. As contas são as mesmas do mod. Ele só lê: não compra, não clica e não escreve no chat. O que ele envia
+está explicado no fim desta página.
+
 **A tela congelou?** O jogo não faz relatório nesse caso. O PaivaSky anota onde ele ficou preso, no log do launcher e em `logs/paivasky-travou.txt`.
 Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não guarda chat nem o seu nome. A opção é "Anotar congelamentos", em Desempenho.
 
@@ -398,7 +415,7 @@ Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não gua
 
 ## Funções
 
-São 642, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
+São 729, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 ### Atalhos
 
@@ -425,6 +442,7 @@ São 642, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Rosto no chat | O rosto de quem falou, ao lado do nome. |
 | Rank no chat * | Mostra o nível e o rank antes do nome. |
 | Quando falam de você | Marca a mensagem com o seu nome e toca um som baixo. |
+| Buscar no chat do jogo | Ctrl+F ou a lupa, para quem não usa o Chat novo. |
 | Histórico longo | 10 mil mensagens, que ficam ao trocar de servidor. |
 | Tradutor | Botão Traduzir ao escrever e em cada mensagem do chat novo. |
 | Traduzir os outros sozinho * | Party, guild, co-op e privadas. Vão para o site MyMemory. |
@@ -462,7 +480,7 @@ São 642, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Hora no chat * | Mostra a hora antes de cada mensagem. |
 | Contar o drop raro | Os mais raros e os de 5m ou mais: botão ou tecla Y. |
 | Contar sozinho * | Manda sem você apertar nada. O risco é seu. |
-| Drops no canal RNG * | Manda seus drops raros ao nosso Discord, com o seu nick. |
+| Drops no canal RNG | Manda seus drops raros ao nosso Discord, com o seu nick. |
 | Alerta de golpe | Avisa quando a mensagem parece golpe. |
 | Perguntas do Great Spook | Mostra a resposta da conta e um botão. |
 | Espiar o chat | Segure Z com um menu aberto para ler o chat. |
@@ -570,7 +588,7 @@ São 642, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Função | O que faz |
 |---|---|
 | Rota de secrets | Mostra o caminho, um secret por vez. |
-| Rota só com a sala limpa | Os secrets e a rota aparecem quando os mobs acabam. |
+| Mostrar rota de Secrets somente após limpar a sala | A rota e os secrets só aparecem quando os mobs da sala acabam. |
 | Melhor rota a partir de você | Ordena os secrets e acha o caminho de onde você está. |
 | Todos os secrets da sala | Marca de uma vez os que faltam, com ou sem rota. |
 | Chave da dungeon | Contorno e aviso quando a chave está à vista. |
@@ -578,12 +596,16 @@ São 642, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Sala atrás da porta * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
 | Portas de vidro * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
 | Caminho até a porta | Com a chave na mão, uma linha no mundo e no mapa leva até ela. |
-| Blood rusher * | Só a rota da porta e os mobs com estrela, até o sangue abrir. |
+| Blood rusher * | Só a próxima porta até o sangue. Quando ele abre, descansa. |
 | Só limpar salas * | Ignora os secrets: leva aos mobs e à próxima sala por limpar. |
 | Limpar primeiro * | Leva aos mobs e às salas por limpar; depois voltam os secrets. |
 | Rota com teleporte | As rotas entre salas mostram onde usar Etherwarp e teleporte. |
 | Mobs com estrela | Contorna os que você vê, e morcegos. |
 | Mobs através da parede * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
+| Fels escondidos da sala * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
+| M7 Grind Mode (Skeleton Masters) * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
+| M7 Grind Mode só no M7 | Desligada, ele vale em qualquer andar. |
+| M7 Grind Mode: mostrar a vida | A mesma que o jogo escreve no nome do mob. |
 | Revelar invisíveis * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
 | Morcegos através da parede * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
 | Mapa inteiro antes de abrir * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
@@ -639,27 +661,11 @@ São 642, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Esconder itens do chão * | Bênçãos, Superboom, Revive Stone, crânios e diários. |
 | Avisos da dungeon | Chave pega e quem errou o enigma. |
 | Tempos | Quanto durou cada parte e o seu recorde. |
-| Enigmas | Mostra a resposta dos dez enigmas. |
-| Travar erro no enigma * | Pode ferir as regras. Agachado, o clique passa. |
-| Contagem do quadro de água | Alavanca e tempo grandes no meio da tela, com som. |
-| Terminais | Marca o próximo clique. Você é quem clica. |
-| Travar erro no terminal * | Pode ferir as regras. Com Shift, o clique passa. |
-| Melody dos outros | Quanto falta no Melody de quem contou no chat do grupo. |
-| Contar o meu Melody * | Escreve no chat do grupo sozinho a cada linha pronta. |
-| Aparelhos do andar 7 | Simon Says, setas, alvos e onde ficam os terminais. |
-| Próximo alvo | No quarto aparelho, onde um tiro pega dois que faltam. |
-| Simon Says quebrou | Aviso na tela quando ele para no meio. |
-| Contar que o Simon quebrou * | Escreve no chat do grupo sozinho. |
-| Travar erro no aparelho * | Pode ferir as regras. Agachado, o clique passa. |
 | Rota da Dungeonbreaker | Com ela na mão: o que quebrar, em ordem, e as cargas. |
-| Sala do sangue | Onde e quando bater em cada mob do Watcher, contando o ping. |
 | Tempo do Fire Freeze | Hora de usar, quando congela e quanto dura. |
 | Ajuda nos bosses | Livid certo e quando bater, Spirit Bear, guardiões e dragões. |
 | Vida na barra do boss | O número ao lado do nome: Watcher, Thorn e os Withers. |
 | Thorn, urso e arco | No andar 4, marca os três quando você os vê. |
-| Vida do Livid | O número em cima do Livid certo. |
-| Hora do Ice Spray | Aviso quando o Livid passa a tomar dano. |
-| Esconder Livids falsos * | Some com os falsos assim que o certo é achado. |
 | Mapa da dungeon | O mapa que você já carrega, no canto da tela. |
 | Vale usar a Kismet? | Compara o baú aberto com os que você já viu nesse andar. |
 | Segundo baú com chave | Marca o baú que paga a Dungeon Chest Key. |
@@ -706,6 +712,45 @@ São 642, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Botão do First Draft | Errou o enigma: um clique tira o item do sack. |
 | Botões do fim da corrida | Outra corrida e os números desta. |
 | Espera entre dungeons | Os 30 segundos até poder entrar em outra. |
+
+### Dungeon Solvers
+
+| Função | O que faz |
+|---|---|
+| Boulder | Quais caixas empurrar e o botão a apertar. |
+| Creeper Beams | Em quais lanternas atirar, duas a duas. |
+| Blaze (Higher Or Lower) | A ordem dos blazes. Os errados ficam vermelhos. |
+| Silverfish (Ice Path) | De onde bater no silverfish e por onde ele escorrega. |
+| Ice Fill | O caminho que passa por todo o gelo sem repetir. |
+| Quiz | A resposta certa, no chat e no botão. |
+| Teleport Maze | A placa que leva à saída, ou a melhor para tentar. |
+| Three Weirdos | O baú certo, pelo que os três disseram. |
+| Tic Tac Toe | A melhor jogada. |
+| Water Board | As alavancas em ordem e a hora de cada uma. |
+| Terminal: clicar em ordem | Os três próximos números, o da vez mais forte. |
+| Terminal: acender os vidros | Os vidros que ainda estão vermelhos. |
+| Terminal: começa com a letra | Os itens que começam com a letra. |
+| Terminal: escolher a cor | Os itens da cor pedida. |
+| Terminal: deixar tudo da mesma cor | Quantos cliques em cada um. Negativo é o botão direito. |
+| Simon Says | O próximo botão e o seguinte. |
+| Alinhar as setas | Quantos cliques faltam em cada seta. |
+| Alvos (quarto aparelho) | Os alvos que já foram. |
+| Luzes | As alavancas que ainda estão apagadas. |
+| Onde ficam os terminais | Terminais, alavancas e aparelhos que faltam nesta parte. |
+| Livid | O certo, e quando ele passa a tomar dano. |
+| Travar erro no enigma * | Pode ferir as regras. Agachado, o clique passa. |
+| Contagem do quadro de água | Alavanca e tempo grandes no meio da tela, com som. |
+| Travar erro no terminal * | Pode ferir as regras. Com Shift, o clique passa. |
+| Melody dos outros | Quanto falta no Melody de quem contou no chat do grupo. |
+| Contar o meu Melody * | Escreve no chat do grupo sozinho a cada linha pronta. |
+| Próximo alvo | No quarto aparelho, onde um tiro pega dois que faltam. |
+| Simon Says quebrou | Aviso na tela quando ele para no meio. |
+| Contar que o Simon quebrou * | Escreve no chat do grupo sozinho. |
+| Travar erro no aparelho * | Pode ferir as regras. Agachado, o clique passa. |
+| Sala do sangue | Onde e quando bater em cada mob do Watcher, contando o ping. |
+| Vida do Livid | O número em cima do Livid certo. |
+| Hora do Ice Spray | Aviso quando o Livid passa a tomar dano. |
+| Esconder Livids falsos * | Some com os falsos assim que o certo é achado. |
 
 ### Combate
 
@@ -764,7 +809,59 @@ São 642, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Bestiário * | Quanto falta para subir, tirado do Tab. |
 | Marcar boss dos outros | Só na sua tela, quando você o vê. |
 | Resumo do Protector | Seu dano e sua posição quando ele cai. |
-| Critter Safari | O que já veio e o que falta em cada bioma. |
+| Safari: progresso | Quanto falta em cada bioma. /safari troca o modo. |
+| Safari: o que falta | As criaturas que faltam no bioma em que você está. |
+| Safari: objetivos | Ninhos, comida, gemas, paredes, montes e moedas. |
+| Safari: capturas * | Quantas de cada criatura vieram neste bioma. |
+| Safari: tempos * | Em quanto tempo cada bioma ficou pronto, e o recorde. |
+| Safari: marcar criaturas | Contorno e nome nas que você vê e ainda precisa. |
+| Safari: avisar sparkling | Aviso e contorno dourado quando uma brilhante está à vista. |
+| Safari: sparklings por perto | Um painel com o nome e a distância de cada uma. |
+| Safari: sparkling na party * | Manda o lugar no chat da party, uma vez por criatura. |
+| Safari: histórico | Guarda partidas, lucro e recordes. /safari historico abre. |
+| Safari: conquistas | Avisa quando você abre uma das 85 conquistas. |
+| Safari: responder ao grupo * | !safari, !dry, !profit, !pb, !falta, !sparkling e !mutuals. |
+| Safari: dividir os hotspots | Quem fica com qual bioma quando dois têm o mesmo. |
+| Safari: hotspot na party * | Escreve o seu hotspot no chat da party ao entrar. |
+| Safari: quem convidar | Um botão por amigo que ainda quer a sparkling que apareceu. |
+| Concurso da Miria | Tempo, pontos, ticket e recompensas por pegar. |
+| Avisos da Miria | Ticket garantido, fim do concurso e recompensas cheias. |
+| Miria: primeira classe * | Só conta o ticket de primeira classe como garantido. |
+| Doomspiral: hora da cápsula | Quanto falta para jogar a cápsula, com ele por perto. |
+| Doomspiral: sorteio * | Três colunas giram até ele sair: comum ou sparkling. |
+| Safari: conferir no Unique | Honeybug, Gazer e Gimmiegold que o grupo não tem sparkling. |
+| Safari: marcar recursos | Ninhos, paredes, montes e itens no chão que ainda servem. |
+| Safari: recurso completo | Avisa com as gemas, a comida, as moedas, o incenso ou o lago. |
+| Safari: cápsulas por captura | Diz quantas cápsulas a captura levou, quando foi mais de uma. |
+| Safari: bioma e partida completos | Grupo cheio, comedouro vazio e concurso. Edite em /safari avisos |
+| Safari: chat limpo * | Esconde só os tipos de mensagem que você escolher. |
+| Safari: nomes do seu jeito | Nome próprio, distância, cápsulas e cor em cima de cada uma. |
+| Safari: tempos no chat | Wumpa, Doomspiral e cada bioma, com o recorde. Só você vê. |
+| Safari: onde ela volta | Marca o lugar da captura por 8 s quando a criatura escapa. |
+| Safari: espera da entrada | Conta os 30 s depois de um "cannot join this instance". |
+| Safari: comida dos Scrappys | Onde está cada um que você viu e o que ele come. |
+| Safari: o que rende mais * | As cinco do bioma que valem mais e ainda faltam. |
+| Safari: festa da sparkling | 41 estilos com música. /safari festa monta o seu. |
+| Safari: bioma pronto na party * | Escreve fd, cd, id ou hd no chat da party. |
+| Safari: itens por usar na party * | Avisa o grupo do que você trouxe e ainda precisa usar. |
+| Safari: conquistas na party * | Escreve no chat da party a conquista que você abriu. |
+| Safari: biomas de todos na party * | Se você é o líder, escreve quem fica com qual bioma. |
+| Miria: ticket na party * | Escreve que o seu ticket está garantido. |
+| Safari: ver quem entrou | Um botão com o perfil de quem entra no grupo. |
+| Safari: esperar o grupo * | Segura o seu clique na entrada se falta alguém. Shift passa. |
+| Safari: lucro pela venda na hora * | Desligado, usa o preço de quem anuncia e espera. |
+| Shyworm: por onde ele vai | O próximo lado do quadrado e os 8 segundos de descanso. |
+| Gazer: sair da cama | Um clique esquerdo sai da cama do Haunted. |
+| Safari: companheiros * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
+| Safari: sem gelo na tela | Tira o gelo das bordas da tela no bioma Icy. |
+| Safari: sem escuridão | Tira a escuridão que alguns encontros do Haunted dão. |
+| Safari: esconder quadros * | Os quadros da mansão do Haunted somem. |
+| Safari: cápsulas no chão * | Esconde as cápsulas caídas. |
+| Safari: cápsulas na cara | Esconde a cápsula voando bem perto da câmera. |
+| Safari: vela do ritual | Destaca a vela certa com o Soothing Incense na mão. |
+| Safari: água clara | Deixa ver o fundo. Escolha o quanto em cada bioma. |
+| Hideyho: onde ele está * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
+| ESP do Safari * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
 | Arachne | Quanto falta para ela nascer e quanto durou a luta. |
 | Fantasmas | Mortes, drops, sequência e lucro na névoa. |
 | Peso do dragão | O tipo do dragão, seus olhos e o seu peso no fim. |
@@ -901,7 +998,8 @@ São 642, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Toras do próximo golpe | Contorno nas toras que o Sweep vai cortar. |
 | Sessão na floresta | Árvores e Whispers por hora, e o que caiu de raro. |
 | Farol da floresta | Cliques que faltam: E é o botão esquerdo, D o direito. |
-| Plantas e colmeias | Lushlilac, Sea Lumies, Ruby Veilshroom e Honeyhive à vista. |
+| Plantas da floresta | Lushlilac, Sea Lumies e Ruby Veilshroom à vista. |
+| Colmeias do Torrhus | O tempo de cada uma das 19, a mais perto e um aviso. |
 | Enigmas dos templos | As voltas do Forest Temple e a ordem do Desert Temple. |
 | Floresta sem barulho | Cala phantoms e o estalo das árvores. |
 | Árvores sem pedaços voando | Esconde os pedaços que voam ao cortar. Deixa mais leve. |
@@ -911,9 +1009,13 @@ São 642, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Caminho da cápsula | Onde a Critter Capsule vai cair. |
 | Sessão de caça | Shards por hora, quanto valem e as fusões. |
 | Menus de shards | Nível, o que já dá para subir e quanto falta para o 10. |
+| Assistente * | /ps ia: tira dúvidas do plano, com a chave que você escolher. |
+| Orçamento de shards | /shards: o que melhorar primeiro com as coins que você tem. |
 | Plano de fusão | /fusao: comprar, fundir ou misturar, o que sai mais barato. |
 | Próxima fusão no menu | Na Fusion Machine, marca 1, 2 e 3. Você é quem clica. |
 | Fusão na tela | O próximo passo do plano e quanto já foi feito. |
+| Valor da Hunting Box | Ao lado da caixa: quanto valem os seus shards. |
+| Vender ou virar essência | O melhor destino de cada shard do Safari, ao lado da caixa. |
 
 ### Rift
 
@@ -967,11 +1069,18 @@ São 642, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Menu principal do PaivaSky | Os mesmos botões, até os de outros mods, com outra cara. |
 | Abertura do PaivaSky | A ilha se monta enquanto o jogo carrega. |
 | Botões do jogo com linha fina | Nas opções, mundos, servidores e Esc. Os baús não mudam. |
+| Encaixe ao arrastar painéis | Perto de uma borda ou de outro painel, ele se alinha sozinho |
+| Moldura colorida nos painéis | Cada assunto tem a sua cor. Desligado, fica só o texto. |
+| Ícones nas linhas dos painéis | O item de cada linha aparece antes do nome dela. |
 | Baús com a cara do mod * | Baús, menus e inventário. Cor e fundo em /paiva, visual. |
 | Tirar o vidro dos menus | Some com o vidro preto que só enche os menus. |
 | Entrar no Hypixel pelo menu | Um botão no menu principal entra direto no servidor. |
+| Aviso de versão nova | No menu e no chat. Em /atualizar você escolhe o que ele faz. |
 | O que espera por você, no menu | Forja, Kat e eventos no menu principal, antes de entrar. |
 | Visualizador de perfil | Use /pv e o nome do jogador. |
+| Níveis além do máximo | Em /skills, o nível que você teria se o jogo não parasse. |
+| Avisar nível além do máximo | No chat, quando você sobe um deles. |
+| Esses níveis em números * | 61 no lugar de LXI. |
 | Painel de skill | XP por hora e tempo até o próximo nível. |
 | Aviso de eventos * | Um minuto antes da Dark Auction e do Jacob. |
 | Cartela de bingo | O que falta. Abra a cartela uma vez. |
@@ -993,7 +1102,7 @@ São 642, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Sem texturas do Hypixel * | Itens, cabeças, dicas e cores do texto como antes do pacote. |
 | Sem fogo nos mobs | Quem está queimando não fica coberto de fogo. |
 | F5 sem a frente | O F5 vai das costas direto para o normal. |
-| F5 atravessa parede * | A câmera não gruda em você. Pode ferir a regra do Hypixel. |
+| F5 atravessa parede * | A câmera não gruda em você. Contra as regras: pode dar ban. |
 | Sem números de dano | Esconde todos os números que saltam ao bater. |
 | Dano curto | 1.234.567 vira 1.2M. |
 | Só dano crítico * | Esconde o número dos golpes normais. |
@@ -1010,7 +1119,7 @@ São 642, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Arco curto sem puxar * | O arco que atira na hora fica parado na mão. |
 | Sem água na tela * | Tira o azul que cobre a tela embaixo da água. |
 | Zoom | Segure C para aproximar. A roda do mouse ajusta. |
-| Câmera do seu jeito * | Distância e campo de visão. Pode ferir as regras do Hypixel. |
+| Câmera do seu jeito * | Distância e campo de visão. Contra as regras: pode dar ban. |
 | Som da flecha * | Troca o som de acertar uma flecha. Escolha em /sons. |
 | Som do Etherwarp * | Troca o som do Etherwarp. Escolha em /sons. |
 | Etherwarp sem atraso | O som escolhido toca no clique, sem esperar o servidor. |
@@ -1138,6 +1247,7 @@ Algumas funções tocam em itens que as regras citam como não permitidos. Para 
 | **Mobs através da parede, Companheiros na parede** e **Morcegos através da parede** (vêm desligadas) | Ver através de blocos, e com o lugar exato de cada mob: é a função do mod que mais claramente fere as regras. Marca mobs com estrela, minibosses, morcegos, Fels, chaves e os Withers do F7. |
 | **Mapa inteiro antes de abrir** e **Portas não descobertas** (vêm desligadas) | Ver através de blocos: mostra salas e portas que ninguém do grupo abriu ainda. |
 | **Portas de vidro, Pilares de vidro, Sala atrás da porta** e **Revelar invisíveis** (vêm desligadas) | Ver através de blocos, ou ver o que o jogo esconde. |
+| **ESP do Safari, Safari: companheiros** e **Hideyho: onde ele está** (vêm desligadas) | Ver através de blocos, ou ver o que o jogo esconde. |
 | Travar erro no terminal, no aparelho e no enigma (vêm desligadas) | O mod segura um clique seu. |
 | Contar o meu Melody, que o Simon quebrou, 270 e 300 e o Mimic ao grupo (vêm desligadas) | Automação: a mensagem sai sem você apertar nada. |
 | F5 atravessa parede e Câmera do seu jeito (vêm desligadas) | Câmera mudada. |
@@ -1154,8 +1264,17 @@ O nome de quem você procura no `/pv` e o de quem entra no seu grupo vão para o
 resposta na memória por alguns minutos e nada em disco. Para não buscar quem entra no grupo, desligue "Quem entrou no grupo". Para não buscar
 ninguém, feche o jogo e ponha `"profileServer": "off"` em `config/paivapack/opcoes.json`.
 
-**Canal RNG do Discord:** no seu primeiro drop raro, o mod pergunta se pode mostrá-lo no Discord do PaivaSky. Nada é enviado antes do sim. Depois dele,
-cada drop raro manda ao nosso servidor o seu nick, o item, o valor, o Magic Find, o lugar, quantos deles você já teve e a versão do mod, e isso
+**Versão nova:** ao abrir o jogo, e a cada 6 horas, o mod olha a lista pública de versões no GitHub (`api.github.com`). Se saiu uma mais nova, ele avisa no
+menu principal e uma vez no chat, com um botão que abre a página de download no navegador. Nada seu vai no pedido, e nesta versão o mod não baixa nem
+troca arquivo nenhum. `/versao` confere na hora; dá para desligar em "Aviso de versão nova".
+
+**Assistente:** só fala com o serviço que você escolheu, e só quando você pergunta. Vão a sua pergunta e o que estiver ligado em "O que ele pode ver": níveis dos
+atributos, shards guardados, preços e o resumo do Safari. Antes da primeira pergunta, o mod mostra para onde vai e o que vai. O seu nick, o chat e o
+inventário não vão, a não ser que você escreva isso na pergunta. A chave fica na memória do jogo ou, se você pedir, no Gerenciador de Credenciais do
+Windows. Ela não vai para o arquivo de opções nem para nós. Outros mods abertos no mesmo jogo podem ler a memória: use uma chave com limite de gasto.
+
+**Canal RNG do Discord:** vem ligado. Ao entrar no SkyBlock pela primeira vez, o mod avisa no chat, com um botão para parar, e nada é enviado antes desse aviso.
+Cada drop raro manda ao nosso servidor o seu nick, o item, o valor, o Magic Find, o lugar, quantos deles você já teve e a versão do mod, e isso
 aparece em um canal público. Para provar que a conta é sua, o jogo se apresenta à Mojang como faz ao entrar em um servidor; o nosso servidor não
 recebe a sua sessão nem a sua senha. Para parar, use `/canalrng`. O que já foi publicado fica no canal: peça a remoção no próprio Discord.
 
@@ -1190,7 +1309,7 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 ## Licença e créditos
 
 PaivaSky Pack, Copyright (C) 2026 uPaiva e os autores dos projetos abaixo. A licença é a GPL-3.0 (arquivo `LICENSE`), sem nenhuma garantia. Quem
-repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.12-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
+repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.14-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
 e desde quando.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,
@@ -1205,12 +1324,14 @@ e desde quando.
   Spider's Den e das Enigma Souls, as moedas do prestígio, os itens que sobem encantamento e as rotas das
   corridas do Dungeon Hub, do Park, do End e do Rift.
 - **[NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) (LGPL-3.0):** páginas do visualizador de perfil e a fórmula do peso
-  de Senither. **NotEnoughUpdates-REPO (MIT):** as frases em inglês do dicionário do jogo em português, receitas, encantamentos, atributos, acessórios, desenhos dos pets, medidor de slayer e
+  de Senither. **NotEnoughUpdates-REPO (MIT):** as frases em inglês do dicionário do jogo em português, receitas, encantamentos, atributos e o que cada um dá, acessórios, desenhos dos pets, medidor de slayer e
   lugares das Fairy Souls e dos NPCs, reforges do ferreiro, pedras de poder, estrelas e gemas, o que a Kat cobra por pet, a árvore do HOTM e as tabelas do servidor de perfis.
 - **[SkyHelper-Networth](https://github.com/Altpapier/SkyHelper-Networth) (MIT), de Altpapier:** como o jogo guarda o que foi posto em cada item e a pedra de cada reforge.
 - **[Riccio Fishing Utils](https://github.com/Ricciow/RiccioFishingUtils-Modern) (GPL-3.0) e feesh (Apache-2.0):** funções e textos de pesca.
 - **[NoammAddons](https://github.com/Noamm9/NoammAddons) (GPL-3.0):** mapa da dungeon, tempos do andar 7 e do Watcher, falas dos bosses, vida dos bosses na barra, portões e pilares do andar 7, dragões do M7, portas de vidro, mobs através da parede e invisíveis, mão, câmera e sons do seu jeito, pets em roda, painel do grupo, exceções da conversa com NPC (de quoi, GPL-3.0) e lugares
   das relíquias, dos cristais e das lanternas, e onde o teleporte não funciona.
+- **[OdinClient](https://github.com/skies-starred/OdinClient) (BSD-3-Clause), de Starred:** os ajustes do Camera Helper. Os testes repetem os encaixes dele e do
+  Odin para conferir que os mods convivem.
 - **[Odin](https://github.com/odtheking/Odin) (BSD-3-Clause):** lugares e regras do Kuudra, textos da dungeon, respostas dos enigmas (caixas,
   lanternas do Creeper e perguntas), nomes e assinaturas das salas de enigma, regras do Livid, voo dos mobs do Watcher e ideias de desempenho. O texto da
   licença vai dentro do `.jar`.
@@ -1218,12 +1339,14 @@ e desde quando.
 - **[Wiki do Hypixel SkyBlock](https://hypixelskyblock.minecraft.wiki/):** consultada para regras, fórmulas, números soltos e nomes de comandos do jogo. Nenhum texto
   e nenhuma tabela dela vão no mod, porque a licença dela (CC BY-NC-SA 3.0) não combina com a GPL-3.0. As chances de drop do `/azar` são números consultados nela em 26/12/2026.
 - **SkyShards (MIT), de Campion:** a tabela de fusões de shards do /fusao, convertida para um arquivo menor.
+- **sb-ui-kit (MIT), do SB Mod Menu:** o desenho do menu: cores, medidas, desenhos de pontos, comportamento do teclado e as regras da busca, reescritos em Java.
 - **Minion_Calculator, de Herodirk (GPL-3.0):** os números de cada minion.
 - **BetterF3 (MIT), de cominixo e TreyRuffy:** a ideia do F3 em partes, com lado, ordem e cor. Nenhum código foi copiado.
 - **[Dungeon Run Tracker](https://github.com/vyriv/drt) (MIT):** a ideia do histórico com baús, o formato das linhas do Croesus e do Kuudra, e o arquivo
   dele, que dá para trazer. Nenhum código foi copiado.
 - **BtrBz (LGPL-3.0), Bazaar Utils e CaribouStonks:** ideias do flipper e dos avisos de ordem. Nenhum código foi copiado.
 - **[Athen](https://github.com/skies-starred/Athen) (BSD-3-Clause):** os tempos do casulo e da Vengeance. Nenhum código foi copiado.
+- **Sparkling Mutuals (LGPL-2.1), de JohnCEO:** as regras do Critter Safari: os três modos, as quantidades, os lugares de cada criatura, as frases do servidor, o que os painéis mostram e a regra de vender ou virar essência, reescritas em Java. Pelo caminho dele vieram também o **SafariUtils (MIT)**, com os lugares dos montes e a ordem dos itens no chão, e o **Nebulune (BSD-3)**, com o jeito de reconhecer cada criatura, e o **Shiny Hunter (MIT)**, com os esconderijos do Hideyho.
 - **CritterMod (MIT):** lista de criaturas do Safari. **Divine-Golem (MIT) e GanKura (LGPL-3.0):** textos do End.
 - **[SkyCofl](https://sky.coflnet.com):** histórico de preços e anúncios parecidos. **Hypixel:** bazar e lista de itens, com as essências e a força da magia de cada arma. **[MyMemory](https://mymemory.translated.net):** traduções.
 - **Fonte Inter** (SIL Open Font License 1.1), de The Inter Project Authors. O texto da licença vai dentro do `.jar`.

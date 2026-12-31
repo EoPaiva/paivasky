@@ -4,7 +4,7 @@ import java.util.List;
 
 /** Como a pessoa joga a dungeon. Não é guardado à parte: é lido das opções que cada estilo liga, para os comandos valerem o mesmo que o menu. */
 public enum PlayStyle {
-    BLOOD("Blood Rusher", "Só a rota da porta e os mobs com estrela, até o sangue abrir.", "Only the way to the door and starred mobs, until blood opens.",
+    BLOOD("Blood Rusher", "Só a próxima porta até o sangue. Quando ele abre, descansa até a próxima corrida.", "Only the next door to blood. Once it opens, rests until the next run.",
             "doorRoute", "quickRoute", "dungeonDoors", "dungeonKeys", "bloodWay", "doorRooms", "glassDoors", "starredMobs", "mobsThroughWalls", "leapDoor", "clearFirst"),
     CLEAR("Clear", "Leva aos mobs com estrela e à próxima sala por limpar.", "Leads to starred mobs and to the next room to clear.",
             "clearFirst", "clearMode", "quickRoute", "starredMobs", "mobsThroughWalls", "lastSeen", "lastSeenArrow", "nextRoom", "teamPlan", "sameRoom", "roomPace"),

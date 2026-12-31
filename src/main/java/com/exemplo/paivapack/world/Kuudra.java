@@ -8,6 +8,7 @@ import com.exemplo.paivapack.core.CombatText;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.KuudraRun;
 import com.exemplo.paivapack.core.KuudraRun.Spot;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.RunLog;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.Stack;
@@ -90,13 +91,13 @@ public final class Kuudra {
         WorldDrawing.add(camera -> {
             if (!PaivaPack.config().kuudra || !here()) return;
             String name = phase == CombatText.Kuudra.FIGHT ? t("Combustível", "Fuel") : t("Suprimento", "Supply");
-            for (BlockPos p : supplies) Draw.place(p, 0xFFD58A, name);
-            for (BlockPos p : builds) Draw.place(p, Colors.READY, t("Montar", "Build"));
+            for (BlockPos p : supplies) Draw.place(Kind.KUUDRA, p, 0xFFD58A, name);
+            for (BlockPos p : builds) Draw.place(Kind.KUUDRA, p, Colors.READY, t("Montar", "Build"));
         });
         WorldDrawing.add(camera -> {
             if (!c.kuudraSpots || !here() || run.phase() != KuudraRun.Phase.SUPPLIES) return;
             for (Spot s : Spot.values()) {
-                if (s.drop != null && !delivered.contains(s)) Draw.place(at(s.drop), run.missing() == s ? Colors.READY : 0xFFD58A, s.title);
+                if (s.drop != null && !delivered.contains(s)) Draw.place(Kind.KUUDRA, at(s.drop), run.missing() == s ? Colors.READY : 0xFFD58A, s.title);
             }
             pearls();
         });
@@ -118,8 +119,8 @@ public final class Kuudra {
             }
         }
         if (best == null) return;
-        for (int[] s : best.stand()) Draw.faint(at(s), Colors.MOON);
-        for (int[] s : run.aims(best)) Draw.place(at(s), Colors.MOON, t("Pérola", "Pearl"));
+        for (int[] s : best.stand()) Draw.faint(Kind.KUUDRA, at(s), Colors.MOON);
+        for (int[] s : run.aims(best)) Draw.place(Kind.KUUDRA, at(s), Colors.MOON, t("Pérola", "Pearl"));
     }
 
     private static void hear(Config c, String text) {
@@ -136,6 +137,7 @@ public final class Kuudra {
             List<double[]> found = new ArrayList<>();
             for (Entity e : mc.level.entitiesForRendering()) if (e instanceof Giant && e.getY() < LAVA) found.add(new double[] {e.getX(), e.getZ()});
             Spot no = run.check(found);
+            // Sem a marca: os mods do grupo leem esta frase palavra por palavra
             if (no != null) Offer.line(t("Não veio caixa em ", "No supply at ") + no.title + ". ", t("[Avisar o grupo]", "[Tell the party]"), "pc No " + no.title + "!");
         }
         if (run.missing() != before && run.plan() != null) Alerts.show(run.plan(), 0xFFD58A);

@@ -8,6 +8,7 @@ import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Digits;
 import com.exemplo.paivapack.core.Figure;
 import com.exemplo.paivapack.core.Ghost;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.RoomBook;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Row;
@@ -169,7 +170,7 @@ public final class RoomGhost {
             if (p == null) return;
             Vec3 to = world(p).add(0, 0.05, 0);
             if (to.distanceTo(from) > 6) return; // veio de um teletransporte
-            Draw.sight(from, to, Colors.MOON, alpha * (1 - (float) i / (TRAIL + 4)));
+            Draw.sight(Kind.GHOST, from, to, Colors.MOON, alpha * (1 - (float) i / (TRAIL + 4)));
             from = to;
         }
     }
@@ -184,7 +185,7 @@ public final class RoomGhost {
         float size = (float) Math.clamp(34 / away, 2.5, 6);
         for (int i = 0; i < Figure.size(); i += away > FAR ? 2 : 1) {
             double[] p = Figure.dot(i, turn, swing);
-            Draw.dot(feet.add(p[0], p[1], p[2]), Colors.WHITE, 0.9F * alpha, size);
+            Draw.dot(Kind.GHOST, feet.add(p[0], p[1], p[2]), Colors.WHITE, 0.9F * alpha, size);
         }
     }
 

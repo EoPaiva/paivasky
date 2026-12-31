@@ -176,14 +176,14 @@ public final class RaceGuide {
             path.add(vec(at).add(0, 0.5, 0));
         }
         if (path.isEmpty()) return;
-        Draw.place(Kind.NOW, BlockPos.containing(path.getFirst()), Colors.READY, t("Argola ", "Hoop ") + hoops.next());
-        if (path.size() > 1) Draw.way(Kind.ROUTE, path, Colors.MOON, 4);
+        Draw.place(Kind.RACE, BlockPos.containing(path.getFirst()), Colors.READY, t("Argola ", "Hoop ") + hoops.next());
+        if (path.size() > 1) Draw.way(Kind.WAY, path, Colors.MOON, 4);
     }
 
     private static void draw(Vec3 camera, boolean figure) {
-        if (way != null) Draw.way(Kind.ROUTE, way.ahead(at, AHEAD).stream().map(p -> vec(p).add(0, 0.1, 0)).toList(), Colors.MOON, 4);
+        if (way != null) Draw.way(Kind.WAY, way.ahead(at, AHEAD).stream().map(p -> vec(p).add(0, 0.1, 0)).toList(), Colors.MOON, 4);
         if (mark < marks.size()) {
-            Draw.place(Kind.NOW, BlockPos.containing(vec(marks.get(mark))).below(), Colors.READY, mark == marks.size() - 1 ? t("Chegada", "Finish") : t("Volta aqui", "Turn back here"));
+            Draw.place(Kind.RACE, BlockPos.containing(vec(marks.get(mark))).below(), Colors.READY, mark == marks.size() - 1 ? t("Chegada", "Finish") : t("Volta aqui", "Turn back here"));
         }
         if (ghost == null || !figure) return;
         double tick = ticks + Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);

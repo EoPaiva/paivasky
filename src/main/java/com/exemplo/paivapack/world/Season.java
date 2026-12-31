@@ -7,6 +7,7 @@ import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Burrows;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Eggs;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.Rate;
 import com.exemplo.paivapack.core.SeasonText;
@@ -88,7 +89,7 @@ public final class Season {
         });
         WorldDrawing.add(camera -> {
             if (egg == null || !c.eggLocator) return;
-            Draw.place(egg, CHOCOLATE, null);
+            Draw.place(Kind.FINDS, egg, CHOCOLATE, null);
             Labels.add(Vec3.atCenterOf(egg).add(0, 1.2, 0), t("Ovo por aqui", "Egg around here"), CHOCOLATE, true);
         });
     }

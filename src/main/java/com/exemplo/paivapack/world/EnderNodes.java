@@ -163,7 +163,7 @@ public final class EnderNodes {
         Draw.name(Kind.NODE, middle.add(0, 0.9, 0), kind ? t("Node de Obsidian", "Obsidian node") : t("Node de End Stone", "End Stone node"), color, false);
         if (!c.enderNodeLine) return;
         Vec3 aim = camera.add(new Vec3(Minecraft.getInstance().gameRenderer.mainCamera().forwardVector()).scale(0.5));
-        if (esp) Draw.line(Kind.OTHER_LINE, aim, middle, color, 2.5F);
-        else Draw.sight(Kind.OTHER_LINE, aim, middle.add(0, 0.5, 0), color, 1);
+        if (esp) Draw.line(Kind.NODE_LINE, aim, middle, color, 2.5F);
+        else Draw.sight(Kind.NODE_LINE, aim, middle.add(0, 0.5, 0), color, 1);
     }
 }

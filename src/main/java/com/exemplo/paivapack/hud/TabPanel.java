@@ -1,5 +1,7 @@
 package com.exemplo.paivapack.hud;
 
+import com.exemplo.paivapack.core.MarkStyle;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.world.Texts;
 
@@ -122,7 +124,7 @@ public final class TabPanel {
             drawnHeight = h;
             ink.start(Size.TAB);
             drawnWith = Atlas.generation();
-            float s = Math.min(Ink.scale(Size.TAB) * BIG, h * 0.9F / (COLUMN * LINE * 1.25F));
+            float s = Math.min(Ink.scale(Size.TAB) * BIG * (float) PaivaPack.config().mark(Kind.TAB).letters, h * 0.9F / (COLUMN * LINE * 1.25F));
             Type label = Style.DETAIL.at(s);
             Type value = Style.VALUE.at(s);
             float[] wide = new float[columns.size()];
@@ -138,7 +140,8 @@ public final class TabPanel {
             for (List<Entry> c : columns) most = Math.max(most, c.size() + SPACE * c.stream().skip(1).filter(e -> e.head).count());
             float top = Math.max(h * 0.05F, h * 0.44F - most * LINE * s / 2);
             float x = (w - all * squeeze) / 2;
-            ink.rect(0, 0, w, h, Colors.argb(0.84, Colors.BLACK));
+            MarkStyle look = PaivaPack.config().mark(Kind.TAB);
+            ink.rect(0, 0, w, h, Colors.argb(look.fill, Colors.BLACK));
             for (int i = 0; i < wide.length; i++) {
                 float y = top;
                 for (Entry e : columns.get(i)) {
@@ -146,11 +149,11 @@ public final class TabPanel {
                     float room = wide[i];
                     if (!e.value.isEmpty()) {
                         String text = value.fit(e.value, room * 0.7F);
-                        ink.text(value, text, x + wide[i] - value.width(text), y, Colors.argb(1, e.head ? Colors.WHITE : 0xD6D6D6));
+                        ink.text(value, text, x + wide[i] - value.width(text), y, Colors.argb(look.line, look.color(e.head ? Colors.WHITE : 0xD6D6D6)));
                         room -= value.width(text) + 10 * s;
                     }
                     Type type = e.head ? value : label;
-                    ink.text(type, type.fit(e.label, room), x, y, Colors.argb(1, e.value.isEmpty() || !e.head ? e.color : Colors.DIM));
+                    ink.text(type, type.fit(e.label, room), x, y, Colors.argb(look.line, look.color(e.value.isEmpty() || !e.head ? e.color : Colors.DIM)));
                 }
                 x += wide[i] + GAP * s * squeeze;
             }

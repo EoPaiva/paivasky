@@ -10,6 +10,8 @@ import com.exemplo.paivapack.core.ChatRules;
 import com.exemplo.paivapack.core.ChatRules.Topic;
 import com.exemplo.paivapack.core.ChatText;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.CritterNames;
+import com.exemplo.paivapack.core.SafariChat;
 import com.exemplo.paivapack.core.Nag;
 import com.exemplo.paivapack.core.Rarity;
 import com.exemplo.paivapack.core.SeaCreatures;
@@ -46,6 +48,7 @@ public final class ChatHelp {
         PartyChat.register();
         Manners.register();
         ChatView.register();
+        ChatFind.register();
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) ->
                 overlay || !SkyBlock.active() || !hidden(Texts.plain(message)));
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
@@ -91,6 +94,12 @@ public final class ChatHelp {
                 || c.chatHide && ChatRules.find(c.chatHidden, text) != null;
     }
 
+    /** Uma mensagem do Safari que o jogador não quer ver: some só do desenho do chat. */
+    public static boolean quiet(Component shown) {
+        Config c = PaivaPack.config();
+        return c.safariChat && !c.safariQuiet.isEmpty() && SkyBlock.active() && SkyBlock.area().endsWith("Safari") && SafariChat.hides(CompactChat.bare(Texts.plain(shown)), c.safariQuiet);
+    }
+
     /** As raras continuam aparecendo. */
     private static boolean common(SeaCreatures.Creature creature) { return creature != null && !creature.rare(); }
 
@@ -108,8 +117,22 @@ public final class ChatHelp {
         if (ChatRules.speak(text)) Offer.line(t("Ele quer que você fale no chat. ", "It wants you to talk in chat. "), t("[Falar]", "[Talk]"), "ac I like SkyBlock");
     }
 
+    /** Os nomes que o jogador deu às criaturas, no lugar dos do jogo. */
+    public static Component named(Component message) {
+        Config c = PaivaPack.config();
+        if (!c.safariNames || !CritterNames.has(c.critterNames, Texts.plain(message))) return message;
+        MutableComponent fresh = Component.empty();
+        message.visit((style, text) -> {
+            fresh.append(Component.literal(CritterNames.swap(c.critterNames, text)).withStyle(style));
+            return Optional.empty();
+        }, Style.EMPTY);
+        return fresh;
+    }
+
     /** Só muda o que aparece na tela: quem lê as mensagens recebe o texto original. */
-    static Component swap(Component message) {
+    static Component swap(Component message) { return SkyBlock.active() ? named(words(message)) : words(message); }
+
+    private static Component words(Component message) {
         Config c = PaivaPack.config();
         SeaCreatures.Creature caught = c.shortCatches ? creatures.fromChat(Texts.plain(message)) : null;
         if (caught != null) return Component.literal(caught.name()).withColor(Rarity.soft(caught.rarity()));

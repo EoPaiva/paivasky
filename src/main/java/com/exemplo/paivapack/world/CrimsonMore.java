@@ -3,6 +3,7 @@ package com.exemplo.paivapack.world;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.chat.Offer;
+import com.exemplo.paivapack.core.Brand;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Coords;
 import com.exemplo.paivapack.core.CrimsonText;
@@ -33,7 +34,7 @@ final class CrimsonMore {
             if (c.vanquisher && Crimson.here() && text.equals("A Vanquisher is spawning nearby!")) {
                 BlockPos me = Minecraft.getInstance().player.blockPosition();
                 Alerts.show(t("Vanquisher nascendo", "Vanquisher spawning"), Colors.MYTHIC);
-                Offer.line("Vanquisher ", t("[Chamar o grupo]", "[Call the party]"), "pc " + Coords.format(me.getX(), me.getY(), me.getZ()) + " | Vanquisher");
+                Offer.line("Vanquisher ", t("[Chamar o grupo]", "[Call the party]"), Brand.party(Coords.format(me.getX(), me.getY(), me.getZ()) + " | Vanquisher"));
             }
             CrimsonText.Wish wish = c.crimsonQuests ? CrimsonText.wish(text) : null;
             if (wish != null) Offer.line(wish.who() + t(" quer ", " wants ") + wish.item() + " ", t("[Pegar do sack]", "[Get from sack]"), "gfs " + wish.id() + " 1");

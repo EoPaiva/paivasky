@@ -431,11 +431,11 @@ public final class RunScreen extends InkScreen {
             empty(x, from, t("Nenhuma run com esse filtro.", "No runs with this filter."), t("Escolha outro andar ou mais dias.", "Pick another floor or more days."));
             return;
         }
-        RunLog.Run best = all.stream().min(Comparator.comparingLong(r -> r.time)).orElseThrow();
+        long best = all.stream().filter(r -> !r.lost).mapToLong(r -> r.time).min().orElse(0); // uma perdida não é recorde
         double profit = all.stream().mapToDouble(RunLog.Run::profit).sum();
         boolean one = !floor.isEmpty();
         y = from;
-        if (one) hero(t("Melhor tempo", "Best time"), SkyTime.clock(best.time), Colors.READY, x);
+        if (one && best > 0) hero(t("Melhor tempo", "Best time"), SkyTime.clock(best), Colors.READY, x);
         else hero(t("Lucro", "Profit"), Prices.format(profit), profit < 0 ? Colors.DANGER : Colors.READY, x);
         row(t("Corridas", "Runs"), "" + all.size(), Colors.WHITE, x, width);
         row(t("Tempo médio", "Average time"), SkyTime.clock((long) all.stream().mapToLong(r -> r.time).average().orElse(0)), Colors.WHITE, x, width);
@@ -500,8 +500,8 @@ public final class RunScreen extends InkScreen {
             ink.text(body, when, left, y, 0xFFFFFFFF);
             ink.text(body, points, right - 130 * s - body.width(points), y, Colors.argb(1, grade(r.score)));
             ink.text(number, clock, right - number.width(clock), y, 0xFFFFFFFF);
-            long record = one ? best.time : Math.min(r.time, bests.computeIfAbsent(r.floor, f -> log.best(f, null).time));
-            bar(table, y + 31 * s, right - table, (float) record / r.time, Colors.WHITE, 0.55);
+            long record = one ? best : bests.computeIfAbsent(r.floor, log::record);
+            if (record > 0) bar(table, y + 31 * s, right - table, Math.min(1, (float) record / Math.max(1, r.time)), Colors.WHITE, 0.55);
             y += TALL * s;
         }
         if (!fits) {

@@ -8,6 +8,7 @@ import com.exemplo.paivapack.core.MarkStyle;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.SeventhFloor;
 import com.exemplo.paivapack.core.SkyTime;
+import com.exemplo.paivapack.core.Solver;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Countdown;
 import com.exemplo.paivapack.hud.Labels;
@@ -57,12 +58,12 @@ public final class Livid {
 
     private Livid() { }
 
-    private static boolean on() { return PaivaPack.config().bossHelp && Dungeon.boss('5'); }
+    private static boolean on() { return Solvers.on(Solver.LIVID) && Dungeon.boss('5'); }
 
     static void register() {
         SkyBlock.onLeave(Livid::clear);
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay && PaivaPack.config().bossHelp && SkyBlock.inDungeon()) watch.hear(Texts.plain(message), ServerClock.now());
+            if (!overlay && Solvers.on(Solver.LIVID) && SkyBlock.inDungeon()) watch.hear(Texts.plain(message), ServerClock.now());
         });
         BlockChanges.listen(Livid::on, (pos, state) -> {
             Shadow s = CEILING.contains(pos) ? of(state.getBlock()) : null;

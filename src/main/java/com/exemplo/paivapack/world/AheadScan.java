@@ -63,7 +63,7 @@ final class AheadScan {
         int half = RoomPrint.SIZE / 2;
         int x = RoomPrint.at(0) + col * half;
         int z = RoomPrint.at(0) + row * half;
-        if ((right || down ? map.known(from, down) : map.known(from)) || !level.hasChunk(x >> 4, z >> 4)) return false;
+        if ((right || down ? map.known(from, down) : map.known(from)) || !level.getChunkSource().hasChunk(x >> 4, z >> 4)) return false;
         int roof = DungeonRooms.roof(level, x, z);
         if (roof <= 0) return true;
         if (!right && !down) {

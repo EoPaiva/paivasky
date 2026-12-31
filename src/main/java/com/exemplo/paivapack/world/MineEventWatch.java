@@ -6,6 +6,7 @@ import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.MarkStyle;
 import com.exemplo.paivapack.core.MineEventPages;
 import com.exemplo.paivapack.core.MineEvents;
 import com.exemplo.paivapack.core.MineEvents.Event;
@@ -233,10 +234,10 @@ public final class MineEventWatch {
         if (!c.mineEvents || !inMines()) return;
         if (c.mineEventItems) {
             if (events.get(Kind.RAFFLE) != null) {
-                for (AABB one : seen) Draw.visible(one, GOLD);
-                if (box != null) Draw.visible(box, Colors.READY);
+                for (AABB one : seen) Draw.visible(MarkStyle.Kind.MINE_PLACE, one, GOLD);
+                if (box != null) Draw.visible(MarkStyle.Kind.MINE_PLACE, box, Colors.READY);
             }
-            if (ghast != null && events.get(Kind.GHAST) != null) Draw.visible(ghast, GOLD);
+            if (ghast != null && events.get(Kind.GHAST) != null) Draw.visible(MarkStyle.Kind.MINE_PLACE, ghast, GOLD);
         }
         if (!c.mineEventRoute) return;
         Event star = events.get(Kind.STAR);
@@ -250,6 +251,6 @@ public final class MineEventWatch {
         double far = map.straight(goals, me.x, me.y, me.z);
         if (goals.isEmpty() || far < CLOSE) return;
         int[] at = map.floor(map.nearest(goals, me.x, me.y, me.z));
-        Draw.place(new BlockPos(at[0], at[1], at[2]), Colors.MOON, text + "  " + Math.round(far) + "m");
+        Draw.place(MarkStyle.Kind.MINE_PLACE, new BlockPos(at[0], at[1], at[2]), Colors.MOON, text + "  " + Math.round(far) + "m");
     }
 }

@@ -5,9 +5,11 @@ import static com.exemplo.paivapack.core.Words.t;
 import com.exemplo.paivapack.Notes;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.ChatKey;
+import com.exemplo.paivapack.core.Brand;
 import com.exemplo.paivapack.core.Digits;
 import com.exemplo.paivapack.core.DropText;
 import com.exemplo.paivapack.core.HubWarps;
+import com.exemplo.paivapack.core.MarkStyle;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.Rate;
 import com.exemplo.paivapack.core.Sphinx;
@@ -124,15 +126,15 @@ public final class Diana {
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && holding) chat(Texts.plain(message)); });
         WorldDrawing.add(camera -> {
             if (!holding) return;
-            burrows.seen().forEach((spot, kind) -> Draw.place(pos(spot), color(kind), name(kind)));
+            burrows.seen().forEach((spot, kind) -> Draw.place(MarkStyle.Kind.DIANA, pos(spot), color(kind), name(kind)));
             Spot next = next(Lead.player());
             for (Spot guess : burrows.guesses()) {
                 boolean first = guess.equals(next);
-                Draw.place(pos(guess), GUESS, null);
+                Draw.place(MarkStyle.Kind.DIANA, pos(guess), GUESS, null);
                 String trip = first && warp != null && PaivaPack.config().chatKey ? "  /" + command() + t(" na tecla do botão", " on the button key") : "";
                 Labels.add(Vec3.atCenterOf(pos(guess)).add(0, 1.2, 0), first ? t("Próximo buraco", "Next burrow") + trip : t("Buraco", "Burrow"), GUESS, first);
             }
-            if (next != null) Draw.sight(Lead.player(), Vec3.atCenterOf(pos(next)), GUESS, 0.7F);
+            if (next != null) Draw.sight(MarkStyle.Kind.DIANA_LINE, Lead.player(), Vec3.atCenterOf(pos(next)), GUESS, 0.7F);
         });
     }
 
@@ -205,7 +207,7 @@ public final class Diana {
     private static boolean ground(Spot s) {
         var level = Minecraft.getInstance().level;
         BlockPos pos = pos(s);
-        if (!level.hasChunkAt(pos)) return true;
+        if (!level.isLoaded(pos)) return true;
         return level.getBlockState(pos).is(Blocks.GRASS_BLOCK) && !level.getBlockState(pos.above()).isCollisionShapeFullBlock(level, pos.above());
     }
 
@@ -240,7 +242,7 @@ public final class Diana {
         Notes.book().set(SINCE, 0);
         Alerts.show(creature + "!", Colors.MYTHIC);
         BlockPos me = Minecraft.getInstance().player.blockPosition();
-        Offer.line(creature + t(" depois de ", " after ") + since + " mobs ", t("[Chamar o grupo]", "[Call the party]"), "pc " + Coords.format(me.getX(), me.getY(), me.getZ()) + " | " + creature);
+        Offer.line(creature + t(" depois de ", " after ") + since + " mobs ", t("[Chamar o grupo]", "[Call the party]"), Brand.party(Coords.format(me.getX(), me.getY(), me.getZ()) + " | " + creature));
     }
 
     private static List<Row> rows() {

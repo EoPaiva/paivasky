@@ -7,6 +7,7 @@ import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.FarmText;
 import com.exemplo.paivapack.core.ItemNames;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Rate;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.Stack;
@@ -90,10 +91,10 @@ final class Farming {
             if (mob != null && Entities.visible(mob)) animals.add(mob);
         });
         WorldDrawing.add(camera -> {
-            if (c.trapper) for (Entity e : animals) if (e.isAlive()) Draw.visible(Entities.box(e).inflate(0.05), Colors.READY);
+            if (c.trapper) for (Entity e : animals) if (e.isAlive()) Draw.visible(Kind.FARM, Entities.box(e).inflate(0.05), Colors.READY);
             if (c.barnHelp && treasure != null) {
                 if (System.currentTimeMillis() > treasureUntil || treasure.distToCenterSqr(camera) < 9) treasure = null;
-                else Draw.place(treasure, 0xFFD58A, t("tesouro", "treasure"));
+                else Draw.place(Kind.FARM, treasure, 0xFFD58A, t("tesouro", "treasure"));
             }
         });
     }

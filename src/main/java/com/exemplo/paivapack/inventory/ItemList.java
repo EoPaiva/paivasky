@@ -16,6 +16,7 @@ import com.exemplo.paivapack.hud.Row;
 import com.exemplo.paivapack.mixin.ContainerScreenAccessor;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
+import com.exemplo.paivapack.paint.Kit;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
 import com.exemplo.paivapack.ui.ItemScreen;
@@ -204,7 +205,7 @@ public final class ItemList {
         int i = page * rows * columns;
         int end = Math.min(found.size(), i + rows * columns);
         int lines = (end - i + columns - 1) / columns;
-        if (lines > 0) back.round((x - PAD) * gui, (y - PAD) * gui, (columns * CELL + 2 * PAD) * gui, (lines * CELL + 2 * PAD) * gui, 7 * gui, Colors.argb(0.55, Colors.BLACK));
+        if (lines > 0) Kit.sheet(back, (x - PAD) * gui, (y - PAD) * gui, (columns * CELL + 2 * PAD) * gui, (lines * CELL + 2 * PAD) * gui, 7 * gui, 0.55);
         for (int k = i; k < end; k++) {
             Catalog.Entry e = found.get(k);
             float left = (x + (k - i) % columns * CELL + 0.5F) * gui;

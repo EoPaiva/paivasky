@@ -31,6 +31,10 @@ public final class Prices {
     /** Quantas ordens dividem o melhor preço: de compra e de venda. */
     private final Map<String, double[]> crowd = new HashMap<>();
 
+    /** Quantos por semana são comprados de quem anuncia, sem contar o que está à venda agora. */
+    private final Map<String, Double> demand = new HashMap<>();
+    private long updated;
+
     private static final double DEEP = 100_000;
     private static final double WEEK = 7 * 24;
     /** Menos que isto por dia, até um só demora. */
@@ -60,7 +64,12 @@ public final class Prices {
         try (JsonReader in = new JsonReader(new StringReader(bazaar))) { // a lista é grande; lida aos poucos, não enche a memória
             in.beginObject();
             while (in.hasNext()) {
-                if (!in.nextName().equals("products")) {
+                String part = in.nextName();
+                if (part.equals("lastUpdated")) {
+                    all.updated = in.nextLong();
+                    continue;
+                }
+                if (!part.equals("products")) {
                     in.skipValue();
                     continue;
                 }
@@ -80,6 +89,8 @@ public final class Prices {
         double buys = 0;
         double sold = 0;
         double bought = 0;
+        double week = Double.NaN;
+        double waiting = Double.NaN;
         in.beginObject();
         while (in.hasNext()) {
             switch (in.nextName()) {
@@ -90,7 +101,8 @@ public final class Prices {
                             case "sellPrice" -> sells = in.nextDouble();
                             case "buyPrice" -> buys = in.nextDouble();
                             case "sellMovingWeek" -> sold = in.nextDouble();
-                            case "buyMovingWeek" -> bought = in.nextDouble();
+                            case "buyMovingWeek" -> week = bought = in.nextDouble();
+                            case "buyVolume" -> waiting = in.nextDouble();
                             default -> in.skipValue();
                         }
                     }
@@ -104,6 +116,7 @@ public final class Prices {
         in.endObject();
         if (sells > 0 || buys > 0) bazaar.add(key);
         if (sold > 0 || bought > 0) flow.put(key, new double[] {sold / WEEK, bought / WEEK});
+        if (!Double.isNaN(week - waiting)) demand.put(key, Math.max(0, week - waiting));
         if (sells > 0) sell.put(key, sells);
         if (sells > 0 || buys > 0) buy.put(key, buys > 0 ? buys : sells);
         int level = key.lastIndexOf('_');
@@ -178,6 +191,14 @@ public final class Prices {
     /** O que sobra de vender essa quantidade agora, já sem a taxa. */
     public double left(String key, double amount) { return bazaar.contains(key) ? sell(key, amount) * (1 - BAZAAR_FEE) : BinPrice.left(of(key), false) * amount; }
 
+    /** Quantos os compradores que o Bazar mostra ainda querem. */
+    public double bids(String key) {
+        double[] steps = orders.get(key);
+        double all = 0;
+        for (int i = 0; steps != null && i < steps.length; i += 2) all += steps[i];
+        return all;
+    }
+
     /** Se as ofertas que o Bazar mostra bastam para essa quantidade; sem elas, o total é uma estimativa. */
     public boolean deep(String key, double amount) {
         double[] steps = offers.get(key);
@@ -203,6 +224,12 @@ public final class Prices {
     public double ask(String key) { return best(offers.get(key)); }
 
     private static double best(double[] steps) { return steps == null ? 0 : steps[1]; }
+
+    /** Quantos por semana são comprados de quem anuncia; NaN se o Bazar não disse. */
+    public double demand(String key) { return demand.getOrDefault(key, Double.NaN); }
+
+    /** Quando o Hypixel tirou este retrato do Bazar; zero se ele não disse. */
+    public long updated() { return updated; }
 
     /** Quantos por hora chegam a quem espera para comprar. */
     public double soldPerHour(String key) { return flow.containsKey(key) ? flow.get(key)[0] : 0; }

@@ -2,6 +2,7 @@ package com.exemplo.paivapack.mixin;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.hud.ScreenExtras;
+import com.exemplo.paivapack.world.CursorKeeper;
 import com.exemplo.paivapack.world.MouseLock;
 import com.exemplo.paivapack.world.ZoomKey;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -13,7 +14,6 @@ import net.minecraft.client.player.LocalPlayer;
 import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -21,13 +21,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** O servidor fecha um menu e abre o próximo logo depois. O mouse fica onde estava em vez de voltar ao meio. */
 @Mixin(MouseHandler.class)
 abstract class MouseHandlerMixin {
-    @Unique private static final long PAIVAPACK$NEXT = 5000;
     @Shadow private double xpos;
     @Shadow private double ypos;
     @Shadow private boolean mouseGrabbed;
-    @Unique private double paivapack$x;
-    @Unique private double paivapack$y;
-    @Unique private long paivapack$at;
 
     /** Só conta: o clique segue igual. */
     @Inject(method = "onButton", at = @At("HEAD"))
@@ -47,20 +43,16 @@ abstract class MouseHandlerMixin {
     private void paivapack$wheel(long window, double x, double y, CallbackInfo ci) { if (ZoomKey.wheel(y)) ci.cancel(); }
 
     @Inject(method = "grabMouse", at = @At("HEAD"))
-    private void paivapack$leave(CallbackInfo ci) {
-        if (mouseGrabbed) return;
-        paivapack$x = xpos;
-        paivapack$y = ypos;
-        paivapack$at = System.currentTimeMillis();
-    }
+    private void paivapack$leave(CallbackInfo ci) { if (!mouseGrabbed) CursorKeeper.left(xpos, ypos); }
 
     /** A posição vai também na chamada: é ela que move o cursor de verdade. */
     @WrapOperation(method = "releaseMouse", at = @At(value = "INVOKE",
             target = "Lcom/mojang/blaze3d/platform/InputConstants;grabOrReleaseMouse(Lcom/mojang/blaze3d/platform/Window;IDD)V"))
     private void paivapack$back(Window window, int mode, double x, double y, Operation<Void> move) {
-        if (PaivaPack.config().keepCursor && System.currentTimeMillis() - paivapack$at <= PAIVAPACK$NEXT) {
-            x = xpos = paivapack$x;
-            y = ypos = paivapack$y;
+        double[] at = CursorKeeper.opened();
+        if (at != null) {
+            x = xpos = at[0];
+            y = ypos = at[1];
         }
         move.call(window, mode, x, y);
     }

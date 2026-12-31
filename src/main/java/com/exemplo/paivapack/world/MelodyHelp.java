@@ -3,6 +3,7 @@ package com.exemplo.paivapack.world;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.KeyCommands;
+import com.exemplo.paivapack.core.Brand;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Melody;
 import com.exemplo.paivapack.hud.Countdown;
@@ -51,7 +52,7 @@ final class MelodyHelp {
             int done = Melody.done(green);
             if (done <= told) return;
             told = done;
-            KeyCommands.send("pc Melody " + done + "/" + Melody.ALL);
+            KeyCommands.send(Brand.party("Melody " + done + "/" + Melody.ALL));
         });
     }
 }

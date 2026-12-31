@@ -1,0 +1,326 @@
+# O que cada atributo dá no nível I: NotEnoughUpdates-REPO (MIT), versão ac01500ee3e5
+SHARD_GROVE|Grants +2 Health.
+SHARD_MIST|Grants +1 Intelligence.
+SHARD_FLASH|Grants +1 Strength.
+SHARD_PHANPYRE|Grants +1 Sweep during the night.
+SHARD_COD|Gain +1% more Coins from fishing treasures.
+SHARD_HOWLING_SPIRIT|Grants +4 Defense against Animal mobs.
+SHARD_PHANFLARE|Grants +10 Fig Fortune and +10 Mangrove Fortune.
+SHARD_DUMPSTER_DIVER|Grants +4 Defense against Aquatic mobs.
+SHARD_LAPIS_ZOMBIE|Grants +10% more experience orbs from killing mobs.
+SHARD_HIDEONLEAF|Grants +5 Block Fortune.
+SHARD_VERDANT|Grants +3 Fishing Speed while on Foraging Islands.
+SHARD_CHILL|Increase damage to Skeletal mobs by +3%.
+SHARD_FLY|Grants +2.5 Farming Fortune.
+SHARD_SEA_ARCHER|Grants +0.5 Sea Creature Chance.
+SHARD_VORACIOUS_SPIDER|Grants +4 Defense against Arthropod mobs.
+SHARD_HIDEONGIFT|Grants a +2% chance to obtain an extra Winter Gift when finding one.
+SHARD_BIRRIES|Grants a +10% chance to drop double Berries and Sea Lumies.
+SHARD_TANK_ZOMBIE|Grants +4 Defense against Undead mobs.
+SHARD_CROW|Grants +5 Sweep towards Fig Trees.
+SHARD_TADGANG|Grants +0.02 Sweep for each unique Common Attribute you own.
+SHARD_ZEALOT|Grants +4 Defense against Ender mobs.
+SHARD_RABBIT_MAFIOSO|The cooldown of the Rabbit Hitman is reduced by +2.5%.
+SHARD_CORALOT|You have a +5% chance to gain extra Chums.
+SHARD_HARPY|Increases the odds of finding monsters from Tree Gifts by +5%.
+SHARD_MUDWORM|Garden Visitors arrive +1% faster.
+SHARD_LOTUS_FISH|Grants +1 Trophy Chance while in the Lotus Atoll.
+SHARD_GOLDEN_GHOUL|Grants +1 Coin per kill.
+SHARD_LOCUST|Grants +1 Crop Growth while in The Garden.
+SHARD_AZURE|Grants +5 Strength while on Foraging Islands.
+SHARD_BEZAL|Grants +4 Defense against Infernal mobs.
+SHARD_STAG_BEETLE|Grants +4 Defense against Woodland mobs.
+SHARD_NIGHT_SQUID|Has a +1% chance not to consume any bait.
+SHARD_YOG|Grants +1 Heat Resistance.
+SHARD_BOREAL_OWL|Your pets gain +2% more Pet EXP from Fann.
+SHARD_NEWT|Grants +2 Hunting Fortune towards COMMON Attributes.
+SHARD_MINER_ZOMBIE|Grants +3 Mining Speed.
+SHARD_FLITTER|Grants +2.5 Mining Fortune.
+SHARD_TEPID|Grants +3 Fishing Speed while on Fishing Islands.
+SHARD_CRETAN_BULL|Grants +4 Defense against Mythological mobs.
+SHARD_ANT|Grants +0.5 Tracking towards Queen Ants.
+SHARD_CAVERNFISH|Grants +3 Fishing Speed while on Mining Islands.
+SHARD_STRONGARM|Grants +4 Defense against Frozen mobs.
+SHARD_HIDEONSUN|Grants +5 Ore Fortune.
+SHARD_HAGGARD|Grants +4 Defense against Skeletal mobs.
+SHARD_HONEYHOG|Trees lathered with Honeycomb attract mobs +1% faster.
+SHARD_SHYWORM|Grants +4 Defense against Subterranean mobs.
+SHARD_BRINELING|Grants +4 Defense against Arcane mobs.
+SHARD_CHOCOBUN|Rabbit Bro, Cousin, and Sis can have +1 extra levels.
+SHARD_FOXTROT|Grants +3 Speed while on Foraging Islands.
+SHARD_FIREFOX|Grants +10 Helix Fortune.
+SHARD_GROUNDHOG|Grants +1 Sweep during the day.
+SHARD_TIMIL|Grants +0.5 Pressure Resistance while on Torrhus Canyon.
+SHARD_BLUE_JAY|Grants +4 Defense against Airborne mobs.
+SHARD_BUNBUN|Increases your Chocolate Factory speed by +0.25%.
+SHARD_HONEYBUZZ|Honeyhives have a +2.5% chance to contain double the Honeycomb.
+SHARD_POLLENDART|Trees lathered with Honeycomb have a +5% chance to attract a second mob.
+SHARD_TERRA|Grants +2 Health.
+SHARD_CRYO|Grants +1 Intelligence.
+SHARD_AERO|Grants +1 Strength.
+SHARD_PANDARAI|Grants +0.5 Foraging Wisdom.
+SHARD_LEVIATHAN|Grants +1 Hunting Fortune towards EPIC Attributes.
+SHARD_ALLIGATOR|Your Resistance Attributes are +2% stronger.
+SHARD_FENLORD|Your Salts last +1% longer.
+SHARD_ABYSSAL_MINER|Reduces the cooldown of your Pickaxe Ability by +1%.
+SHARD_BASILISK|Lassos deplete Stamina +2% faster.
+SHARD_IGUANA|Your Atomized Attributes are +2% stronger.
+SHARD_MORAY_EEL|Fish Treasure Shards are +1% easier to find.
+SHARD_SPECIAL_ZEALOT|Summoning Eyes you drop have a +0.5% chance to be recombobulated. Placing recombobulated Summoning Eyes increases your chance of spawning a Superior Dragon.
+SHARD_LUNAR_MOTH|Grants +5 Farming Fortune during the night.
+SHARD_FIRE_EEL|Grants +2 Trophy Chance.
+SHARD_BAL|Each block you mine has a +1% chance to grant 1 extra Pristine for that block.
+SHARD_HIDEONSACK|Your sacks can hold +1% more items.
+SHARD_WATER_HYDRA|Grants +3 Fishing Speed.
+SHARD_FLARE|Grants +3% more Damage against Infernal mobs.
+SHARD_MURDERWING|Increases the distance you can fall before taking fall damage by +0.5 blocks.
+SHARD_SEA_EMPEROR|Grants +0.5 Fishing Wisdom.
+SHARD_PRINCE|Killing a Prince has a +10% chance to add 1 Bonus Score to your Dungeon Run. Limit of +1 Score per run
+SHARD_KOMODO_DRAGON|Your Essence Attributes are +2% stronger.
+SHARD_BLUE_CRAB|Treasure catches are +1% more likely to be OUTSTANDING.
+SHARD_MIMIC|Dungeon Blessings are +1% stronger on you.
+SHARD_WOLVERINE|Slayer Quests start +1% complete.
+SHARD_SHELLWISE|Gain a +10% chance to negate knockback.
+SHARD_BARBARIAN_DUKE_X|Increases melee damage dealt by +2.5%.
+SHARD_TOUCAN|Your pet's EXP Share grants +1% more EXP.
+SHARD_CAIMAN|Your Ruler Attributes are +2% stronger.
+SHARD_FIREFLY|Grants +5 Farming Fortune during the day.
+SHARD_SEA_SERPENT|Your Hunter Attributes are +2% stronger.
+SHARD_GHOST|Grants +1 True Defense.
+SHARD_XYZ|Increases your Mana regeneration by +1%.
+SHARD_LEATHERBACK|Grants +0.5 Hunting Wisdom.
+SHARD_CAVERNSHADE|Grants +0.5 Mining Wisdom.
+SHARD_DRAGONFLY|Grants +0.5 Farming Wisdom.
+SHARD_SPHINX|Grants +0.5 Tracking on Griffin Burrows.
+SHARD_KING_MINOS|Increases Coin gain from Griffin Burrows by +2.5%.
+SHARD_DIVE_GHAST|Pacifies enemies for +1s after mining Opal Gemstones in the Smoldering Tomb. Does not work on Slayer Bosses, Slayer Minibosses. Attacking an enemy ends effect early.
+SHARD_SILKBREEZE|Grants +0.5 Magic Find while on Foraging Islands.
+SHARD_GEMZIE|Grants +0.25 Gemstone Spread.
+SHARD_RABBIT_GODMOTHER|Increases your chance of finding DIVINE Rabbits during Hoppity's Hunt by +1%.
+SHARD_GIANT_ISOPOD|Grants +0.5 Magic Find while on Fishing Islands.
+SHARD_BURNINGSOUL|Grants +1 Attack Speed.
+SHARD_QUEEN_BEE|Honeyhives have a +0.5% chance to refill instantly.
+SHARD_BONZO|Grants +1% more Catacombs XP.
+SHARD_BEEHEEMOTH|Gain +10% more Honeycomb from hunting mobs spawned from Trees lathered with Honeycomb.
+SHARD_SCARF|Gain +2% more Dungeons class experience.
+SHARD_THORN|Gain +1.5% more Damage when at full health.
+SHARD_MOUNTAIN_GOAT|Grants +0.5 Social Wisdom.
+SHARD_SCATHA|Increases your chance of finding Glossy Gemstones during Mining Fiestas by +1%. Effects are doubled if you have a Fiesta Flask active!
+SHARD_NILBOG|Grants +5 Mining Speed and +2.5 Ore Fortune while in the Mines of Divan.
+SHARD_LITTLEFOOT|Grants +0.5 Gemstone Spread for every +29 Cold Resistance you have while in the Glacite Mineshafts.
+SHARD_TENEBRIS|Grants +2 Health.
+SHARD_BLIZZARD|Grants +1 Intelligence.
+SHARD_TEMPEST|Grants +1 Strength.
+SHARD_CHAMELEON|Fusing a Chameleon with a Shard grants the next 3 Shards from that Shard's ID line as a result.
+SHARD_NESSIE|Grants +0.5 Double Hook Chance while on Foraging Islands.
+SHARD_TIAMAT|Your "Echo" Attributes are +5% stronger.
+SHARD_WYVERN|Your Wisdom Attributes are +2% stronger.
+SHARD_TORTOISE|Your David's Cloak gains +1 True Defense.
+SHARD_ENDSTONE_PROTECTOR|Your Defense is increased by +0.2%.
+SHARD_RABBIT_GODFATHER|Finds a Hitman Egg every 750s during Hoppity's Hunt.
+SHARD_NAGA|Grants +0.05 Charm Chance.
+SHARD_LAPIS_CREEPER|Grants +0.5 Enchanting Wisdom.
+SHARD_WARTYBUG|Grants a +0.01% chance to obtain a Warty when breaking Nether Warts.
+SHARD_SPIKE|When hit, your next hit deals +2% damage
+SHARD_KRAKEN|Grants +1 Vitality.
+SHARD_TAURUS|Your Intelligence is increased by +0.1%.
+SHARD_DAEMON|Your RNG Meter fills +1% faster.
+SHARD_MOLTENFISH|Grants a +0.1% chance to fish a Shinyfish.
+SHARD_DOOMSPIRAL|Your "Tracker" Attributes are +2% stronger.
+SHARD_MACAW|Grants a +2.5% chance to get a bonus Rainbow Feather when hunting a SPARKLING Critter in the Critter Safari.
+SHARD_SHINYFISH|Grants +1.25 Health Regen.
+SHARD_ANANKE|Increases the odds of finding Ananke Feathers by +2%.
+SHARD_HIDEONBOX|Grants +1 Tuning Points.
+SHARD_LORD_JAWBUS|Grants +0.5 Double Hook Chance while on Combat Islands.
+SHARD_HELLWISP|Grants a +2% chance to get a second Heavy Pearl.
+SHARD_CINDER_BAT|Grants +0.5 Magic Find.
+SHARD_MEGALITH|Grants +1 Hunting Fortune.
+SHARD_POWER_DRAGON|Grants +3% more Damage against bosses and mini-bosses.
+SHARD_CONDOR|Grants +0.5 Taming Wisdom.
+SHARD_SUN_FISH|The effect of Starborn Temples is +1% stronger on you.
+SHARD_APEX_DRAGON|Grants +1 Combat Wisdom.
+SHARD_DODO|Grants +0.5 Tracking.
+SHARD_QUEEN_SNAKE|Your "Visitor" Attributes are +5% stronger.
+SHARD_JORMUNG|Your Strength is increased by +0.1%.
+SHARD_GHOST_CRAB|Grants +0.1 Treasure Chance.
+SHARD_ETHERDRAKE|Your Crit Damage is increased by +0.1%.
+SHARD_GRIZZLY_BEAR|Whenever you cut a Tree with an Axe, reduce its Toughness by +0.1.
+SHARD_GALAXY_FISH|Grants +1 Mining Fortune, Farming Fortune, and Foraging Fortune.
+SHARD_MOLTHORN|Your "Unlimited" Attributes are +5% stronger.
+SHARD_STARBORN|Buffs all other shards in the Elemental Family by +2%.
+SHARD_PRIMORDIAL|Increases the chance of The Primordial cocooning Slayer Bosses and Slayer Minibosses by +0.5%.
+SHARD_COCOALEECH|Pests have a +2.5% chance to drop a second Vinyl.
+SHARD_TITANOBOA|Grants +0.5 Double Hook Chance while on Fishing Islands.
+SHARD_PACKMASTER|Grants a +0.25% chance for Slayer Minibosses to drop their respective Fragment.
+SHARD_FLORA|Counts as +1 towards the Unique Crop Bonus in your Greenhouse.
+SHARD_PARAGON|Grants a +0.5% discount on starting Slayer Quests.
+SHARD_TIMESTALK_CLONE|Grants +0.1% Growth Speed in your Greenhouse.
+SHARD_WUMPA|Grants +0.5 Cold Resistance.
+SHARD_SYLVAN|Grants +2 Health.
+SHARD_CASCADE|Grants +1 Intelligence.
+SHARD_BOLT|Grants +1 Strength.
+SHARD_BAMBLOOM|Grants +10 Foraging Fortune.
+SHARD_TOAD|Frogs have a +10% chance to jump 1 less time.
+SHARD_GLACITE_WALKER|Gain +1% more Ice Essence.
+SHARD_BEACONMITE|The effects of Galatea's beacons are +10% stronger on you. Gain a +0.1% chance to find Signal Enhancers in Tree Gifts.
+SHARD_LIZARD_KING|Grants +1 Hunting Fortune towards RARE Attributes.
+SHARD_PYTHON|Your Black Holes capture creatures +5% faster.
+SHARD_INVISIBUG|RARE and above Garden Visitors have a +1% higher chance to arrive.
+SHARD_PIRANHA|Increases the odds of finding rare items in Tree Gifts at Moonglade Marsh by +2%.
+SHARD_HIDEONGEON|Increases the quality of boss rewards in The Catacombs by +1.
+SHARD_LAPIS_SKELETON|Grants a +2% extra chance of finding Level 6+ books or higher in Superpairs.
+SHARD_CROPEETLE|Grants +1 Overbloom which increases your chances of dropping RARE CROPS.
+SHARD_DROWNED|Grants +0.5 Magic Find against Undead mobs.
+SHARD_VULTURE|Grants +15 Sweep towards Helix Trees.
+SHARD_STAR_SENTRY|Gain +1% extra Mithril Powder.
+SHARD_HIDEONDRA|Gives +5% chance to have an extra Kuudra Teeth in the Paid Reward Chest.
+SHARD_ABYSSAL_LANTERN|Increases the chance to find Golden and Diamond Goblins by +10%.
+SHARD_ARACHNE|Gain +1% more Spider Essence.
+SHARD_BITBUG|5% of your Booster Cookie Bits are gained up front.
+SHARD_LAVA_LEECH|Gain +1% more Crimson Essence.
+SHARD_REVENANT|Gain +1% more Undead Essence.
+SHARD_FOLF|Increases your Speed Cap by +5 while in The Catacombs.
+SHARD_SILENTDEPTH|Treasure Chests you find in the Crystal Hollows have a +1% chance to double their loot.
+SHARD_SKELETOR|Increases damage from ranged weapons by +2.5%.
+SHARD_THYST|Gain +1% extra Gemstone Powder.
+SHARD_SEA_SHINE|Trophy Frogs are +0.5% more likely to be DIAMOND.
+SHARD_QUARTZFANG|Grants +10 Mining Speed while any Weather is active.
+SHARD_HIDEONRING|Grants +1 extra Accessory Bag slots.
+SHARD_SNOWFIN|Increases the odds of finding rare items in Winter Gifts by +2%.
+SHARD_KADA_KNIGHT|When under 20% maximum HP, your Damage and Defense increase by +2.5%.
+SHARD_HUMMINGBIRD|Grants a +10% chance to Chop an extra log, on top of the ones you swept.
+SHARD_CARROT_KING|Your Chocolate Factory gains +5 more Chocolate per second.
+SHARD_WITHER_SPECTER|When you haven't been damaged in the last 5s or more, your mana costs are decreased by +1%.
+SHARD_BADGER|Grants +0.5 Tracking while on Combat Islands.
+SHARD_MATCHO|Increases the duration of fire damage that you inflict on enemies by +30%.
+SHARD_LADYBUG|Gain +1% more Brass from Garden Visitors.
+SHARD_LUMISQUID|Grants +1 Pressure Resistance.
+SHARD_CROCODILE|Grants a +2% chance to double shards from a Reptile Fusion.
+SHARD_WILD_HOG|Grants +0.5 Magic Find against Animal mobs.
+SHARD_BULLFROG|Berries have a +10% chance to grant you double points in Starlyn Contests.
+SHARD_DREADWING|Gain +1% more Forest Essence.
+SHARD_JOYDIVE|Grants +1 Respiration.
+SHARD_STALAGMIGHT|Gain +1% extra Glacite Powder.
+SHARD_FUNGLOOM|Gain a +10% chance to gain an additional Chisel charge upon starting the Fossil Excavator.
+SHARD_EEL|Increase Pull by +1 when using your Fishing Nets.
+SHARD_KING_COBRA|Your Black Holes gain +1% Hunting Fortune.
+SHARD_HEWVER|Grants +0.5 Magic Find against Critter mobs.
+SHARD_LAVA_FLAME|Grants +0.5 Magic Find on Magmatic mobs.
+SHARD_DRACONIC|Gain +1% more Dragon Essence.
+SHARD_FALCON|Grants +1 Pet Growth from Combat.
+SHARD_INFERNO_KOI|Increase the odds of finding a Vanquisher by +2%.
+SHARD_WITHER|Gain +1% more Wither Essence.
+SHARD_GECKO|Your Sharpening Attributes are +2% stronger.
+SHARD_WIKI_TIKI|Grants +0.5 Magic Find against Construct mobs.
+SHARD_MINOTAUR|Grants +0.5 Magic Find against Mythological mobs.
+SHARD_HIVETHIEF|Grants +0.5 Magic Find against Cubic mobs.
+SHARD_MAGGOT|Junk catches are +1% more likely to be OUTSTANDING.
+SHARD_SNOOZLE|Grants +1 Mining Spread.
+SHARD_PARAKEET|Grants +0.5 Magic Find on Airborne mobs.
+SHARD_THUNDER|Your Thunder, Storm, and Hurricane Bottles fill +1% faster.
+SHARD_ROCKMITE|Grants +0.5 Tracking while on Mining Islands.
+SHARD_ANTEATER|Grants a +0.1% chance to gain double loot from Floor Drops.
+SHARD_SCRAPPY|Increases your chance of finding a Suspicious Scrap while mining in the Glacite Mineshafts by +1%.
+SHARD_HIDEYHO|Grants +0.5 Magic Find on Elusive mobs.
+SHARD_MANTIS_SHRIMP|Treasure catches are +1% more likely to be GREAT.
+SHARD_CHUCKWALLA|Grants +0.5 Magic Find on Subterranean mobs.
+SHARD_HIDEONFLOOR|Grants +0.5 Magic Find on Woodland mobs.
+SHARD_GIMMIEGOLD|Your Goblin Pet gains +1 Ore Fortune.
+SHARD_BILLYGOAT|Grants +0.5 Magic Find on Frozen mobs.
+SHARD_HIDEONWALL|Grants +0.5 Magic Find on Arcane mobs.
+SHARD_NOZZLENOSE|Grants +0.5 Tracking while on Fishing Islands.
+SHARD_STONEWORM|Increases your chance of finding Refined Minerals during Mining Fiestas by +1%. Effects are doubled if you have a Fiesta Flask active!
+SHARD_FLUFFLING|Grants +0.5 Tracking while on Foraging Islands.
+SHARD_STINGRAY|Increases the odds of finding rare items in Tree Gifts at Torrhus Canyon by +2%.
+SHARD_ZOMBUDDY|Mutations have a +0.1% chance to instantly re-mutate at their first growth phase when harvested.
+SHARD_PUCK|Grants a +0.1% chance for Tree Gifts to contain double loot.
+SHARD_TROODON|Gain +1% more Fossil Essence.
+SHARD_BLACK_WIDOW|Grants +0.5 Magic Find against Arthropod mobs.
+SHARD_PANGOLIN|Gain +1% extra Whispers.
+SHARD_GIANT_WATER_BUG|Grants +0.5 Magic Find against Aquatic mobs.
+SHARD_MURKBAT|Killing a Bat has a +10% chance to add 1 Bonus Score to your Dungeon Run. Limit of +1 Score per run
+SHARD_GOLDOLOT|Your "Bucket" Attributes are +2% stronger.
+SHARD_RABBIT_NEIGHBOR|Increases your chance of finding MYTHIC Rabbits during Hoppity's Hunt by +1%.
+SHARD_TORRID|Your first Sweep on each Tree is +1% more effective.
+SHARD_DRYBARK|Reduces the cooldown of throwing your Axe by +1%.
+SHARD_BRAMBLE|Grants +2 Health.
+SHARD_MOTH|Reduces the spawn cooldown of Pests by 0.5s.
+SHARD_MOSQUITO|Grants a +0.001% chance to find an Enchanted Crop while Farming.
+SHARD_RABBIT_CAT|Increases your chance of finding LEGENDARY Rabbits during Hoppity's Hunt by +1%.
+SHARD_TIDE|Grants +1 Intelligence.
+SHARD_QUAKE|Grants +1 Strength.
+SHARD_SPARROW|Grants +1 Fig Fortune for every digit in your Fig Log collection. (Max 10M collection)
+SHARD_GOLDFIN|The cooldown of Golden Fish is reduced by +30s.
+SHARD_TROGLOBYTE|Commissions grant +1% more HOTM Exp.
+SHARD_HIDEONCAVE|Grants a +5% chance to find an extra item in Treasure Chests and the Crystal Nucleus.
+SHARD_SALAMANDER|Grants +2 Hunting Fortune towards UNCOMMON Attributes.
+SHARD_CUBOA|Your "Box" Attributes are +2% stronger.
+SHARD_PEST|Grants +0.5 Overbloom on Pests.
+SHARD_MOSSYBIT|Forest Shards get caught by Traps +1% faster.
+SHARD_RAIN_SLIME|Regain +0.5 Mana every time you hit a monster. Cooldown: 0.5s
+SHARD_WETWING|Grants +3% more Damage against Humanoid mobs.
+SHARD_SEER|Your Dragon Shortbow gains +2% more Damage while in The End.
+SHARD_HERON|Grants +10 Sweep towards Mangrove Trees.
+SHARD_SEA_WITCH|Increases your chance of dropping Ingredients during the Year of the Witch by +1%.
+SHARD_OBSIDIAN_DEFENDER|Grants +1 Speed.
+SHARD_CRICKET|Grants +5 Farming Fortune on Pests.
+SHARD_SALMON|Grants a +0.1% chance to find a Wet Book when fishing a Treasure.
+SHARD_VIPER|Your Hunting Axes gain +1% more stats from the weapon they hold.
+SHARD_PRAYING_MANTIS|Grants +3% more Damage against Pest mobs.
+SHARD_LOTUM|Grants +1 Tracking on Exploding Lily Pads.
+SHARD_ZOMBIE_SOLDIER|Grants +3% more Damage against Undead mobs.
+SHARD_BAMBULEAF|Your Axe gains +3 Sweep on throws.
+SHARD_TREASURE_HOARDER|Gain +1% more Heart of the Mountain Exp.
+SHARD_SYCOPHANT|Heals for +0.1% of your max health each time you kill a mob. Cooldown: 0.5s
+SHARD_SEAGULL|Grants +1 Mangrove Fortune for every digit in your Mangrove Log collection. (Max 10M collection)
+SHARD_ENT|Grants +3% more Damage against Woodland mobs.
+SHARD_SOUL_OF_THE_ALPHA|Deal +0.1% more Damage per Grandma Wolf pet combo. (Max 50 combo)
+SHARD_MOCHIBEAR|Your Axe gains +3 Sweep on melee.
+SHARD_MAGMA_SLUG|Increases the chance of catching corrupted Sea Creatures by +0.2%.
+SHARD_FLAMING_SPIDER|Grants +3% more Damage against Arthropod mobs.
+SHARD_KIWI|Kat takes +1% less time to upgrade a Pet.
+SHARD_BRUISER|Grants +3% more Damage against Ender mobs.
+SHARD_STRIDER_SURFER|Grants +3% more Damage against Magmatic mobs.
+SHARD_RANA|Your Frog Pet gains +3 Strength.
+SHARD_TERMITE|Grants +3 Farming Fortune if your Garden Plot currently has a Pest in it.
+SHARD_FLIP_FLOPPER|Trophy Frogs are +0.5% more likely to be GOLD.
+SHARD_POLARIS|Grants +3% more Damage against Frozen mobs.
+SHARD_TREEFROG|Your Frog Pet gains +1 Foraging Fortune.
+SHARD_BAYOU_SLUDGE|Your Composter works +1% faster.
+SHARD_AREITA|Your Spider Pet and Tarantula Pet gain +2 Crit Damage.
+SHARD_BLUEBIRD|Grants +3% more Damage against Airborne mobs.
+SHARD_OSEDAX|Increases your chance of catching Flexbones by +2.5% while in the Tomb Floodway.
+SHARD_DUPLICO|Grants +3% more Damage against Arcane mobs.
+SHARD_LITTERBUG|Junk catches are +1% more likely to be GREAT.
+SHARD_WATER_SNAKE|Grants +0.5 Tracking towards Titanoboa.
+SHARD_GAZER|Grants +0.5 Tracking towards Special Zealots.
+SHARD_HONEYBUG|Garden Visitors have a +0.25% chance to bring Honey Jar.
+SHARD_SHUDDERSQUID|Grants +0.5 Tracking towards Yeti.
+SHARD_SOLSNATCHER|Mobs are +1% more likely to drop their soul when killed.
+SHARD_SEPIALOT|Your Chums give +10% extra Coins when deposited into any bucket.
+SHARD_HONEY_BADGER|Grants a +0.5% chance to instantly attract a mob when lathering a Tree with Honeycomb.
+SHARD_DRIFTLING|Grants +3% more Damage against Subterranean mobs.
+SHARD_TEWTIL|Punching Exploding Lily Pads applies +5% more force.
+SHARD_MINOS_HUNTER|Grants +3% more Damage against Mythological mobs.
+SHARD_WOODCHUCKER|Reduces the cost of items in the Builder's Shop by +1%.
+SHARD_SOLAR|Gain +0.5% more points in Starlyn Contests.
+SHARD_PARCHED|Garden Visitors have a +0.25% chance to bring Compost.
+SHARD_BLOODBAT|Reduces the cost of items in the Bartender's Shop by +1%.
+SHARD_DUSTYBIT|Combat Shards get caught by Traps +1% faster.
+SHARD_WOODLOUSE|Garden Visitors have a +0.25% chance to bring Tasty Cheese.
+SHARD_EMBER|Gain +1% more Heart of the Forest Exp.
+SHARD_CHEEKY_TIKI|Grants +0.1 Treasure Chance while in the Backwater Bayou.
+SHARD_RED_PANDA|Garden Visitors have a +0.25% chance to bring Plant Matter.
+SHARD_SPRAWL|Grants +3% more Damage against Animal mobs.
+SHARD_SNEAKY_TIKI|Grants +0.5 Tracking towards Wiki Tiki.
+SHARD_PACKRAT_SKULL|Grants +5 Gemstone Fortune while Mayor Cole's Mining Fiesta perk is active.
+SHARD_SHRIEKY_TIKI|Grants +3% more Damage against Construct mobs.
+SHARD_WOODPECKER|Grants +0.1 Timber on Helix Trees.
+SHARD_HONEYMITE|Grants a +2.5% chance to spawn an additional Nest Endermite when mining Ender Nodes.
+SHARD_QUEEN_ANT|Grants +3% more Damage against Elusive mobs.
+SHARD_HAWK|Grants +1 Helix Fortune for every digit in your Helix Log collection. (Max 10M collection)
+SHARD_JUNE_BUG|Upgrading Safari Tickets at the Safari Manager costs +1% less Forest Essence.
+SHARD_DUNG_BEETLE|Garden Visitors have a +0.25% chance to bring Dung.
+SHARD_RAT|Grants a +1% chance for Pests to drop an extra Sprayonator Material.
+SHARD_KEELED_SLUG|Grants +1 Bonus Pest Chance.
+SHARD_MITE|Increases the effects of your Atmospheric Filter by +2%.

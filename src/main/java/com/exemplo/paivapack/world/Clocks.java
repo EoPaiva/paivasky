@@ -75,7 +75,7 @@ public final class Clocks {
         if (c.katReminder) PetSitter.all(book).forEach(e -> all.add(new Wait(e.getKey(), "Kat", e.getValue(), "warp hub")));
         if (c.greenhouse && book.get("greenhouse") > 0) all.add(new Wait(t("Próxima fase da estufa", "Next greenhouse stage"), garden, book.get("greenhouse"), "warp garden"));
         if (c.sprays) book.under("spray.").forEach((plot, at) -> all.add(new Wait(t("Spray do lote ", "Spray on plot ") + plot, garden, at, "warp garden")));
-        if (c.forestPlants && book.get("forest.hive") > 0) all.add(new Wait(t("Colmeias do Torrhus", "Torrhus Honeyhives"), t("Floresta", "Forest"), book.get("forest.hive"), ""));
+        if (c.hives && HiveWatch.next() > 0) all.add(new Wait(t("Próxima colmeia do Torrhus", "Next Torrhus Honeyhive"), t("Floresta", "Forest"), HiveWatch.next(), ""));
         if (c.winter && book.get("jyrre") > now) all.add(new Wait(t("Garrafa de Jyrre acaba", "Jyrre bottle runs out"), t("Bônus", "Buff"), book.get("jyrre"), ""));
         if (c.smallTimers) book.under("timer.").forEach((name, at) -> { if (at > now) all.add(new Wait(name, t("Espera", "Cooldown"), at, "")); });
         if (c.eggHunt) for (int meal = 0; meal < Eggs.MEALS.length; meal++) {

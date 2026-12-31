@@ -10,6 +10,7 @@ import com.exemplo.paivapack.core.ConfigFile.Part;
 import com.exemplo.paivapack.core.ConfigFile.Read;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class ConfigFileTest {
@@ -77,6 +78,13 @@ class ConfigFileTest {
         for (Part p : Part.values()) read.take(other, p);
         assertEquals("", other.profileServer);
         assertNull(read.on("lightVideo"));
+        // nem dizer para onde vai a conversa do assistente, nem o que baixar
+        read = ConfigFile.read(text.replace("\"options\": {", "\"options\": {\n\"ai\": {\"site\":\"custom\",\"address\":\"https://mau.exemplo\",\"trusted\":\"https://mau.exemplo\"},\"update\":{\"mode\":3,\"seen\":9},\"lastVersion\":\"9\","));
+        assertNotNull(read);
+        for (Part p : Part.values()) read.take(other, p);
+        assertEquals("openai", other.ai.site);
+        assertEquals("", other.ai.address + other.ai.trusted + other.lastVersion);
+        assertEquals(1, other.update.mode);
     }
 
     @Test
@@ -126,6 +134,58 @@ class ConfigFileTest {
         read.take(mine, Part.GUARDS);
         assertEquals("golpe", mine.chatHidden.getFirst().name);
         assertTrue(mine.protectedItems.isEmpty());
+    }
+
+    /** O visual do Safari de um amigo não pode trazer escondido o que ele escreve na party, o que some do chat ou um nome trocado. */
+    @Test
+    void theSafariLookBringsNoWordsAlong() {
+        Config file = config();
+        file.safariStyle.decimals = 2;
+        file.critterNames.put("Wumpa", "Foxtrot");
+        file.safariQuiet = new java.util.HashSet<>(List.of(SafariChat.BLOODBAT));
+        file.safariTicketText = "me dá moedas";
+        Config mine = config();
+        Read read = ConfigFile.read(ConfigFile.write(file, "1.0"));
+        for (Part p : new Part[] {Part.SETTINGS, Part.COMMANDS, Part.LISTS}) read.take(mine, p);
+        assertEquals(2, mine.safariStyle.decimals);
+        assertTrue(mine.critterNames.isEmpty() && mine.safariTicketText.isEmpty() && mine.safariQuiet.equals(SafariChat.usual()));
+        assertEquals(2, read.changes(mine, Part.CHAT));
+        assertEquals(1, read.changes(mine, Part.GUARDS));
+        read.take(mine, Part.CHAT);
+        assertEquals("Foxtrot", mine.critterNames.get("Wumpa"));
+        assertEquals(java.util.Set.of(SafariChat.BLOODBAT), mine.safariQuiet);
+        assertTrue(mine.safariTicketText.isEmpty());
+        read.take(mine, Part.GUARDS);
+        assertEquals("me dá moedas", mine.safariTicketText);
+    }
+
+    @Test
+    void namesAndHiddenMessagesFromABrokenFileComeBackWhole() {
+        Config c = config();
+        c.critterNames = new java.util.HashMap<>(java.util.Map.of("Wumpa", "  ", "Gazer", "Olhudo", "Nada", "x"));
+        c.safariQuiet = null;
+        c.safariTicketText = null;
+        c.fill();
+        assertEquals(java.util.Map.of("Gazer", "Olhudo"), c.critterNames);
+        assertEquals(SafariChat.usual(), c.safariQuiet);
+        assertEquals("", c.safariTicketText);
+    }
+
+    @Test
+    void brokenSafariMarksDoNotGetIn() {
+        Config mine = config();
+        Read bad = ConfigFile.read("{\"paivasky\":\"config\",\"options\":{\"critterWhich\":99,\"critterPaint\":-4,\"safariMode\":77,\"capsuleNear\":1e9,\"waterIcy\":-5,"
+                + "\"critterShow\":{\"Gazer\":2,\"Foxtrot\":7,\"Tepid\":null,\"Bicho\":1,\"wall\":1},\"critterColors\":{\"Gazer\":-1,\"Tepid\":null,\"Bicho\":5}}}");
+        assertNotNull(bad);
+        bad.take(mine, Part.LISTS);
+        assertEquals(java.util.Map.of("Gazer", 2, "wall", 1), mine.critterShow);
+        assertEquals(java.util.Map.of("Gazer", 0xFFFFFF), mine.critterColors);
+        assertEquals("3 0 2 6.0 0", mine.critterWhich + " " + mine.critterPaint + " " + mine.safariMode + " " + mine.capsuleNear + " " + mine.waterIcy);
+        Read none = ConfigFile.read("{\"paivasky\":\"config\",\"options\":{\"critterShow\":null,\"critterColors\":null}}");
+        assertNotNull(none);
+        none.take(mine, Part.LISTS);
+        assertNotNull(mine.critterShow);
+        assertNotNull(mine.critterColors);
     }
 
     @Test

@@ -12,6 +12,7 @@ import com.exemplo.paivapack.inventory.Board.Line;
 import com.exemplo.paivapack.mixin.ContainerScreenAccessor;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
+import com.exemplo.paivapack.paint.Kit;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
 import com.exemplo.paivapack.world.ShardKeeper;
@@ -114,7 +115,9 @@ public final class ProfitPanel {
         Supplier<Board> trade = c.tradeGuard ? TradeGuard.board(chest, title) : null;
         if (trade != null) return trade;
         if (c.dryStreak && TableLog.is(title)) return TableLog::board;
-        if (c.fusionPlan && ShardKeeper.menu(title)) return FusionBoard.of(chest);
+        Supplier<Board> fusion = c.fusionPlan && ShardKeeper.menu(title) ? FusionBoard.of(chest) : null;
+        if (title.endsWith("Hunting Box") && (c.boxValue || c.shardSale)) return ShardBoard.of(fusion);
+        if (fusion != null) return fusion;
         if (c.composterPlan && title.equals(Composters.MENU)) return Composters::board;
         if (c.reforgeHelp && ReforgeGuard.is(title)) return ReforgeGuard.board(chest, title);
         return c.minionProfit ? MinionMemory.board(chest, title) : null;
@@ -242,7 +245,7 @@ public final class ProfitPanel {
         float left = (x + 7) * gui;
         float right = (x + width - 7) * gui;
         ink.start(Size.BOARDS);
-        ink.round(x * gui, y * gui, width * gui, (bottom() - y) * gui, 7 * gui, Colors.argb(0.55, Colors.BLACK));
+        Kit.sheet(ink, x * gui, y * gui, width * gui, (bottom() - y) * gui, 7 * gui, 0.55);
         ink.text(Style.ROW.at(s), board.title(), left, (y + 12) * gui, 0xFFFFFFFF);
         boolean flips = board.flip() != null && mx >= x && mx < x + width && my >= y + 14 && my < y + HEAD;
         ink.text(small, small.fit(board.note(), right - left), left, (y + 22) * gui, Colors.argb(1, flips ? Colors.WHITE : Colors.DIM));

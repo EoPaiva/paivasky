@@ -3,6 +3,7 @@ package com.exemplo.paivapack.world;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.SlayerSigns;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Labels;
@@ -190,20 +191,20 @@ final class VoidgloomHelp implements SlayerTactic {
     @Override
     public void draw(Vec3 aim, long now) {
         landed.forEach((pos, at) -> {
-            Draw.place(pos, Colors.DANGER, "Beacon " + SlayerHelp.seconds(BEACON - (now - at)));
+            Draw.place(Kind.SLAYER, pos, Colors.DANGER, "Beacon " + SlayerHelp.seconds(BEACON - (now - at)));
             lead(aim, Vec3.atCenterOf(pos));
         });
         for (ArmorStand e : flying) {
             if (!e.isAlive()) continue;
             Vec3 at = SlayerHelp.head(e);
             if (!Entities.sees(at)) continue;
-            Draw.visible(AABB.ofSize(at, 0.8, 0.8, 0.8), Colors.DANGER);
+            Draw.visible(Kind.SLAYER, AABB.ofSize(at, 0.8, 0.8, 0.8), Colors.DANGER);
             lead(aim, at);
         }
         for (ArmorStand e : skulls) {
             Vec3 at = SlayerHelp.head(e);
             if (!e.isAlive() || !Entities.sees(at)) continue;
-            Draw.visible(AABB.ofSize(at, 0.9, 0.9, 0.9), GOLD);
+            Draw.visible(Kind.SLAYER, AABB.ofSize(at, 0.9, 0.9, 0.9), GOLD);
             Labels.arrow(at, GOLD, 1);
         }
         long left = LASER - (now - laserAt);
@@ -215,7 +216,7 @@ final class VoidgloomHelp implements SlayerTactic {
     }
 
     private static void lead(Vec3 aim, Vec3 to) {
-        Draw.line(aim, to, Colors.DANGER, 3);
+        Draw.line(Kind.SLAYER_LINE, aim, to, Colors.DANGER, 3);
         Labels.arrow(to, Colors.DANGER, 1);
     }
 

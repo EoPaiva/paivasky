@@ -84,8 +84,8 @@ Features that show things through walls are against the Hypixel rules and can ge
 
 ## Discord RNG channel
 
-On your first rare drop, the mod asks whether it may show it on the public RNG channel of the PaivaSky Discord. Nothing is sent before you say yes.
-After that, each rare drop sends your player name, the item, its value, Magic Find, the place, how many you have had and the mod version to our companion
+It is on by default. The first time you join SkyBlock, the mod says so in chat, with a button to stop, and nothing is sent before that notice.
+Each rare drop sends your player name, the item, its value, Magic Find, the place, how many you have had and the mod version to our companion
 server, which confirms the account with Mojang the way a Minecraft server does. It never receives your session. Stop any time with `/rngchannel`.
 
 ## Hypixel API usage

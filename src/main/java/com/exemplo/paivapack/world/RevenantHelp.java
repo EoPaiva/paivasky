@@ -3,6 +3,7 @@ package com.exemplo.paivapack.world;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Row;
 import com.exemplo.paivapack.paint.Colors;
@@ -58,7 +59,7 @@ final class RevenantHelp implements SlayerTactic {
         for (int i = 0; i <= SIDES; i++) {
             double a = Math.PI * 2 * i / SIDES;
             Vec3 at = bomb.position().add(Math.cos(a) * REACH, 0.1, Math.sin(a) * REACH);
-            if (before != null) Draw.sight(before, at, color, 1);
+            if (before != null) Draw.sight(Kind.SLAYER_LINE, before, at, color, 1);
             before = at;
         }
     }

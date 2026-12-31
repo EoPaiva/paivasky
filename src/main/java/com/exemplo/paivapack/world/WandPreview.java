@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.world;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.inventory.SkyBlockItem;
 import com.exemplo.paivapack.paint.Colors;
 import java.util.ArrayDeque;
@@ -42,7 +43,7 @@ final class WandPreview {
                 at = now;
                 boxes = find(mc);
             }
-            for (AABB b : boxes) Draw.visible(b, Colors.READY);
+            for (AABB b : boxes) Draw.visible(Kind.WAND, b, Colors.READY);
         });
     }
 

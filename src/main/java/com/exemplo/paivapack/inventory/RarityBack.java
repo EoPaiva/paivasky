@@ -1,6 +1,8 @@
 package com.exemplo.paivapack.inventory;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.MarkStyle;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Rarity;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
@@ -25,8 +27,9 @@ public final class RarityBack {
         int color = Ink.see(raw);
         if (PaivaPack.config().rarityLetters) letter(g, raw, color, x, y);
         if (!PaivaPack.config().rarity) return;
-        g.fillGradient(x, y, x + 16, y + 16, Colors.argb(0.12F, color), Colors.argb(0.42F, color));
-        g.fill(x, y + 15, x + 16, y + 16, Colors.argb(0.9F, color));
+        MarkStyle look = PaivaPack.config().mark(Kind.RARITY_SLOT);
+        g.fillGradient(x, y, x + 16, y + 16, Colors.argb(0.286 * look.fill, color), Colors.argb(look.fill, color));
+        g.fill(x, y + 16 - Math.clamp(Math.round((float) look.width), 1, 4), x + 16, y + 16, Colors.argb(look.line, color));
     }
 
     /** A inicial da raridade no canto, em inglês como o jogo escreve: a cor deixa de ser a única pista. */

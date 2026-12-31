@@ -8,7 +8,8 @@ public final class Glow {
 
     /** @return a cor, ou nulo se este não brilha */
     public static Integer of(Entity e) {
-        Integer mob = StarredMobs.glow(e);
+        Integer mob = SkeletonMasters.glow(e);
+        if (mob == null) mob = StarredMobs.glow(e);
         if (mob == null) mob = Livid.glow(e);
         if (mob == null) mob = SpiritBoss.glow(e);
         return mob != null ? mob : Mates.glow(e);

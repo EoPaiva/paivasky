@@ -2,6 +2,7 @@ package com.exemplo.paivapack.world;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.CombatText;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.chat.PartyChat;
@@ -47,7 +48,7 @@ public final class SlayerBoss {
             Style button = Style.EMPTY.withColor(Colors.MOON).withBold(true)
                     .withClickEvent(new ClickEvent.RunCommand("/" + COMMAND))
                     .withHoverEvent(new HoverEvent.ShowText(Component.literal(t("Manda uma mensagem no /pc", "Sends one message in /pc"))));
-            mc.gui.hud.getChat().addClientSystemMessage(Component.literal(t("Seu boss nasceu. ", "Your boss spawned. ")).withColor(Colors.DIM)
+            Offer.add(Component.literal(t("Seu boss nasceu. ", "Your boss spawned. ")).withColor(Colors.DIM)
                     .append(Component.literal(t("[Mandar o lugar ao grupo]", "[Send the place to the party]")).withStyle(button)));
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) ->

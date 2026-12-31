@@ -247,6 +247,12 @@ public final class RunLog {
         return file.runs.stream().filter(r -> r != but && !r.lost && r.floor.equals(floor)).min(Comparator.comparingLong(r -> r.time)).orElse(null);
     }
 
+    /** O menor tempo de uma corrida ganha neste andar; zero quando todas foram perdidas. */
+    public long record(String floor) {
+        Run best = best(floor, null);
+        return best == null ? 0 : best.time;
+    }
+
     public static List<Lap> laps(Run r, Run than) {
         List<Lap> all = new ArrayList<>();
         r.parts.forEach((key, took) -> all.add(new Lap(key, took, than == null ? -1 : than.parts.getOrDefault(key, -1L))));

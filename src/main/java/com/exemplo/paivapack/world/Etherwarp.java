@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.world;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.inventory.SkyBlockItem;
 import com.exemplo.paivapack.paint.Colors;
 import net.minecraft.client.Minecraft;
@@ -28,7 +29,7 @@ final class Etherwarp {
             Minecraft mc = Minecraft.getInstance();
             if (!PaivaPack.config().etherwarp || !SkyBlock.active()) return;
             Aim aim = aim(mc, mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
-            if (aim != null) Draw.visible(new AABB(aim.block).inflate(0.005), aim.free ? Colors.READY : Colors.DANGER);
+            if (aim != null) Draw.visible(Kind.AIM, new AABB(aim.block).inflate(0.005), aim.free ? Colors.READY : Colors.DANGER);
         });
     }
 

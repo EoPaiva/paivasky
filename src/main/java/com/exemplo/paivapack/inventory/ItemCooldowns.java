@@ -1,5 +1,8 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.core.MarkStyle;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
+import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.KeyCommands;
 import com.exemplo.paivapack.PaivaPack;
@@ -79,8 +82,9 @@ public final class ItemCooldowns {
         for (Cooldowns.Ability a : abilities(item)) {
             double left = cooldowns.left(a.name(), now);
             if (left <= 0) continue;
+            MarkStyle look = PaivaPack.config().mark(Kind.COOLDOWN_SLOT);
             int covered = (int) Math.ceil(16 * cooldowns.part(a.name(), now));
-            g.fill(x, y + 16 - covered, x + 16, y + 16, 0xA0000000);
+            g.fill(x, y + 16 - covered, x + 16, y + 16, Colors.argb(look.fill, look.color(Colors.BLACK)));
             String text = left >= 60 ? (int) Math.ceil(left / 60) + "m" : String.valueOf((int) Math.ceil(left));
             g.text(font, text, x + 9 - font.width(text) / 2, y + 4, 0xFFFFFFFF, true);
             return;

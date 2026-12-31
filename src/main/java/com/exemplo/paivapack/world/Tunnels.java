@@ -4,6 +4,7 @@ import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.MineMap;
 import com.exemplo.paivapack.core.MiningText;
 import com.exemplo.paivapack.core.SkyTime;
@@ -121,8 +122,8 @@ public final class Tunnels {
             int[] at = map.floor(v);
             BlockPos pos = new BlockPos(at[0], at[1], at[2]);
             long wait = tour.left(v, time);
-            if (wait == 0) Draw.faint(pos, color(now));
-            else Draw.place(pos, Colors.DIM, SkyTime.clock(wait));
+            if (wait == 0) Draw.faint(Kind.MINE_PLACE, pos, color(now));
+            else Draw.place(Kind.MINE_PLACE, pos, Colors.DIM, SkyTime.clock(wait));
         }
     }
 }

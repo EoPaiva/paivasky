@@ -47,6 +47,16 @@ public final class Terminal {
         return new Terminal(Kind.COLOR, name.equals("silver") ? "light_gray" : name);
     }
 
+    public Solver solver() {
+        return switch (kind) {
+            case ORDER -> Solver.ORDER;
+            case STARTS -> Solver.STARTS;
+            case COLOR -> Solver.COLORS;
+            case SAME -> Solver.SAME;
+            case PANES -> Solver.PANES;
+        };
+    }
+
     public List<Mark> solve(List<Cell> cells) {
         return switch (kind) {
             case ORDER -> order(cells);

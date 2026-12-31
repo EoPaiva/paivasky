@@ -11,6 +11,7 @@ import com.exemplo.paivapack.core.HollowsFinds;
 import com.exemplo.paivapack.core.HollowsFinds.Find;
 import com.exemplo.paivapack.core.HollowsFinds.Sure;
 import com.exemplo.paivapack.core.HollowsPlace;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Hud;
 import com.exemplo.paivapack.hud.Row;
@@ -148,11 +149,11 @@ public final class HollowsMap extends MapPanel {
     private static void draw(Config c) {
         Vec3 me = Lead.player();
         if (c.hollowsMarks) for (Find f : finds.all()) {
-            if (shown(c, f.place()) && !f.equals(goal) && f.far(me.x, me.y, me.z) > NEAR) Draw.place(at(f), f.place().color, f.place().title);
+            if (shown(c, f.place()) && !f.equals(goal) && f.far(me.x, me.y, me.z) > NEAR) Draw.place(Kind.MINE_PLACE, at(f), f.place().color, f.place().title);
         }
         if (goal == null) return;
-        Draw.place(at(goal), goal.place().color, goal.place().title);
-        Draw.line(me, Vec3.atCenterOf(at(goal)), goal.place().color, 2);
+        Draw.place(Kind.MINE_PLACE, at(goal), goal.place().color, goal.place().title);
+        Draw.line(Kind.WAY, me, Vec3.atCenterOf(at(goal)), goal.place().color, 2);
     }
 
     private static BlockPos at(Find f) { return BlockPos.containing(f.x(), f.y(), f.z()); }

@@ -4,6 +4,8 @@ import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.DropList;
 import com.exemplo.paivapack.core.DropNews;
 import com.exemplo.paivapack.core.Ease;
+import com.exemplo.paivapack.core.MarkStyle;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
@@ -108,11 +110,12 @@ public final class DropShow {
         Turn turn = turns.getFirst();
         long age = now - from;
         var window = Minecraft.getInstance().getWindow();
-        float s = Ink.scale(Size.ALERTS);
+        MarkStyle look = PaivaPack.config().mark(Kind.DROP);
+        float s = Ink.scale(Size.ALERTS) * (float) look.letters;
         float middle = window.getWidth() / 2F, center = window.getHeight() / 2F;
         float in = Ease.expoOut(age / (float) ENTER);
         float out = Math.clamp((life - age) / (float) LEAVE, 0, 1);
-        int color = turn.item.color();
+        int color = look.color(turn.item.color());
         // Vindo da fita, ele viaja até o centro; sozinho, nasce no lugar e passa um pouco do tamanho antes de assentar
         boolean travels = turn.size > 0;
         float bounce = travels ? 0 : 0.18F * (float) Math.sin(Math.PI * Math.clamp(age / (double) ENTER, 0, 1));
@@ -123,8 +126,8 @@ public final class DropShow {
         float y = (travels ? turn.y + (home - turn.y) * in : home) - (1 - out) * 14 * s;
 
         ink.start(Size.ALERTS);
-        ink.fade(in * out);
-        float thin = Math.max(1.3F, 2.4F * s);
+        ink.fade(in * out * (float) look.line);
+        float thin = Math.max(1.3F, 2.4F * s) * (float) look.width;
         for (int i = 0; i < RAYS; i++) {
             double angle = Math.PI * 2 * i / RAYS + age / 5200.0;
             float cos = (float) Math.cos(angle), sin = (float) Math.sin(angle);
@@ -134,7 +137,7 @@ public final class DropShow {
         if (age < PULSE) {
             float open = Ease.expoOut(age / (float) PULSE);
             float r = (52 + 96 * open) * s;
-            ink.ring(x - r, y - r, 2 * r, 2 * r, r, Math.max(1, Math.round(2 * s)), Colors.argb(0.7 * (1 - open), color));
+            ink.ring(x - r, y - r, 2 * r, 2 * r, r, Math.max(1, Math.round(2 * s * (float) look.width)), Colors.argb(0.7 * (1 - open), color));
         }
         float room = window.getWidth() * 0.86F, low = center + (1 - in) * 14 * s;
         Type name = Style.HERO.at(s);

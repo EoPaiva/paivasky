@@ -8,6 +8,7 @@ import com.exemplo.paivapack.core.ClearWay;
 import com.exemplo.paivapack.core.Corners;
 import com.exemplo.paivapack.core.DoorWay;
 import com.exemplo.paivapack.core.DungeonGrid;
+import com.exemplo.paivapack.core.Guide;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.RushWay;
 import com.exemplo.paivapack.hud.Labels;
@@ -17,13 +18,12 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * As rotas sem secrets, pelos mobs com estrela da sala e depois pela porta. No Blood rusher ela é a do caminho até o sangue, e os secrets voltam
- * quando ele abre; no modo de só limpar, a da próxima sala por limpar, até o boss.
+ * As rotas sem secrets. No Blood rusher, só até a próxima porta no caminho do sangue, e ele descansa quando ela abre; nos modos de limpar, pelos mobs
+ * com estrela da sala e depois pela porta da próxima sala por limpar.
  */
 public final class BloodRush {
     private static final int EVERY = 5;
@@ -33,8 +33,8 @@ public final class BloodRush {
     /** Quantos cantos entram na rota de uma vez. */
     private static final int CORNERS = 4;
     private static final DungeonTrail trail = new DungeonTrail();
-    private static boolean opened;
     private static DoorWay way;
+    private static DungeonGrid.Cell last;
     private static List<Vec3> mobs = List.of();
     /** Sem mob à vista em uma sala por limpar: os cantos por onde ainda não passou. */
     private static List<Vec3> corners = List.of();
@@ -50,7 +50,7 @@ public final class BloodRush {
     private BloodRush() { }
 
     /** Verdadeiro enquanto uma destas rotas vale no lugar da rota dos secrets. */
-    public static boolean active() { return (rushing() || clearing()) && SkyBlock.inDungeon() && !Dungeon.run.inBoss(); }
+    public static boolean active() { return rushing() || Guides.is(Guide.CLEAR); }
 
     /** Verdadeiro se agora só interessa limpar, e os secrets ficam de fora. */
     static boolean clearing() { return PaivaPack.config().clearMode || PaivaPack.config().clearFirst && pending; }
@@ -58,8 +58,10 @@ public final class BloodRush {
     /** Os cantos em que procurar, para os testes. */
     public static List<Vec3> corners() { return corners; }
 
-    /** Com as duas ligadas, primeiro o sangue. */
-    private static boolean rushing() { return PaivaPack.config().bloodRusher && !opened; }
+    private static boolean rushing() { return Guides.is(Guide.BLOOD); }
+
+    /** A sala do sangue já abriu nesta corrida: o Blood rusher descansa até a próxima, e continua ligado nas opções. */
+    static boolean opened() { return Dungeon.run.bloodOpen(); }
 
     /** Os mobs da sala, na ordem. */
     public static List<Vec3> order() { return mobs; }
@@ -71,9 +73,9 @@ public final class BloodRush {
     public static List<com.exemplo.paivapack.core.Trail.Leg> trail() { return trail.legs().stream().flatMap(List::stream).toList(); }
 
     static void register() {
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && Texts.plain(message).strip().equals("The BLOOD DOOR has been opened!")) opened = true; });
         SkyBlock.onLeave(() -> {
-            opened = false;
+            pending = false;
+            last = null;
             clear();
         });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -82,7 +84,12 @@ public final class BloodRush {
                 if (way != null || !mobs.isEmpty() || !corners.isEmpty()) clear();
                 return;
             }
-            if (mc.player.tickCount % EVERY == 0) plan(mc);
+            DungeonGrid.Cell at = DungeonGrid.cell(mc.player.getX(), mc.player.getZ());
+            boolean moved = !at.equals(last); // em outra sala, a conta é outra na mesma hora
+            boolean passed = way != null && way.door().locked() && DungeonDoors.open(way.door());
+            last = at;
+            if (passed) clear();
+            if (moved || passed || mc.player.tickCount % EVERY == 0) plan(mc);
         });
         WorldDrawing.add(camera -> { if (active()) draw(); });
         Labels.source(() -> {
@@ -131,18 +138,22 @@ public final class BloodRush {
     private static void plan(Minecraft mc) {
         DungeonGrid grid = DungeonMap.seen();
         DungeonGrid.Cell me = DungeonGrid.cell(mc.player.getX(), mc.player.getZ());
-        DoorWay mine = grid == null || rushing() ? null : ClearWay.planned(grid, DungeonMap.planned(grid, me), PaivaPack.config().clearMode);
-        way = grid == null ? null : rushing() ? RushWay.of(grid, me, d -> !DungeonDoors.open(d)) : mine != null ? mine
+        DungeonGrid.Door before = door();
+        boolean rushing = rushing();
+        DoorWay mine = grid == null || rushing ? null : ClearWay.planned(grid, DungeonMap.planned(grid, me), PaivaPack.config().clearMode);
+        way = grid == null ? null : rushing ? RushWay.of(grid, me, d -> !DungeonDoors.open(d)) : mine != null ? mine
                 : !PaivaPack.config().clearMode ? ClearWay.first(grid, me, DungeonMap.team()) : ClearWay.of(grid, me, DungeonMap.team(), d -> !DungeonDoors.open(d));
-        List<Vec3> found = StarredMobs.known().stream().filter(p -> together(grid, me, DungeonGrid.cell(p.x, p.z))).toList();
+        // Correndo até o sangue nenhum mob é parada, nem os com estrela: só a próxima porta
+        List<Vec3> found = rushing ? List.of() : StarredMobs.targets();
         // Falta um mob que ainda não apareceu: mandar para outra sala seria deixar esta pela metade
-        if (way != null && !rushing() && found.isEmpty() && ClearWay.left(grid, me)) way = null;
+        if (way != null && !rushing && found.isEmpty() && ClearWay.left(grid, me)) way = null;
         quiet = found.isEmpty() ? quiet + EVERY : 0;
-        corners = way == null && !rushing() && quiet >= QUIET && ClearWay.left(grid, me) ? look(mc, grid, me) : List.of();
+        corners = way == null && !rushing && quiet >= QUIET && ClearWay.left(grid, me) ? look(mc, grid, me) : List.of();
         List<double[]> next = way == null ? List.of() : way.points();
         double[] exit = next.isEmpty() ? null : new double[] {next.getFirst()[0], FLOOR, next.getFirst()[1]};
         mobs = Arrays.stream(RushWay.order(new double[] {mc.player.getX(), mc.player.getY(), mc.player.getZ()}, found.stream().map(p -> new double[] {p.x, p.y, p.z}).toList(), exit))
                 .mapToObj(found::get).toList();
+        if (before != null && !before.equals(door())) trail.stop(); // a linha da porta anterior some já, sem esperar pela conta da nova
         if (grid == null || way == null && mobs.isEmpty() && corners.isEmpty()) trail.stop();
         else trail.go(mc, grid, way, corners.isEmpty() ? mobs : corners);
     }
@@ -154,11 +165,6 @@ public final class BloodRush {
         double z = mc.player.getZ();
         List<double[]> left = unseen.left(room.cells(), x, z).stream().map(p -> new double[] {p[0], FLOOR + 1, p[1]}).toList();
         return Arrays.stream(RushWay.order(new double[] {x, FLOOR + 1, z}, left, null)).mapToObj(i -> new Vec3(left.get(i)[0], FLOOR + 1, left.get(i)[2])).limit(CORNERS).toList();
-    }
-
-    private static boolean together(DungeonGrid grid, DungeonGrid.Cell a, DungeonGrid.Cell b) {
-        if (a.equals(b)) return true;
-        return grid != null && grid.rooms().stream().anyMatch(r -> r.cells().contains(a) && r.cells().contains(b));
     }
 
     /** Até o próximo, uma linha forte. O que vem depois, uma linha fina, só para saber para que lado sair. Todas pelos blocos de verdade. */

@@ -3,7 +3,9 @@ package com.exemplo.paivapack.world;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.MetalDetector;
 import com.exemplo.paivapack.core.MiningText;
 import com.exemplo.paivapack.core.PlayerPages;
@@ -125,10 +127,7 @@ public final class Mining {
         if (c.mineSolvers) {
             String answer = MiningText.fetchur(text);
             if (answer != null) {
-                Minecraft mc = Minecraft.getInstance();
-                // A pergunta ainda não foi escrita no chat; a resposta vem depois dela
-                mc.schedule(() -> mc.gui.hud.getChat().addClientSystemMessage(
-                        Component.literal(t("Fetchur quer: ", "Fetchur wants: ") + answer).withColor(Colors.MOON)));
+                Offer.say(t("Fetchur quer: ", "Fetchur wants: ") + answer, Colors.MOON);
             }
             int[] at = MiningText.puzzler(text);
             if (at != null) puzzle = new BlockPos(at[0], at[1], at[2]);
@@ -155,10 +154,10 @@ public final class Mining {
         if (c.metalDetector) {
             List<int[]> places = detector.possible();
             if (places.size() <= 8) for (int[] p : places) {
-                Draw.place(new BlockPos(p[0], p[1], p[2]), places.size() == 1 ? Colors.READY : Colors.MOON,
+                Draw.place(Kind.MINE_PLACE, new BlockPos(p[0], p[1], p[2]), places.size() == 1 ? Colors.READY : Colors.MOON,
                         places.size() == 1 ? t("tesouro", "treasure") : t("talvez aqui", "maybe here"));
             }
         }
-        if (c.mineSolvers && puzzle != null) Draw.place(puzzle, Colors.READY, t("minere este", "mine this one"));
+        if (c.mineSolvers && puzzle != null) Draw.place(Kind.MINE_PLACE, puzzle, Colors.READY, t("minere este", "mine this one"));
     }
 }
