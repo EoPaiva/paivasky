@@ -45,6 +45,7 @@ formats, starting on the date in each row, and changed again in later versions. 
 | [Skyblocker](https://github.com/SkyblockerMod/Skyblocker); TylertheTurtled | LGPL-3.0 | 2026-12-23 |
 | Skyblocker: a busca do Bazar e da AH no lugar da placa (a ideia e o texto de nível e estrelas; a tela e o código são nossos) / the Bazaar and AH search in place of the sign (idea and level/star text; screen and code are ours) | LGPL-3.0 | 2026-12-31 |
 | Skyblocker 6.11.0: a tela de personalizar itens, com o código e as imagens (pacote `custom`, `OkLab`; ícone do pincel por yuflow) / the item customize screen, code and images | LGPL-3.0 | 2026-12-31 |
+| Skyblocker: os códigos das cabeças das pragas do Garden / the Garden pest head texture ids | LGPL-3.0 | 2026-12-31 |
 | [SkyHanni](https://github.com/hannibal002/SkyHanni) | LGPL-2.1 | 2026-12-23 |
 | [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) | MIT | 2026-12-23 |
 | [NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) | LGPL-3.0 | 2026-12-23 |

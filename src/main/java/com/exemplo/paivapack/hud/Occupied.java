@@ -52,6 +52,7 @@ final class Occupied {
     }
 
     private static int[] readBoard() {
+        if (BoardPanel.replaces()) return null; // o nosso é um painel, e a pilha já o conhece
         Minecraft mc = Minecraft.getInstance();
         var scores = mc.level == null ? null : mc.level.getScoreboard();
         var side = scores == null ? null : scores.getDisplayObjective(DisplaySlot.SIDEBAR);

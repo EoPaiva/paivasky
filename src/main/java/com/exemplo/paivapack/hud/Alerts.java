@@ -1,6 +1,8 @@
 package com.exemplo.paivapack.hud;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.world.OwnSounds;
+import com.exemplo.paivapack.core.OwnSound;
 import com.exemplo.paivapack.core.Ease;
 import com.exemplo.paivapack.core.MarkStyle;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
@@ -72,7 +74,7 @@ public final class Alerts {
     /** Um drop passa rápido, para não cobrir a luta. */
     public static void drop(String text) {
         add(text, Colors.MYTHIC, SHORT);
-        Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.6F)));
+        if (!OwnSounds.drop()) Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 1.6F)));
     }
 
     /** Completa o aviso de drop que acabou de sair, em vez de dar outro para a mesma coisa. @return se havia um */
@@ -85,6 +87,13 @@ public final class Alerts {
             return true;
         }
         return false;
+    }
+
+    /** Só o texto: o som é o que o jogador escolheu para o limite de criaturas. */
+    public static void cap(String text, int color) {
+        Outside.call();
+        add(text, color, LIFE);
+        OwnSounds.play(OwnSound.CAP);
     }
 
     /** Com uma linha menor embaixo, que explica, e no lugar do anterior deste tipo, que já não vale. O tom do som diz qual é sem precisar ler. */

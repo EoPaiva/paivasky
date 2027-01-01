@@ -101,6 +101,29 @@ public class Panel {
     /** Para quem desenha algo que muda sem mudar as linhas. */
     protected boolean moved() { return false; }
 
+    /** O que vai na moldura. */
+    protected String heading() { return Words.t(portuguese, english); }
+
+    /** Se as linhas podem levar o item delas. */
+    protected boolean pictured() { return true; }
+
+    /** O título fica no meio, mesmo com as linhas à esquerda. */
+    protected boolean crowned() { return false; }
+
+    /** Tem um lugar só dele, no meio do lado direito, e a pilha desvia. */
+    protected boolean rests() { return false; }
+
+    /** Está nesse lugar agora: o jogador não o moveu. */
+    final boolean resting() { return rests() && place() == null && !rows.isEmpty(); }
+
+    final void rest(int screenW, int screenH, int edge) {
+        measure();
+        width = natural;
+        left = Math.max(0, screenW - edge - width);
+        // A conta do jogo: dois terços acima do meio da tela
+        top = Math.clamp(Math.round(screenH / 2F - height * 2 / 3F), 0, Math.max(0, screenH - height));
+    }
+
     /** Linhas que o jogador não quer ver. */
     protected boolean skips(Row row) { return look().hidden.contains(row.label()); }
 
@@ -152,7 +175,7 @@ public class Panel {
     }
 
     private boolean set(List<Row> next) {
-        String name = Words.t(portuguese, english);
+        String name = heading();
         if (next.equals(rows) && name.equals(title)) return false;
         rows = next;
         title = name;
@@ -173,7 +196,7 @@ public class Panel {
     /** Os itens da última prévia. */
     List<Mark> pictured = List.of();
 
-    private float unit() { return Ink.scale(Size.PANELS) * (float) look().size * (place() == null ? fit : 1) * shrink; }
+    private float unit() { return Ink.scale(Size.PANELS) * (float) look().size * (place() == null && !rests() ? fit : 1) * shrink; }
 
     /** Desenha o painel em outro lugar, do jeito que ele fica no jogo, sem mexer em onde ele está. @return a altura; zero se não há o que mostrar */
     int picture(Ink ink, int x, int y, int room, int most) {
@@ -211,7 +234,7 @@ public class Panel {
     private static Type sum(float at) { return (Kit.themed() ? Style.SUM : Style.HERO).at(at); }
 
     /** As linhas levam itens: não em quem já tem um desenho próprio, nem em um painel quase apagado, porque o item não apaga junto. */
-    private boolean pictures() { return Kit.themed() && PaivaPack.config().panelIcons && look().icons && indent() == 0 && look().opacity > 0.6; }
+    private boolean pictures() { return pictured() && Kit.themed() && PaivaPack.config().panelIcons && look().icons && indent() == 0 && look().opacity > 0.6; }
 
     /** Uma frase ou um número grande só leva item quando fala dele; o resto sempre leva, para os nomes ficarem alinhados. */
     private RowIcons.Look iconOf(Row r) {
@@ -257,7 +280,7 @@ public class Panel {
             float room = (looks[i] == null ? 0 : ICON_ROOM * l) + (r.bar() >= 0 && Kit.themed() ? 12 * l : 0);
             w = Math.max(w, room + (r.big() ? sum(l).width(r.value()) + 9 * u + label.width(r.label())
                     : label.width(r.label()) + (r.value().isEmpty() ? 0 : GAP * u + value.width(r.value()))));
-            h += r.big() ? form.big * line * grow : form.line * line * grow + (r.bar() < 0 ? 0 : form.bar);
+            h += r.big() ? form.big * line * grow : form.line * part(r) * line * grow + (r.bar() < 0 ? 0 : form.bar);
         }
         float needs = w / u + indent() + form.padX * 2;
         // Mais estreito só até onde as linhas cabem
@@ -267,9 +290,12 @@ public class Panel {
         height = Math.round(h * u);
     }
 
+    /** Uma linha vazia é só um respiro. */
+    private static float part(Row r) { return r.label().isEmpty() && r.value().isEmpty() ? 0.45F : 1; }
+
     /** A largura que ele pede à pilha; zero se está fora dela, vazio se é largo demais para os outros o seguirem, ou se foi o jogador que o alargou. */
     int asks() {
-        if (rows.isEmpty() || place() != null) return 0;
+        if (rows.isEmpty() || place() != null || rests()) return 0;
         measure();
         if (empty()) return 0;
         return natural > MOST * unit() || look().size > 1 || look().width > 1 ? 0 : natural;
@@ -377,7 +403,7 @@ public class Panel {
         boolean framed = Kit.themed();
         float big = u * (float) look.head;
         float name = look.title ? head(big).width(title) : 0;
-        float from = begin(align, x + (framed ? 4 * u : 0), right - (framed ? 4 * u : 0), name);
+        float from = begin(crowned() && look.align == PanelLook.AUTO ? PanelLook.MIDDLE : align, x + (framed ? 4 * u : 0), right - (framed ? 4 * u : 0), name);
         float radius = (framed ? RADIUS : 16) * (float) look.corners * u;
         if (background > 0) ink.round(left, top, width, height, radius, Colors.argb(background, look.backColor >= 0 ? look.backColor : Kit.back()));
         if (framed || look.rim > 0) {
@@ -403,9 +429,9 @@ public class Panel {
             float room = icon == null ? 0 : ICON_ROOM * l;
             // As cores que avisam algo, como o verde e o vermelho, continuam
             boolean plain = r.color() == Colors.WHITE;
-            int color = Colors.argb(1, !plain ? r.color() : look.valueColor >= 0 ? look.valueColor : framed && RowIcons.money(id, r) ? MONEY : Colors.WHITE);
+            int color = Colors.argb(1, !plain ? r.color() : look.valueColor >= 0 ? look.valueColor : framed && pictured() && RowIcons.money(id, r) ? MONEY : Colors.WHITE);
             int called = icon != null && icon.color() >= 0 && look.nameColor < 0 ? Colors.argb(1, icon.color()) : names;
-            float tall = (r.big() ? form.big : form.line) * line * l;
+            float tall = (r.big() ? form.big : form.line * part(r)) * line * l;
             boolean alone = r.value().isEmpty();
             float start = r.big() ? begin(align, x, right, room + sum(l).width(r.value()) + 9 * u + label.width(r.label()))
                     : alone ? begin(align, x, right, room + label.width(r.label())) : x;

@@ -12,7 +12,10 @@ import java.util.regex.Pattern;
 public enum OwnSound {
     ARROW("minecraft:block.note_block.harp", "entity.arrow.hit_player", 0),
     ETHERWARP("minecraft:entity.experience_orb.pickup", "entity.ender_dragon.hurt", 0.53968257F),
-    SECRET("minecraft:block.note_block.pling", "", 0);
+    SECRET("minecraft:block.note_block.pling", "", 0),
+    CAP("paivasky:whistle", "", 0),
+    RNG("paivasky:win", "", 0),
+    DOUBLE("paivasky:coin", "", 0);
 
     /** O que um som escolhido tem de seu. */
     public static final class Pick {
@@ -21,7 +24,7 @@ public enum OwnSound {
         public double pitch = 1;
 
         public Pick fix(OwnSound of) {
-            if (sound == null || !ID.matcher(sound).matches()) sound = of.normal;
+            if (sound == null || !ID.matcher(sound).matches() && !ReadySounds.file(sound)) sound = of.normal;
             volume = HandLook.within(volume, 0, MOST, 1);
             pitch = HandLook.within(pitch, 0.5, 2, 1);
             return this;
@@ -65,6 +68,9 @@ public enum OwnSound {
             case ARROW -> t("Flecha que acerta", "Arrow hit");
             case ETHERWARP -> "Etherwarp";
             case SECRET -> t("Secret pego", "Secret found");
+            case CAP -> t("Limite de criaturas", "Creature limit");
+            case RNG -> t("Drop raro (RNG)", "Rare drop (RNG)");
+            case DOUBLE -> "Double Hook";
         };
     }
 

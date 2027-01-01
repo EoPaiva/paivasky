@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.hud;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.world.OwnSounds;
 import com.exemplo.paivapack.core.DropList;
 import com.exemplo.paivapack.core.DropNews;
 import com.exemplo.paivapack.core.Ease;
@@ -104,7 +105,7 @@ public final class DropShow {
         }
         if (from == 0) {
             from = now;
-            Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.5F)));
+            if (!OwnSounds.drop()) Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.5F)));
         }
         if (!Hud.visible() || Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen) return;
         Turn turn = turns.getFirst();

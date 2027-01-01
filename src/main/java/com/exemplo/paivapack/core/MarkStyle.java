@@ -18,11 +18,12 @@ public final class MarkStyle {
         MINE_PLACE(4, 0xC9B8FF, Shape.CORNERS), CAPSULE(4, 0x9BE8BF, Shape.LINE),
         BLOCK(5, 0xC9B8FF, Shape.EDGES), AIM(5, 0x9BE8BF, Shape.CORNERS), WAND(5, 0x9BE8BF, Shape.CORNERS), WAY(5, 0xC9B8FF, Shape.LINE), RACE(5, 0x9BE8BF, Shape.CORNERS), GHOST(5, 0xFFFFFF, Shape.LINE), BEAM(5, 0xC9B8FF, Shape.LINE),
         SLAYER(5, 0xFF8A8A, Shape.CORNERS), SLAYER_LINE(5, 0xFF8A8A, Shape.LINE), BOSS(5, 0xFF5C5C, Shape.TOWER), ZEALOT(5, 0xF5B3EC, Shape.TOWER), END(5, 0xD0A6FF, Shape.CORNERS), KUUDRA(5, 0xFFC08A, Shape.CORNERS), RIFT(5, 0xD0A6FF, Shape.CORNERS), HUNT(5, 0xFFD58A, Shape.CORNERS), FISHING(5, 0x5FD0E6, Shape.CORNERS),
-        FARM(5, 0x9BE8BF, Shape.CORNERS), FOREST(5, 0x9BE8BF, Shape.CORNERS), DIANA(5, 0xFFD58A, Shape.CORNERS), DIANA_LINE(5, 0xFFD58A, Shape.LINE), FINDS(5, 0xFF9ECF, Shape.CORNERS), GAMES(5, 0x9BE8BF, Shape.CORNERS),
+        FARM(5, 0x9BE8BF, Shape.CORNERS), PEST(5, 0xFF8A5C, Shape.CORNERS), PEST_LINE(5, 0xFF8A5C, Shape.LINE), FOREST(5, 0x9BE8BF, Shape.CORNERS), DIANA(5, 0xFFD58A, Shape.CORNERS), DIANA_LINE(5, 0xFFD58A, Shape.LINE), FINDS(5, 0xFF9ECF, Shape.CORNERS), GAMES(5, 0x9BE8BF, Shape.CORNERS),
         GYRO(5, 0x9BE8BF, Shape.RING), HOTSPOT(5, 0xFF9ECF, Shape.RING), LOOT_RANGE(5, 0x9BE8BF, Shape.RING), TRAPPER(5, 0x9BE8BF, Shape.RING), OTHER(5, 0xFFFFFF, Shape.CORNERS), OTHER_LINE(5, 0xFFFFFF, Shape.LINE),
         ALERT(6, 0xFFFFFF, Shape.TEXT), COUNTDOWN(6, 0x9BE8BF, Shape.TEXT), DROP(6, 0xFFD58A, Shape.TEXT), PLACE_TITLE(6, 0xFFFFFF, Shape.TEXT), WAYPOINT(6, 0xC9B8FF, Shape.TEXT), FLOATING(6, 0x9BE8BF, Shape.TEXT), ARROW(6, 0x9BE8BF, Shape.LINE),
-        HEALTH(6, 0xFF6B6B, Shape.BAR), MANA(6, 0x6FA8FF, Shape.BAR), DEFENSE(6, 0x9BE8BF, Shape.TEXT), LOW_HEALTH(6, 0xE04848, Shape.SCREEN), COLD(6, 0x9FD4FF, Shape.SCREEN), TAB(6, 0xFFFFFF, Shape.TEXT),
-        FOUND_SLOT(7, 0xFFFFFF, Shape.SLOT), REST_SLOT(7, 0x000000, Shape.SLOT), HELP_SLOT(7, 0x9BE8BF, Shape.SLOT), LOCKED_SLOT(7, 0xFFFFFF, Shape.SLOT), BOUND_SLOT(7, 0xC9B8FF, Shape.SLOT), RARITY_SLOT(7, 0xFFD58A, Shape.SLOT), COOLDOWN_SLOT(7, 0x000000, Shape.SLOT);
+        HEALTH(6, 0xFF6B6B, Shape.BAR), MANA(6, 0x6FA8FF, Shape.BAR), DEFENSE(6, 0x9BE8BF, Shape.TEXT), LOW_HEALTH(6, 0xE04848, Shape.SCREEN), COLD(6, 0x9FD4FF, Shape.SCREEN), TAB(6, 0xC9B8FF, Shape.TEXT),
+        FOUND_SLOT(7, 0xFFFFFF, Shape.SLOT), REST_SLOT(7, 0x000000, Shape.SLOT), HELP_SLOT(7, 0x9BE8BF, Shape.SLOT), LOCKED_SLOT(7, 0xFFFFFF, Shape.SLOT), BOUND_SLOT(7, 0xC9B8FF, Shape.SLOT), RARITY_SLOT(7, 0xFFD58A, Shape.SLOT), COOLDOWN_SLOT(7, 0x000000, Shape.SLOT),
+        OFFER_BADGE(7, 0xFFD58A, Shape.TEXT), INSTANT_BADGE(7, 0x9BE8BF, Shape.TEXT);
 
         /** Em qual grupo da tela de marcas. */
         public final int group;
@@ -48,7 +49,7 @@ public final class MarkStyle {
             normal(TRAPPER, 0.9, 0);
             normal(HEALTH, 1, 0.42);
             normal(MANA, 1, 0.42);
-            normal(TAB, 1, 0.84);
+            normal(TAB, 1, 0.55);
             normal(FOUND_SLOT, 1, 0.22);
             normal(REST_SLOT, 1, 0.72);
             normal(HELP_SLOT, 1, 0.45);
@@ -196,6 +197,8 @@ public final class MarkStyle {
                 case HUNT -> t("Caça", "Hunting");
                 case FISHING -> t("Pesca", "Fishing");
                 case FARM -> t("Fazenda e Garden", "Farming and Garden");
+                case PEST -> t("Pragas do Garden", "Garden pests");
+                case PEST_LINE -> t("Linha das pragas", "Pest lines");
                 case FOREST -> t("Árvores", "Trees");
                 case DIANA -> "Diana";
                 case DIANA_LINE -> t("Linha da Diana", "Diana line");
@@ -225,6 +228,8 @@ public final class MarkStyle {
                 case BOUND_SLOT -> t("Espaços ligados", "Bound slots");
                 case RARITY_SLOT -> t("Fundo da raridade", "Rarity background");
                 case COOLDOWN_SLOT -> t("Espera das habilidades", "Ability cooldowns");
+                case OFFER_BADGE -> t("Shard para sell offer", "Shard for a sell offer");
+                case INSTANT_BADGE -> t("Shard para instasell", "Shard to insta-sell");
                 case OTHER -> t("Fora da dungeon", "Outside dungeons");
                 case OTHER_LINE -> t("Linhas fora da dungeon", "Lines outside dungeons");
             };

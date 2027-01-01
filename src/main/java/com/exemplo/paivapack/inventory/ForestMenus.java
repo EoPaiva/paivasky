@@ -1,5 +1,8 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.core.MarkStyle.Kind;
+import com.exemplo.paivapack.core.ShardSell;
+import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
 
@@ -35,6 +38,7 @@ final class ForestMenus {
         }
         SlotMarks.add(title -> c.beacon && (title.equals("Tune Frequency") || title.equals("Upgrade Signal Strength")) ? open = new Beacon() : null);
         SlotMarks.add(title -> c.shardMenus && title.matches("(?:\\(\\d+/\\d+\\) )?(?:Hunting Box|Attribute Menu)") ? ForestMenus::shards : null);
+        SlotMarks.add(title -> c.shardSell && title.matches("(?:\\(\\d+/\\d+\\) )?Hunting Box") ? ForestMenus::sales : null);
         Sounds.listen(p -> { if (open != null) open.heard(p); });
     }
 
@@ -112,6 +116,21 @@ final class ForestMenus {
             for (Pair k : pairs) if (now - k.moved < 100 && now - k.ownMoved > 100 && (best == null || k.moved > best.moved)) best = k;
             if (best != null) best.tone = tone;
         }
+    }
+
+    /** Estrela: vale anunciar. Raio: venda na hora. Sem desenho: sem preço, ou é melhor virar essência. */
+    private static List<Mark> sales(List<Slot> slots) {
+        Prices now = Trade.alone() ? null : Market.prices();
+        if (now == null) return List.of();
+        List<Mark> marks = new ArrayList<>();
+        for (Slot s : slots) {
+            if (s.container instanceof Inventory || !s.hasItem()) continue;
+            Attributes.Held held = Attributes.held(Texts.plain(s.getItem().getHoverName()), SkyBlockItem.lore(s.getItem()));
+            ShardSell.Advice a = held == null ? null : ShardSell.of(now, held.shard().id(), held.shard().rarity(), held.owned());
+            if (a == null || a.way() == ShardSell.Way.ESSENCE) continue;
+            marks.add(new Mark(s.index, "", "", Colors.WHITE, 0, null, a.way() == ShardSell.Way.OFFER ? Kind.OFFER_BADGE : Kind.INSTANT_BADGE));
+        }
+        return marks;
     }
 
     /** Verde: já dá para subir de nível. Os outros mostram o nível. */

@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-0.3.16-alpha.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-0.3.17-alpha.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -88,7 +88,7 @@ dungeon; de fábrica elas vêm sem tecla.
 | `/mes` ou `/month` | O seu mês: horas jogadas em cada dia, moedas, dungeons, recordes e drops raros. Mostra também o mês anterior. |
 | `/tempos` ou `/clocks` | Tudo o que você está esperando: forjas, estufa, sprays, ovos, lembretes e os próximos eventos. A forja avisa em qualquer ilha. |
 | `/mao` ou `/hand` | O item na mão do seu jeito: tamanho, lugar, giro e golpe, mudando na hora. Na edição Completa, também a distância do F5 e o campo de visão. |
-| `/sons` ou `/sounds` | O volume de cada som do jogo, com os últimos que tocaram no alto, e os sons que você troca: flecha, Etherwarp e secret. |
+| `/sons` ou `/sounds` | O volume de cada som do jogo, com os últimos que tocaram no alto, e os sons que você troca: flecha, Etherwarp, secret, drop raro e limite de criaturas. Há sons prontos, e o botão "Adicionar áudio" põe os seus arquivos .ogg ou .wav (também dá para arrastar para a tela; até 20 MB, tocam no máximo 30 segundos). Eles ficam só no seu PC. |
 | `/f3` | Os ajustes do F3: lado, ordem e cor de cada parte, tamanho, opacidade e fundo, com prévia. |
 | `/minas` ou `/mines` | Os eventos das minas: o que fazer, o que rende e onde é, com as minas vistas de cima. Clicar em um lugar traça a linha até ele. |
 | `/menus` ou `/telas` | Todas as telas do mod em um lugar: digite e aperte Enter, clique, ou use o número das que você mais abre. A tecla é a K. |
@@ -422,7 +422,7 @@ Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não gua
 
 ## Funções
 
-São 748, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
+São 767, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 ### Atalhos
 
@@ -473,7 +473,8 @@ São 748, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Cumprir pedidos sozinho | Sem clicar: !warp, !f7, !coords... Desligado, vira botão. |
 | Obedecer desconhecidos * | Quem veio do Party Finder também usa !pt, !kick e !inv. |
 | Filtro do chat * | Esconde lobby, teleporte e avisos do bazar. |
-| Esconder combate * | Dano de habilidade, cura, recarga e autopet. |
+| Esconder combate * | Dano de habilidade, cura e recarga. |
+| Esconder Autopet | A mensagem de quando o Autopet troca o seu pet. |
 | Esconder vendas * | Quem anuncia compra, venda ou mostra item. |
 | Esconder bônus do dia * | Sky Mall, Lottery e Dicer. |
 | Esconder criaturas comuns * | Na pesca, só as raras continuam no chat. |
@@ -488,6 +489,9 @@ São 748, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Contar o drop raro | Os mais raros e os de 5m ou mais: botão ou tecla Y. |
 | Contar sozinho * | Manda sem você apertar nada. O risco é seu. |
 | Drops no canal RNG | Manda seus drops raros ao nosso Discord, com o seu nick. |
+| Cartão no Discord | Seu perfil do Discord mostra o que você faz no SkyBlock. |
+| Cartão: dizer onde estou | A ilha e a atividade. Nunca o nick nem o servidor. |
+| Cartão: botões do mod | Quem vê o seu perfil pode entrar no nosso Discord. |
 | Alerta de golpe | Avisa quando a mensagem parece golpe. |
 | Perguntas do Great Spook | Mostra a resposta da conta e um botão. |
 | Espiar o chat | Segure Z com um menu aberto para ler o chat. |
@@ -572,6 +576,7 @@ São 748, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Melhor compra das lojas | O que mais rende por Brass, Bits, medalha ou cupom. |
 | Conta na pesquisa | 10x10 ou 64*1.2m na pesquisa. Enter copia o resultado. |
 | Busca do Bazar e da AH | No lugar da placa: itens, preços, nível do pet e estrelas. |
+| Infos do item na busca | Passe o mouse em um item para ler o que ele faz. |
 | Quantidades prontas | 64, 1.024, 71.680 e o que faltou, na placa do Bazar. |
 | Preço do BIN já escrito | A placa abre com o menor preço menos 1. Você confirma. |
 | Preço do leilão pronto | Na placa do preço: 1 a menos que o menor, igual e a média. |
@@ -952,6 +957,7 @@ São 748, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | XP da pesca | Nível, XP por hora e tempo até o próximo e a meta. |
 | Raras desta ilha | Há quantas criaturas cada uma não vem, e a média. |
 | Chance de Double Hook | Que parte das suas fisgadas trouxe duas. |
+| Som do Double Hook | Toca quando você fisga duas de uma vez. Escolha em /sons. |
 | Fishing Festival | Seus tubarões, o tempo que resta e o recorde. |
 | Avisos do clima | Um minuto antes, quando começa e quando acaba. |
 | Bait Sack desligada | Avisa se você pescar sem as iscas dela. |
@@ -964,7 +970,9 @@ São 748, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Garrafas e Moby-Duck | Quanto cada um já encheu, em cima do item. |
 | Esconder bronze e prata * | Os troféus comuns saem do chat e continuam contados. |
 | Aviso de criatura rara | Lendárias e míticas, com som. |
-| Criaturas por perto | Quantas são, e avisa se juntar ou demorar. |
+| Criaturas por perto | Quantas são, de todos, e avisa se juntar ou demorar. |
+| Apito do limite de criaturas | Toca com 10 criaturas suas vivas. Escolha o som em /sons. |
+| Repetir o apito * | De 5 em 5 segundos, até você matar alguma. |
 | Chamar o grupo | Fisgou uma rara: um clique manda o lugar. |
 | Registro da pesca | /pesca: o que cada pescaria rendeu, só neste PC. |
 | Lucro da pesca | Margem por hora, já sem as iscas, e o maior drop. |
@@ -1012,6 +1020,9 @@ São 748, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Analisador de DNA | Mostra a próxima troca, no menor número de cliques. |
 | Achar o Phantomleaf | Calcula onde ele está pelo volume do som. |
 | Sprays e discos | Tempo do spray, a praga da sua planta e o disco dela. |
+| Marcar as pragas | Uma caixa e o nome em cada praga que você pode ver. |
+| Linhas até as pragas | Da mira até cada praga marcada. |
+| ESP das pragas * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
 | Lucro das pragas | Quantas você matou e quanto elas renderam por hora. |
 
 ### Floresta e caça
@@ -1040,6 +1051,7 @@ São 748, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Fusão na tela | O próximo passo do plano e quanto já foi feito. |
 | Valor da Hunting Box | Ao lado da caixa: quanto valem os seus shards. |
 | Vender ou virar essência | O melhor destino de cada shard do Safari, ao lado da caixa. |
+| Shards: sell offer ou instasell | Estrela: vale o sell offer. Raio: venda na hora. |
 
 ### Rift
 
@@ -1150,6 +1162,7 @@ São 748, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Som do Etherwarp * | Troca o som do Etherwarp. Escolha em /sons. |
 | Etherwarp sem atraso | O som escolhido toca no clique, sem esperar o servidor. |
 | Som de secret * | Toca quando um secret da sala é pego. Escolha em /sons. |
+| Som do drop raro * | Toca o som que você escolher em /sons quando cai um RNG. |
 | Som igual nos dois ouvidos * | Para quem joga com um lado do fone. |
 | Drops maiores * | Os itens no chão aparecem maiores. |
 | Cabeças maiores * | Nos baús, itens que são cabeças crescem. |
@@ -1174,7 +1187,13 @@ São 748, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Lotação dos lobbies | Quantas pessoas há em cada Hub, no menu de escolher. |
 | Fairy Souls * | As mais perto que faltam nesta ilha, e quantas você já tem. |
 | Soulflow no placar | Embaixo das moedas. Sem ele no Tab, vem do seu perfil. |
-| Tab limpo | A lista do Tab em colunas, com a letra do mod. |
+| Tab list do mod | A do Hypixel, sem um texto passar por cima do outro. |
+| Painéis sem se cobrir | O painel que cresce empurra o vizinho em vez de tapá-lo. |
+| Rostos na tab list | O rosto de cada jogador ao lado do nome. |
+| Textos em volta da tab list | O que o jogo escreve em cima e embaixo, como as poções. |
+| Scoreboard do mod | A do jogo, com as mesmas linhas e cores, mais limpa. |
+| Servidor na scoreboard | A linha com a data e o servidor em que você está. |
+| Endereço na scoreboard * | A linha www.hypixel.net, no fim. |
 | Entrou e saiu | Mostra o que entra e sai do inventário e dos sacks. |
 | Meus números * | Speed, Ferocity e as pilhas da armadura. |
 | Servidor fechando | Avisa quando o servidor vai reiniciar. |
@@ -1294,6 +1313,14 @@ ninguém, feche o jogo e ponha `"profileServer": "off"` em `config/paivapack/opc
 menu principal e uma vez no chat, com um botão que abre a página de download no navegador. Nada seu vai no pedido, e nesta versão o mod não baixa nem
 troca arquivo nenhum. `/versao` confere na hora; dá para desligar em "Aviso de versão nova".
 
+**Cartão no Discord:** com o Discord aberto no mesmo PC, o mod pede a ele para mostrar no seu perfil que você joga com o PaivaSky: a ilha ou
+atividade, uma frase sobre o mod, a versão dele e há quanto tempo o jogo está aberto. Nunca o nick, as coins, o servidor nem quem está com você. O mod
+fala só com o programa do Discord no seu PC; quem busca as imagens, no nosso site, é o Discord. Na primeira vez um aviso com botão de desligar aparece
+antes, e nada é mostrado nos vinte segundos seguintes. Desligue quando quiser com `/cartaodiscord`, ou esconda só o lugar em "Cartão: dizer onde estou".
+
+**Infos do item na busca:** ao apontar um item na busca do Bazar ou da AH, o mod lê o texto dele na lista pública do NotEnoughUpdates, no GitHub
+(`raw.githubusercontent.com`). Vai só o nome do arquivo do item. Para não buscar, desligue "Infos do item na busca".
+
 **Assistente:** só fala com o serviço que você escolheu, e só quando você pergunta. Vão a sua pergunta e o que estiver ligado em "O que ele pode ver": níveis dos
 atributos, shards guardados, preços e o resumo do Safari. Antes da primeira pergunta, o mod mostra para onde vai e o que vai. O seu nick, o chat e o
 inventário não vão, a não ser que você escreva isso na pergunta. A chave fica na memória do jogo ou, se você pedir, no Gerenciador de Credenciais do
@@ -1335,12 +1362,12 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 ## Licença e créditos
 
 PaivaSky Pack, Copyright (C) 2026 uPaiva e os autores dos projetos abaixo. A licença é a GPL-3.0 (arquivo `LICENSE`), sem nenhuma garantia. Quem
-repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.16-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
+repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.17-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
 e desde quando.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,
   wyannnnn, Itplays e FlameOfWar, com a lista de secrets de Quantizr. Convertidos para um arquivo menor.
-- **[Skyblocker](https://github.com/SkyblockerMod/Skyblocker) (LGPL-3.0):** a tela de personalizar itens inteira (código e imagens; o pincel é de yuflow), a ideia da busca do Bazar e da AH, lista de criaturas marinhas, dados dos enigmas e aparelhos da dungeon,
+- **[Skyblocker](https://github.com/SkyblockerMod/Skyblocker) (LGPL-3.0):** a tela de personalizar itens inteira (código e imagens; o pincel é de yuflow), a ideia da busca do Bazar e da AH, as cabeças das pragas, lista de criaturas marinhas, dados dos enigmas e aparelhos da dungeon,
   formas dos fósseis, conta da Wishing Compass, dicas do celeiro, fábrica de chocolate, farol e machados da floresta, caminhos da Mirrorverse
   (de TylertheTurtled) e textos do chat e dos combates.
 - **[SkyHanni](https://github.com/hannibal002/SkyHanni) (LGPL-2.1):** contas da pá e da seta da Diana, do DNA, das frutas do carnaval, da

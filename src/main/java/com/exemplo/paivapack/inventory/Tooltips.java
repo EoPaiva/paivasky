@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.core.ShardSell;
 import com.exemplo.paivapack.core.Catalog;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.Stars;
@@ -132,7 +133,7 @@ public final class Tooltips {
                 if (own.skillOver) SkillTips.write(lines);
             }
             Config c = PaivaPack.config();
-            if (!SkyBlock.active() || item.isEmpty() || Untouched.open() || !(c.itemPrice || c.slowSale || c.priceHours || c.goalDelay || c.craftKeep || c.beginnerTips || c.paidPrice || c.salvageValue || c.starCost || c.itemInfo || c.enchantColors || c.partyFinder || c.museum || c.masterStars || c.petNames || c.coflPrices || c.trophyValue || c.shopDeals || c.itemCompare || c.missingEnchants || c.averagePrice || c.craftCost)) return;
+            if (!SkyBlock.active() || item.isEmpty() || Untouched.open() || !(c.shardSell || c.itemPrice || c.slowSale || c.priceHours || c.goalDelay || c.craftKeep || c.beginnerTips || c.paidPrice || c.salvageValue || c.starCost || c.itemInfo || c.enchantColors || c.partyFinder || c.museum || c.masterStars || c.petNames || c.coflPrices || c.trophyValue || c.shopDeals || c.itemCompare || c.missingEnchants || c.averagePrice || c.craftCost)) return;
             Prices now = c.itemPrice || c.slowSale || c.priceHours || c.goalDelay || c.averagePrice || c.craftCost || c.salvageValue || c.starCost || c.enchantColors || c.missingEnchants ? Market.prices() : null;
             boolean held = (c.missingEnchants || c.craftCost) && Minecraft.getInstance().hasShiftDown();
             List<Row> sales = c.coflPrices && SkyBlockItem.isReal(item) ? CoflPrices.lines(item) : List.of();
@@ -223,7 +224,8 @@ public final class Tooltips {
                 if (!worth.isEmpty()) groups.add(Group.of(t("Mercado", "Market"), worth));
             }
             if (key != null) Crafting.kept(rows, key);
-            if (c.shardMenus) shard(rows, item, prices);
+            if (c.shardSell) sell(rows, item);
+        if (c.shardMenus) shard(rows, item, prices);
             String missing = c.partyFinder && Texts.plain(item.getHoverName()).endsWith("'s Party") ? MenuHelp.missing(SkyBlockItem.lore(item)) : null;
             if (missing != null) rows.add(Row.text(missing, GOLD));
             if (!rows.isEmpty()) groups.add(Group.of("", rows));
@@ -252,6 +254,7 @@ public final class Tooltips {
         paid(rows, item, prices);
         if (c.beginnerTips) beginner(groups, item, id, prices);
         if (c.itemInfo) facts(rows, item, tag);
+        if (c.shardSell) sell(rows, item);
         if (c.shardMenus) shard(rows, item, prices);
         int fillets = c.trophyValue ? FishingText.fillets(Texts.plain(item.getHoverName())) : 0;
         if (fillets > 0) rows.add(row("Magmafish", fillets * item.getCount() + "", GOLD));
@@ -327,6 +330,19 @@ public final class Tooltips {
         if (deal == null) return;
         rows.add(row(t("Lucro por ", "Profit per ") + deal.currency(), Prices.format(deal.each()), deal.each() > 0 ? Colors.READY : Colors.DANGER));
     }
+
+    /** O que compensa fazer com os shards guardados: anunciar, com a estrela, ou vender na hora. */
+    private static void sell(List<Row> rows, ItemStack item) {
+        Attributes.Held held = Attributes.held(Texts.plain(item.getHoverName()), SkyBlockItem.lore(item));
+        ShardSell.Advice a = held == null || Trade.alone() ? null : ShardSell.of(Market.prices(), held.shard().id(), held.shard().rarity(), held.owned());
+        if (a == null) return;
+        boolean offer = a.way() == ShardSell.Way.OFFER, now = a.way() == ShardSell.Way.INSTANT;
+        if (a.offer() > 0) rows.add(row((offer ? "★ " : "") + t("Sell offer", "Sell offer"), Prices.format(a.offer()) + (Double.isInfinite(a.hours()) ? t(" (ninguém comprando)", " (nobody buying)") : " (" + wait(a.hours()) + ")"), offer ? GOLD : Colors.WHITE));
+        rows.add(row("Instasell", a.instant() > 0 ? Prices.format(a.instant()) : t("ninguém querendo", "no buyers"), now ? Colors.READY : Colors.WHITE));
+        rows.add(row(t("Compensa", "Worth it"), offer ? "sell offer, +" + Prices.format(a.offer() - a.instant()) : now ? "instasell" : t("virar essência", "salvage"), offer ? GOLD : Colors.READY));
+    }
+
+    private static String wait(double hours) { return hours < 1 ? t("menos de 1 h", "under 1h") : t("cerca de ", "about ") + Math.round(hours) + " h"; }
 
     /** Quantos shards faltam para o atributo chegar ao máximo, e quanto custam. */
     private static void shard(List<Row> rows, ItemStack item, Prices prices) {

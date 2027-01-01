@@ -122,7 +122,7 @@ abstract class ChatComponentMixin implements ChatLines {
         if (ChatView.on()) info.cancel();
     }
 
-    /** O que o jogador escondeu do Safari não vira linha no chat, mas segue no registro do jogo e para todo o resto do mod. */
+    /** O que o jogador escondeu não vira linha no chat, mas segue no registro do jogo e para todo o resto do mod. */
     @WrapWithCondition(method = "addMessage", require = 2, at = {
             @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToDisplayQueue(Lnet/minecraft/client/multiplayer/chat/GuiMessage;)V"),
             @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;addMessageToQueue(Lnet/minecraft/client/multiplayer/chat/GuiMessage;)V")})

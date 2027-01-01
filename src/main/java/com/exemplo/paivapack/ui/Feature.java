@@ -146,7 +146,8 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "partyAuto", "Cumprir pedidos sozinho", "Run requests by itself", "Sem clicar: !warp, !f7, !coords... Desligado, vira botão.", "No click: !warp, !f7, !coords... When off, a button shows up.");
         add(c, "partyAutoStrangers", "Obedecer desconhecidos", "Obey strangers", "Quem veio do Party Finder também usa !pt, !kick e !inv.", "People from the Party Finder can also use !pt, !kick and !inv.");
         add(c, "chatFilter", "Filtro do chat", "Chat filter", "Esconde lobby, teleporte e avisos do bazar.", "Hides lobby, warp and bazaar notices.");
-        add(c, "hideCombat", "Esconder combate", "Hide combat", "Dano de habilidade, cura, recarga e autopet.", "Ability damage, healing, cooldown and autopet.");
+        add(c, "hideCombat", "Esconder combate", "Hide combat", "Dano de habilidade, cura e recarga.", "Ability damage, healing and cooldown.");
+        add(c, "hideAutopet", "Esconder Autopet", "Hide Autopet", "A mensagem de quando o Autopet troca o seu pet.", "The message when Autopet switches your pet.");
         add(c, "hideAds", "Esconder vendas", "Hide selling", "Quem anuncia compra, venda ou mostra item.", "People advertising trades or showing items.");
         add(c, "hideBuffs", "Esconder bônus do dia", "Hide daily buffs", "Sky Mall, Lottery e Dicer.", "Sky Mall, Lottery and Dicer.");
         add(c, "hideCreatures", "Esconder criaturas comuns", "Hide common creatures", "Na pesca, só as raras continuam no chat.", "While fishing, only rare ones stay in chat.");
@@ -161,6 +162,9 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "dropShare", "Contar o drop raro", "Share rare drops", "Os mais raros e os de 5m ou mais: botão ou tecla Y.", "The rarest and those of 5m or more: button or Y key.");
         add(c, "dropShareAuto", "Contar sozinho", "Share by itself", "Manda sem você apertar nada. O risco é seu.", "Sends without a press. The risk is yours.");
         add(c, "rngPost", "Drops no canal RNG", "Drops on the RNG channel", "Manda seus drops raros ao nosso Discord, com o seu nick.", "Sends your rare drops to our Discord, with your name.");
+        add(c, "discordCard", "Cartão no Discord", "Discord card", "Seu perfil do Discord mostra o que você faz no SkyBlock.", "Your Discord profile shows what you do in SkyBlock.");
+        add(c, "discordPlace", "Cartão: dizer onde estou", "Card: say where I am", "A ilha e a atividade. Nunca o nick nem o servidor.", "The island and activity. Never your name or server.");
+        add(c, "discordButtons", "Cartão: botões do mod", "Card: mod buttons", "Quem vê o seu perfil pode entrar no nosso Discord.", "People who see your profile can join our Discord.");
         add(c, "scamNotice", "Alerta de golpe", "Scam warning", "Avisa quando a mensagem parece golpe.", "Warns when a message looks like a scam.");
         add(c, "spookHelp", "Perguntas do Great Spook", "Great Spook questions", "Mostra a resposta da conta e um botão.", "Shows the math answer and a button.");
         add(c, "chatPeek", "Espiar o chat", "Peek at chat", "Segure Z com um menu aberto para ler o chat.", "Hold Z with a menu open to read chat.");
@@ -242,6 +246,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "shopDeals", "Melhor compra das lojas", "Best shop deals", "O que mais rende por Brass, Bits, medalha ou cupom.", "What pays most per Brass, Bits, medal or coupon.");
         add(c, "searchSum", "Conta na pesquisa", "Sums in the search", "10x10 ou 64*1.2m na pesquisa. Enter copia o resultado.", "10x10 or 64*1.2m in the search. Enter copies the result.");
         add(c, "signFind", "Busca do Bazar e da AH", "Bazaar and AH search", "No lugar da placa: itens, preços, nível do pet e estrelas.", "Instead of the sign: items, prices, pet level and stars.");
+        add(c, "findInfo", "Infos do item na busca", "Item info in the search", "Passe o mouse em um item para ler o que ele faz.", "Point at an item to read what it does.");
         add(c, "signAmounts", "Quantidades prontas", "Quick amounts", "64, 1.024, 71.680 e o que faltou, na placa do Bazar.", "64, 1,024, 71,680 and what was missing, on the Bazaar sign.");
         add(c, "signAuctionFill", "Preço do BIN já escrito", "BIN price filled in", "A placa abre com o menor preço menos 1. Você confirma.", "The sign opens at the lowest price minus 1. You confirm.");
         add(c, "signAuction", "Preço do leilão pronto", "Quick auction price", "Na placa do preço: 1 a menos que o menor, igual e a média.", "On the price sign: 1 below the lowest, equal, and average.");
@@ -587,6 +592,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "fishingXp", "XP da pesca", "Fishing XP", "Nível, XP por hora e tempo até o próximo e a meta.", "Level, XP per hour, time to the next and your goal.");
         add(c, "islandRares", "Raras desta ilha", "Rares of this island", "Há quantas criaturas cada uma não vem, e a média.", "How many creatures since each one, and the average.");
         add(c, "doubleHooks", "Chance de Double Hook", "Double Hook rate", "Que parte das suas fisgadas trouxe duas.", "How many of your catches brought two.");
+        add(c, "doubleSound", "Som do Double Hook", "Double Hook sound", "Toca quando você fisga duas de uma vez. Escolha em /sons.", "Plays when you catch two at once. Pick it in /sounds.");
         add(c, "festival", "Fishing Festival", "Fishing Festival", "Seus tubarões, o tempo que resta e o recorde.", "Your sharks, the time left and your best.");
         add(c, "weatherAlerts", "Avisos do clima", "Weather alerts", "Um minuto antes, quando começa e quando acaba.", "One minute before, when it starts and ends.");
         add(c, "baitSack", "Bait Sack desligada", "Bait Sack turned off", "Avisa se você pescar sem as iscas dela.", "Tells you when fishing without its baits.");
@@ -599,7 +605,9 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "fishSlots", "Garrafas e Moby-Duck", "Bottles and Moby-Duck", "Quanto cada um já encheu, em cima do item.", "How full each one is, on the item.");
         add(c, "hideTrophies", "Esconder bronze e prata", "Hide bronze and silver", "Os troféus comuns saem do chat e continuam contados.", "Common trophies leave the chat and still count.");
         add(c, "creatureAlert", "Aviso de criatura rara", "Rare creature notice", "Lendárias e míticas, com som.", "Legendary and mythic, with a sound.");
-        add(c, "nearCreatures", "Criaturas por perto", "Nearby creatures", "Quantas são, e avisa se juntar ou demorar.", "How many, with a notice if too many or too old.");
+        add(c, "nearCreatures", "Criaturas por perto", "Nearby creatures", "Quantas são, de todos, e avisa se juntar ou demorar.", "How many, from everyone, with a notice if too many or too old.");
+        add(c, "seaCap", "Apito do limite de criaturas", "Creature limit alarm", "Toca com 10 criaturas suas vivas. Escolha o som em /sons.", "Rings at 10 living creatures of yours. Pick it in /sounds.");
+        add(c, "seaCapRepeat", "Repetir o apito", "Repeat the alarm", "De 5 em 5 segundos, até você matar alguma.", "Every 5 seconds, until you kill one.");
         add(c, "shareCreature", "Chamar o grupo", "Call the party", "Fisgou uma rara: um clique manda o lugar.", "Caught a rare one: one click sends the place.");
         add(c, "fishingTrips", "Registro da pesca", "Fishing log", "/pesca: o que cada pescaria rendeu, só neste PC.", "/fishing: what each trip earned, on this PC only.");
         add(c, "fishingMoney", "Lucro da pesca", "Fishing profit", "Margem por hora, já sem as iscas, e o maior drop.", "Margin per hour, minus the baits, and the top drop.");
@@ -644,6 +652,9 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "dnaHelp", "Analisador de DNA", "DNA Analyzer", "Mostra a próxima troca, no menor número de cliques.", "Shows the next swap, using as few clicks as possible.");
         add(c, "phantomleaf", "Achar o Phantomleaf", "Phantomleaf finder", "Calcula onde ele está pelo volume do som.", "Works out where it is from how loud it sounds.");
         add(c, "sprays", "Sprays e discos", "Sprays and vinyls", "Tempo do spray, a praga da sua planta e o disco dela.", "Spray time, the pest of your crop and its vinyl.");
+        add(c, "pestMarks", "Marcar as pragas", "Mark pests", "Uma caixa e o nome em cada praga que você pode ver.", "A box and the name on each pest you can see.");
+        add(c, "pestLines", "Linhas até as pragas", "Lines to pests", "Da mira até cada praga marcada.", "From your crosshair to each marked pest.");
+        if (Edition.FULL) add(c, "pestEsp", "ESP das pragas", "Pest ESP", "Contra as regras do Hypixel: pode dar ban. Você assume o risco.", "Against Hypixel rules: it can get you banned. At your own risk.");
         add(c, "pestLoot", "Lucro das pragas", "Pest profit", "Quantas você matou e quanto elas renderam por hora.", "How many you killed and what they paid per hour.");
 
         c = Category.FORAGING;
@@ -669,6 +680,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "fusionPanel", "Fusão na tela", "Fusion on screen", "O próximo passo do plano e quanto já foi feito.", "The next step of the plan and how far you are.");
         add(c, "boxValue", "Valor da Hunting Box", "Hunting Box value", "Ao lado da caixa: quanto valem os seus shards.", "Next to the box: what your shards are worth.");
         add(c, "shardSale", "Vender ou virar essência", "Sell or salvage", "O melhor destino de cada shard do Safari, ao lado da caixa.", "The best use of each Safari shard, next to the box.");
+        add(c, "shardSell", "Shards: sell offer ou instasell", "Shards: sell offer or insta-sell", "Estrela: vale o sell offer. Raio: venda na hora.", "Star: worth a sell offer. Bolt: sell it now.");
         c = Category.RIFT;
         add(c, "riftPanel", "Painel do Rift", "Rift panel", "Tempo que resta, Motes e Motes por hora.", "Time left, Motes and Motes per hour.");
         add(c, "crux", "Crux Talisman", "Crux Talisman", "Quanto falta de cada Crux para subir o talismã.", "How far each Crux is from the next talisman tier.");
@@ -766,6 +778,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "etherSound", "Som do Etherwarp", "Etherwarp sound", "Troca o som do Etherwarp. Escolha em /sons.", "Changes the Etherwarp sound. Pick it in /sounds.");
         add(c, "etherEarly", "Etherwarp sem atraso", "Etherwarp without delay", "O som escolhido toca no clique, sem esperar o servidor.", "The sound you picked plays on the click, with no wait.");
         add(c, "secretSound", "Som de secret", "Secret sound", "Toca quando um secret da sala é pego. Escolha em /sons.", "Plays when a secret in the room is taken. Pick in /sounds.");
+        add(c, "rngSound", "Som do drop raro", "Rare drop sound", "Toca o som que você escolher em /sons quando cai um RNG.", "Plays the sound you pick in /sounds on an RNG drop.");
         add(c, "monoSound", "Som igual nos dois ouvidos", "Same sound in both ears", "Para quem joga com um lado do fone.", "For playing with one side of the headphones.");
         add(c, "bigItems", "Drops maiores", "Bigger drops", "Os itens no chão aparecem maiores.", "Items on the ground look bigger.");
         add(c, "bigHeads", "Cabeças maiores", "Bigger heads", "Nos baús, itens que são cabeças crescem.", "In chests, items that are heads grow.");
@@ -790,7 +803,13 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "lobbyFill", "Lotação dos lobbies", "Lobby fullness", "Quantas pessoas há em cada Hub, no menu de escolher.", "How many players each Hub has, in the selector menu.");
         add(c, "fairySouls", "Fairy Souls", "Fairy Souls", "As mais perto que faltam nesta ilha, e quantas você já tem.", "The closest ones left on this island, and your count.");
         add(c, "boardSoulflow", "Soulflow no placar", "Soulflow on the scoreboard", "Embaixo das moedas. Sem ele no Tab, vem do seu perfil.", "Under the coins. Not in Tab? It comes from your profile.");
-        add(c, "cleanTab", "Tab limpo", "Clean Tab list", "A lista do Tab em colunas, com a letra do mod.", "The Tab list in columns, in the mod style.");
+        add(c, "cleanTab", "Tab list do mod", "Mod tab list", "A do Hypixel, sem um texto passar por cima do outro.", "Hypixel's own, without texts running over each other.");
+        add(c, "panelsApart", "Painéis sem se cobrir", "Panels never overlap", "O painel que cresce empurra o vizinho em vez de tapá-lo.", "A panel that grows nudges its neighbor instead of covering it.");
+        add(c, "tabHeads", "Rostos na tab list", "Faces in the tab list", "O rosto de cada jogador ao lado do nome.", "Each player's face next to the name.");
+        add(c, "tabPages", "Textos em volta da tab list", "Texts around the tab list", "O que o jogo escreve em cima e embaixo, como as poções.", "What the game writes above and below, like your potions.");
+        add(c, "cleanBoard", "Scoreboard do mod", "Mod scoreboard", "A do jogo, com as mesmas linhas e cores, mais limpa.", "The game's one, same lines and colors, cleaner.");
+        add(c, "boardServer", "Servidor na scoreboard", "Server on the scoreboard", "A linha com a data e o servidor em que você está.", "The line with the date and the server you are on.");
+        add(c, "boardAddress", "Endereço na scoreboard", "Address on the scoreboard", "A linha www.hypixel.net, no fim.", "The www.hypixel.net line, at the end.");
         add(c, "pickupLog", "Entrou e saiu", "Pickup log", "Mostra o que entra e sai do inventário e dos sacks.", "Shows what enters and leaves your inventory and sacks.");
         add(c, "statsPanel", "Meus números", "My stats", "Speed, Ferocity e as pilhas da armadura.", "Speed, Ferocity and armor stacks.");
         add(c, "restartAlert", "Servidor fechando", "Server closing", "Avisa quando o servidor vai reiniciar.", "Warns when the server is about to restart.");

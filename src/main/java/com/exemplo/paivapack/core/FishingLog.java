@@ -16,9 +16,12 @@ public final class FishingLog {
     private int sinceRare;
     private String lastRare;
 
+    /** Se o jogo disse que a próxima fisgada traz duas. */
+    public static boolean isDouble(String text) { return DOUBLE.matcher(text.strip()).matches(); }
+
     /** @return a criatura desta mensagem, ou nulo */
     public SeaCreatures.Creature message(String text, long now, SeaCreatures all) {
-        if (DOUBLE.matcher(text.strip()).matches()) {
+        if (isDouble(text)) {
             doubled = true;
             return null;
         }

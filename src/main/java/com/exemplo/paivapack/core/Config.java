@@ -560,6 +560,8 @@ public final class Config {
     public boolean fusionMarks = true;
     public boolean fusionPanel = true;
     public boolean boxValue = true;
+    /** Estrela nos shards que compensam anunciar. */
+    public boolean shardSell = true;
     public boolean shardSale = true;
 
     // Eventos, Garden e minas, parte 2
@@ -598,6 +600,15 @@ public final class Config {
     // Tela, menus e lutas
     public boolean boardSoulflow = true;
     public boolean cleanTab = true;
+    public boolean tabHeads = true;
+    /** O que o servidor escreve em cima e embaixo da lista, como os efeitos ativos. */
+    public boolean tabPages = true;
+    public boolean cleanBoard = true;
+    public boolean boardServer = true;
+    public boolean boardAddress;
+    public boolean pestMarks = true;
+    public boolean pestLines = true;
+    public boolean pestEsp;
     public boolean pickupLog = true;
     public boolean statsPanel;
     public boolean restartAlert = true;
@@ -757,6 +768,10 @@ public final class Config {
     public boolean dungeonAlerts = true;
     public boolean deployables = true;
     public boolean nearCreatures = true;
+    public boolean seaCap = true;
+    public boolean seaCapRepeat;
+    /** Com quantas criaturas suas ele apita. */
+    public int seaCapAt = SeaCap.LIMIT;
     public boolean shareCreature = true;
     public boolean masterStars;
     public boolean petNames;
@@ -888,6 +903,8 @@ public final class Config {
     public boolean sphinxHelp = true;
     public boolean dianaMusic = true;
     public boolean signFind = true;
+    /** O texto do item apontado na busca. */
+    public boolean findInfo = true;
     public boolean signAmounts = true;
     /** O flipper do Bazar, o painel e os avisos das ordens, e as teclas nos menus dele. */
     public boolean bazaarFlip = true;
@@ -953,12 +970,17 @@ public final class Config {
     /** O som do Etherwarp toca no clique, sem esperar o servidor. */
     public boolean etherEarly = true;
     public boolean secretSound;
+    /** O drop raro toca o som escolhido em vez do de fábrica. */
+    public boolean rngSound;
+    /** Toca um som quando o Double Hook acontece. */
+    public boolean doubleSound = true;
     public boolean monoSound;
     public Map<OwnSound, OwnSound.Pick> ownSounds = new EnumMap<>(OwnSound.class);
     /** Só os sons fora do volume normal: 0 é mudo, 2 é o dobro. */
     public Map<String, Double> soundVolumes = new LinkedHashMap<>();
     public boolean chatFilter;
     public boolean hideCombat;
+    public boolean hideAutopet = true;
     public boolean hideAds;
     public boolean hideBuffs;
     public boolean hideCoop;
@@ -1000,6 +1022,12 @@ public final class Config {
     public boolean rngAsked;
     /** Se já viu o aviso de que ela está ligada. */
     public boolean rngNoted;
+    /** O cartão do mod no perfil do Discord. Nada aparece antes de o jogador ver o aviso. */
+    public boolean discordCard = true;
+    public boolean discordPlace = true;
+    public boolean discordButtons = true;
+    /** Se já viu o aviso. */
+    public boolean discordNoted;
     public boolean spookHelp = true;
     /** O texto procurado e o que mostrar no aviso; vazio mostra a mensagem. */
     public boolean chatAlert = true;
@@ -1017,6 +1045,8 @@ public final class Config {
 
     /** Onde o jogador pôs cada painel. Quem não está aqui fica no lugar de fábrica. */
     public Map<String, Place> panels = new LinkedHashMap<>();
+    /** O painel que cresce empurra o vizinho em vez de cobri-lo. */
+    public boolean panelsApart = true;
     /** Só os painéis que o jogador ajustou. */
     public Map<String, PanelLook> looks = new LinkedHashMap<>();
     /** Os painéis que o jogador tirou da tela. A função de cada um segue ligada. */
@@ -1304,6 +1334,7 @@ public final class Config {
         if (cameraFov != 0) cameraFov = Math.clamp(cameraFov, 30, 150);
         if (ownSounds == null) ownSounds = new EnumMap<>(OwnSound.class);
         for (OwnSound o : OwnSound.values()) own(o).fix(o);
+        seaCapAt = Math.clamp(seaCapAt, 5, SeaCap.LIMIT);
         if (soundVolumes == null) soundVolumes = new LinkedHashMap<>();
         OwnSound.fixVolumes(soundVolumes);
         if (solvers == null) solvers = new EnumMap<>(Solver.class);

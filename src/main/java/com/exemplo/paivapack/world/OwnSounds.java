@@ -5,6 +5,7 @@ import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Digits;
 import com.exemplo.paivapack.core.DungeonText;
 import com.exemplo.paivapack.core.OwnSound;
+import com.exemplo.paivapack.core.ReadySounds;
 import com.exemplo.paivapack.performance.Background;
 import java.util.List;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -19,7 +20,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 
-/** Os sons do jeito do jogador: o volume de cada um e os três que ele troca. Nada disto sai do computador dele. */
+/** Os sons do jeito do jogador: o volume de cada um e os que ele troca. Nada disto sai do computador dele. */
 public final class OwnSounds {
     /** Quanto o som do servidor pode demorar depois do que já tocou no clique, em milissegundos. */
     private static final long LATE = 1500;
@@ -34,6 +35,9 @@ public final class OwnSounds {
     private static DungeonRooms.Room room;
     private static long entered;
     private static int counted = -1;
+    /** O último de cada um: um áudio comprido não toca por cima dele mesmo. */
+    private static final java.util.Map<OwnSound, SoundInstance> last = new java.util.EnumMap<>(OwnSound.class);
+    private static SoundInstance heard;
 
     private OwnSounds() { }
 
@@ -56,7 +60,7 @@ public final class OwnSounds {
         });
     }
 
-    // ---- os três sons escolhidos
+    // ---- os sons escolhidos
 
     private static boolean on(OwnSound sound) {
         Config c = PaivaPack.config();
@@ -64,20 +68,65 @@ public final class OwnSounds {
             case ARROW -> c.arrowSound;
             case ETHERWARP -> c.etherSound;
             case SECRET -> c.secretSound;
+            case CAP -> c.seaCap;
+            case RNG -> c.rngSound;
+            case DOUBLE -> c.doubleSound;
         };
     }
 
     public static void play(OwnSound sound) {
         OwnSound.Pick pick = PaivaPack.config().own(sound);
-        play(pick.sound, (float) pick.volume, (float) pick.pitch);
+        SoundInstance made = make(pick.sound, (float) pick.volume, (float) pick.pitch);
+        if (made == null) made = make(sound.normal, (float) pick.volume, (float) pick.pitch); // o arquivo saiu da pasta: melhor outro som que nenhum
+        if (sound == OwnSound.CAP || sound == OwnSound.RNG || sound == OwnSound.DOUBLE) {
+            stop(sound);
+            last.put(sound, Background.loud(made));
+        }
+        start(made);
     }
 
-    public static void play(String id, float volume, float pitch) {
+    /** O que este ainda estiver tocando para. */
+    static void stop(OwnSound sound) {
+        SoundInstance was = last.remove(sound);
+        if (was != null) OwnAudio.stop(was);
+    }
+
+    /** O drop raro com o som do jogador. @return falso se fica o de fábrica */
+    public static boolean drop() {
+        if (!on(OwnSound.RNG)) return false;
+        play(OwnSound.RNG);
+        return true;
+    }
+
+    public static void doubleHook() { if (on(OwnSound.DOUBLE)) play(OwnSound.DOUBLE); }
+
+    /** Para ouvir na tela de sons; o que estava sendo ouvido para. */
+    public static void hear(String id, double volume, double pitch) {
+        quiet();
+        SoundInstance made = make(id, (float) volume, (float) pitch);
+        if (made != null) start(heard = made);
+    }
+
+    /** Para os testes: o que está sendo ouvido agora. */
+    public static SoundInstance heard() { return heard; }
+
+    public static void quiet() {
+        if (heard != null) OwnAudio.stop(heard);
+        heard = null;
+    }
+
+    /** Nulo se o arquivo não está na pasta ou o nome não vale. */
+    private static SoundInstance make(String id, float volume, float pitch) {
+        if (ReadySounds.file(id)) return OwnAudio.of(id, volume * PaivaPack.config().soundVolumes.getOrDefault(id, 1.0).floatValue(), pitch);
+        SoundInstance made = OwnAudio.of(id, volume, pitch);
         Identifier name = Identifier.tryParse(id);
-        if (name == null) return;
+        return made != null || name == null ? made : SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(name), pitch, volume);
+    }
+
+    private static void start(SoundInstance made) {
         own = true;
         try {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(name), pitch, volume));
+            Minecraft.getInstance().getSoundManager().play(made);
         } finally {
             own = false;
         }

@@ -63,6 +63,7 @@ final class Farming {
         Hud.add(new Panel("colheita", "Colheita", "Farming", Stack.Side.LEFT, () -> c.farmPanel, Farming::farmRows, () -> List.of(
                 Row.big(t("por hora", "per hour"), "1.4M", Colors.WHITE), Row.of(t("Moedas por hora", "Coins per hour"), "8.2M"),
                 Row.of(t("Direção", "Direction"), "-90.0  /  4.5"))));
+        Pests.register(c);
         Hud.add(new Panel("garden", "Garden", "Garden", Stack.Side.LEFT, () -> c.gardenPanel, Farming::gardenRows, () -> List.of(
                 Row.of(t("Visitantes", "Visitors"), "3"), Row.of(t("Pragas", "Pests"), "2", Colors.DANGER), Row.of("Composter", "4h 12m"))));
         Hud.add(new Panel("visitantes", "Pedidos", "Requests", Stack.Side.LEFT, () -> c.visitors, Visitors::rows, () -> List.of(

@@ -16,11 +16,11 @@ import org.junit.jupiter.api.Test;
 class FeatureTest {
     /** Toda opção de ligar e desligar tem uma linha no menu, e toda linha tem uma opção de verdade. */
     @Test void everySwitchOfTheConfigIsInTheMenuOnce() {
-        Set<String> options = Arrays.stream(Config.class.getFields()).filter(f -> f.getType() == boolean.class && !f.getName().matches("rngAsked|rngNoted")) // uma resposta, não uma opção
+        Set<String> options = Arrays.stream(Config.class.getFields()).filter(f -> f.getType() == boolean.class && !f.getName().matches("rngAsked|rngNoted|discordNoted")) // uma resposta, não uma opção
                 .map(java.lang.reflect.Field::getName).collect(Collectors.toSet());
         // A edição do Modrinth não tem o que mostra algo através dos blocos
         Set<String> through = Set.of("mobsThroughWalls", "felEsp", "grindMode", "grindOnlyM7", "grindHealth", "batsThroughWalls", "matesThroughWalls", "dungeonAhead", "doorsAhead", "freeCamera", "cameraLook",
-                "hiddenMobs", "doorRooms", "glassDoors", "glassPillars", "shaftEsp", "safariEsp", "hideyhoSpot", "safariMates", "safariWater", "enderNodeEsp", "hollowsScan");
+                "hiddenMobs", "doorRooms", "glassDoors", "glassPillars", "shaftEsp", "safariEsp", "hideyhoSpot", "safariMates", "safariWater", "enderNodeEsp", "pestEsp", "hollowsScan");
         if (!Edition.FULL) assertTrue(options.removeAll(through));
         List<String> shown = Feature.all().stream().map(Feature::option).filter(o -> !o.isEmpty()).toList();
         assertEquals(options, new HashSet<>(shown));
@@ -75,7 +75,7 @@ class FeatureTest {
 
     @Test
     void umCodigoDeOutroNaoMexeNaPrivacidade() {
-        for (String own : List.of("rngPost", "clipVideo", "clipClean", "luckLog", "momentLog", "shareNoNick", "shareNoMoney", "shareNoDate")) {
+        for (String own : List.of("rngPost", "discordCard", "discordPlace", "discordButtons", "clipVideo", "clipClean", "luckLog", "momentLog", "shareNoNick", "shareNoMoney", "shareNoDate")) {
             assertFalse(OptionCopy.shared(Feature.all().stream().filter(f -> f.option().equals(own)).findFirst().orElseThrow()), own);
         }
     }

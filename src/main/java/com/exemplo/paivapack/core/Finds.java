@@ -209,6 +209,12 @@ public final class Finds {
                 .map(tier -> ItemNames.of(tier) + " " + Prices.format(of.applyAsDouble(t.id + "-" + tier + end))).collect(Collectors.joining(", "));
     }
 
+    /** A maior raridade deste pet que está à venda, ou vazio. */
+    public static String best(ToDoubleFunction<String> of, Thing t, int level) {
+        String end = priced(t, level) ? "-" + Math.min(level, t.level) : "";
+        return Kat.TIERS.reversed().stream().filter(tier -> of.applyAsDouble(t.id + "-" + tier + end) > 0 || of.applyAsDouble(t.id + "-" + tier) > 0).findFirst().orElse("");
+    }
+
     /** Se a lista de preços separa este nível dos outros. */
     private static boolean priced(Thing t, int level) { return t.pet() && Arrays.asList(100, MOST_LEVEL).contains(Math.min(level, t.level)); }
 }

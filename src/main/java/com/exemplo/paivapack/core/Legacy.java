@@ -44,6 +44,25 @@ public final class Legacy {
         return out == null ? text : out.toString();
     }
 
+    /** Sem os espaços das pontas, mesmo quando há uma cor antes deles. */
+    public static String trim(String coded) {
+        StringBuilder out = new StringBuilder(coded.length());
+        int end = 0;
+        boolean begun = false;
+        for (int i = 0; i < coded.length(); i++) {
+            char c = coded.charAt(i);
+            if (c == MARK && i + 1 < coded.length()) {
+                out.append(c).append(coded.charAt(++i));
+                continue;
+            }
+            if (c == ' ' && !begun) continue;
+            begun = true;
+            out.append(c);
+            if (c != ' ') end = out.length();
+        }
+        return out.substring(0, end);
+    }
+
     private static char sign(char c) {
         if (c < FIRST || c >= FIRST + OLD.length || OLD[c - FIRST] == 0) return c;
         return OLD[c - FIRST];

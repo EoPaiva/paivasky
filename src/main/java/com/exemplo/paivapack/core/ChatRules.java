@@ -7,15 +7,15 @@ import java.util.regex.Pattern;
 
 /** De que assunto é cada mensagem do chat, para o jogador escolher o que esconder. */
 public final class ChatRules {
-    public enum Topic { COMBAT, ADS, BUFFS, COOP }
+    public enum Topic { COMBAT, AUTOPET, ADS, BUFFS, COOP }
 
     private static final String NAME = "(?:\\[\\d{1,3}] )?(?:\\S )?(?:\\[[A-Z+]+] )?\\w{2,16}";
     private static final String NUMBER = "[\\d,.]+";
     private static final List<Pattern> COMBAT = all(
             "Your .+ hit " + NUMBER + " enem(?:y|ies) for " + NUMBER + " damage\\.", "There are blocks in the way!",
             "This ability is on cooldown for " + NUMBER + "s\\.", "No more charges, next one in " + NUMBER + "s!",
-            "You healed yourself for " + NUMBER + " health!", "\\w{2,16} healed you for " + NUMBER + " health!",
-            "Autopet equipped your .+! VIEW RULE");
+            "You healed yourself for " + NUMBER + " health!", "\\w{2,16} healed you for " + NUMBER + " health!");
+    private static final Pattern AUTOPET = Pattern.compile("Autopet equipped your .+! VIEW RULE");
     private static final List<Pattern> BUFFS = all(
             "New day! Your (?:Sky Mall|Lottery) buff changed!", "New buff: .+",
             "You can disable this messaging by toggling (?:Sky Mall|Lottery) in your /hot[mf]!", ".+ DROP! .*Dicer .+");
@@ -46,6 +46,7 @@ public final class ChatRules {
         String text = message.strip();
         return switch (topic) {
             case COMBAT -> any(COMBAT, text);
+            case AUTOPET -> AUTOPET.matcher(text).matches();
             case BUFFS -> any(BUFFS, text);
             case COOP -> COOP.matcher(text).matches();
             case ADS -> {

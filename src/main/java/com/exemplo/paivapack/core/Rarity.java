@@ -40,6 +40,21 @@ public final class Rarity {
         };
     }
 
+    /** A cor do jogo, como ele a escreve no texto. */
+    public static String code(String tier) {
+        return switch (tier) {
+            case "UNCOMMON" -> "§a";
+            case "RARE" -> "§9";
+            case "EPIC" -> "§5";
+            case "LEGENDARY" -> "§6";
+            case "MYTHIC" -> "§d";
+            case "DIVINE" -> "§b";
+            case "SPECIAL" -> "§c";
+            case "SUPREME", "ULTIMATE" -> "§4";
+            default -> "§f";
+        };
+    }
+
     /** A cor de uma raridade pelo nome dela, em tons que se leem bem sobre o fundo escuro das nossas telas. */
     public static int soft(String tier) {
         return switch (tier.toUpperCase(java.util.Locale.ROOT)) {

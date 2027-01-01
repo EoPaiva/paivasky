@@ -12,20 +12,28 @@ import com.exemplo.paivapack.core.Finds.Thing;
 import com.exemplo.paivapack.core.Input;
 import com.exemplo.paivapack.core.ItemNames;
 import com.exemplo.paivapack.core.Prices;
+import com.exemplo.paivapack.core.ItemPage;
 import com.exemplo.paivapack.core.Rarity;
+import com.exemplo.paivapack.core.ShardEffects;
 import com.exemplo.paivapack.core.SignKind;
 import com.exemplo.paivapack.hud.SignHelp;
 import com.exemplo.paivapack.hud.SignText;
 import com.exemplo.paivapack.inventory.FindList;
+import com.exemplo.paivapack.inventory.ItemTips;
 import com.exemplo.paivapack.paint.Kit;
 import com.exemplo.paivapack.paint.Kit.Glyph;
 import com.exemplo.paivapack.world.SkyBlock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Vector2i;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -33,13 +41,16 @@ import org.lwjgl.glfw.GLFW;
  * A ideia e o jeito de responder à placa são do Skyblocker (LGPL-3.0-or-later).
  */
 public final class FindScreen extends KitScreen {
-    /** @param text o que vai para a busca  @param one o preço da primeira coluna, e {@code two} o da segunda */
-    private record Row(String text, String name, int level, int stars, String sub, int color, String one, String two, ItemStack icon) {
+    /** @param text o que vai para a busca  @param one o preço da primeira coluna, e {@code two} o da segunda  @param thing o item, ou nulo se é só um texto */
+    private record Row(String text, String name, int level, int stars, String sub, int color, String one, String two, ItemStack icon, Thing thing) {
         boolean narrowed() { return level > 0 || stars > 0; }
     }
 
     private static final int MOST = 40;
     private static final int KEPT = 10;
+    /** Passar o mouse pela lista não abre a descrição de cada um. */
+    private static final long WAIT = 180;
+    private static final int TIP_EDGE = 6;
     private static final int LONGEST = 60;
     private static final int[] LEVELS = {0, 1, 100, Finds.MOST_LEVEL};
     private static final float ROW = 25;
@@ -61,6 +72,15 @@ public final class FindScreen extends KitScreen {
     private int picked = -1;
     private boolean follow;
     private boolean answered;
+    /** O item embaixo do mouse neste quadro, e desde quando. */
+    private Thing aimed;
+    private Thing tip;
+    private int tipLevel;
+    private long tipFrom;
+    private int tipDown;
+    private int tipMost;
+    /** Onde o mouse estava quando se digitou: parado, ele não está apontando nada. */
+    private float stillX = -1, stillY = -1;
 
     /** Pelo comando. */
     public FindScreen(String typed) {
@@ -102,7 +122,7 @@ public final class FindScreen extends KitScreen {
                 Asked was = auction ? Finds.read(old) : new Asked(old, 0, 0);
                 Thing thing = ready == null ? null : ready.names().get(was.words().toLowerCase(Locale.ROOT));
                 boolean loose = thing != null && thing.pet() && was.level() == 0 && !old.startsWith(Finds.ONLY_PETS); // "rock" escrito à mão não é só o pet Rock
-                all.add(thing == null || loose ? new Row(old, was.words(), was.level(), was.stars(), "", 0xFFFFFF, "", "", ItemStack.EMPTY) : row(thing, old, was.level(), was.stars()));
+                all.add(thing == null || loose ? new Row(old, was.words(), was.level(), was.stars(), "", 0xFFFFFF, "", "", ItemStack.EMPTY, null) : row(thing, old, was.level(), was.stars()));
             }
         } else if (ready != null) {
             for (Thing thing : Finds.search(ready.finder(), asked.words(), level(), stars())) {
@@ -120,8 +140,55 @@ public final class FindScreen extends KitScreen {
         Attributes.Shard shard = Attributes.byId().get(thing.id());
         String tier = known != null ? known.tier() : shard != null ? shard.rarity() : thing.pet() ? "LEGENDARY" : "";
         Finds.Cost cost = Finds.cost(prices::buy, auction ? prices::average : prices::of, thing, level);
-        return new Row(text, thing.name(), level, stars, sub(thing, level, tier, known), Rarity.soft(tier), (cost.exact() || cost.lowest() <= 0 ? "" : t("de ", "from ")) + coins(cost.lowest()), cost.exact() ? coins(cost.average()) : "", FindList.icon(thing));
+        return new Row(text, thing.name(), level, stars, sub(thing, level, tier, known), Rarity.soft(tier), (cost.exact() || cost.lowest() <= 0 ? "" : t("de ", "from ")) + coins(cost.lowest()), cost.exact() ? coins(cost.average()) : "", FindList.icon(thing), thing);
     }
+
+    /** O que o item é e faz, como no jogo. Enquanto o texto inteiro não chega, vai o que a lista oficial conta. */
+    private List<Component> about(Thing thing, int level) {
+        int of = thing.pet() ? level > 0 ? Math.min(level, thing.level()) : thing.level() : 0;
+        Catalog.Entry known = ready.catalog().get(thing.id());
+        String tier = thing.pet() ? Finds.best(ready.prices()::buy, thing, level) : known != null ? known.tier() : "";
+        ItemPage page = ItemTips.of(ItemPage.file(thing.id(), thing.pet(), tier), of);
+        if (page == null) {
+            Attributes.Shard shard = Attributes.byId().get(thing.id());
+            page = shard == null ? ItemPage.plain(thing.name(), Rarity.code(tier), known) : ItemPage.shard(thing.name(), shard, ShardEffects.text(shard.id()));
+        }
+        return page.lines().stream().<Component>map(Component::literal).toList();
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        aimed = null;
+        super.extractRenderState(g, mouseX, mouseY, delta);
+        if (mx != stillX || my != stillY) stillX = stillY = -1; // mexeu: daqui em diante ele aponta, mesmo se voltar ao mesmo ponto
+        if (aimed != tip) {
+            tip = aimed;
+            tipFrom = System.currentTimeMillis();
+            tipDown = tipMost = 0;
+        }
+        if (tip == null || !PaivaPack.config().findInfo || stillX >= 0 || System.currentTimeMillis() - tipFrom < WAIT) return;
+        List<FormattedCharSequence> lines = about(tip, tipLevel).stream().map(Component::getVisualOrderText).toList();
+        g.setTooltipForNextFrame(font, lines, (wide, high, x, y, tw, th) -> {
+            var at = DefaultTooltipPositioner.INSTANCE.positionTooltip(wide, high, x, y, tw, th);
+            tipMost = Math.max(0, th + 2 * TIP_EDGE - high);
+            tipDown = Math.clamp(tipDown, 0, tipMost);
+            return tipMost == 0 ? at : new Vector2i(at.x(), TIP_EDGE - tipDown);
+        }, mouseX, mouseY, true);
+    }
+
+    /** Uma descrição mais alta que a tela rola no lugar da lista. */
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double across, double by) {
+        if (tip == null || tipMost == 0) return super.mouseScrolled(mouseX, mouseY, across, by);
+        tipDown = Math.clamp(tipDown - Math.round(by * 20), 0, tipMost);
+        return true;
+    }
+
+    /** Para os testes: quanto da descrição não cabe, e quanto já rolou. */
+    public int[] tall() { return new int[] {tipMost, tipDown}; }
+
+    /** Para os testes: o que está escrito do item apontado. */
+    public List<String> info() { return tip == null || ready == null || stillX >= 0 ? List.of() : about(tip, tipLevel).stream().map(Component::getString).toList(); }
 
     /** Abaixo de 10 mil vai o número inteiro: no Bazar, a diferença entre comprar e vender está nos centavos. */
     private static String coins(double price) { return price <= 0 ? "-" : price >= 10_000 ? Prices.format(price) : String.format(Locale.ROOT, price == Math.rint(price) ? "%,.0f" : "%,.1f", price); }
@@ -287,6 +354,10 @@ public final class FindScreen extends KitScreen {
             int n = i;
             float y = top + i * ROW;
             boolean over = hit("row:" + i, x + 4, y, w - 8, ROW, Zone.LIST, () -> choose(r.text));
+            if (over && r.thing != null) {
+                aimed = r.thing;
+                tipLevel = r.level;
+            }
             if (i == picked || over) k.plate(x + 4, y + 0.5F, w - 8, ROW - 1, i == picked ? Kit.SELECTED : Kit.CONTROL);
             if (!r.icon.isEmpty()) item(r.icon, x + 19, y + ROW / 2, 16);
             float text = x + 33, end = x + w - 26, space = end - 2 * COLUMN - text + (r.one.isEmpty() ? 2 * COLUMN : 6);
@@ -332,6 +403,8 @@ public final class FindScreen extends KitScreen {
             return;
         }
         picked = -1;
+        stillX = mx;
+        stillY = my;
         list.jump(0);
         renew();
     }

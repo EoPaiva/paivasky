@@ -247,6 +247,8 @@ public final class Commands {
         add(run(g, "mes", "month", "Como foi o seu mês no SkyBlock", "How your month in SkyBlock went"));
         add(run(g, "drops", "drophistory", "Seus drops raros", "Your rare drops"));
         add(run(g, "canalrng", "rngchannel", "Mandar ou não os seus drops raros para o canal RNG do Discord", "Whether your rare drops go to the Discord RNG channel"));
+        add(run(g, "comunidade", "community", "O Discord do PaivaSky: novidades, ajuda e sugestões", "The PaivaSky Discord: news, help and suggestions"));
+        add(run(g, "cartaodiscord", "discordcard", "O cartão do mod no seu perfil do Discord", "The mod card on your Discord profile"));
         add(run(g, "listadrops", "droplist", "Os drops raros que você já tem e os que faltam", "The rare drops you have and the ones you lack"));
         add(run(g, "metas", "goals", "Quanto falta para o que você quer comprar", "How much is left for what you want to buy"));
         add(ask(g, "tenho ", t2("30m", "30m"), "ihave", "O que mais rende para você nesse tempo", "What pays you the most in that time"));

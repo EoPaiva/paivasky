@@ -57,12 +57,6 @@ class MenusAndMoreTest {
     }
 
     @Test
-    void limpaOPlacar() {
-        var lines = BoardView.of(List.of("12/23/26 m12AB", "", "Late Winter 4th", "10:30pm ☽", "⏣ Village", "Purse: 1,234", "www.hypixel.net"));
-        assertEquals(List.of(new BoardView.Line("Late Winter 4th", "10:30pm", 3), new BoardView.Line("Village", "", 4), new BoardView.Line("Purse", "1,234", 5)), lines);
-    }
-
-    @Test
     void calculaOPesoDoDragão() {
         DragonFight fight = new DragonFight();
         fight.message("☬ You placed a Summoning Eye! (3/8)");

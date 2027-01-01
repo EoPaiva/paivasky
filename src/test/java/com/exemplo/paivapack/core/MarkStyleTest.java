@@ -133,9 +133,9 @@ class MarkStyleTest {
 
     /** O que cada folha da tela mostra: um ajuste que não faz nada seria um botão morto. */
     @Test void eachSheetOffersOnlyWhatWorks() {
-        assertEquals("ALERT COUNTDOWN DROP PLACE_TITLE WAYPOINT FLOATING ARROW HEALTH MANA DEFENSE LOW_HEALTH COLD TAB FOUND_SLOT REST_SLOT HELP_SLOT LOCKED_SLOT BOUND_SLOT RARITY_SLOT COOLDOWN_SLOT", kinds(Kind::screen));
-        assertEquals("ALERT COUNTDOWN DROP PLACE_TITLE WAYPOINT FLOATING HEALTH MANA DEFENSE TAB", kinds(k -> k.screen() && k.letters()));
-        assertEquals("BOSS ZEALOT WAYPOINT FLOATING DEFENSE TAB REST_SLOT COOLDOWN_SLOT", kinds(k -> !k.thick()));
+        assertEquals("ALERT COUNTDOWN DROP PLACE_TITLE WAYPOINT FLOATING ARROW HEALTH MANA DEFENSE LOW_HEALTH COLD TAB FOUND_SLOT REST_SLOT HELP_SLOT LOCKED_SLOT BOUND_SLOT RARITY_SLOT COOLDOWN_SLOT OFFER_BADGE INSTANT_BADGE", kinds(Kind::screen));
+        assertEquals("ALERT COUNTDOWN DROP PLACE_TITLE WAYPOINT FLOATING HEALTH MANA DEFENSE TAB OFFER_BADGE INSTANT_BADGE", kinds(k -> k.screen() && k.letters()));
+        assertEquals("BOSS ZEALOT WAYPOINT FLOATING DEFENSE TAB REST_SLOT COOLDOWN_SLOT OFFER_BADGE INSTANT_BADGE", kinds(k -> !k.thick()));
         assertEquals("BOSS ZEALOT REST_SLOT COOLDOWN_SLOT", kinds(k -> !k.lined()));
         assertEquals("HEALTH MANA TAB FOUND_SLOT REST_SLOT HELP_SLOT LOCKED_SLOT BOUND_SLOT RARITY_SLOT COOLDOWN_SLOT", kinds(k -> k.screen() && k.filled()));
         assertEquals(kinds(k -> !k.screen() && !k.line() && k.shape != Shape.TOWER), kinds(k -> !k.screen() && k.filled()));
@@ -144,7 +144,7 @@ class MarkStyleTest {
         assertEquals("BLOCK AIM WAND BOSS ZEALOT GYRO LOOT_RANGE", kinds(k -> k.group == 5 && !k.line() && !k.named() && k != Kind.FISHING && k != Kind.FOREST));
         for (Kind k : new Kind[] {Kind.LIVID, Kind.MATE, Kind.SKELETON_MASTER, Kind.SECRET, Kind.HOTSPOT, Kind.TRAPPER, Kind.SLAYER}) assertTrue(k.named(), k.name());
         for (Kind k : new Kind[] {Kind.STAR, Kind.ROUTE, Kind.WRONG, Kind.ALERT, Kind.FOUND_SLOT}) assertFalse(k.named(), k.name());
-        assertEquals("BLOOD_LINE DRAGON_TIME CLICKED DUNGEON_PLACE NODE_LINE MINE_PLACE CAPSULE AIM WAND WAY RACE GHOST BEAM SLAYER SLAYER_LINE END KUUDRA RIFT HUNT FISHING FARM FOREST DIANA DIANA_LINE FINDS GAMES", kinds(k -> k.parent() != null));
+        assertEquals("BLOOD_LINE DRAGON_TIME CLICKED DUNGEON_PLACE NODE_LINE MINE_PLACE CAPSULE AIM WAND WAY RACE GHOST BEAM SLAYER SLAYER_LINE END KUUDRA RIFT HUNT FISHING FARM PEST PEST_LINE FOREST DIANA DIANA_LINE FINDS GAMES", kinds(k -> k.parent() != null));
     }
 
     /** Os círculos, as barras e o inventário ficam como eram. Os lugares ficaram fortes a pedido: caixa mais cheia, linha mais grossa. */
@@ -159,7 +159,7 @@ class MarkStyleTest {
                 TRAPPER 0.9 0.0
                 HEALTH 1.0 0.42
                 MANA 1.0 0.42
-                TAB 1.0 0.84
+                TAB 1.0 0.55
                 FOUND_SLOT 1.0 0.22
                 REST_SLOT 1.0 0.72
                 HELP_SLOT 1.0 0.45

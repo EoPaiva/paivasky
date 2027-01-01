@@ -40,6 +40,9 @@ public final class ChatHelp {
     private static final String QUIET = "calado.";
     private static final Nag nags = new Nag();
     private static SeaCreatures creatures;
+    private static boolean hiding;
+    /** A última mensagem escondida, do jeito que vai para o chat. */
+    private static Component gone;
 
     private ChatHelp() { }
 
@@ -50,11 +53,17 @@ public final class ChatHelp {
         Manners.register();
         ChatView.register();
         ChatFind.register();
-        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) ->
-                overlay || !SkyBlock.active() || !hidden(Texts.plain(message)));
+        // Decidido pelo que o servidor escreveu. A mensagem segue para todo o resto do mod, que lê o pet, a pesca e as recargas nela
+        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
+            if (!overlay) hiding = SkyBlock.active() && hidden(Texts.plain(message));
+            return true;
+        });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay && SkyBlock.active()) heard(Texts.plain(message));
-            if (!overlay && SkyBlock.active() && PaivaPack.config().snoozeNags) {
+            if (overlay) return;
+            gone = hiding ? message : null;
+            if (hiding) return;
+            if (SkyBlock.active()) heard(Texts.plain(message));
+            if (SkyBlock.active() && PaivaPack.config().snoozeNags) {
                 int nag = Nag.key(Texts.plain(message));
                 if (nags.tires(nag, System.currentTimeMillis())) Offer.line(t("Este lembrete se repete. ", "This reminder keeps coming. "), t("[Calar hoje]", "[Hush today]"), t("calar ", "hush ") + nag);
             }
@@ -88,6 +97,7 @@ public final class ChatHelp {
         }
         return c.chatFilter && ChatText.noise(text)
                 || c.hideCombat && ChatRules.about(Topic.COMBAT, text)
+                || c.hideAutopet && ChatRules.about(Topic.AUTOPET, text)
                 || c.hideAds && ChatRules.about(Topic.ADS, text)
                 || c.hideBuffs && ChatRules.about(Topic.BUFFS, text)
                 || c.hideCoop && ChatRules.about(Topic.COOP, text)
@@ -96,8 +106,12 @@ public final class ChatHelp {
                 || c.chatHide && ChatRules.find(c.chatHidden, text) != null;
     }
 
-    /** Uma mensagem do Safari que o jogador não quer ver: some só do desenho do chat. */
+    /** Se a mensagem que está chegando agora é uma que o jogador escondeu. */
+    static boolean hiding() { return hiding; }
+
+    /** Uma mensagem que o jogador não quer ver: some só do desenho do chat. */
     public static boolean quiet(Component shown) {
+        if (shown == gone) return true;
         Config c = PaivaPack.config();
         return c.safariChat && !c.safariQuiet.isEmpty() && SkyBlock.active() && SkyBlock.area().endsWith("Safari") && SafariChat.hides(CompactChat.bare(Texts.plain(shown)), c.safariQuiet);
     }

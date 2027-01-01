@@ -53,7 +53,8 @@ public final class Kit {
         CHECK("....#", "#..##", "####.", ".##.."), PLUS("..#..", "..#..", "#####", "..#..", "..#.."),
         STAR("...#...", "..###..", "#######", ".#####.", "..###..", ".##.##.", ".#...#."),
         SEARCH("..###....", ".#...#...", "#.....#..", "#.....#..", "#.....#..", ".#...#...", "..###.#..", ".......#.", "........#"),
-        AIM("....#....", "..#####..", ".#..#..#.", ".#.....#.", "###...###", ".#.....#.", ".#..#..#.", "..#####..", "....#....");
+        AIM("....#....", "..#####..", ".#..#..#.", ".#.....#.", "###...###", ".#.....#.", ".#..#..#.", "..#####..", "....#...."),
+        BOLT("..##.", ".##..", "#####", "..##.", ".##..", "#....");
 
         final int wide;
         final int tall;
@@ -198,6 +199,15 @@ public final class Kit {
         for (int i = 0; i < g.runs.length; i += 3) {
             int x = left + g.runs[i] * block, y = top + g.runs[i + 1] * block;
             fill(x, y, x + g.runs[i + 2] * block, y + block, argb);
+        }
+    }
+
+    /** O mesmo desenho em pontos da tela, com um contorno escuro para aparecer em cima de qualquer item. */
+    public static void badge(Ink ink, Glyph g, int right, int top, int block, int argb) {
+        int left = right - g.wide * block, edge = Math.max(1, block / 2), dark = (argb >>> 24) * 4 / 5 << 24;
+        for (int pass = 0; pass < 2; pass++) for (int i = 0; i < g.runs.length; i += 3) {
+            int x = left + g.runs[i] * block, y = top + g.runs[i + 1] * block, e = pass == 0 ? edge : 0;
+            ink.rect(x - e, y - e, g.runs[i + 2] * block + 2 * e, block + 2 * e, pass == 0 ? dark : argb);
         }
     }
 

@@ -48,8 +48,14 @@ public final class SeaCreatures {
 
     /** O nome da criatura escrito em cima dela, ou nulo se é outro mob. */
     public String fromTag(String tag) {
+        String name = tag(tag);
+        return name != null && byName.containsKey(name) ? name : null;
+    }
+
+    /** O nome escrito em cima de um mob qualquer, sem nível nem vida, ou nulo. */
+    public static String tag(String tag) {
         Matcher m = TAG.matcher(tag.strip());
-        return m.matches() && byName.containsKey(m.group(1)) ? m.group(1) : null;
+        return m.matches() ? m.group(1) : null;
     }
 
     /** Nulo se a mensagem não é de uma criatura fisgada. */

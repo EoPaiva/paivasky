@@ -186,6 +186,7 @@ public class PaivaPack implements ClientModInitializer {
         com.exemplo.paivapack.inventory.StorageBoard.register();
         com.exemplo.paivapack.inventory.SoulGuard.register();
         AreaMusic.register(folder.resolve("paivapack/musica"));
+        com.exemplo.paivapack.world.OwnAudio.register(folder.resolve("paivapack/sons"));
         com.exemplo.paivapack.inventory.Paid.register(folder.resolve("paivapack/pagos.txt"));
         com.exemplo.paivapack.inventory.Supplies.register();
         com.exemplo.paivapack.inventory.SlotLocks.register();
@@ -252,6 +253,7 @@ public class PaivaPack implements ClientModInitializer {
         Purse.register();
         Drops.register(folder.resolve("paivapack/anotacoes"));
         com.exemplo.paivapack.world.RngFeed.register();
+        com.exemplo.paivapack.world.DiscordPresence.register();
         com.exemplo.paivapack.world.Updates.register();
         com.exemplo.paivapack.world.Updater.register();
         com.exemplo.paivapack.world.Greeting.register();

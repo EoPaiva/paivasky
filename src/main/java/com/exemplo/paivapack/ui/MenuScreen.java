@@ -127,6 +127,8 @@ public final class MenuScreen extends KitScreen {
             Map.entry(Kind.HUNT, "huntMobs hives lasso floorDrops"),
             Map.entry(Kind.FISHING, "lilypads sulphurRange"),
             Map.entry(Kind.FARM, "greenhouse barnHelp pestLoot"),
+            Map.entry(Kind.PEST, "pestMarks pestEsp"),
+            Map.entry(Kind.PEST_LINE, "pestLines"),
             Map.entry(Kind.FOREST, "sweepLogs forestPlants"),
             Map.entry(Kind.OTHER_LINE, "forestPuzzles"),
             Map.entry(Kind.DIANA, "diana"),
@@ -148,7 +150,8 @@ public final class MenuScreen extends KitScreen {
             Map.entry(Kind.LOCKED_SLOT, "slotLocks"),
             Map.entry(Kind.BOUND_SLOT, "slotBinds"),
             Map.entry(Kind.RARITY_SLOT, "rarity"),
-            Map.entry(Kind.COOLDOWN_SLOT, "cooldowns")));
+            Map.entry(Kind.COOLDOWN_SLOT, "cooldowns"),
+            Map.entry(Kind.OFFER_BADGE, "shardSell")));
 
     private static Map<String, Kind> marks(Map<Kind, String> of) {
         Map<String, Kind> all = new java.util.HashMap<>();
@@ -569,7 +572,7 @@ public final class MenuScreen extends KitScreen {
         cy += 22;
         k.box(x + 12, cy - 3, w - 24, k.block(), Kit.LINE);
 
-        float foot = y + h - 75;
+        float foot = y + h - 97;
         float room = foot - 4 - cy;
         List<Category> pages = pages();
         // Baixo demais para uma coluna: viram duas, só com o nome
@@ -597,6 +600,8 @@ public final class MenuScreen extends KitScreen {
         entry("marks", t("Cores e linhas", "Colors and lines"), null, "compass", x + 5, foot + 19, w - 10, 21, 8.5F, () -> minecraft.gui.setScreen(new MarksScreen(this)));
         entry("config", t("Importar e exportar", "Import and export"), null, "paper", x + 5, foot + 36, w - 10, 21, 8.5F, () -> minecraft.gui.setScreen(new ConfigScreen(this)));
         entry("mods", "Mods", null, "knowledge_book", x + 5, foot + 53, w - 10, 21, 8.5F, () -> minecraft.gui.setScreen(new ModsScreen(this)));
+        String join = t("Entrar no Discord", "Join the Discord");
+        button("community", join, x + (w - buttonWidth(join, Tone.PRIMARY)) / 2, foot + 73, w - 17, Zone.RAIL, Tone.PRIMARY, () -> net.minecraft.client.gui.screens.ConfirmLinkScreen.confirmLinkNow(this, com.exemplo.paivapack.core.DiscordCard.INVITE));
     }
 
     private float widest(List<Category> pages, int column, int each) {

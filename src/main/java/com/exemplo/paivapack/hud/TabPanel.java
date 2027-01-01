@@ -1,50 +1,66 @@
 package com.exemplo.paivapack.hud;
 
+import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.Config;
+import com.exemplo.paivapack.core.Legacy;
 import com.exemplo.paivapack.core.MarkStyle;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Size;
-import com.exemplo.paivapack.world.Texts;
-
-import com.exemplo.paivapack.PaivaPack;
-import com.exemplo.paivapack.core.BoardView;
-import com.exemplo.paivapack.core.Config;
-import com.exemplo.paivapack.paint.Atlas;
+import com.exemplo.paivapack.core.TabGrid;
+import com.exemplo.paivapack.core.TabGrid.Cell;
+import com.exemplo.paivapack.mixin.PlayerTabAccessor;
 import com.exemplo.paivapack.paint.Colors;
-import com.exemplo.paivapack.paint.Ink;
-import com.exemplo.paivapack.paint.Style;
-import com.exemplo.paivapack.paint.Type;
+import com.exemplo.paivapack.paint.Kit;
 import com.exemplo.paivapack.world.GameText;
 import com.exemplo.paivapack.world.SkyBlock;
+import com.exemplo.paivapack.world.Texts;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.scores.PlayerTeam;
 
-/** A lista do Tab, com a letra e o espaço do resto do mod. */
+/**
+ * A lista do Tab como a do Hypixel: a letra do jogo, as faixas, as colunas e os textos em volta. Muda só o que atrapalha nela: nenhum texto passa
+ * por cima do outro, o rosto fica só em quem é jogador e as barras de conexão, que o Hypixel sempre manda cheias, saem.
+ */
 public final class TabPanel {
-    private record Entry(String label, String value, int color, boolean head) { }
+    /** As medidas do jogo, em pontos da letra dele. */
+    private static final int STEP = 9;
+    private static final int CELL = 8;
+    private static final int FACE = 9;
+    private static final int GAP = 5;
+    private static final int TOP = 10;
+    private static final int EDGE = 6;
+    /** O quanto o título e o fim do texto ficam longe da borda da faixa. */
+    private static final int ROOM = 3;
 
-    private static final float LINE = 21;
-    private static final float GAP = 38;
-    private static final int COLUMN = 24;
-    private static final float WIDEST = 330;
-    /** Quem segura o Tab está lendo só isso. */
-    private static final float BIG = 1.2F;
-    /** O respiro antes de cada seção, em linhas. */
-    private static final float SPACE = 0.6F;
-    private static final Pattern PLAYER = Pattern.compile("\\[(\\d+)] (.+)");
-    private static final Pattern PAIR = Pattern.compile("([^:]{1,30}): (.+)");
-    private static final Ink ink = new Ink();
-    private static List<List<Entry>> columns = List.of();
+    private static List<List<Cell>> columns = List.of();
+    private static List<Component> lines = List.of();
+    private static List<PlayerInfo> players = List.of();
+    private static Component header;
+    private static Component footer;
     private static boolean changed = true;
+
+    // O último arranjo
     private static int drawnWidth;
     private static int drawnHeight;
-    private static int drawnWith = -1;
+    /** Quantos pontos da tela vale um ponto da letra. */
+    private static float dot;
+    private static int[] wide = {};
+    private static int left;
+    private static int width;
+    private static int rows;
+    private static List<FormattedCharSequence> above = List.of();
+    private static List<FormattedCharSequence> below = List.of();
 
     private TabPanel() { }
 
@@ -54,6 +70,7 @@ public final class TabPanel {
         HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, before -> (g, delta) -> {
             if (!c.cleanTab || !SkyBlock.active() || !Minecraft.getInstance().options.keyPlayerList.isDown()) {
                 columns = List.of();
+                Hud.behind(null);
                 before.extractRenderState(g, delta);
                 return;
             }
@@ -62,105 +79,123 @@ public final class TabPanel {
         });
     }
 
-    /** A cor que o servidor deu, clara o bastante para ler sem caixa atrás. */
-    private static int soft(Component text) {
-        int most = 0;
-        int color = Colors.WHITE;
-        for (Component part : text.toFlatList()) {
-            int length = Texts.plain(part).strip().length();
-            if (length <= most) continue;
-            most = length;
-            color = part.getStyle().getColor() == null ? Colors.WHITE : part.getStyle().getColor().getValue();
-        }
-        int mixed = 0;
-        for (int shift = 16; shift >= 0; shift -= 8) mixed |= Math.round((color >> shift & 255) * 0.5F + 127.5F) << shift;
-        return mixed;
-    }
-
-    // ---- Tab
-
     private static void read() {
-        List<List<Entry>> sections = new ArrayList<>();
-        boolean players = false;
-        for (Component name : SkyBlock.tabText()) {
-            String raw = Texts.plain(name);
-            String text = BoardView.clean(raw);
-            if (text.isEmpty() || text.equals("Info")) continue;
-            Matcher player = PLAYER.matcher(text);
-            boolean head = !raw.startsWith(" ") && !player.matches() || text.startsWith("Players (");
-            // O título dos jogadores se repete em cada coluna do jogo
-            if (text.startsWith("Players (")) {
-                if (players) continue;
-                players = true;
-            }
-            if (head || sections.isEmpty()) sections.add(new ArrayList<>());
-            if (!player.matches()) text = BoardView.clean(Texts.plain(GameText.tab(name)));
-            Matcher pair = PAIR.matcher(text);
-            Entry entry = player.matches() ? new Entry(player.group(2), player.group(1), soft(name), false)
-                    : pair.matches() ? new Entry(pair.group(1), pair.group(2), soft(name), head)
-                    : new Entry(head ? text.replaceFirst(":$", "") : text, "", head ? Colors.WHITE : soft(name), head);
-            sections.getLast().add(entry);
+        players = SkyBlock.tabPlayers();
+        List<String> plain = new ArrayList<>(players.size());
+        List<Component> shown = new ArrayList<>(players.size());
+        for (PlayerInfo i : players) {
+            Component name = i.getTabListDisplayName() == null ? PlayerTeam.formatNameForTeam(i.getTeam(), Component.literal(i.getProfile().name())) : GameText.tab(i.getTabListDisplayName());
+            plain.add(Texts.plain(name));
+            shown.add(name);
         }
-        List<List<Entry>> fresh = new ArrayList<>();
-        fresh.add(new ArrayList<>());
-        for (List<Entry> section : sections) {
-            if (!fresh.getLast().isEmpty() && fresh.getLast().size() + Math.min(section.size(), 6) > COLUMN) fresh.add(new ArrayList<>());
-            for (Entry e : section) {
-                if (fresh.getLast().size() >= COLUMN) fresh.add(new ArrayList<>());
-                fresh.getLast().add(e);
-            }
-        }
-        changed |= !fresh.equals(columns);
-        columns = fresh;
+        columns = TabGrid.of(plain);
+        // O título vem com espaços para parecer no meio; aqui ele fica mesmo
+        for (List<Cell> c : columns) if (c.getFirst().kind() == TabGrid.Kind.TITLE) shown.set(c.getFirst().at(), Component.literal(Legacy.trim(Texts.coded(Texts.clean(shown.get(c.getFirst().at()))))));
+        lines = shown;
+        PlayerTabAccessor tab = (PlayerTabAccessor) Minecraft.getInstance().gui.hud.getTabList();
+        boolean pages = PaivaPack.config().tabPages;
+        header = pages ? GameText.tabPage(tab.paivapack$header()) : null;
+        footer = pages ? GameText.tabPage(tab.paivapack$footer()) : null;
+        changed = true;
     }
+
+    private static int lead(Cell c) { return c.kind() == TabGrid.Kind.PLAYER && PaivaPack.config().tabHeads ? FACE : 0; }
+
+    private static void arrange(Font font, int w, int h) {
+        int[] needs = new int[columns.size()];
+        rows = 0;
+        for (int i = 0; i < needs.length; i++) {
+            rows = Math.max(rows, columns.get(i).size());
+            for (Cell c : columns.get(i)) needs[i] = Math.max(needs[i], lead(c) + font.width(lines.get(c.at())) + ROOM);
+        }
+        float most = Math.max(1, Minecraft.getInstance().getWindow().getGuiScale() * (float) (PaivaPack.config().size(Size.TAB) * PaivaPack.config().mark(Kind.TAB).letters));
+        // Cada ponto da letra em pontos inteiros da tela: fora disso ela fica torta. Só em uma tela muito pequena não há como
+        for (dot = Math.round(most); dot > 1 && !fits(font, needs, w, h); dot--) { }
+        if (dot < 2 && most >= 2) for (dot = 1.9F; dot > 1 && !fits(font, needs, w, h); dot -= 0.1F) { }
+        fits(font, needs, w, h);
+    }
+
+    /** Arruma tudo com a letra deste tamanho. @return se coube na tela */
+    private static boolean fits(Font font, int[] needs, int w, int h) {
+        int screen = (int) (w / dot);
+        int gaps = (needs.length - 1) * GAP;
+        wide = TabGrid.widths(needs, screen - 2 * EDGE - gaps);
+        int list = Arrays.stream(wide).sum() + gaps;
+        above = header == null ? List.of() : font.split(header, screen - 50);
+        below = footer == null ? List.of() : font.split(footer, screen - 50);
+        width = list;
+        for (FormattedCharSequence l : above) width = Math.max(width, font.width(l));
+        for (FormattedCharSequence l : below) width = Math.max(width, font.width(l));
+        left = (screen - width) / 2;
+        return list <= screen - 2 * EDGE && (TOP + tall() + 2) * dot <= h;
+    }
+
+    private static int tall() { return (above.isEmpty() ? 0 : above.size() * STEP + 1) + rows * STEP + (below.isEmpty() ? 0 : below.size() * STEP + 1); }
 
     private static void draw(GuiGraphicsExtractor g) {
-        var window = Minecraft.getInstance().getWindow();
-        int w = window.getWidth();
-        int h = window.getHeight();
-        if (changed || w != drawnWidth || h != drawnHeight || drawnWith != Atlas.generation()) {
+        Minecraft mc = Minecraft.getInstance();
+        Font font = mc.font;
+        int w = mc.getWindow().getWidth();
+        int h = mc.getWindow().getHeight();
+        if (changed || w != drawnWidth || h != drawnHeight) {
             changed = false;
             drawnWidth = w;
             drawnHeight = h;
-            ink.start(Size.TAB);
-            drawnWith = Atlas.generation();
-            float s = Math.min(Ink.scale(Size.TAB) * BIG * (float) PaivaPack.config().mark(Kind.TAB).letters, h * 0.9F / (COLUMN * LINE * 1.25F));
-            Type label = Style.DETAIL.at(s);
-            Type value = Style.VALUE.at(s);
-            float[] wide = new float[columns.size()];
-            float all = -GAP * s;
-            for (int i = 0; i < wide.length; i++) {
-                for (Entry e : columns.get(i)) wide[i] = Math.max(wide[i], (e.head ? value : label).width(e.label) + (e.value.isEmpty() ? 0 : 22 * s + value.width(e.value)));
-                wide[i] = Math.min(wide[i], WIDEST * s);
-                all += wide[i] + GAP * s;
-            }
-            float squeeze = Math.min(1, w * 0.94F / all);
-            if (squeeze < 1) for (int i = 0; i < wide.length; i++) wide[i] = wide[i] * squeeze;
-            float most = 1;
-            for (List<Entry> c : columns) most = Math.max(most, c.size() + SPACE * c.stream().skip(1).filter(e -> e.head).count());
-            float top = Math.max(h * 0.05F, h * 0.44F - most * LINE * s / 2);
-            float x = (w - all * squeeze) / 2;
-            MarkStyle look = PaivaPack.config().mark(Kind.TAB);
-            ink.rect(0, 0, w, h, Colors.argb(look.fill, Colors.BLACK));
-            for (int i = 0; i < wide.length; i++) {
-                float y = top;
-                for (Entry e : columns.get(i)) {
-                    y += LINE * s * (e.head && y > top ? 1 + SPACE : 1);
-                    float room = wide[i];
-                    if (!e.value.isEmpty()) {
-                        String text = value.fit(e.value, room * 0.7F);
-                        ink.text(value, text, x + wide[i] - value.width(text), y, Colors.argb(look.line, look.color(e.head ? Colors.WHITE : 0xD6D6D6)));
-                        room -= value.width(text) + 10 * s;
-                    }
-                    Type type = e.head ? value : label;
-                    ink.text(type, type.fit(e.label, room), x, y, Colors.argb(look.line, look.color(e.value.isEmpty() || !e.head ? e.color : Colors.DIM)));
-                }
-                x += wide[i] + GAP * s * squeeze;
-            }
+            arrange(font, w, h);
+            Hud.behind(new float[] {(left - 1) * dot, (TOP - 1) * dot, (left + width + 1) * dot, (TOP + tall()) * dot});
         }
-        ink.show(g);
+        MarkStyle look = PaivaPack.config().mark(Kind.TAB);
+        double fade = PaivaPack.config().fade(Size.TAB);
+        int text = Colors.argb(fade * look.line, Colors.WHITE);
+        int cell = Colors.argb(fade * 0.13, look.color(Colors.MOON));
+        float unit = dot / mc.getWindow().getGuiScale();
+        g.pose().pushMatrix();
+        g.pose().scale(unit, unit);
+        g.fill(left - 1, TOP - 1, left + width + 1, TOP + tall(), Colors.argb(fade * look.fill, Kit.back()));
+        int y = TOP;
+        if (!above.isEmpty()) y = page(g, font, above, y, text) + 1;
+        int x = left + (width - Arrays.stream(wide).sum() - (wide.length - 1) * GAP) / 2;
+        for (int i = 0; i < wide.length; i++) {
+            List<Cell> column = columns.get(i);
+            for (int r = 0; r < rows; r++) {
+                int at = y + r * STEP;
+                g.fill(x, at, x + wide[i], at + CELL, cell);
+                if (r >= column.size() || column.get(r).kind() == TabGrid.Kind.EMPTY) continue;
+                Cell c = column.get(r);
+                Component line = lines.get(c.at());
+                if (lead(c) > 0) PlayerFaceExtractor.extractRenderState(g, players.get(c.at()).getSkin(), x, at, 8, text);
+                g.text(font, line, c.kind() == TabGrid.Kind.TITLE ? x + (wide[i] - font.width(line)) / 2 : x + lead(c) + (lead(c) > 0 ? 1 : 2), at, text, true);
+            }
+            x += wide[i] + GAP;
+        }
+        if (!below.isEmpty()) page(g, font, below, y + rows * STEP + 1, text);
+        g.pose().popMatrix();
     }
 
-    /** Para os testes. */
-    public static String tab() { return columns.toString(); }
+    /** @return onde o texto acaba */
+    private static int page(GuiGraphicsExtractor g, Font font, List<FormattedCharSequence> page, int y, int color) {
+        for (FormattedCharSequence l : page) {
+            g.text(font, l, left + (width - font.width(l)) / 2, y, color, true);
+            y += STEP;
+        }
+        return y;
+    }
+
+    /** Para os testes: as colunas, sem as cores, e o que vai em volta. */
+    public static String tab() {
+        StringBuilder all = new StringBuilder();
+        for (List<Cell> c : columns) all.append(c.stream().map(k -> Texts.plain(lines.get(k.at())).strip()).toList());
+        return all + " " + (header == null ? "" : Texts.plain(header)) + (footer == null ? "" : Texts.plain(footer));
+    }
+
+    /** Para os testes: quantos rostos são desenhados. */
+    public static int heads() { return (int) columns.stream().flatMap(List::stream).filter(c -> lead(c) > 0).count(); }
+
+    /** Para os testes: o tamanho da letra, e quantas linhas não cabem na coluna delas. */
+    public static float[] fit() {
+        Font font = Minecraft.getInstance().font;
+        int over = 0;
+        for (int i = 0; i < wide.length; i++) for (Cell c : columns.get(i)) if (lead(c) + font.width(lines.get(c.at())) > wide[i]) over++;
+        return new float[] {dot, over, (left - 1) * dot, (left + width + 1) * dot, (TOP + tall()) * dot};
+    }
 }

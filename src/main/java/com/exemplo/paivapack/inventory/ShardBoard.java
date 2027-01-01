@@ -2,6 +2,8 @@ package com.exemplo.paivapack.inventory;
 
 import static com.exemplo.paivapack.core.Words.t;
 
+import com.exemplo.paivapack.paint.Kit;
+import com.exemplo.paivapack.core.ShardSell;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.Attributes;
 import com.exemplo.paivapack.core.BoxWorth;
@@ -166,17 +168,27 @@ final class ShardBoard {
             lines.add(Board.Line.plain(t("Anunciando tudo", "Offering it all"), Prices.format(all.offer()), Colors.READY));
             lines.add(Board.Line.plain(t("Depois da taxa", "After tax"), Prices.format(all.left()), Colors.WHITE));
             lines.add(Board.Line.plain(t("Vendendo na hora", "Selling now"), Prices.format(all.instant()), AMBER));
+            if (PaivaPack.config().shardSell) lines.add(Board.Line.plain(t("Do melhor jeito", "The best way"), Prices.format(all.rows().stream().map(r -> ShardSell.of(p, r.shard().id(), r.shard().rarity(), r.own())).filter(java.util.Objects::nonNull).mapToDouble(ShardSell.Advice::best).sum()), Kit.GOLD));
             lines.add(Board.Line.plain(t("Com preço", "Priced"), all.rows().size() + "/" + (all.rows().size() + all.priceless().size()), Colors.WHITE));
             for (BoxWorth.Row r : all.rows()) {
                 List<Row> more = List.of(Row.of(t("Anunciar", "Sell offer"), Prices.format(r.offer()), Colors.WHITE), Row.of(t("Vender na hora", "Insta-sell"), Prices.format(r.instant()), Colors.WHITE),
                         Row.of(t("Compradores", "Buyers"), r.deep() ? t("bastam para tudo", "enough for all") : t("não bastam, valor estimado", "not enough, estimate"), r.deep() ? Colors.WHITE : Colors.DANGER),
                         Row.of(t("Quantidade", "Quantity"), sure(b, r.shard().id()), Colors.WHITE));
-                lines.add(new Board.Line(item(r.shard()), r.shard().name(), Rarity.soft(r.shard().rarity()), r.own() + " x " + Prices.format(r.offer() / r.own()), Prices.format(r.offer()), Colors.WHITE, more, "bz " + r.shard().name()));
+                lines.add(new Board.Line(item(r.shard()), r.shard().name(), Rarity.soft(r.shard().rarity()), r.own() + " x " + Prices.format(r.offer() / r.own()) + way(p, r), Prices.format(r.offer()), Colors.WHITE, more, "bz " + r.shard().name()));
             }
             if (!all.priceless().isEmpty()) lines.add(Board.Line.head(t("Sem preço no Bazar", "No Bazaar price")));
             for (Attributes.Shard s : all.priceless()) lines.add(Board.Line.plain(s.name(), "" + b.own(s.id()), Colors.DIM));
         }
         return new Board(t("Valor da caixa", "Box value"), turn == null ? "" : see(next), turn, lines);
+    }
+
+    private static String way(Prices p, BoxWorth.Row r) {
+        ShardSell.Advice a = PaivaPack.config().shardSell ? ShardSell.of(p, r.shard().id(), r.shard().rarity(), r.own()) : null;
+        return a == null ? "" : switch (a.way()) {
+            case OFFER -> ", sell offer";
+            case INSTANT -> ", instasell";
+            case ESSENCE -> t(", essência", ", salvage");
+        };
     }
 
     private static ItemStack item(Attributes.Shard s) {

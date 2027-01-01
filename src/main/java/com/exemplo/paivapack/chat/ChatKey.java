@@ -48,7 +48,7 @@ public final class ChatKey {
 
     public static void register(KeyMapping.Category category) {
         KeyMapping key = Keys.add("botao", InputConstants.KEY_Y, category);
-        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active()) seen(message, false); });
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active() && !ChatHelp.hiding()) seen(message, false); });
         SkyBlock.onLeave(() -> button = null);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (key.consumeClick()) {

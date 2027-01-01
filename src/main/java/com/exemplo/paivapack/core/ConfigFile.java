@@ -17,7 +17,7 @@ public final class ConfigFile {
     public enum Part {
         /** Tamanhos, cores, lugares dos painéis e ajustes. Os liga e desliga são lidos à parte, com {@link Read#on}. */
         SETTINGS(Set.of("language", "panelBackground", "panelGlass", "fireFreezeWait", "momentWorth", "momentMargin", "clipBefore", "clipAfter", "clipQuota", "musicVolume", "tooltipSize", "cursorMode", "darkness", "skyTime", "hand", "zoomTimes",
-                "cameraDistance", "cameraFov", "ownSounds", "soundVolumes", "chatSize", "chatWide", "chatTall", "panels", "looks", "hiddenPanels", "lockedPanels", "layouts", "layoutNow", "map", "debug", "marks", "solvers", "grindRange", "sizes", "fades", "tints", "menuDark", "textShadow", "alertTime",
+                "cameraDistance", "cameraFov", "ownSounds", "soundVolumes", "seaCapAt", "chatSize", "chatWide", "chatTall", "panels", "looks", "hiddenPanels", "lockedPanels", "layouts", "layoutNow", "map", "debug", "marks", "solvers", "grindRange", "sizes", "fades", "tints", "menuDark", "textShadow", "alertTime",
                 "alertHeight", "backgroundFps", "chestDark", "chestLines", "chestColor")),
         /** O que manda comandos em nome do jogador. */
         COMMANDS(Set.of("shortcuts", "inventory", "aliases")),
@@ -38,7 +38,7 @@ public final class ConfigFile {
      * Nunca saem nem entram: quem o jogador procurou, os clientes, os recordes, o servidor de perfis (um arquivo de fora mandaria as buscas
      * para outro lugar) e o vídeo, que depende do PC.
      */
-    static final Set<String> KEPT = Set.of("profileServer", "recentPlayers", "carries", "signHistory", "bazaarHistory", "zealots", "slayerBests", "dungeonBests", "cakeUntil", "bazaarTax", "videoBackup", "turnedOff", "lightVideo", "minVideo", "rngAsked", "rngNoted", "recentOptions", "ai", "update", "lastVersion");
+    static final Set<String> KEPT = Set.of("profileServer", "recentPlayers", "carries", "signHistory", "bazaarHistory", "zealots", "slayerBests", "dungeonBests", "cakeUntil", "bazaarTax", "videoBackup", "turnedOff", "lightVideo", "minVideo", "rngAsked", "rngNoted", "discordCard", "discordPlace", "discordNoted", "recentOptions", "ai", "update", "lastVersion");
 
     private static final String MARK = "paivasky";
     private static final String KIND = "config";

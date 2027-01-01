@@ -7,5 +7,6 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(PlayerTabOverlay.class)
 public interface PlayerTabAccessor {
+    @Accessor("header") Component paivapack$header();
     @Accessor("footer") Component paivapack$footer();
 }

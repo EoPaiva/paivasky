@@ -6,6 +6,7 @@ import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.world.Texts;
 import com.exemplo.paivapack.core.Terminal.Cell;
+import com.exemplo.paivapack.paint.Kit;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
 import com.exemplo.paivapack.paint.Style;
@@ -30,8 +31,11 @@ public final class SlotMarks {
      * @param below embaixo do item, ou vazio
      * @param strength força da cor, de 0 (só o texto) a 1
      * @param item  desenhado no lugar do que está ali, ou nulo
+     * @param badge o desenho no canto de cima, ou nulo
      */
-    public record Mark(int slot, String text, String below, int color, double strength, ItemStack item) {
+    public record Mark(int slot, String text, String below, int color, double strength, ItemStack item, Kind badge) {
+        public Mark(int slot, String text, String below, int color, double strength, ItemStack item) { this(slot, text, below, color, strength, item, null); }
+
         static Mark of(int slot, int color, double strength) { return new Mark(slot, "", "", color, strength, null); }
 
         static Mark text(int slot, String text, int color, double strength) { return new Mark(slot, text, "", color, strength, null); }
@@ -122,6 +126,11 @@ public final class SlotMarks {
                 MarkStyle look = PaivaPack.config().mark(Kind.HELP_SLOT);
                 ink.round(x, y, size, size, 3 * gui, Colors.argb((m.item == null ? 1 : 0.49) * look.fill * m.strength, look.color(m.color)));
                 ink.ring(x, y, size, size, 3 * gui, Math.max(1, Math.round(gui / 2 * (float) look.width)), Colors.argb(look.line * m.strength, look.color(m.color)));
+            }
+            if (m.badge != null) {
+                MarkStyle look = PaivaPack.config().mark(m.badge);
+                int block = Math.max(1, (int) Math.round(gui * look.letters));
+                Kit.badge(ink, m.badge == Kind.OFFER_BADGE ? Kit.Glyph.STAR : Kit.Glyph.BOLT, x + size + gui, y - gui, block, Colors.argb(look.line, look.color(m.badge.sample)));
             }
             if (!m.text.isEmpty()) {
                 Type fit = type.width(m.text) <= size ? type : small;

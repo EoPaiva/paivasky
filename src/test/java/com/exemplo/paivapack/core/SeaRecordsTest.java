@@ -82,6 +82,8 @@ class SeaRecordsTest {
             assertEquals(3, log.total(), "só vale para a próxima");
             assertEquals(0.5, log.doubles(), 1e-9);
         }
+        for (String line : new String[] {"It's a Double Hook!", "It's a Double Hook! Woot woot!", "Double Hook!"}) assertTrue(FishingLog.isDouble(line), line);
+        for (String line : new String[] {"Party > Ana: It's a Double Hook!", "Double Hook Chance: +5", ""}) assertFalse(FishingLog.isDouble(line), line);
         FishingLog log = new FishingLog();
         log.message("Party > Ana: It's a Double Hook!", 0, ALL);
         log.message(text("Moogma"), 1, ALL);

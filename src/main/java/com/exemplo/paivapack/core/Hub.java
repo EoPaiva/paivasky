@@ -78,6 +78,7 @@ public final class Hub {
         add(g, "azar", "Sorte e azar", "Luck and droughts");
         add(g, "mesa", "Seca da mesa", "Table drought");
         add(g, "destaques", "Destaques", "Highlights");
+        add(g, "comunidade", "Discord do PaivaSky", "PaivaSky Discord");
 
         g = Group.LOOK;
         add(g, "ps", "Opções", "Options");

@@ -11,6 +11,8 @@ import com.exemplo.paivapack.core.Coords;
 import com.exemplo.paivapack.core.FishingLog;
 import com.exemplo.paivapack.core.FishingText;
 import com.exemplo.paivapack.core.GoldenFish;
+import com.exemplo.paivapack.core.OwnSound;
+import com.exemplo.paivapack.core.SeaCap;
 import com.exemplo.paivapack.core.SeaCreatures;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.Stack;
@@ -47,9 +49,10 @@ public final class Fishing {
     private static final FishingLog log = new FishingLog();
     private static final GoldenFish golden = new GoldenFish();
     private static final Map<String, int[]> trophies = new TreeMap<>();
-    /** Pela conta da SkyHanni, a partir daqui a pesca trava ou as criaturas somem. */
-    private static final int CROWD = 10;
-    private static final int HOLLOWS_CROWD = 20;
+    /** As de todos os jogadores juntos: com tantas, ninguém no servidor fisga outra. */
+    private static final int CROWD = 60;
+    private static final SeaCap cap = new SeaCap();
+    private static Vec3 hooked;
     private static final long OLD = 300_000;
     private static final Map<Integer, Long> near = new HashMap<>();
     private static final Set<Integer> seen = new HashSet<>();
@@ -102,6 +105,7 @@ public final class Fishing {
                 bait = "";
                 cast = System.currentTimeMillis();
             }
+            if (hook != null) hooked = hook.position(); // ao puxar ela some antes de o chat dizer o que veio
             if (hook != null && !inFluid) {
                 var fluid = hook.level().getFluidState(hook.blockPosition());
                 inFluid = !fluid.isEmpty();
@@ -119,9 +123,17 @@ public final class Fishing {
         SkyBlock.onLeave(() -> {
             near.clear();
             crowded = old = false;
+            cap.clear();
+            hooked = null;
+            OwnSounds.stop(OwnSound.CAP);
         });
-        Entities.watch(() -> c.nearCreatures && !away(System.currentTimeMillis()), seen::clear, e -> {
-            if (!(e instanceof ArmorStand) || !e.hasCustomName() || creatures.fromTag(Texts.plain(e.getCustomName())) == null) return;
+        Entities.watch(() -> (c.nearCreatures || c.seaCap) && !away(System.currentTimeMillis()), seen::clear, e -> {
+            if (!(e instanceof ArmorStand) || !e.hasCustomName()) return;
+            String name = SeaCreatures.tag(Entities.name(e));
+            if (name == null) return;
+            boolean known = creatures.named(name) != null;
+            if (known || SeaCap.piece(name)) cap.look(e.getId(), name, e.getX(), e.getY(), e.getZ(), System.currentTimeMillis());
+            if (!known) return;
             seen.add(e.getId());
             near.putIfAbsent(e.getId(), System.currentTimeMillis());
         }, Fishing::crowd);
@@ -149,10 +161,13 @@ public final class Fishing {
     private static void chat(String text) {
         long now = System.currentTimeMillis();
         golden.message(text, now);
+        if (FishingLog.isDouble(text)) OwnSounds.doubleHook();
         int caught = log.total();
         SeaCreatures.Creature c = log.message(text, now, creatures);
         if (c != null) {
             lastFished = now;
+            Vec3 from = hooked != null ? hooked : Minecraft.getInstance().player.position();
+            cap.caught(c.name(), log.total() - caught, from.x, from.y, from.z, now);
             FishKeeper.caught(log.total() - caught, now);
             LuckKeeper.creature(c.name(), log.total() - caught, now);
             String after = FishingWatch.caught(c, log.total() - caught, now);
@@ -188,14 +203,30 @@ public final class Fishing {
     /** Muitas criaturas juntas ou uma velha demais: hora de matar. */
     private static void crowd() {
         near.keySet().retainAll(seen);
-        int limit = Mining.inHollows() ? HOLLOWS_CROWD : CROWD;
-        boolean many = near.size() >= limit;
+        mine();
+        if (!PaivaPack.config().nearCreatures) return;
+        boolean many = near.size() >= CROWD;
         if (many && !crowded) Alerts.show(near.size() + t(" criaturas por perto", " creatures nearby"), Colors.DANGER);
         crowded = many;
         boolean late = !near.isEmpty() && oldest() > OLD;
         if (late && !old) Alerts.show(t("Mate as criaturas: já faz 5 minutos", "Kill the creatures: it has been 5 minutes"), Colors.DANGER);
         old = late;
     }
+
+    /** Com dez criaturas suas vivas, a pesca só dá peixe e tesouro. */
+    private static void mine() {
+        var player = Minecraft.getInstance().player;
+        long now = System.currentTimeMillis();
+        if (player == null) return;
+        cap.end(player.getX(), player.getY(), player.getZ(), now);
+        Config c = PaivaPack.config();
+        if (!c.seaCap) return;
+        if (cap.rings(c.seaCapAt, c.seaCapRepeat, now)) Alerts.cap(t("Limite de criaturas: ", "Creature limit: ") + cap.count() + t(" de ", " of ") + SeaCap.LIMIT, Colors.DANGER);
+        else if (cap.count() < c.seaCapAt) OwnSounds.stop(OwnSound.CAP); // já matou: um áudio comprido não precisa terminar
+    }
+
+    /** Para os testes: quantas são suas. */
+    public static int owned() { return cap.count(); }
 
     private static long oldest() { return System.currentTimeMillis() - near.values().stream().mapToLong(v -> v).min().orElse(0); }
 
@@ -226,7 +257,8 @@ public final class Fishing {
             }
             rows.add(Row.of(inLava ? t("Na lava há", "In lava for") : t("Na água há", "In water for"), SkyTime.clock(now - cast)));
         }
-        if (!near.isEmpty()) rows.add(Row.of(t("Por perto", "Nearby"), near.size() + "  " + SkyTime.clock(oldest()), crowded || old ? Colors.DANGER : Colors.WHITE));
+        if (PaivaPack.config().seaCap && cap.count() > 0) rows.add(Row.of(t("Suas vivas", "Yours alive"), cap.count() + "/" + SeaCap.LIMIT, cap.count() >= PaivaPack.config().seaCapAt ? Colors.DANGER : Colors.WHITE));
+        if (PaivaPack.config().nearCreatures && !near.isEmpty()) rows.add(Row.of(t("Por perto", "Nearby"), near.size() + "  " + SkyTime.clock(oldest()), crowded || old ? Colors.DANGER : Colors.WHITE));
         for (Weather.State s : FishingWatch.sky()) rows.add(FishingWatch.row(s));
         if (log.total() > 0) {
             rows.add(Row.of(t("Criaturas", "Creatures"), "" + log.total()));

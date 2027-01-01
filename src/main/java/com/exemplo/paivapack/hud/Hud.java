@@ -1,6 +1,7 @@
 package com.exemplo.paivapack.hud;
 
 import com.exemplo.paivapack.PaivaPack;
+import com.exemplo.paivapack.core.Apart;
 import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.core.Words;
 import com.exemplo.paivapack.inventory.ChestValue;
@@ -41,6 +42,7 @@ public final class Hud {
     private static boolean changed = true;
     private static int covered = Integer.MAX_VALUE;
     private static float[] taken;
+    private static float[] tab;
     private static int ticks;
 
     private Hud() { }
@@ -59,6 +61,12 @@ public final class Hud {
         taken = room;
     }
 
+    /** O quadro do Tab está aberto aqui: o que ficaria por baixo dele some enquanto isso. Nulo quando ele fecha. */
+    static void behind(float[] room) {
+        changed |= !java.util.Arrays.equals(room, tab);
+        tab = room;
+    }
+
     /** O lugar pedido desce até onde o chat escreve: os dois textos ficariam um sobre o outro. */
     private static boolean low() {
         var mc = Minecraft.getInstance();
@@ -69,11 +77,15 @@ public final class Hud {
     public static long waiting() { return shown.stream().filter(p -> !p.empty() && under(p)).count(); }
 
     private static boolean waits(Panel p) {
-        return p.left() + p.width() > covered || under(p);
+        return p.left() + p.width() > covered || under(p) || crosses(p, tab);
     }
 
     private static boolean under(Panel p) {
-        return taken != null && p.left() < taken[2] && p.left() + p.width() > taken[0] && p.top() < taken[3] && p.top() + p.height() > taken[1];
+        return crosses(p, taken);
+    }
+
+    private static boolean crosses(Panel p, float[] room) {
+        return room != null && p.left() < room[2] && p.left() + p.width() > room[0] && p.top() < room[3] && p.top() + p.height() > room[1];
     }
 
     /** Alguma opção mudou: remonta no próximo quadro. */
@@ -119,12 +131,25 @@ public final class Hud {
         return false;
     }
 
+    /** No jogo, ninguém cobre ninguém. O editor mostra o lugar escolhido de verdade, e lá quem propõe é o Arrumar. */
+    private static void separate() {
+        List<Panel> all = shown.stream().filter(p -> !p.empty()).toList();
+        float s = Ink.scale();
+        List<Apart.Box> got = Apart.of(all.stream().map(p -> new Apart.Box(p.left(), p.top(), p.width(), p.height(), !p.placed() ? Apart.AUTO : p.locked() ? Apart.LOCKED : Apart.PLACED)).toList(),
+                drawnWidth, drawnHeight, Math.round((Kit.themed() ? APART : GAP) * s), Math.max(1, Math.round(4 * s)));
+        for (int i = 0; i < all.size(); i++) all.get(i).put(got.get(i).x(), got.get(i).y());
+    }
+
     /** A ordem em que foram criados é a ordem na pilha. @return se todos couberam */
     private static boolean arrange(List<Panel> list, int width, int height, float size, boolean chat) {
         Panel.fit(size);
         float s = Ink.scale();
         boolean fits = true;
         int[] board = Occupied.board();
+        for (Panel p : list) if (p.resting()) {
+            p.rest(width, height, Math.round(EDGE * s));
+            board = new int[] {p.top(), p.top() + p.height(), width - p.left()};
+        }
         int[] talk = chat ? Occupied.chat() : null;
         List<Panel> done = new ArrayList<>();
         for (Stack.Side side : SIDES) {
@@ -135,7 +160,7 @@ public final class Hud {
             int shared = 0;
             for (Panel p : list) if (p.side == side) shared = Math.max(shared, p.asks());
             for (Panel p : list) {
-                if (p.side != side) continue;
+                if (p.side != side || p.resting()) continue;
                 p.settle(stack, shared, width, height);
                 if (p.stacked()) done.add(p);
             }
@@ -162,7 +187,10 @@ public final class Hud {
     public static List<PanelOwners.Mark> marks(String id) { return panels.stream().filter(k -> k.id.equals(id)).findFirst().orElseThrow().marks(); }
 
     /** Para os testes: o placar do jogo, como {@link Occupied#board()}. */
-    public static int[] board() { return Occupied.board(); }
+    public static int[] board() {
+        int[] ours = bounds(BoardPanel.ID);
+        return BoardPanel.replaces() ? new int[] {ours[1], ours[1] + ours[3], Minecraft.getInstance().getWindow().getWidth() - ours[0]} : Occupied.board();
+    }
 
     private static void draw(GuiGraphicsExtractor g) {
         if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?>)) { // a tela que pediu o lugar fechou
@@ -177,6 +205,7 @@ public final class Hud {
             drawnWidth = window.getWidth();
             drawnHeight = window.getHeight();
             layout(shown, drawnWidth, drawnHeight);
+            if (PaivaPack.config().panelsApart) separate();
             busy = 0;
             for (Panel p : shown) {
                 if (waits(p)) continue;
@@ -230,6 +259,7 @@ public final class Hud {
             HudElementRegistry.replaceElement(id, before -> (g, delta) -> {
                 if (Minecraft.getInstance().gui.screen() instanceof Curtain) return;
                 if ((id == VanillaHudElements.BOSS_BAR || id == VanillaHudElements.SCOREBOARD || id == VanillaHudElements.MOB_EFFECTS) && DebugPanel.alone()) return;
+                if (id == VanillaHudElements.SCOREBOARD && BoardPanel.replaces()) return;
                 if (id == VanillaHudElements.CHAT && low()) return;
                 if (id == VanillaHudElements.BOSS_BAR && PaivaPack.config().hideBossBar && SkyBlock.active()) return;
                 if ((id == VanillaHudElements.HEALTH_BAR || id == VanillaHudElements.FOOD_BAR || id == VanillaHudElements.ARMOR_BAR)
@@ -248,6 +278,7 @@ public final class Hud {
         BeforeLeaving.register();
         VitalBars.register();
         TabPanel.register();
+        BoardPanel.register(PaivaPack.config());
         Notices.register();
     }
 }

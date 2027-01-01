@@ -11,12 +11,12 @@ public final class Doubles {
 
     public static final List<Other> ALL = List.of(
             new Other("skyhanni", "SkyHanni", List.of("chatFilter", "hideDamage", "diana", "gardenPanel", "visitors", "visitorBook", "contestPanel", "chocolate", "eggHunt",
-                    "minibosses", "trophies", "petPanel", "cooldowns", "itemEstimate", "chestValue", "ghosts", "effigies", "crux", "experiments", "harp", "hideArmor")),
+                    "minibosses", "trophies", "petPanel", "cooldowns", "itemEstimate", "chestValue", "ghosts", "effigies", "crux", "experiments", "harp", "hideArmor", "cleanBoard", "cleanTab")),
             new Other("skyblocker", "Skyblocker", List.of("allSecrets", "dungeonMap", "dungeonScore", 
                     "solveBoulder", "solveBeams", "solveBlaze", "solveIcePath", "solveIceFill", "solveQuiz", "solveMaze", "solveWeirdos", "solveTicTacToe", "solveWater",
                     "solveOrder", "solvePanes", "solveStarts", "solveColors", "solveSame", "starredMobs", "fireFreeze", "dungeonChests",
                     "fairySouls", "itemPrice", "commissions", "powder", "vitalBars", "slotLocks", "protectItems", "renameItems", "customizeButton", "storagePreview", "experiments",
-                    "metalDetector", "mineSolvers", "hollows", "visitors", "aliasesOn")),
+                    "metalDetector", "mineSolvers", "hollows", "visitors", "aliasesOn", "cleanTab", "pestMarks")),
             new Other("odin", "Odin", List.of("dungeonMap", 
                     "solveBoulder", "solveBeams", "solveBlaze", "solveIcePath", "solveIceFill", "solveQuiz", "solveMaze", "solveWeirdos", "solveTicTacToe", "solveWater",
                     "solveOrder", "solvePanes", "solveStarts", "solveColors", "solveSame", "terminalTraining", "leapMenu", "starredMobs", "dungeonKeys", "dragonTimers", "etherwarp",

@@ -10,6 +10,7 @@ import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
 import com.exemplo.paivapack.ui.InkScreen;
+import com.exemplo.paivapack.world.OwnAudio;
 import com.exemplo.paivapack.world.OwnSounds;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,7 +25,7 @@ import net.minecraft.resources.Identifier;
 public final class SoundScreen extends InkScreen {
     private static final int ROW = 58;
     private static final int TRACK = 150;
-    private static final String[] TABS = {"recent", "changed", "all"};
+    private static final String[] TABS = {"ready", "recent", "changed", "all"};
 
     private final Map<String, String> names = new HashMap<>();
     private final List<String> all;
@@ -35,6 +36,8 @@ public final class SoundScreen extends InkScreen {
     private List<String> shown = List.of();
     /** O som próprio que espera a escolha na lista, ou nulo. */
     private OwnSound choosing;
+    /** Liga o que está sendo escolhido: quem escolhe um som quer ouvi-lo. */
+    private java.util.function.Consumer<Boolean> turnOn;
     /** O som com o controle na mão. */
     private String held;
     private float trackX;
@@ -42,7 +45,7 @@ public final class SoundScreen extends InkScreen {
     public SoundScreen() {
         super(t("Sons", "Sounds"), null);
         all = Minecraft.getInstance().getSoundManager().getAvailableSounds().stream().map(Identifier::toString).sorted().toList();
-        tab = recent.isEmpty() ? "all" : "recent";
+        tab = recent.isEmpty() ? "ready" : "recent";
         OwnSounds.listen(false);
         fill();
         list();
@@ -56,6 +59,15 @@ public final class SoundScreen extends InkScreen {
         own(OwnSound.ETHERWARP, () -> c.etherSound, v -> c.etherSound = v);
         sheet.toggle(t("Tocar já no clique", "Play on the click"), () -> c.etherEarly, v -> c.etherEarly = v);
         own(OwnSound.SECRET, () -> c.secretSound, v -> c.secretSound = v);
+        own(OwnSound.RNG, () -> c.rngSound, v -> c.rngSound = v);
+        own(OwnSound.DOUBLE, () -> c.doubleSound, v -> c.doubleSound = v);
+        own(OwnSound.CAP, () -> c.seaCap, v -> c.seaCap = v);
+        sheet.slider(t("Apitar com", "Ring at"), "seaCapAt", 5, com.exemplo.paivapack.core.SeaCap.LIMIT, 1, () -> c.seaCapAt, v -> c.seaCapAt = (int) v, v -> "" + Math.round(v))
+                .toggle(t("Repetir até matar", "Repeat until you kill"), () -> c.seaCapRepeat, v -> c.seaCapRepeat = v);
+        sheet.head(t("Seus áudios", "Your audios"))
+                .note(t("Arquivos .ogg ou .wav. Também dá para arrastar para esta tela.", ".ogg or .wav files. You can also drag them onto this screen."), com.exemplo.paivapack.paint.Kit.FAINT)
+                .button(t("Adicionar áudio", "Add audio"), () -> OwnAudio.choose(() -> { if (minecraft.gui.screen() == this) ready(); }))
+                .pair("folder", t("Abrir a pasta", "Open folder"), OwnAudio::open, "again", t("Atualizar", "Refresh"), this::ready);
         sheet.head(t("Fone", "Headphones"))
                 .toggle(t("Igual nos dois ouvidos", "Same in both ears"), () -> c.monoSound, v -> c.monoSound = v);
         if (old != null) sheet.follow(old);
@@ -69,13 +81,31 @@ public final class SoundScreen extends InkScreen {
                 .slider(t("Tom", "Pitch"), sound + ":pitch", 0.5, 2, 0.05, () -> pick.pitch, v -> pick.pitch = v, v -> Math.round(v * 100) + "%")
                 .pair(sound + ":pick", sound == choosing ? t("Cancelar", "Cancel") : t("Trocar o som", "Change sound"), () -> {
                     choosing = sound == choosing ? null : sound;
+                    turnOn = set;
+                    if (choosing != null) ready();
                     fill();
-                }, sound + ":hear", t("Ouvir", "Listen"), () -> OwnSounds.play(sound));
+                }, sound + ":hear", t("Ouvir", "Listen"), () -> OwnSounds.hear(pick.sound, pick.volume, pick.pitch));
+    }
+
+    /** A lista dos prontos, com os arquivos que estão na pasta agora. */
+    private void ready() {
+        tab = "ready";
+        search = "";
+        list();
+        scroll = scrollTo = 0;
+    }
+
+    @Override
+    public void onFilesDrop(List<java.nio.file.Path> dropped) {
+        OwnAudio.take(dropped);
+        ready();
     }
 
     /** A legenda do jogo, que já vem na língua do jogador; sem ela, o nome do arquivo de um jeito que dá para ler. */
     private String name(String id) {
         return names.computeIfAbsent(id, k -> {
+            String ready = com.exemplo.paivapack.core.ReadySounds.label(k);
+            if (ready != null) return ready;
             Identifier of = Identifier.tryParse(k);
             var event = of == null ? null : Minecraft.getInstance().getSoundManager().getSoundEvent(of);
             return event == null || event.getSubtitle() == null ? OwnSound.name(k) : event.getSubtitle().getString();
@@ -84,6 +114,7 @@ public final class SoundScreen extends InkScreen {
 
     private void list() {
         List<String> from = switch (tab) {
+            case "ready" -> com.exemplo.paivapack.core.ReadySounds.all(OwnAudio.files());
             case "recent" -> recent;
             case "changed" -> new ArrayList<>(PaivaPack.config().soundVolumes.keySet());
             default -> all;
@@ -109,7 +140,7 @@ public final class SoundScreen extends InkScreen {
         title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, choosing == null ? t("Sons", "Sounds") : choosing.label(), margin, base, Colors.WHITE);
         float y = base + (tall ? 52 : 34) * s;
         float x = margin;
-        String[] tabs = {t("Recentes", "Recent"), t("Mudados", "Changed"), t("Todos", "All")};
+        String[] tabs = {t("Prontos", "Ready"), t("Recentes", "Recent"), t("Mudados", "Changed"), t("Todos", "All")};
         for (int i = 0; i < TABS.length; i++) {
             String to = TABS[i];
             x = word("tab:" + to, tabs[i], x, y, tab.equals(to), () -> {
@@ -160,7 +191,7 @@ public final class SoundScreen extends InkScreen {
             ink.fade(arrive(i - first));
             float room = width - track - 90 * s;
             ink.text(name, name.fit(name(id), room), x, y + 26 * s, Colors.argb(over || volume != 1 ? 1 : 0.88, Colors.WHITE));
-            ink.text(detail, detail.fit(id.startsWith("minecraft:") ? id.substring(10) : id, room), x, y + 45 * s, Colors.argb(1, Colors.DIM));
+            ink.text(detail, detail.fit(from(id), room), x, y + 45 * s, Colors.argb(1, Colors.DIM));
             String shownVolume = volume == 0 ? t("mudo", "muted") : Math.round(volume * 100) + "%";
             ink.text(value, shownVolume, trackX - 16 * s - value.width(shownVolume), y + 34 * s, Colors.argb(volume == 1 ? 0.6 : 1, volume == 0 ? Colors.DANGER : Colors.WHITE));
             float part = (float) (volume / OwnSound.MOST);
@@ -177,14 +208,21 @@ public final class SoundScreen extends InkScreen {
         rail(x + width + 14 * s, from, bottom, content);
     }
 
-    /** Clicar em um som é ouvir; com um dos três esperando, é também ficar com ele. */
+    /** De onde ele vem. */
+    private static String from(String id) {
+        return id.startsWith(com.exemplo.paivapack.core.ReadySounds.FILE) ? t("seu áudio", "your audio") : id.startsWith("paivasky:") ? "PaivaSky" : id.startsWith("minecraft:") ? id.substring(10) : id;
+    }
+
+    /** Clicar em um som é ouvir; com um dos seus esperando, é também ficar com ele. */
     private void pick(String id) {
         if (choosing != null) {
-            PaivaPack.config().own(choosing).sound = id;
-            OwnSounds.play(choosing);
+            OwnSound.Pick mine = PaivaPack.config().own(choosing);
+            mine.sound = id;
+            turnOn.accept(true);
+            OwnSounds.hear(id, mine.volume, mine.pitch);
             choosing = null;
             fill();
-        } else OwnSounds.play(id, 1, 1);
+        } else OwnSounds.hear(id, 1, 1);
     }
 
     private void drag(double x) {
@@ -227,7 +265,7 @@ public final class SoundScreen extends InkScreen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (held != null) OwnSounds.play(held, 1, 1); // o volume novo, na hora
+        if (held != null) OwnSounds.hear(held, 1, 1); // o volume novo, na hora
         held = null;
         sheet.release();
         return true;
@@ -243,6 +281,7 @@ public final class SoundScreen extends InkScreen {
     @Override
     public void removed() {
         OwnSounds.listen(true);
+        OwnSounds.quiet();
         PaivaPack.config().save();
     }
 }

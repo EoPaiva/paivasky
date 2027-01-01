@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
@@ -25,8 +26,11 @@ public final class SkyBlock {
     private static final int EVERY = 10;
     /** A ordem em que o jogo mostra a lista. */
     private static final Comparator<PlayerInfo> ORDER = Comparator.<PlayerInfo>comparingInt(i -> -i.getTabListOrder())
+            .thenComparingInt(i -> i.getGameMode() == GameType.SPECTATOR ? 1 : 0)
             .thenComparing(i -> i.getTeam() == null ? "" : i.getTeam().getName())
             .thenComparing(i -> i.getProfile().name(), String::compareToIgnoreCase);
+
+    private static final Comparator<PlayerScoreEntry> LINES = Comparator.comparingInt(PlayerScoreEntry::value).reversed().thenComparing(PlayerScoreEntry::owner, String.CASE_INSENSITIVE_ORDER);
 
     private static final List<Runnable> readers = new ArrayList<>();
     private static final List<Runnable> leavers = new ArrayList<>();
@@ -58,6 +62,31 @@ public final class SkyBlock {
         List<PlayerScoreEntry> more = new ArrayList<>(lines);
         more.add(new PlayerScoreEntry("", soulflowAt, Component.literal("Soulflow: ").append(Component.literal(soulflow).withStyle(ChatFormatting.DARK_AQUA)), BlankFormat.INSTANCE));
         return more;
+    }
+
+    /** As linhas que o jogo desenharia agora no placar, de cima para baixo, com as cores em códigos e no idioma do jogador. */
+    public static List<String> sidebarLines() {
+        Minecraft mc = Minecraft.getInstance();
+        Scoreboard scores = mc.level == null ? null : mc.level.getScoreboard();
+        Objective side = scores == null ? null : scores.getDisplayObjective(DisplaySlot.SIDEBAR);
+        if (side == null) return List.of();
+        return sidebar(scores.listPlayerScores(side)).stream().filter(l -> !l.isHidden()).sorted(LINES).limit(15).map(l -> {
+            PlayerTeam team = scores.getPlayersTeam(l.owner());
+            return Texts.coded(Texts.clean(team == null ? l.ownerName() : GameText.board(team.getPlayerPrefix().copy().append(team.getPlayerSuffix()))));
+        }).toList();
+    }
+
+    /** O título do placar, sem as cores que piscam. */
+    public static String sidebarTitle() {
+        Minecraft mc = Minecraft.getInstance();
+        Objective side = mc.level == null ? null : mc.level.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR);
+        return side == null ? "" : Texts.plain(side.getDisplayName()).strip();
+    }
+
+    /** Quem o jogo põe na lista do Tab, na ordem dele. */
+    public static List<PlayerInfo> tabPlayers() {
+        var net = Minecraft.getInstance().getConnection();
+        return net == null ? List.of() : net.getListedOnlinePlayers().stream().sorted(ORDER).limit(80).toList();
     }
 
     public static TabInfo tab() { return tab; }
@@ -104,7 +133,7 @@ public final class SkyBlock {
         List<String> lines = new ArrayList<>();
         List<Component> texts = new ArrayList<>();
         List<PlayerScoreEntry> order = scores.listPlayerScores(side).stream().filter(l -> !l.isHidden())
-                .sorted(Comparator.comparingInt(PlayerScoreEntry::value).reversed().thenComparing(PlayerScoreEntry::owner, String.CASE_INSENSITIVE_ORDER)).limit(15).toList();
+                .sorted(LINES).limit(15).toList();
         for (PlayerScoreEntry line : order) {
             // O nome da linha é só um identificador invisível; o texto fica antes e depois dele
             PlayerTeam team = scores.getPlayersTeam(line.owner());
@@ -119,7 +148,7 @@ public final class SkyBlock {
             if (lines.get(i).startsWith("Purse:") || lines.get(i).startsWith("Piggy:")) soulflowAt = i + 1 < order.size() ? order.get(i + 1).value() : order.get(i).value() - 1;
         }
         List<Component> names = new ArrayList<>();
-        mc.getConnection().getListedOnlinePlayers().stream().sorted(ORDER).limit(80).forEach(i -> {
+        tabPlayers().forEach(i -> {
             if (i.getTabListDisplayName() != null) names.add(Texts.clean(i.getTabListDisplayName()));
         });
         tabText = names;

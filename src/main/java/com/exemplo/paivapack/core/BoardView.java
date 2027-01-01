@@ -2,35 +2,35 @@ package com.exemplo.paivapack.core;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** As linhas do placar do jogo, sem os enfeites, em pares de nome e valor. */
+/** As linhas do placar do jogo como o mod as mostra: as mesmas, na mesma ordem e com as mesmas cores, sem o que só ocupa lugar. */
 public final class BoardView {
-    /** @param at a linha original, contando do alto */
-    public record Line(String label, String value, int at) { }
-
-    private static final Pattern PAIR = Pattern.compile("([^:]{2,24}): (.+)");
     private static final Pattern DATE = Pattern.compile("\\d{2}/\\d{2}/\\d{2} .+");
     private static final Pattern ODD = Pattern.compile("[^\\p{L}\\p{N}\\p{P}\\p{Sc}+<>=|~^ ]");
-    private static final Pattern CLOCK = Pattern.compile("\\d{1,2}:\\d{2}[ap]m");
 
     private BoardView() { }
 
     public static String clean(String text) { return ODD.matcher(text).replaceAll("").replaceAll(" {2,}", " ").strip(); }
 
-    public static List<Line> of(List<String> board) {
-        List<Line> lines = new ArrayList<>();
-        for (int i = 0; i < board.size(); i++) {
-            String text = clean(board.get(i));
-            // O endereço do servidor e a data de fora do jogo não ajudam ninguém
-            if (text.isEmpty() || text.contains("hypixel.net") || DATE.matcher(text).matches()) continue;
-            Matcher m = PAIR.matcher(text);
-            // A hora fica junto da data do SkyBlock, na mesma linha
-            if (CLOCK.matcher(text).matches() && !lines.isEmpty() && lines.getLast().value.isEmpty()) lines.set(lines.size() - 1, new Line(lines.getLast().label, text, i));
-            else if (m.matches()) lines.add(new Line(m.group(1), m.group(2), i));
-            else lines.add(new Line(text, "", i));
+    /** O endereço do Hypixel, que ele repete no placar e em volta do Tab. */
+    public static boolean address(String text) { return clean(Legacy.strip(text)).toLowerCase(java.util.Locale.ROOT).contains("hypixel.net"); }
+
+    /**
+     * @param lines  de cima para baixo, com os códigos de cor
+     * @param server a linha com a data de fora do jogo e o servidor
+     * @return uma linha vazia é um respiro; nunca há dois seguidos, nem nas pontas
+     */
+    public static List<String> of(List<String> lines, boolean server, boolean address) {
+        List<String> all = new ArrayList<>();
+        for (String line : lines) {
+            String text = clean(Legacy.strip(line));
+            boolean blank = Legacy.strip(line).isBlank();
+            if (!blank && (!server && DATE.matcher(text).matches() || !address && address(line))) continue;
+            if (!blank) all.add(Legacy.trim(line));
+            else if (!all.isEmpty() && !all.getLast().isEmpty()) all.add("");
         }
-        return lines;
+        if (!all.isEmpty() && all.getLast().isEmpty()) all.removeLast();
+        return all;
     }
 }

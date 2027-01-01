@@ -9,8 +9,15 @@ import org.junit.jupiter.api.Test;
 class ChatRulesTest {
     @Test void combat() {
         assertTrue(ChatRules.about(COMBAT, "Your Implosion hit 3 enemies for 1,234,567.8 damage."));
-        assertTrue(ChatRules.about(COMBAT, "Autopet equipped your [Lvl 100] Tiger! VIEW RULE"));
+        assertFalse(ChatRules.about(COMBAT, "Autopet equipped your [Lvl 100] Tiger! VIEW RULE"), "tem a opção dele");
         assertFalse(ChatRules.about(COMBAT, "[MVP+] Ana: There are blocks in the way!"));
+    }
+
+    @Test void autopet() {
+        assertTrue(ChatRules.about(AUTOPET, "Autopet equipped your [Lvl 100] Tiger! VIEW RULE"));
+        assertTrue(ChatRules.about(AUTOPET, "Autopet equipped your [Lvl 200] Golden Dragon ✦! VIEW RULE"));
+        assertFalse(ChatRules.about(AUTOPET, "You summoned your Tiger!"), "quem trocou foi o jogador");
+        assertFalse(ChatRules.about(AUTOPET, "[12] Ana: Autopet equipped your [Lvl 1] Bee! VIEW RULE"));
     }
 
     @Test void ads() {
