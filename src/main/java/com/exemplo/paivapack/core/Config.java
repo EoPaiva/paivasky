@@ -441,6 +441,8 @@ public final class Config {
     public boolean safariSparkPanel = true;
     public boolean safariSparkTell;
     public boolean hives = true;
+    /** As marcas delas descansam depois que o ticket do concurso está garantido. */
+    public boolean hivesTicket = true;
     public boolean safariBook = true;
     public boolean safariAwards = true;
     public boolean safariAsk;
@@ -940,6 +942,8 @@ public final class Config {
     public boolean blockOverlay = true;
     public int skyTime = 6000;
     public boolean noHypixelTextures;
+    /** Aceita o pacote obrigatório do Hypixel sem a pergunta do jogo. */
+    public boolean packAccept = true;
     public boolean noMobFire = true;
     public boolean noFrontCamera = true;
     /** O próprio nome em cima da cabeça na terceira pessoa. */
@@ -974,6 +978,8 @@ public final class Config {
     public boolean rngSound;
     /** Toca um som quando o Double Hook acontece. */
     public boolean doubleSound = true;
+    /** A medalha e o ticket da Miria tocam o som escolhido em vez do de fábrica. */
+    public boolean medalSound = true;
     public boolean monoSound;
     public Map<OwnSound, OwnSound.Pick> ownSounds = new EnumMap<>(OwnSound.class);
     /** Só os sons fora do volume normal: 0 é mudo, 2 é o dobro. */
@@ -1006,6 +1012,8 @@ public final class Config {
     public boolean gamePtChat = true;
     public boolean gamePtTitle = true;
     public boolean gamePtTab = true;
+    /** Anota, em um arquivo daqui, o que o dicionário ainda não conhece. */
+    public boolean gamePtMissing = true;
     public boolean slowSale = true;
     /** Esta manda a fala do NPC para o tradutor da internet, então nasce desligada. */
     public boolean translateNpc;

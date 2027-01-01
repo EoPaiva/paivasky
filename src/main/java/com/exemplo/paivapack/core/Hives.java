@@ -1,5 +1,7 @@
 package com.exemplo.paivapack.core;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,10 +19,14 @@ public final class Hives {
     /** O texto em cima da colmeia demora um pouco para mudar depois do saque. */
     private static final long LATE = 2_000;
     private static final long JITTER = 1_500;
+    /** Até quantos blocos uma da outra contam como o mesmo lugar. */
+    private static final double TOGETHER = 12;
     private static final Pattern LEFT = Pattern.compile("(?i)^Refill in: (?:(\\d+)m\\s*)?(?:(\\d+)s)?$");
 
     public record Hive(int x, int y, int z) {
         public String key() { return x + "," + y + "," + z; }
+
+        public double away(double px, double py, double pz) { return Math.sqrt(Math.pow(x + 0.5 - px, 2) + Math.pow(y + 0.5 - py, 2) + Math.pow(z + 0.5 - pz, 2)); }
     }
 
     public static final List<Hive> ALL = List.of(
@@ -56,6 +62,30 @@ public final class Hives {
 
     /** @return quando a próxima enche, ou zero se todas estão cheias */
     public static long next(Book b, long now) { return b.until.values().stream().mapToLong(Long::longValue).filter(at -> at > now).min().orElse(0); }
+
+    /** As que ficam lado a lado levam um nome só. @param nearest a mais perto do jogador @param amount quantas estão juntas */
+    public record Spot(Hive nearest, int amount) { }
+
+    /** Os lugares para onde ir, do mais perto ao mais longe. */
+    public static List<Spot> spots(List<Hive> ready, double x, double y, double z) {
+        List<Hive> left = new ArrayList<>(ready);
+        left.sort(Comparator.comparingDouble(h -> h.away(x, y, z)));
+        List<Spot> all = new ArrayList<>();
+        while (!left.isEmpty()) {
+            List<Hive> group = new ArrayList<>(List.of(left.removeFirst()));
+            for (int i = 0; i < group.size(); i++) {
+                Hive of = group.get(i);
+                for (var it = left.iterator(); it.hasNext(); ) {
+                    Hive h = it.next();
+                    if (h.away(of.x + 0.5, of.y + 0.5, of.z + 0.5) > TOGETHER) continue;
+                    group.add(h);
+                    it.remove();
+                }
+            }
+            all.add(new Spot(group.getFirst(), group.size()));
+        }
+        return all;
+    }
 
     /** Verdadeiro uma vez, quando a última que faltava encheu. */
     public static boolean allFull(Book b, long now) {

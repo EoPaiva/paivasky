@@ -51,6 +51,10 @@ public final class Updater {
     private static final String FILES = "https://github.com/EoPaiva/paivasky/releases/download/v";
     private static final int SLOW = 20 * 60;
 
+    public interface Source { InputStream open(String version, String name) throws IOException, InterruptedException; }
+    /** De onde vêm os arquivos de uma versão. Trocado pelos testes; a assinatura é conferida do mesmo jeito. */
+    public static Source source = (version, name) -> Web.big(FILES + version + "/" + name, "PaivaPack", SLOW);
+
     private static volatile Step step = Step.IDLE;
     private static volatile double progress;
     private static volatile String trouble = "";
@@ -170,7 +174,7 @@ public final class Updater {
                     lock = UpdateSwap.hold(s.lock());
                 }
                 UpdateSheet.Mine mine = new UpdateSheet.Mine(Edition.FULL, Updates.mine(), version("minecraft"), version("fabricloader"), Runtime.version().feature());
-                UpdateStore.Staged got = s.stage(name -> Web.big(FILES + n.version() + "/" + name, "PaivaPack", SLOW), key, mine, n.version(), seen, System.currentTimeMillis() / 1000, p -> progress = p);
+                UpdateStore.Staged got = s.stage(name -> source.open(n.version(), name), key, mine, n.version(), seen, System.currentTimeMillis() / 1000, p -> progress = p);
                 s.approve(yes);
                 Minecraft.getInstance().execute(() -> {
                     config().seen = got.number();

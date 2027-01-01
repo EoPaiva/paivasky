@@ -259,6 +259,12 @@ class SafariBookTest {
         assertFalse(new Miria.Score("COMMON", 10).ticket(false));
         assertFalse(new Miria.Score("EPIC", 4999).ticket(true));
         assertTrue(new Miria.Score("EPIC", 5000).ticket(true));
+        assertFalse(new Miria.Score("COMMON", 49).medal(), "ainda não rende nada");
+        assertTrue(new Miria.Score("COMMON", 50).medal());
+        assertTrue(new Miria.Score("RARE", 1200).medal());
+        assertEquals(200, new Miria.Score("COMMON", 50).toTicket(false));
+        assertEquals(0, new Miria.Score("UNCOMMON", 250).toTicket(false));
+        assertEquals(4750, new Miria.Score("UNCOMMON", 250).toTicket(true));
     }
 
     @Test

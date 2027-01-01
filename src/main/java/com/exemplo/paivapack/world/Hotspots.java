@@ -9,6 +9,7 @@ import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Coords;
 import com.exemplo.paivapack.core.FishingText;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
+import com.exemplo.paivapack.core.SpotLife;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Labels;
 import com.exemplo.paivapack.paint.Colors;
@@ -36,6 +37,8 @@ public final class Hotspots {
         private int color = Colors.WHITE;
         private double radius;
         private long seen;
+        /** A maior distância de que ele já foi visto. */
+        private double far;
         private boolean offered;
 
         private Spot(Vec3 center) { this.center = center; }
@@ -45,8 +48,8 @@ public final class Hotspots {
     /** As partículas nascem na borda, até esta distância do centro. */
     private static final double EDGE = 6;
     private static final double SHARE = 10;
-    private static final double LOADED = 40;
-    private static final long GONE = 3000;
+    /** Mais longe que isto, o fim dele não muda nada para quem está pescando. */
+    private static final double NEAR = 40;
     private static final Map<BlockPos, Spot> spots = new HashMap<>();
     private static FishingHook judged;
     private static long thrown;
@@ -68,9 +71,10 @@ public final class Hotspots {
         Particles.listen(Hotspots::edge);
         WorldDrawing.add(camera -> {
             if (!c.hotspots) return;
+            long now = System.currentTimeMillis();
             for (Spot s : spots.values()) {
-                if (s.radius > 1) Draw.ring(Kind.HOTSPOT, s.center, (float) s.radius, s.color, 3, false);
-                Draw.name(Kind.HOTSPOT, s.center.add(0, 1.6, 0), s.buff.isEmpty() ? "Hotspot" : s.buff, s.color, false);
+                Draw.spot(Kind.HOTSPOT, s.center, (float) s.radius, s.color);
+                Draw.name(Kind.HOTSPOT, s.center.add(0, 1.6, 0), SpotLife.label(s.buff, now - s.seen), s.color, false);
             }
         });
     }
@@ -79,6 +83,7 @@ public final class Hotspots {
         if (!(e instanceof ArmorStand) || !e.hasCustomName() || !Texts.plain(e.getCustomName()).strip().equals("HOTSPOT")) return;
         Spot s = spots.computeIfAbsent(e.blockPosition(), k -> new Spot(ground(e)));
         s.seen = System.currentTimeMillis();
+        s.far = Math.max(s.far, Minecraft.getInstance().player.position().distanceTo(s.center));
         if (!s.buff.isEmpty()) return;
         Entity note = Minecraft.getInstance().level.getEntity(e.getId() + 1);
         if (note == null || !note.hasCustomName()) return;
@@ -122,9 +127,9 @@ public final class Hotspots {
         for (Iterator<Spot> i = spots.values().iterator(); i.hasNext();) {
             Spot s = i.next();
             double away = mc.player.position().distanceTo(s.center);
-            if (now - s.seen > GONE && away < LOADED) {
+            if (SpotLife.gone(now - s.seen, away, s.far)) {
                 i.remove();
-                if (c.hotspotAlerts && now - Fishing.lastFished() < 60_000) Alerts.show(t("O hotspot acabou", "The hotspot is gone"), Colors.DANGER);
+                if (c.hotspotAlerts && away < NEAR && now - Fishing.lastFished() < 60_000) Alerts.show(t("O hotspot acabou", "The hotspot is gone"), Colors.DANGER);
                 continue;
             }
             if (c.shareHotspot && !s.offered && away < SHARE && !s.buff.isEmpty()) {

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.exemplo.paivapack.core.Hives.Book;
 import com.exemplo.paivapack.core.Hives.Hive;
 import java.util.HashSet;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class HivesTest {
@@ -95,5 +96,14 @@ class HivesTest {
         hives.hear(b, "HIVE! honey", NOW);
         assertTrue(Hives.allFull(b, NOW + Hives.REFILL));
         assertTrue(b.until.isEmpty());
+    }
+
+    @Test void theOnesSideBySideAreOnePlace() {
+        var all = Hives.spots(Hives.ALL, -721, 91, 207.5);
+        assertEquals(19, all.stream().mapToInt(Hives.Spot::amount).sum(), "nenhuma fica de fora nem conta duas vezes");
+        assertEquals(new Hives.Spot(new Hive(-721, 92, 207), 3), all.get(0), "o nome fica na mais perto");
+        assertEquals(List.of(3, 2, 2, 3, 2, 2, 2, 3), all.stream().map(Hives.Spot::amount).toList());
+        assertEquals(List.of(new Hives.Spot(two, 1)), Hives.spots(List.of(two), 0, 0, 0));
+        assertTrue(Hives.spots(List.of(), 0, 0, 0).isEmpty());
     }
 }

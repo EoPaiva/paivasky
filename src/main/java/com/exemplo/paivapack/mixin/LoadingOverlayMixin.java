@@ -34,7 +34,7 @@ abstract class LoadingOverlayMixin {
     }
 
     @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Ljava/util/function/IntSupplier;getAsInt()I"), require = 0)
-    private int paivapack$color(int color) { return Opening.loading() ? 0xFF000000 : color; }
+    private int paivapack$color(int color) { return Opening.loading() ? 0xFF150C29 : color; }
 
     /** A primeira metade da logo dá lugar ao desenho inteiro do mod. */
     @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE", target = paivapack$LOGO, ordinal = 0), require = 0)

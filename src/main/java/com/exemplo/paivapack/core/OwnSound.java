@@ -15,7 +15,8 @@ public enum OwnSound {
     SECRET("minecraft:block.note_block.pling", "", 0),
     CAP("paivasky:whistle", "", 0),
     RNG("paivasky:win", "", 0),
-    DOUBLE("paivasky:coin", "", 0);
+    DOUBLE("paivasky:coin", "", 0),
+    MEDAL("paivasky:win", "", 0);
 
     /** O que um som escolhido tem de seu. */
     public static final class Pick {
@@ -71,6 +72,7 @@ public enum OwnSound {
             case CAP -> t("Limite de criaturas", "Creature limit");
             case RNG -> t("Drop raro (RNG)", "Rare drop (RNG)");
             case DOUBLE -> "Double Hook";
+            case MEDAL -> t("Medalha da Miria", "Miria medal");
         };
     }
 

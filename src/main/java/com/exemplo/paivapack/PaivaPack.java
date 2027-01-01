@@ -242,6 +242,7 @@ public class PaivaPack implements ClientModInitializer {
         Flipper.register(category, () -> next = FlipScreen::new);
         com.exemplo.paivapack.inventory.Upgrader.register(() -> next = com.exemplo.paivapack.ui.UpgradeScreen::new);
         com.exemplo.paivapack.ui.OptionCopy.register(folder.resolve("paivapack/opcoes-antes.txt"));
+        com.exemplo.paivapack.world.UntoldFile.register(folder.resolve("paivapack/falta-traduzir.txt"));
         com.exemplo.paivapack.ui.ConfigMove.register(folder.resolve("paivapack/configuracoes"), folder.resolve("paivapack/antes-de-importar.json"));
         KeyMapping wheel = Keys.add("roda", InputConstants.KEY_V, category);
         Waypoints.register();
@@ -667,6 +668,15 @@ public class PaivaPack implements ClientModInitializer {
                         : t("ESP da dungeon desligado.", "Dungeon ESP off.")).withColor(on ? Colors.DANGER : Colors.READY)));
                 return 1;
             }));
+            for (String name : new String[] {"semtraducao", "untranslated"}) {
+                dispatcher.register(ClientCommands.literal(name).executes(c -> {
+                    int many = com.exemplo.paivapack.world.UntoldFile.save();
+                    if (many > 0) net.minecraft.util.Util.getPlatform().openPath(com.exemplo.paivapack.world.UntoldFile.file().getParent());
+                    Offer.say(many == 0 ? t("Nenhuma frase sem tradução ainda. Abra os menus do SkyBlock e tente de novo.", "No untranslated text yet. Open the SkyBlock menus and try again.")
+                            : t("Frases ainda em inglês: " + many + ". Estão no arquivo falta-traduzir.txt, na pasta que abriu.", "Text still in English: " + many + ". It is in falta-traduzir.txt, in the folder that opened."), Colors.DIM);
+                    return 1;
+                }));
+            }
             for (String name : new String[] {"sons", "sounds"}) {
                 dispatcher.register(ClientCommands.literal(name).executes(c -> {
                     next = SoundScreen::new;

@@ -71,6 +71,7 @@ public final class OwnSounds {
             case CAP -> c.seaCap;
             case RNG -> c.rngSound;
             case DOUBLE -> c.doubleSound;
+            case MEDAL -> c.medalSound;
         };
     }
 
@@ -78,7 +79,7 @@ public final class OwnSounds {
         OwnSound.Pick pick = PaivaPack.config().own(sound);
         SoundInstance made = make(pick.sound, (float) pick.volume, (float) pick.pitch);
         if (made == null) made = make(sound.normal, (float) pick.volume, (float) pick.pitch); // o arquivo saiu da pasta: melhor outro som que nenhum
-        if (sound == OwnSound.CAP || sound == OwnSound.RNG || sound == OwnSound.DOUBLE) {
+        if (sound == OwnSound.CAP || sound == OwnSound.RNG || sound == OwnSound.DOUBLE || sound == OwnSound.MEDAL) {
             stop(sound);
             last.put(sound, Background.loud(made));
         }
@@ -95,6 +96,13 @@ public final class OwnSounds {
     public static boolean drop() {
         if (!on(OwnSound.RNG)) return false;
         play(OwnSound.RNG);
+        return true;
+    }
+
+    /** A medalha ou o ticket da Miria. @return falso se fica o som de fábrica */
+    public static boolean medal() {
+        if (!on(OwnSound.MEDAL)) return false;
+        play(OwnSound.MEDAL);
         return true;
     }
 

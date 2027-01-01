@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-0.3.17-alpha.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-0.3.18-alpha.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -337,10 +337,16 @@ hoje. Um clique na linha leva até lá. O jogo só mostra as forjas nas minas, e
 **Com quem você vai melhor:** em `/gente`, compara o seu tempo e a sua pontuação com e sem cada pessoa, sempre no mesmo andar. Só entra quem tem pelo
 menos 3 corridas com você e 3 sem, das últimas 300. É uma média: o resto do grupo também pesa.
 
-**Menu principal e tela de abertura:** a tela que carrega o jogo, o menu principal e os botões das telas do próprio jogo (opções, mundos, servidores e
-Esc) seguem o visual do mod. Os botões continuam sendo os do jogo, e os que outros mods colocam ali entram na lista. "Entrar no Hypixel" vai direto ao
+**Menu principal e tela de abertura:** a tela que carrega o jogo, o menu principal e as telas do próprio jogo (opções, mundos, servidores e Esc) seguem
+o visual do mod, com as ilhas do PaivaSky ao fundo e a mesma letra em tudo. As imagens saem da memória quando você entra em um mundo. Os botões continuam sendo os do jogo, e os que outros mods colocam ali entram na lista. "Entrar no Hypixel" vai direto ao
 servidor, e o canto mostra o que já dá para pegar na forja e os próximos eventos. Se o FancyMenu, o Drippy Loading Screen, o RRLS ou o Dark Loading
 Screen estiver instalado, ou se outro mod trocar essas telas, o PaivaSky deixa a dele de lado. Cada parte se desliga em Tela.
+
+**Entrar sem a tela do pacote:** o SkyBlock exige um pacote de texturas, e o jogo pergunta se você aceita. O mod responde por você, só no Hypixel e só
+quando o pacote é obrigatório. Se você desativou os pacotes do servidor na lista, a pergunta continua.
+
+**O que ainda está em inglês:** o mod traduz as frases que conhece. As que faltam ficam anotadas em um arquivo no seu computador, e `/semtraducao` abre
+a pasta dele. Nada é enviado: mande o arquivo para quem faz o mod se quiser ajudar.
 
 **Empréstimos (`/emprestimo`):** depois de uma troca em que só um lado deu alguma coisa, o chat pergunta se foi empréstimo. Se você marcar, o mod lembra
 quem está com o quê e há quanto tempo, avisa quando a pessoa entra na sua party e mostra ao lado do menu de troca. Quando o item ou as moedas voltam em
@@ -422,7 +428,7 @@ Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não gua
 
 ## Funções
 
-São 767, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
+São 771, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 ### Atalhos
 
@@ -458,6 +464,7 @@ São 767, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Avisos em português | O que o jogo e os NPCs dizem no chat. Jogador nunca muda. |
 | Títulos em português | O texto grande no meio da tela e a frase em cima dos itens. |
 | Tab em português | A lista que abre com Tab. O nome de quem joga nunca muda. |
+| Anotar o que falta traduzir | Só neste computador. /semtraducao abre o arquivo. |
 | NPC pelo tradutor da internet * | A fala que o mod não conhece vai para o site MyMemory. |
 | Chat compacto | Mensagem repetida vira uma só, com [2x]. |
 | Lugares salvos | /waypoint: escreva a coordenada e ela fica marcada até excluir. |
@@ -840,8 +847,9 @@ São 767, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Safari: hotspot na party * | Escreve o seu hotspot no chat da party ao entrar. |
 | Safari: quem convidar | Um botão por amigo que ainda quer a sparkling que apareceu. |
 | Concurso da Miria | Tempo, pontos, ticket e recompensas por pegar. |
-| Avisos da Miria | Ticket garantido, fim do concurso e recompensas cheias. |
+| Avisos da Miria | Medalha Common, ticket, fim do concurso e recompensas cheias. |
 | Miria: primeira classe * | Só conta o ticket de primeira classe como garantido. |
+| Som da medalha da Miria | Toca na medalha Common e no ticket. Escolha em /sons. |
 | Doomspiral: hora da cápsula | Quanto falta para jogar a cápsula, com ele por perto. |
 | Doomspiral: sorteio * | Três colunas giram até ele sair: comum ou sparkling. |
 | Safari: conferir no Unique | Honeybug, Gazer e Gimmiegold que o grupo não tem sparkling. |
@@ -979,7 +987,7 @@ São 767, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Pesca: vender no NPC * | A conta usa o preço do NPC no lugar do mercado. |
 | Troféus | Conta os peixes troféu desta sessão. |
 | Peixe dourado | Quando pode vir e quando vai embora. |
-| Hotspots | O círculo, o bônus e a distância. |
+| Hotspots | A luz, o círculo, o bônus e a distância. |
 | Avisos de hotspot | Quando acaba ou a boia cai fora dele. |
 | Lembrar da Tiki Mask * | Avisa se pescar em um hotspot sem ela. |
 | Contar o hotspot | Um clique manda o lugar ao grupo. |
@@ -1034,7 +1042,8 @@ São 767, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Sessão na floresta | Árvores e Whispers por hora, e o que caiu de raro. |
 | Farol da floresta | Cliques que faltam: E é o botão esquerdo, D o direito. |
 | Plantas da floresta | Lushlilac, Sea Lumies e Ruby Veilshroom à vista. |
-| Colmeias do Torrhus | O tempo de cada uma das 19, a mais perto e um aviso. |
+| Colmeias do Torrhus | Feixe e contorno nas cheias, de longe, e o tempo das outras. |
+| Honeyhives: só até o ticket | As marcas somem com o ticket garantido e voltam no próximo. |
 | Enigmas dos templos | As voltas do Forest Temple e a ordem do Desert Temple. |
 | Floresta sem barulho | Cala phantoms e o estalo das árvores. |
 | Árvores sem pedaços voando | Esconde os pedaços que voam ao cortar. Deixa mais leve. |
@@ -1103,8 +1112,8 @@ São 767, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Função | O que faz |
 |---|---|
 | Menu principal do PaivaSky | Os mesmos botões, até os de outros mods, com outra cara. |
-| Abertura do PaivaSky | A ilha se monta enquanto o jogo carrega. |
-| Botões do jogo com linha fina | Nas opções, mundos, servidores e Esc. Os baús não mudam. |
+| Abertura do PaivaSky | As ilhas chegam enquanto o jogo carrega. |
+| Telas do jogo no visual do PaivaSky | Opções, mundos, servidores e Esc. Os baús não mudam. |
 | Encaixe ao arrastar painéis | Perto de uma borda ou de outro painel, ele se alinha sozinho |
 | Moldura colorida nos painéis | Cada assunto tem a sua cor. Desligado, fica só o texto. |
 | Ícones nas linhas dos painéis | O item de cada linha aparece antes do nome dela. |
@@ -1137,6 +1146,7 @@ São 767, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Bloco na mira | Contorno e cor no bloco que você está olhando. |
 | Hora do céu * | Escolha com /ceu dia, /ceu noite ou /ceu normal. |
 | Sem texturas do Hypixel * | Itens, cabeças, dicas e cores do texto como antes do pacote. |
+| Entrar sem a tela do pacote | Aceita sozinho o pacote que o SkyBlock exige. |
 | Sem fogo nos mobs | Quem está queimando não fica coberto de fogo. |
 | F5 sem a frente | O F5 vai das costas direto para o normal. |
 | Meu nick no F5 * | No F5, o seu nick aparece em cima da sua cabeça. |
@@ -1310,8 +1320,12 @@ resposta na memória por alguns minutos e nada em disco. Para não buscar quem e
 ninguém, feche o jogo e ponha `"profileServer": "off"` em `config/paivapack/opcoes.json`.
 
 **Versão nova:** ao abrir o jogo, e a cada 6 horas, o mod olha a lista pública de versões no GitHub (`api.github.com`). Se saiu uma mais nova, ele avisa no
-menu principal e uma vez no chat, com um botão que abre a página de download no navegador. Nada seu vai no pedido, e nesta versão o mod não baixa nem
-troca arquivo nenhum. `/versao` confere na hora; dá para desligar em "Aviso de versão nova".
+menu principal e uma vez no chat, com um botão que abre a página de download no navegador. Nada seu vai no pedido.
+`/versao` confere na hora; dá para desligar em "Aviso de versão nova".
+
+**Instalação automática (só na Completa, desligada de fábrica):** em `/atualizar` você pode deixar o mod baixar a versão nova e perguntar, ou instalar
+quando o jogo fechar. Ele baixa do nosso GitHub, confere a assinatura e só então troca o próprio arquivo na pasta `mods`, com o jogo fechado. A versão
+anterior fica guardada, e a mesma tela volta para ela. Se um launcher cuida do arquivo, o mod só avisa, para você não ficar com dois.
 
 **Cartão no Discord:** com o Discord aberto no mesmo PC, o mod pede a ele para mostrar no seu perfil que você joga com o PaivaSky: a ilha ou
 atividade, uma frase sobre o mod, a versão dele e há quanto tempo o jogo está aberto. Nunca o nick, as coins, o servidor nem quem está com você. O mod
@@ -1362,7 +1376,7 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 ## Licença e créditos
 
 PaivaSky Pack, Copyright (C) 2026 uPaiva e os autores dos projetos abaixo. A licença é a GPL-3.0 (arquivo `LICENSE`), sem nenhuma garantia. Quem
-repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.17-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
+repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.18-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
 e desde quando.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,

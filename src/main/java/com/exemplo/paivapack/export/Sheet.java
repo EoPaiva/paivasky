@@ -25,7 +25,7 @@ import javax.imageio.ImageIO;
 
 /** Uma imagem desenhada do zero, no tamanho final e com a letra do mod. Não é um recorte da tela, e não usa a placa de vídeo. */
 public final class Sheet {
-    public enum Face { LIGHT("InterDisplay-Light"), REGULAR("Inter-Regular"), MEDIUM("Inter-Medium");
+    public enum Face { LIGHT("inter_display_light"), REGULAR("inter_regular"), MEDIUM("inter_medium");
 
         private final String file;
 
@@ -60,7 +60,7 @@ public final class Sheet {
 
     private static Font face(Face f) {
         return faces.computeIfAbsent(f, one -> {
-            try (InputStream in = Sheet.class.getResourceAsStream("/assets/paivapack/fontes/" + one.file + ".ttf")) {
+            try (InputStream in = Sheet.class.getResourceAsStream("/assets/paivapack/font/" + one.file + ".ttf")) {
                 return Font.createFont(Font.TRUETYPE_FONT, in);
             } catch (IOException | FontFormatException e) {
                 throw new IllegalStateException(e);

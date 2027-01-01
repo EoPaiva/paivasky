@@ -144,7 +144,7 @@ class MarkStyleTest {
         assertEquals("BLOCK AIM WAND BOSS ZEALOT GYRO LOOT_RANGE", kinds(k -> k.group == 5 && !k.line() && !k.named() && k != Kind.FISHING && k != Kind.FOREST));
         for (Kind k : new Kind[] {Kind.LIVID, Kind.MATE, Kind.SKELETON_MASTER, Kind.SECRET, Kind.HOTSPOT, Kind.TRAPPER, Kind.SLAYER}) assertTrue(k.named(), k.name());
         for (Kind k : new Kind[] {Kind.STAR, Kind.ROUTE, Kind.WRONG, Kind.ALERT, Kind.FOUND_SLOT}) assertFalse(k.named(), k.name());
-        assertEquals("BLOOD_LINE DRAGON_TIME CLICKED DUNGEON_PLACE NODE_LINE MINE_PLACE CAPSULE AIM WAND WAY RACE GHOST BEAM SLAYER SLAYER_LINE END KUUDRA RIFT HUNT FISHING FARM PEST PEST_LINE FOREST DIANA DIANA_LINE FINDS GAMES", kinds(k -> k.parent() != null));
+        assertEquals("BLOOD_LINE DRAGON_TIME CLICKED DUNGEON_PLACE NODE_LINE MINE_PLACE CAPSULE AIM WAND WAY RACE GHOST BEAM SLAYER SLAYER_LINE END KUUDRA RIFT HUNT HIVE FISHING FARM PEST PEST_LINE FOREST DIANA DIANA_LINE FINDS GAMES", kinds(k -> k.parent() != null));
     }
 
     /** Os círculos, as barras e o inventário ficam como eram. Os lugares ficaram fortes a pedido: caixa mais cheia, linha mais grossa. */
@@ -154,7 +154,6 @@ class MarkStyleTest {
         assertEquals("""
                 BLOCK 0.95 0.16
                 GYRO 0.95 0.1
-                HOTSPOT 0.95 0.1
                 LOOT_RANGE 0.8 0.0
                 TRAPPER 0.9 0.0
                 HEALTH 1.0 0.42
@@ -172,7 +171,7 @@ class MarkStyleTest {
             assertEquals(0.24, k.normal.fill, k.name());
             assertTrue(k.normal.width >= 1.3 && k.normal.behind == 0.85, k.name());
         }
-        assertEquals("STAR MINIBOSS FEL SKELETON_MASTER WITHER BAT BAT_LINE KEY LIVID BLOOD_MOB LAST_SEEN MATE THORN SPIRIT_BEAR SPIRIT_BOW DRAGON DRAGON_LINE OTHER_SECRET NOW SOON WRONG PUZZLE_LINE BLOCK GYRO HOTSPOT LOOT_RANGE TRAPPER",
+        assertEquals("STAR MINIBOSS FEL SKELETON_MASTER WITHER BAT BAT_LINE KEY LIVID BLOOD_MOB LAST_SEEN MATE THORN SPIRIT_BEAR SPIRIT_BOW DRAGON DRAGON_LINE OTHER_SECRET NOW SOON WRONG PUZZLE_LINE BLOCK GYRO LOOT_RANGE TRAPPER",
                 kinds(k -> !k.screen() && !k.normal.strong), "mobs e solvers não mudaram de cor");
     }
 

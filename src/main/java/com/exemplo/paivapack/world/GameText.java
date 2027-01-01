@@ -42,6 +42,8 @@ public final class GameText {
     /** A largura em que uma frase longa quebra, quando a descrição original é mais estreita que isto. */
     private static final int NARROW = 190;
     private static final int KEPT = 400;
+    /** Com tantas palavras comuns, um texto é uma frase e não um nome. */
+    private static final int SENTENCE = 3;
 
     /** Uma letra de cada vez, com a cor dela. */
     private record Letters(String text, List<Style> styles) {
@@ -176,7 +178,10 @@ public final class GameText {
         int from = npc.end(1);
         return one(said, text, t -> {
             List<GamePt.Piece> made = book.translate(t.substring(Math.min(from, t.length())));
-            if (made == null) return null;
+            if (made == null) {
+                UntoldFile.add(t.substring(Math.min(from, t.length())), SENTENCE);
+                return null;
+            }
             List<GamePt.Piece> all = new ArrayList<>();
             all.add(new GamePt.Piece(t.substring(0, from), 0, true));
             for (GamePt.Piece p : made) all.add(new GamePt.Piece(p.text(), p.from() + from, p.raw()));
@@ -247,6 +252,16 @@ public final class GameText {
         return new Letters(all.toString(), styles);
     }
 
+    /** Cada descrição passa por aqui uma vez: o que ficou em inglês é anotado. */
+    private static List<GamePt.Part> parts(List<String> lines) {
+        List<GamePt.Part> all = book.parts(lines);
+        for (GamePt.Part p : all) {
+            if (p.made() == null) UntoldFile.add(String.join(" ", lines.subList(p.first(), p.last() + 1)), SENTENCE);
+            else for (GamePt.Piece one : p.made()) if (one.raw()) UntoldFile.add(one.text(), SENTENCE);
+        }
+        return all;
+    }
+
     private static void describe(ItemStack item, List<Component> shown) {
         if (shown.equals(lastIn)) {
             shown.clear();
@@ -256,13 +271,17 @@ public final class GameText {
         List<Component> in = List.copyOf(shown);
         List<Component> out = new ArrayList<>();
         // O nome de um item de verdade fica em inglês; o de um botão de menu, não
-        if (!in.isEmpty()) out.add(SkyBlockItem.isReal(item) ? in.getFirst() : one(lines, in.getFirst(), book::translate));
+        if (!in.isEmpty()) {
+            Component name = SkyBlockItem.isReal(item) ? in.getFirst() : one(lines, in.getFirst(), book::translate);
+            if (name == in.getFirst() && !SkyBlockItem.isReal(item)) UntoldFile.add(Texts.plain(name), 1);
+            out.add(name);
+        }
         List<Letters> inks = in.stream().skip(1).map(GameText::letters).toList();
         List<String> plain = inks.stream().map(i -> i.text.strip()).toList();
         Font font = Minecraft.getInstance().font;
         int wide = NARROW;
         for (Component line : in) wide = Math.max(wide, Math.min(320, font.width(line)));
-        for (GamePt.Part part : sheets.computeIfAbsent(plain, book::parts)) {
+        for (GamePt.Part part : sheets.computeIfAbsent(plain, GameText::parts)) {
             if (part.made() == null) {
                 for (int i = part.first(); i <= part.last(); i++) out.add(in.get(i + 1));
                 continue;

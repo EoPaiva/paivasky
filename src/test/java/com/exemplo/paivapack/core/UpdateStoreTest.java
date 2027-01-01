@@ -26,6 +26,9 @@ class UpdateStoreTest {
     private static final String OLD = "0.3.12-alpha", NEW = "0.3.13-alpha";
     private static final Mine ME = new Mine(true, OLD, "26.2", "0.20.1", 25);
 
+    /** O ">=" como o Gradle o escreve no .jar de verdade. */
+    private static final String MORE = "\\" + "u003e" + "\\" + "u003d";
+
     @TempDir
     static Path release;
     private static PublicKey key;
@@ -37,7 +40,7 @@ class UpdateStoreTest {
         Files.createDirectories(file.getParent());
         try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(file))) {
             zip.putNextEntry(new ZipEntry("fabric.mod.json"));
-            zip.write(("{\"schemaVersion\":1,\"id\":\"paivapack\",\"version\":\"" + version + "\",\"depends\":{\"fabricloader\":\">=0.20.1\",\"minecraft\":\"~26.2\",\"java\":\">=25\"}}").getBytes());
+            zip.write(("{\"schemaVersion\":1,\"id\":\"paivapack\",\"version\":\"" + version + "\",\"depends\":{\"fabricloader\":\"" + MORE + "0.20.1\",\"minecraft\":\"~26.2\",\"java\":\"" + MORE + "25\"}}").getBytes());
             zip.putNextEntry(new ZipEntry("x"));
             zip.write(inside.getBytes());
         }

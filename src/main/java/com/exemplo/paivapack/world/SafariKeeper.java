@@ -73,6 +73,7 @@ public final class SafariKeeper {
     private static int before = -1;
     private static int warned;
     private static boolean safe;
+    private static boolean medal;
     /** Se o concurso estava aberto na última olhada; nulo antes da primeira. */
     private static Boolean opened;
 
@@ -91,7 +92,7 @@ public final class SafariKeeper {
             long now = System.currentTimeMillis();
             if (left != null && now - leftAt > LATE) close();
             if (asked != null) look();
-            if (c.miria || c.miriaAlerts || c.safariBook) contest(c, clock.get());
+            if (c.miria || c.miriaAlerts || c.safariBook || c.hives) contest(c, clock.get());
         });
         SlotMarks.add(title -> !SkyBlock.active() || !c.miria && !c.miriaAlerts ? null : slots -> {
             menu(c, slots);
@@ -352,7 +353,7 @@ public final class SafariKeeper {
             window = at;
             score = null;
             warned = 0;
-            safe = false;
+            safe = medal = false;
         }
         if (!SkyBlock.active() || !Miria.fresh(now)) return;
         Miria.Score seen = Miria.score(SkyBlock.board());
@@ -361,6 +362,11 @@ public final class SafariKeeper {
         if (seen != null && !(score == null && seen.points() == before && seen.points() > 0) && (score == null || seen.points() >= score.points())) score = seen;
         if (score == null) return;
         boolean got = score.ticket(c.miriaBest);
+        if (!medal && score.medal()) {
+            medal = true;
+            int more = score.toTicket(c.miriaBest);
+            if (!got && c.miriaAlerts) Alerts.safari(Notice.MEDAL, t("Faltam ", "") + Words.whole(more) + t(" pontos para o ticket", " points to the ticket"), Colors.WHITE, java.util.Map.of());
+        }
         if (got && !safe) {
             safe = true;
             if (c.miriaAlerts) SafariExtra.ticket(c, c.miriaBest);

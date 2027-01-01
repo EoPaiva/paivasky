@@ -128,6 +128,12 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             photos();
             return;
         }
+        if (System.getProperty("paivapack.parte", "").startsWith("troca")) {
+            if (System.getProperty("paivapack.parte").equals("troca")) swap();
+            else swapped();
+            System.out.println("[TESTE] OK: tudo");
+            return;
+        }
         if (System.getProperty("paivapack.parte", "").equals("inicio")) {
             opening();
             return;
@@ -1436,10 +1442,24 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> com.exemplo.paivapack.world.SafariKeeper.clock = () -> java.time.LocalDateTime.of(2026, 12, 30, 12, 30, 0));
         ctx.waitTicks(25);
         alert("Miria: falta o ticket");
+        listenSounds();
+        played.clear();
+        board("Miria's Contest", "COMMON with 60", "x");
+        reread();
+        ctx.waitTicks(25);
+        alert("Medalha Common garantida");
+        check(ctx.computeOnClient(mc -> com.exemplo.paivapack.hud.Alerts.detail()).equals("Faltam 190 pontos para o ticket"), "embaixo da medalha: " + ctx.computeOnClient(mc -> com.exemplo.paivapack.hud.Alerts.detail()));
+        check(java.util.Collections.frequency(played, "win") == 1, "a medalha devia tocar uma vez: " + played);
+        shots("safari-medalha");
+        ctx.waitTicks(45);
+        check(java.util.Collections.frequency(played, "win") == 1, "a medalha repetiu: " + played);
+        ctx.runOnClient(mc -> cfg().own(com.exemplo.paivapack.core.OwnSound.MEDAL).sound = "paivasky:duck");
         board("Miria's Contest", "RARE with 1,240", "x");
         reread();
         ctx.waitTicks(25);
         alert("Ticket do Safari garantido");
+        check(played.contains("duck"), "o ticket não usou o som escolhido: " + played);
+        ctx.runOnClient(mc -> cfg().own(com.exemplo.paivapack.core.OwnSound.MEDAL).sound = "paivasky:win");
         row("miria", "Ticket", "garantido");
         shots("safari-miria");
         sized("Miria", 6, Map.of(31, lore(named(Items.CHEST, "Claim your rewards!"), "Daily Bonus claimed: 1", "Previous contests", "You have 27 unclaimed awards!")));
@@ -1541,7 +1561,34 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         reread();
         check(rows("colmeias").contains("18/19") && rows("colmeias").contains("59:"), "a que foi clicada: " + rows("colmeias"));
         row("colmeias", "Mais perto", "3 m");
+        for (int i = 0; i < 12 && beams() < 8; i++) ctx.waitTicks(3);
+        check(beams() >= 8, "as cheias de longe deviam ter feixe: " + beams());
         shots("colmeias");
+        server("tp @a -719.5 91 211.5 166 2"); // em cima da pedra: na Básica a marca não atravessa blocos
+        ctx.waitTicks(30);
+        int marked = pixels("colmeias-perto", 0xFFB52E);
+        check(marked > 400, "a cheia ficou sem contorno e feixe: " + marked);
+        server("tp @a -690 125 235 130 8");
+        ctx.waitTicks(40);
+        shots("colmeias-longe");
+        // Com o ticket garantido elas descansam, e voltam para quem pede
+        int before = beams();
+        check(before > 0, "de longe não há feixe nenhum");
+        ctx.runOnClient(mc -> com.exemplo.paivapack.world.SafariKeeper.clock = () -> java.time.LocalDateTime.of(2026, 12, 30, 13, 0, 0));
+        board("⏣ Torrhus Canyon", "Miria's Contest", "RARE with 1,240"); // o placar de teste só tem três linhas
+        reread();
+        ctx.waitTicks(25);
+        beams(0, "com o ticket garantido, as marcas ficaram");
+        ctx.runOnClient(mc -> cfg().hivesTicket = false);
+        beams(before, "sem a opção deviam continuar");
+        ctx.runOnClient(mc -> {
+            cfg().hivesTicket = true;
+            com.exemplo.paivapack.world.SafariKeeper.clock = java.time.LocalDateTime::now;
+        });
+        board("Purse: 1,000,000", "⏣ Torrhus Canyon", "x");
+        server("tp @a -723.5 91 207.5 180 2");
+        ctx.waitTicks(30);
+        reread();
         settle(2_100);
         server("summon text_display -723.5 94 204.5 {Tags:[\"placa\"],billboard:\"center\",text:\"Refill in: 12m 30s\"}");
         reread();
@@ -6939,6 +6986,130 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ok("botões das telas do jogo");
     }
 
+    /** Dentro de um mundo: o Esc, as opções, a letra, a memória do céu e o pacote que o servidor exige. */
+    private void insideWorld() {
+        check(ctx.computeOnClient(mc -> com.exemplo.paivapack.ui.Opening.pictures()) == 5, "imagens do céu no menu: " + com.exemplo.paivapack.ui.Opening.pictures());
+        try (TestSingleplayerContext w = ctx.worldBuilder().adjustSettings(s -> s.setAllowCommands(true)).create()) {
+            ctx.waitTicks(10);
+            check(ctx.computeOnClient(mc -> com.exemplo.paivapack.ui.Opening.pictures()) == 0, "o céu do menu ficou na memória dentro do mundo");
+            int plain = ctx.computeOnClient(mc -> mc.font.width("Opções do jogo"));
+            ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+            settle(400);
+            ctx.takeScreenshot("inicio-esc");
+            check(screenNow().equals("PauseScreen"), "o Esc abriu " + screenNow());
+            int[] wide = ctx.computeOnClient(mc -> {
+                int outside = mc.font.width("Opções do jogo");
+                com.exemplo.paivapack.ui.Letters.enter();
+                int inside = mc.font.width("Opções do jogo");
+                com.exemplo.paivapack.ui.Letters.leave();
+                return new int[] {outside, inside};
+            });
+            check(wide[0] == plain && wide[1] != plain, "a letra devia mudar só dentro da tela: " + plain + ", " + wide[0] + ", " + wide[1]);
+            ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.options.VideoSettingsScreen(mc.gui.screen(), mc, mc.options)));
+            settle(300);
+            ctx.takeScreenshot("inicio-esc-video");
+            int titled = ctx.computeOnClient(mc -> titleWidth(mc.gui.screen()));
+            ctx.getInput().resizeWindow(1900, 1070);
+            ctx.waitTicks(3);
+            int again = ctx.computeOnClient(mc -> titleWidth(mc.gui.screen()));
+            check(titled > 0 && titled == again && titled == ctx.computeOnClient(mc -> {
+                com.exemplo.paivapack.ui.Letters.enter();
+                try { return mc.font.width(mc.gui.screen().getTitle()); } finally { com.exemplo.paivapack.ui.Letters.leave(); }
+            }), "o título mudou de medida ao mudar a janela: " + titled + ", " + again);
+            ctx.getInput().resizeWindow(1920, 1080);
+            ctx.waitTicks(3);
+            ctx.runOnClient(mc -> mc.gui.setScreen(null));
+            ctx.waitTicks(3);
+            for (String[] now : new String[][] {{"mc.hypixel.net", "sim", ""}, {"mc.hypixel.net", "nao", "PackConfirmScreen"}, {"outro.servidor.net", "sim", "PackConfirmScreen"}, {"mc.hypixel.net", "sim desativado", "PackConfirmScreen"}}) {
+                ctx.runOnClient(mc -> {
+                    cfg().packAccept = now[1].startsWith("sim");
+                    try {
+                        var field = net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl.class.getDeclaredField("serverData");
+                        field.setAccessible(true);
+                        Object old = field.get(mc.getConnection());
+                        var server = new net.minecraft.client.multiplayer.ServerData("teste", now[0], net.minecraft.client.multiplayer.ServerData.Type.OTHER);
+                        if (now[1].endsWith("desativado")) server.setResourcePackStatus(net.minecraft.client.multiplayer.ServerData.ServerPackStatus.DISABLED);
+                        field.set(mc.getConnection(), server);
+                        mc.getConnection().handleResourcePackPush(new net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket(java.util.UUID.randomUUID(), "http://127.0.0.1:9/pacote.zip", "", true, java.util.Optional.of(Component.literal("SkyBlock requires a resource pack!").withStyle(net.minecraft.ChatFormatting.RED))));
+                        field.set(mc.getConnection(), old);
+                    } catch (ReflectiveOperationException e) {
+                        throw new AssertionError(e);
+                    }
+                });
+                ctx.waitTicks(3);
+                check(screenNow().equals(now[2]), now[0] + ", aceitar sozinho " + now[1] + ": abriu '" + screenNow() + "'");
+                if (!now[2].isEmpty()) {
+                    settle(200);
+                    ctx.takeScreenshot("inicio-pacote-" + now[1].replace(' ', '-'));
+                }
+                ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                ctx.waitTicks(2);
+            }
+            ctx.runOnClient(mc -> cfg().packAccept = true);
+            packArrives();
+        }
+        ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.worldselection.SelectWorldScreen(new net.minecraft.client.gui.screens.TitleScreen())));
+        settle(900);
+        ctx.getInput().setCursorPos(960, 330);
+        ctx.waitTicks(2);
+        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        settle(300);
+        ctx.takeScreenshot("inicio-lista");
+        ok("Esc, letra, memória e pacote do servidor");
+    }
+
+    /** A largura do texto do título desta tela, como o jogo a mediu. */
+    private static int titleWidth(net.minecraft.client.gui.screens.Screen s) {
+        return s.children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.StringWidget w && w.getMessage().equals(s.getTitle())).mapToInt(c -> ((net.minecraft.client.gui.components.StringWidget) c).getWidth()).findFirst().orElse(0);
+    }
+
+    /** Como no primeiro acesso ao Hypixel: o jogo ainda espera a resposta do jogador, e o pacote tem que ser baixado mesmo assim. */
+    private void packArrives() {
+        var asked = new java.util.concurrent.atomic.AtomicInteger();
+        com.sun.net.httpserver.HttpServer web;
+        try {
+            var bytes = new java.io.ByteArrayOutputStream();
+            try (var zip = new java.util.zip.ZipOutputStream(bytes)) {
+                zip.putNextEntry(new java.util.zip.ZipEntry("pack.mcmeta"));
+                zip.write("{\"pack\":{\"description\":\"teste\",\"min_format\":1,\"max_format\":9999,\"pack_format\":64,\"supported_formats\":[1,9999]}}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            web = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+            web.createContext("/", call -> {
+                asked.incrementAndGet();
+                call.sendResponseHeaders(200, bytes.size());
+                try (var out = call.getResponseBody()) { out.write(bytes.toByteArray()); }
+            });
+            web.start();
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
+        try {
+            ctx.runOnClient(mc -> {
+                mc.getDownloadedPackSource().configureForServerControl(mc.getConnection().getConnection(), net.minecraft.client.resources.server.ServerPackManager.PackPromptStatus.PENDING);
+                try {
+                    var field = net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl.class.getDeclaredField("serverData");
+                    field.setAccessible(true);
+                    Object old = field.get(mc.getConnection());
+                    field.set(mc.getConnection(), new net.minecraft.client.multiplayer.ServerData("teste", "mc.hypixel.net", net.minecraft.client.multiplayer.ServerData.Type.OTHER));
+                    mc.getConnection().handleResourcePackPush(new net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket(java.util.UUID.randomUUID(), "http://127.0.0.1:" + web.getAddress().getPort() + "/pacote.zip", "", true, java.util.Optional.empty()));
+                    field.set(mc.getConnection(), old);
+                } catch (ReflectiveOperationException e) {
+                    throw new AssertionError(e);
+                }
+            });
+            for (int i = 0; i < 60 && asked.get() == 0; i++) ctx.waitTicks(5);
+            check(asked.get() == 1, "o pacote obrigatório não foi baixado: " + asked.get());
+            for (int i = 0; i < 60 && !is(mc -> mc.getResourcePackRepository().getSelectedIds().stream().anyMatch(id -> id.startsWith("server/"))); i++) ctx.waitTicks(5);
+            check(is(mc -> mc.getResourcePackRepository().getSelectedIds().stream().anyMatch(id -> id.startsWith("server/"))), "o pacote não entrou em uso: " + ctx.computeOnClient(mc -> mc.getResourcePackRepository().getSelectedIds().toString()));
+            ctx.waitFor(mc -> mc.gui.overlay() == null, 400);
+            ctx.runOnClient(mc -> { mc.getDownloadedPackSource().popAll(); mc.getDownloadedPackSource().configureForLocalWorld(); });
+            ctx.waitTicks(20);
+            ctx.waitFor(mc -> mc.gui.overlay() == null, 400);
+        } finally {
+            web.stop(0);
+        }
+    }
+
     /** A resposta do GitHub com estas versões publicadas. */
     private static String releases(String... versions) {
         return "[" + String.join(",", java.util.Arrays.stream(versions).map(v -> "{\"tag_name\":\"v" + v + "\",\"draft\":false,\"body\":\"## Novo\\n\\n- Site novo: sim.\\n- Radar: sim.\",\"assets\":["
@@ -7135,6 +7306,10 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.waitTicks(5);
         check(ctx.computeOnClient(mc -> com.exemplo.paivapack.ui.Opening.showing()), "o menu não voltou depois de recarregar as texturas");
         ok("tela de abertura");
+
+        insideWorld();
+        toTitle();
+        settle(600);
 
         // Outro mod que interrompe o desenho no meio: nada pode ficar escondido, e o menu do jogo volta
         ctx.runOnClient(mc -> {
@@ -7980,6 +8155,26 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
         shots("mar");
         pixels("mar", 0x5FD0D0);
+        // O hotspot: o feixe, o círculo atrás de uma parede (só na Completa) e o fim dele
+        int lights = beams();
+        check(lights >= 1, "o hotspot ficou sem feixe");
+        server("fill -8 -60 3 8 -50 3 stone");
+        ctx.waitTicks(20);
+        shots("hotspot-parede");
+        int behind = pixels("hotspot-parede", 0x5FD0D0);
+        ctx.runOnClient(mc -> cfg().hotspots = false);
+        ctx.waitTicks(5);
+        int off = pixels("hotspot-parede-desligado", 0x5FD0D0);
+        ctx.runOnClient(mc -> cfg().hotspots = true);
+        System.out.println("[TESTE] hotspot atrás da parede: " + behind + " pontos, desligado " + off);
+        check(!com.exemplo.paivapack.core.Edition.FULL || behind > off + 500, "o círculo sumiu atrás da parede: " + behind + ", desligado " + off);
+        server("fill -8 -60 3 8 -50 3 air");
+        server("kill @e[type=armor_stand,name=HOTSPOT]");
+        ctx.waitTicks(20);
+        check(beams() == lights, "ele some só depois de três segundos sem aparecer: " + beams());
+        settle(3_200);
+        beams(lights - 1, "o hotspot que acabou continuou marcado");
+        alert("O hotspot acabou");
         server("kill @e[tag=chefe]");
         ctx.waitTicks(10);
         check(rows("chefesmar").equals("[]"), "o chefe continuou no painel: " + rows("chefesmar"));
@@ -9880,6 +10075,79 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         }
         check(sent.size() == drops, "a prévia mandou algo: " + sent);
         ok("boas-vindas, diagnóstico e prévia");
+    }
+
+    private static final String NEXT = "99.0.0-alpha";
+
+    /** Os .jar do mod na pasta mods desta instalação. */
+    private static List<String> installed() {
+        try (var all = Files.list(net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("mods"))) {
+            return all.map(p -> p.getFileName().toString()).sorted().toList();
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    /** A atualização inteira: outra versão assinada com uma chave de mentira, baixada e conferida. A troca acontece quando este jogo fecha. */
+    private void swap() {
+        String mine = com.exemplo.paivapack.world.Updates.mine();
+        check(com.exemplo.paivapack.world.Updater.cannot() == null, "com a chave e na pasta mods devia poder instalar: " + com.exemplo.paivapack.world.Updater.cannot());
+        java.nio.file.Path game = net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir(), out = game.resolve("lancamento"), jar = out.resolve("PaivaSky-Completa-" + NEXT + ".jar");
+        try {
+            Files.createDirectories(out);
+            try (var from = new java.util.zip.ZipFile(game.resolve("mods").resolve("PaivaSky-Completa-" + mine + ".jar").toFile()); var to = new java.util.zip.ZipOutputStream(Files.newOutputStream(jar))) {
+                for (var e : java.util.Collections.list(from.entries())) {
+                    to.putNextEntry(new java.util.zip.ZipEntry(e.getName()));
+                    byte[] all = from.getInputStream(e).readAllBytes();
+                    to.write(e.getName().equals("fabric.mod.json") ? new String(all, java.nio.charset.StandardCharsets.UTF_8).replace(mine, NEXT).getBytes(java.nio.charset.StandardCharsets.UTF_8) : all);
+                }
+            }
+            for (String[] args : new String[][] {{"chave", out.resolve("segredo.txt").toString(), out.resolve("aberta.pub").toString()}, {"folha", out.resolve("segredo.txt").toString(), "26.2", jar.toString()}}) {
+                List<String> call = new ArrayList<>(List.of(java.nio.file.Path.of(System.getProperty("java.home"), "bin", "java").toString(), System.getProperty("paivapack.assina")));
+                call.addAll(List.of(args));
+                Process p = new ProcessBuilder(call).redirectErrorStream(true).start();
+                String told = new String(p.getInputStream().readAllBytes());
+                check(p.waitFor() == 0, "a ferramenta de assinar: " + told);
+            }
+            var key = com.exemplo.paivapack.world.Updater.class.getDeclaredField("key");
+            key.setAccessible(true);
+            key.set(null, com.exemplo.paivapack.core.UpdateSheet.key(Files.readString(out.resolve("aberta.pub"))));
+        } catch (Exception e) {
+            throw new AssertionError("[TESTE] FALHOU: preparar a versão nova", e);
+        }
+        com.exemplo.paivapack.world.Updater.source = (version, name) -> Files.newInputStream(out.resolve(name));
+        com.exemplo.paivapack.world.Updates.source = () -> releases(mine, NEXT);
+        ctx.runOnClient(mc -> {
+            cfg().language = "pt";
+            com.exemplo.paivapack.core.Words.use("pt", "en_us");
+            cfg().update.mode = 3;
+            cfg().save();
+            com.exemplo.paivapack.world.Updates.forget();
+        });
+        List<String> before = installed();
+        try (TestSingleplayerContext here = ctx.worldBuilder().create()) {
+            for (int i = 0; i < 120 && !com.exemplo.paivapack.world.Updater.approved(); i++) ctx.waitTicks(5);
+            check(com.exemplo.paivapack.world.Updater.approved() && com.exemplo.paivapack.world.Updater.waiting().equals(NEXT), "não baixou: " + com.exemplo.paivapack.world.Updater.step() + " " + com.exemplo.paivapack.world.Updater.trouble());
+            ctx.waitTicks(10);
+            check(said("está pronto e entra quando você fechar o jogo") == 1, "não avisou que está pronto");
+            check(installed().equals(before), "mexeu na pasta mods com o jogo aberto: " + installed());
+        }
+        System.out.println("[TESTE] antes de fechar: " + installed());
+    }
+
+    /** O jogo aberto de novo depois da troca; ao fechar, ele volta para a versão anterior. */
+    private void swapped() {
+        check(com.exemplo.paivapack.world.Updates.mine().equals(NEXT), "abriu a versão errada: " + com.exemplo.paivapack.world.Updates.mine() + ", mods " + installed());
+        check(installed().equals(List.of("PaivaSky-Completa-" + NEXT + ".jar")), "a pasta mods: " + installed());
+        String old = com.exemplo.paivapack.world.Updater.previous();
+        check(!old.isEmpty(), "a versão anterior não ficou guardada");
+        try (TestSingleplayerContext here = ctx.worldBuilder().create()) {
+            for (int i = 0; i < 60 && said("Atualizado para o PaivaSky " + NEXT) == 0; i++) ctx.waitTicks(5);
+            check(said("Atualizado para o PaivaSky " + NEXT) == 1, "não contou que atualizou");
+            ctx.takeScreenshot("troca-feita");
+        }
+        ctx.runOnClient(mc -> com.exemplo.paivapack.world.Updater.back());
+        check(com.exemplo.paivapack.world.Updater.approved() && com.exemplo.paivapack.world.Updater.trouble().isEmpty(), "não deixou voltar: " + com.exemplo.paivapack.world.Updater.trouble());
     }
 
     private void updateScreen() {
@@ -17375,6 +17643,8 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         menu.put(10, sword);
         menu.put(12, lore(Items.PLAYER_HEAD, "§aYour Skills", "§7View your Skill progression and", "§7rewards.", "", "§eClick to view!"));
         menu.put(14, lore(Items.PAPER, "§aCoisa", "§7Some brand new sentence nobody wrote yet."));
+        menu.put(16, lore(Items.PAPER, "§cUpgrade your Dolphin Pet to UNCOMMON", "§bKat §7back in §aThe Hub §7can upgrade", "§7your §eDolphin Pet §7to §a§lUNCOMMON §7if", "§7you give her a §aSmall Dolphin Charm§7.",
+                "§7Get one by catching a §aSea Archer §7as", "§7part of the §cHub Fishing Challenge§7!", "", "§8Type /hub to travel back to The Hub", "§8faster!", "", "§7Reward:", "  §8+§6500 Coins"));
         menu.put(49, named(Items.BARRIER, "§cClose"));
         chest("SkyBlock Menu", menu);
         tooltip(10); // a primeira vez só pede o dicionário
@@ -17394,6 +17664,17 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         check(is(mc -> slot(mc, 10).get(DataComponents.LORE).lines().getFirst().getString().contains("Damage")), "o item de verdade mudou");
         hovered("portugues-espada", 10);
         hovered("portugues-menu", 12);
+        String quest = tooltip(16).replaceAll("§.", "").replaceAll("\\s+", " ");
+        for (String one : new String[] {"Melhore seu Dolphin Pet para INCOMUM", "se você der a ela um Small Dolphin Charm", "Digite /hub para voltar mais", "Recompensa:", "500 Coins"}) check(quest.replace(", ", " ").contains(one), "o guia de missões, falta \"" + one + "\" em " + quest);
+        hovered("portugues-missao", 16);
+        com.exemplo.paivapack.world.UntoldFile.save();
+        try {
+            List<String> missing = Files.readAllLines(com.exemplo.paivapack.world.UntoldFile.file());
+            check(missing.contains("Some brand new sentence nobody wrote yet."), "a frase desconhecida não foi anotada: " + missing);
+            check(missing.stream().noneMatch(l -> l.contains("Dolphin") || l.contains("Strength")), "anotou o que tem tradução: " + missing);
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
         ctx.getInput().holdKey(GLFW.GLFW_KEY_LEFT_ALT);
         ctx.waitTicks(3);
         String english = tooltip(10);

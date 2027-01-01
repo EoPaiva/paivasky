@@ -20,6 +20,8 @@ public final class Miria {
     private static final int NEAR = 26;
     /** Com isto o concurso rende uma recompensa. */
     public static final int LEAST = 50;
+    /** A faixa Uncommon, a primeira que dá o ticket. */
+    private static final int TICKET = 250;
     private static final int FIRST_CLASS = 5000;
     private static final Set<String> TIERS = Set.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "DIVINE", "SPECIAL");
     private static final Set<String> TOP = Set.of("LEGENDARY", "MYTHIC", "DIVINE", "SPECIAL");
@@ -31,6 +33,12 @@ public final class Miria {
     public record Score(String tier, int points) {
         /** Já garante o ticket. @param best o de primeira classe, e não o comum */
         public boolean ticket(boolean best) { return best ? TOP.contains(tier) || points >= FIRST_CLASS : !tier.equals("COMMON"); }
+
+        /** Já garante a medalha Common, a primeira que rende recompensa. */
+        public boolean medal() { return !tier.equals("COMMON") || points >= LEAST; }
+
+        /** Quantos pontos faltam para o ticket. @param best o de primeira classe, e não o comum */
+        public int toTicket(boolean best) { return ticket(best) ? 0 : Math.max(0, (best ? FIRST_CLASS : TICKET) - points); }
     }
 
     private Miria() { }

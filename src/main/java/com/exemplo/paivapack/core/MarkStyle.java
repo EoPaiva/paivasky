@@ -17,7 +17,7 @@ public final class MarkStyle {
         BEST_ORE(4, 0x9BE8BF, Shape.EDGES), NEAR_ORE(4, 0xFFFFFF, Shape.CORNERS), CORPSE(4, 0x7C9CFF, Shape.CORNERS), CRITTER(4, 0x9BE8BF, Shape.CORNERS), SAFARI_PLACE(4, 0xFFD58A, Shape.CORNERS), NODE(4, 0x5FD0E6, Shape.EDGES), NODE_LINE(4, 0x5FD0E6, Shape.LINE),
         MINE_PLACE(4, 0xC9B8FF, Shape.CORNERS), CAPSULE(4, 0x9BE8BF, Shape.LINE),
         BLOCK(5, 0xC9B8FF, Shape.EDGES), AIM(5, 0x9BE8BF, Shape.CORNERS), WAND(5, 0x9BE8BF, Shape.CORNERS), WAY(5, 0xC9B8FF, Shape.LINE), RACE(5, 0x9BE8BF, Shape.CORNERS), GHOST(5, 0xFFFFFF, Shape.LINE), BEAM(5, 0xC9B8FF, Shape.LINE),
-        SLAYER(5, 0xFF8A8A, Shape.CORNERS), SLAYER_LINE(5, 0xFF8A8A, Shape.LINE), BOSS(5, 0xFF5C5C, Shape.TOWER), ZEALOT(5, 0xF5B3EC, Shape.TOWER), END(5, 0xD0A6FF, Shape.CORNERS), KUUDRA(5, 0xFFC08A, Shape.CORNERS), RIFT(5, 0xD0A6FF, Shape.CORNERS), HUNT(5, 0xFFD58A, Shape.CORNERS), FISHING(5, 0x5FD0E6, Shape.CORNERS),
+        SLAYER(5, 0xFF8A8A, Shape.CORNERS), SLAYER_LINE(5, 0xFF8A8A, Shape.LINE), BOSS(5, 0xFF5C5C, Shape.TOWER), ZEALOT(5, 0xF5B3EC, Shape.TOWER), END(5, 0xD0A6FF, Shape.CORNERS), KUUDRA(5, 0xFFC08A, Shape.CORNERS), RIFT(5, 0xD0A6FF, Shape.CORNERS), HUNT(5, 0xFFD58A, Shape.CORNERS), HIVE(5, 0xFFB52E, Shape.CORNERS), FISHING(5, 0x5FD0E6, Shape.CORNERS),
         FARM(5, 0x9BE8BF, Shape.CORNERS), PEST(5, 0xFF8A5C, Shape.CORNERS), PEST_LINE(5, 0xFF8A5C, Shape.LINE), FOREST(5, 0x9BE8BF, Shape.CORNERS), DIANA(5, 0xFFD58A, Shape.CORNERS), DIANA_LINE(5, 0xFFD58A, Shape.LINE), FINDS(5, 0xFF9ECF, Shape.CORNERS), GAMES(5, 0x9BE8BF, Shape.CORNERS),
         GYRO(5, 0x9BE8BF, Shape.RING), HOTSPOT(5, 0xFF9ECF, Shape.RING), LOOT_RANGE(5, 0x9BE8BF, Shape.RING), TRAPPER(5, 0x9BE8BF, Shape.RING), OTHER(5, 0xFFFFFF, Shape.CORNERS), OTHER_LINE(5, 0xFFFFFF, Shape.LINE),
         ALERT(6, 0xFFFFFF, Shape.TEXT), COUNTDOWN(6, 0x9BE8BF, Shape.TEXT), DROP(6, 0xFFD58A, Shape.TEXT), PLACE_TITLE(6, 0xFFFFFF, Shape.TEXT), WAYPOINT(6, 0xC9B8FF, Shape.TEXT), FLOATING(6, 0x9BE8BF, Shape.TEXT), ARROW(6, 0x9BE8BF, Shape.LINE),
@@ -44,7 +44,6 @@ public final class MarkStyle {
             WAY.normal.behind = RACE.normal.behind = 0.85;
             normal(BLOCK, 0.95, 0.16);
             normal(GYRO, 0.95, 0.1);
-            normal(HOTSPOT, 0.95, 0.1);
             normal(LOOT_RANGE, 0.8, 0);
             normal(TRAPPER, 0.9, 0);
             normal(HEALTH, 1, 0.42);
@@ -103,13 +102,13 @@ public final class MarkStyle {
         private static final java.util.Set<Kind> SILENT = java.util.EnumSet.of(BLOOD_MOB, WRONG, GATE, DRAGON, CLICKED, BLOCK, AIM, WAND, FOREST, FISHING, GYRO, LOOT_RANGE, BOSS, ZEALOT);
         private static final java.util.Set<Kind> SEEN = java.util.EnumSet.of(LIVID, BLOOD_MOB, BLOOD_LINE, GATE, DRAGON, BEST_ORE, NEAR_ORE, BLOCK, AIM, WAND, GHOST, BEAM, FISHING, FOREST, HUNT, BOSS, ZEALOT);
         /** Lugares parados, o boss e o Special Zealot, que podem ganhar um feixe de luz por cima. */
-        private static final java.util.Set<Kind> TALL = java.util.EnumSet.of(DRAGON_TIME, SECRET, OTHER_SECRET, ETHERWARP, CLICK, BOOM, PEARL, NOTE, MIMIC, DUNGEON_PLACE, CORPSE, MINE_PLACE, RACE, SLAYER, END, KUUDRA, RIFT, FARM, DIANA, FINDS, GAMES, OTHER, WAYPOINT, BOSS, ZEALOT);
+        private static final java.util.Set<Kind> TALL = java.util.EnumSet.of(DRAGON_TIME, SECRET, OTHER_SECRET, ETHERWARP, CLICK, BOOM, PEARL, NOTE, MIMIC, DUNGEON_PLACE, CORPSE, MINE_PLACE, RACE, SLAYER, END, KUUDRA, RIFT, HIVE, HOTSPOT, FARM, DIANA, FINDS, GAMES, OTHER, WAYPOINT, BOSS, ZEALOT);
 
         // Lugares para onde se anda: cor forte, caixa mais cheia e, fora das salas da dungeon, o feixe
         static {
             for (Kind k : values()) {
                 MarkStyle m = k.normal;
-                m.strong = k == WAYPOINT || k.shape == Shape.TOWER || k == OTHER || k == OTHER_LINE || k.parent() != null || (k.group == 1 || k.group == 2 || k.group == 4) && k != OTHER_SECRET;
+                m.strong = k == WAYPOINT || k == HOTSPOT || k.shape == Shape.TOWER || k == OTHER || k == OTHER_LINE || k.parent() != null || (k.group == 1 || k.group == 2 || k.group == 4) && k != OTHER_SECRET;
                 m.tower = TALL.contains(k) && (k.group != 2 || k.parent() != null);
                 if (!m.strong || k.line() || k == WAYPOINT || k.shape == Shape.TOWER) continue;
                 m.fill = 0.24;
@@ -126,7 +125,7 @@ public final class MarkStyle {
         public boolean vivid() { return (!screen() || this == WAYPOINT) && this != SOON && this != GHOST && this != WITHER && this != NEAR_ORE; }
 
         /** Se pode aparecer atrás de blocos. */
-        public boolean hidden() { return Edition.FULL && this == WAYPOINT || Edition.FULL && !screen() && shape != Shape.RING && !SEEN.contains(this); }
+        public boolean hidden() { return Edition.FULL && this == WAYPOINT || Edition.FULL && !screen() && (shape != Shape.RING || this == HOTSPOT) && !SEEN.contains(this); }
 
         public String label() {
             return switch (this) {
@@ -195,6 +194,7 @@ public final class MarkStyle {
                 case KUUDRA -> "Kuudra";
                 case RIFT -> "Rift";
                 case HUNT -> t("Caça", "Hunting");
+                case HIVE -> "Honeyhives";
                 case FISHING -> t("Pesca", "Fishing");
                 case FARM -> t("Fazenda e Garden", "Farming and Garden");
                 case PEST -> t("Pragas do Garden", "Garden pests");
@@ -205,7 +205,7 @@ public final class MarkStyle {
                 case FINDS -> t("Almas, ovos e relíquias", "Souls, eggs and relics");
                 case GAMES -> t("Dojo e Carnival", "Dojo and Carnival");
                 case GYRO -> t("Círculo da Gyrokinetic Wand", "Gyrokinetic Wand circle");
-                case HOTSPOT -> t("Círculo do Hotspot", "Hotspot circle");
+                case HOTSPOT -> t("Hotspots de pesca", "Fishing hotspots");
                 case LOOT_RANGE -> t("Alcance do loot da pesca", "Fishing loot range");
                 case TRAPPER -> t("Círculo do Trapper", "Trapper circle");
                 case ALERT -> t("Avisos no meio da tela", "Alerts on screen");

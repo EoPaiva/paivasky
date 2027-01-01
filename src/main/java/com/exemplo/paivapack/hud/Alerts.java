@@ -118,6 +118,8 @@ public final class Alerts {
             alerts.add(new Alert(text, detail, look.color >= 0 ? look.color : what.color >= 0 ? what.color : tint, System.currentTimeMillis(), Math.round(look.seconds * 1000 * PaivaPack.config().alertTime), style.bars));
         }
         if (look.mode == SafariStyle.SILENT || look.volume == 0) return;
+        // Quem escolheu um som só para este aviso fica com ele
+        if ((what == Notice.MEDAL || what == Notice.TICKET) && look.sound.isEmpty() && OwnSounds.medal()) return;
         Identifier id = Identifier.tryParse(style.sound(what));
         if (id == null) return;
         Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(id), (float) style.pitch(what), look.volume / 100F)));

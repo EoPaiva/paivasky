@@ -102,18 +102,29 @@ def testJar = tasks.register('jogoJar', Jar) {
 	from sourceSets.gametest.output
 }
 
-['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '_', '-', '@', '#', '+', '=', '~', '%', 'c', 'd', 'f', 'mao', 'festa', 'sons', 'sete', 'metas', 'mes', 'novas', 'passos', 'tempo', 'inicio', 'amigos', 'recados', 'lista', 'compras', 'lugares', 'minerio', 'roleta', 'rng', 'baus', 'portugues', 'achar', 'nodes', 'config', 'croesus', 'garden', 'pescaria', 'mesa', 'hotm', 'fusao', 'orcamento', 'assistente', 'medida', 'mouse', 'buscachat', 'paineis', 'azar', 'slayers', 'versao', 'destaques', 'textura', 'mineshaft', 'dias', 'reis', 'extra', 'flip', 'up', 'abrir', 'fotos1', 'fotos2', 'safari', 'haunted', 'masmorra', 'cores', 'feixes', 'telas', 'nick', 'busca', 'listas', 'apito'].each { part ->
+['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '_', '-', '@', '#', '+', '=', '~', '%', 'c', 'd', 'f', 'mao', 'festa', 'sons', 'sete', 'metas', 'mes', 'novas', 'passos', 'tempo', 'inicio', 'troca', 'troca2', 'amigos', 'recados', 'lista', 'compras', 'lugares', 'minerio', 'roleta', 'rng', 'baus', 'portugues', 'achar', 'nodes', 'config', 'croesus', 'garden', 'pescaria', 'mesa', 'hotm', 'fusao', 'orcamento', 'assistente', 'medida', 'mouse', 'buscachat', 'paineis', 'azar', 'slayers', 'versao', 'destaques', 'textura', 'mineshaft', 'dias', 'reis', 'extra', 'flip', 'up', 'abrir', 'fotos1', 'fotos2', 'safari', 'haunted', 'masmorra', 'cores', 'feixes', 'telas', 'nick', 'busca', 'listas', 'apito'].each { part ->
 	tasks.register("jogo$part", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
-		mods.from(tasks.named('jar'), testJar, configurations.testMods)
+		def swap = part.startsWith('troca') // a atualização de verdade: o mod na pasta mods, trocado quando o jogo fecha; a segunda abre a versão que ficou
+		mods.from(testJar, configurations.testMods)
+		if (swap) dependsOn(tasks.named('jar')) else mods.from(tasks.named('jar'))
+		if (swap) doNotTrackState('o instalador do mod ainda segura a pasta quando o jogo fecha')
 		if (project.hasProperty('outroMod')) mods.from(project.property('outroMod').split(';'))
 		timeout = Duration.ofSeconds((project.findProperty('espera') ?: '240') as long) // a ferramenta de teste às vezes trava ao abrir o jogo
-		runDir = layout.buildDirectory.dir("jogo$part")
+		runDir = layout.buildDirectory.dir(swap ? 'jogotroca' : "jogo$part")
 		if (part.startsWith('fotos')) programArgs.addAll('--username', 'Paiva')
 		if (project.hasProperty('nick')) programArgs.addAll('--username', project.property('nick'))
-		jvmArgs.addAll('-Djava.awt.headless=true', '-Dfabric.client.gametest', '-Dpaivapack.discord=paivasky-teste-', "-Dpaivapack.parte=$part",
+		jvmArgs.addAll('-Djava.awt.headless=true', '-Dfabric.client.gametest', '-Dpaivapack.discord=paivasky-teste-', "-Dpaivapack.parte=$part", "-Dpaivapack.assina=${file('ferramentas/Assina.java')}",
 			"-Dpaivapack.mapa=${project.findProperty('mapa') ?: ''}",
 			"-Dpaivapack.servidor=${providers.gradleProperty('servidor').getOrElse('')}", "-Dpaivapack.jogadores=${project.findProperty('jogadores') ?: ''}", "-Dpaivapack.paginas=${project.findProperty('paginas') ?: ''}")
-		doFirst { delete layout.buildDirectory.dir("jogo$part") }
+		def ours = tasks.named('jar').flatMap { it.archiveFile }
+		doFirst {
+			if (part != 'troca2') delete runDir
+			if (part == 'troca') copy {
+				from ours
+				into runDir.dir('mods')
+				rename { "PaivaSky-Completa-${project.version}.jar" }
+			}
+		}
 	}
 }
 

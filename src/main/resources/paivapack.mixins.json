@@ -8,7 +8,8 @@
     "FireMixin", "FluidMixin", "WaterColorMixin", "SodiumWaterMixin", "WaterFogMixin", "FrostMixin", "FramerateMixin", "FrameMixin", "GlintMixin", "GlowingMixin", "GuiGraphicsMixin", "HandMixin", "HeadProfileMixin", "EquipmentLayerMixin", "CapeMixin", "EquipmentAssetsAccessor", "TrimIconMixin", "DyedColorMixin", "CheckboxAccessor", "InventoryScreenInvoker", "ModelManagerAccessor", "SwingSpeedMixin", "BowPullMixin", "HotbarMixin", "ItemEntityMixin", "KeyMappingMixin", "LivingRenderMixin", "ItemModelMixin", "LightmapMixin", "LocalPlayerMixin", "NauseaMixin", "LoadingOverlayMixin", "MouseHandlerMixin", "NameTagMixin",
     "PackFilesMixin", "PacketMixin", "PingMixin", "PlayerTabAccessor",
     "SidebarMixin", "BigTextMixin", "PlayerTabMixin", "SignEditMixin", "SkyMixin", "SkyTargetMixin", "SlotMixin", "ChannelMixin", "SoundEngineMixin",
-    "SoundManagerMixin", "SuggestionListAccessor", "SuggestionsAccessor", "ScreenBackMixin", "ButtonMixin", "SliderMixin", "EditBoxMixin", "TitleTextMixin", "TitleScreenMixin", "WidgetAccessor", "TextureAtlasMixin", "TooltipMixin", "VulkanCheckMixin", "WeatherMixin", "WorldScaleMixin"
+    "SoundManagerMixin", "SuggestionListAccessor", "SuggestionsAccessor", "ScreenBackMixin", "ScreenLetterMixin",
+    "TextClickMixin", "FontAccessor", "FontMixin", "GuiTextMixin", "GamePiecesMixin", "ListPickMixin", "PauseMixin", "PackPromptMixin", "ButtonMixin", "SliderMixin", "EditBoxMixin", "TitleTextMixin", "TitleScreenMixin", "WidgetAccessor", "TextureAtlasMixin", "TooltipMixin", "VulkanCheckMixin", "WeatherMixin", "WorldScaleMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

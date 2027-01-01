@@ -23,7 +23,7 @@ public final class SafariStyle {
     public enum Notice {
         FULL_PARTY(0x9BE8BF, "chime", 1.2), BIOME(-1, "chime", 1.2), RUN(0x9BE8BF, "level", 1), FOOD(0x9BE8BF, "chime", 1.2), GEMS(0xFFC08A, "chime", 1.2), LAKE(0x9BE8BF, "chime", 1.2),
         COINS(0x9BE8BF, "chime", 1.2), INCENSE(0xD0A6FF, "chime", 1.2), FEEDER(0xFF8A8A, "chime", 0.8), HIDEYHO(0xB48CFF, "chime", 1.2), SPARKLING(0xFFD75E, "amethyst", 1.5),
-        CONTEST(0x9BE8BF, "bell", 1.2), FIVE(0xFEE15C, "bell", 1), THREE(0xFFD58A, "bell", 1), ONE(0xFFC08A, "bell", 1.2), CONTEST_END(0xFF8A8A, "bell", 0.8), TICKET(0x9BE8BF, "level", 1.2), PARTY_READY(0x9BE8BF, "level", 1.4);
+        CONTEST(0x9BE8BF, "bell", 1.2), FIVE(0xFEE15C, "bell", 1), THREE(0xFFD58A, "bell", 1), ONE(0xFFC08A, "bell", 1.2), CONTEST_END(0xFF8A8A, "bell", 0.8), MEDAL(0xFFFFFF, "level", 1), TICKET(0x9BE8BF, "level", 1.2), PARTY_READY(0x9BE8BF, "level", 1.4);
 
         /** Negativa quando é a do bioma. */
         public final int color;
@@ -54,6 +54,7 @@ public final class SafariStyle {
                 case THREE -> t("Faltam 3 minutos", "3 minutes left");
                 case ONE -> t("Falta 1 minuto", "1 minute left");
                 case CONTEST_END -> t("Concurso acabou", "Contest ended");
+                case MEDAL -> t("Medalha Common garantida", "Common medal secured");
                 case TICKET -> t("Ticket garantido", "Ticket secured");
                 case PARTY_READY -> t("Grupo com ticket", "Party has tickets");
             };

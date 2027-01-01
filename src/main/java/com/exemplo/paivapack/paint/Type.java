@@ -24,7 +24,7 @@ import org.lwjgl.util.freetype.FreeType;
 public final class Type {
     /** As fontes Inter, com licença OFL. */
     enum Family {
-        REGULAR("Inter-Regular"), MEDIUM("Inter-Medium"), LIGHT("InterDisplay-Light"), /** A média, engrossada ao desenhar. */ BOLD("Inter-Medium");
+        REGULAR("inter_regular"), MEDIUM("inter_medium"), LIGHT("inter_display_light"), /** A média, engrossada ao desenhar. */ BOLD("inter_medium");
 
         final String file;
         private FT_Face face;
@@ -132,7 +132,7 @@ public final class Type {
     public boolean knows(int code) { return code == ' ' || code == 0xFE0F || glyph(code, 0).advance > 0; }
 
     private static FT_Face open(String file) {
-        try (InputStream in = PaivaPack.class.getResourceAsStream("/assets/paivapack/fontes/" + file + ".ttf")) {
+        try (InputStream in = PaivaPack.class.getResourceAsStream("/assets/paivapack/font/" + file + ".ttf")) {
             return face(in.readAllBytes());
         } catch (IOException e) {
             throw new UncheckedIOException(e);

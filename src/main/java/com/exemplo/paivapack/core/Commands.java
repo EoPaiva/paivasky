@@ -285,6 +285,7 @@ public final class Commands {
         add(run(g, "waypoint", "waypoints", "Salva coordenadas, marcadas até você excluir", "Saves coordinates, marked until you delete them"));
         add(run(g, "limparwaypoints", "clearwaypoints", "Tira as marcas que vieram do chat; as salvas ficam", "Removes marks that came from chat; saved ones stay"));
         add(run(g, "marcas", "marks", "Cores e linhas de tudo o que aparece na tela", "Colors and lines of everything on screen"));
+        add(run(g, "semtraducao", "untranslated", "As frases do jogo que ainda estão em inglês", "Game text that has no translation yet"));
         add(run(g, "sons", "sounds", "O volume de cada som, e os que você troca", "The volume of each sound, and the ones you change"));
         add(run(g, "mao", "hand", "O item na mão, o golpe e a câmera", "The held item, the swing and the camera"));
         add(ask(g, "ir ", t2("NPC", "NPC"), "goto", "O caminho a pé até um NPC", "The walking path to an NPC"));

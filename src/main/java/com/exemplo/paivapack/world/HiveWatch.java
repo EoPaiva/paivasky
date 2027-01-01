@@ -27,14 +27,15 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** As colmeias do Torrhus Canyon: qual está cheia, quando a próxima enche e onde fica a mais perto. */
 final class HiveWatch {
-    private static final int HONEY = 0xFFD58A;
+    private static final int HONEY = 0xFFB52E;
     private static final double SIGN = 3;
-    private static final double SEEN = 64;
+    /** O relógio das vazias só aparece de perto: de longe ele cobre o nome das cheias. */
+    private static final double SEEN = 24;
+    private static final long LOOK = 250;
     private static final Vault<Hives.Book> BOOK = new Vault<>("colmeias", Hives.Book.class, Hives.Book::new);
     private static final Hives hives = new Hives();
 
@@ -60,7 +61,7 @@ final class HiveWatch {
             }
         });
         Entities.watch(() -> c.hives && Forest.torrhus(), () -> { }, HiveWatch::sign, () -> { });
-        WorldDrawing.add(camera -> { if (c.hives && Forest.torrhus()) draw(camera); });
+        WorldDrawing.add(camera -> { if (c.hives && Forest.torrhus()) draw(c, camera); });
     }
 
     private static InteractionResult touched(Config c, Level level, BlockPos pos) {
@@ -82,7 +83,7 @@ final class HiveWatch {
         });
     }
 
-    private static double away(Hive h, Vec3 at) { return at.distanceTo(new Vec3(h.x() + 0.5, h.y() + 0.5, h.z() + 0.5)); }
+    private static double away(Hive h, Vec3 at) { return h.away(at.x, at.y, at.z); }
 
     /** Uma colmeia que o mapa diz não existir mais não é um lugar para ir. */
     private static boolean there(Hive h) {
@@ -109,19 +110,32 @@ final class HiveWatch {
         return rows;
     }
 
-    private static void draw(Vec3 camera) {
+    /** As cheias, e os lugares delas: não mudam de um quadro para o outro. */
+    private static List<Hive> ready = List.of();
+    private static List<Hives.Spot> spots = List.of();
+    private static long looked;
+
+    private static void look(Vec3 camera, long now) {
+        if (now - looked < LOOK && now >= looked) return;
+        looked = now;
+        ready = Hives.ALL.stream().filter(h -> Hives.full(BOOK.get(), h, now) && there(h)).toList();
+        spots = Hives.spots(ready, camera.x, camera.y, camera.z);
+    }
+
+    /** Lugares fixos do mapa, e só as que estão cheias para este jogador. */
+    private static void draw(Config c, Vec3 camera) {
+        if (c.hivesTicket && SafariKeeper.ticket()) return;
         long now = System.currentTimeMillis();
-        Hive best = nearest(now);
+        look(camera, now);
+        for (Hive h : ready) Draw.place(Kind.HIVE, new BlockPos(h.x(), h.y(), h.z()), HONEY, null);
+        for (Hives.Spot s : spots) Draw.name(Kind.HIVE, top(s.nearest()), s.amount() > 1 ? "Honeyhive ×" + s.amount() : "Honeyhive", HONEY, false);
         for (Hive h : Hives.ALL) {
-            double away = away(h, camera);
-            Vec3 top = new Vec3(h.x() + 0.5, h.y() + 1.5, h.z() + 0.5);
-            if (h == best) Draw.name(Kind.HUNT, top, t("Colmeia ", "Honeyhive ") + Math.round(away) + " m", HONEY, false);
-            if (away > SEEN || !there(h)) continue;
-            boolean full = Hives.full(BOOK.get(), h, now);
-            if (full) Draw.visible(Kind.HUNT, new AABB(new BlockPos(h.x(), h.y(), h.z())).deflate(0.02), HONEY);
-            else if (Entities.sees(top)) Draw.name(Kind.HUNT, top, SkyTime.clock(Hives.left(BOOK.get(), h, now)), Colors.DIM, false);
+            if (away(h, camera) > SEEN || Hives.full(BOOK.get(), h, now) || !there(h) || !Entities.sees(top(h))) continue;
+            Draw.name(Kind.HIVE, top(h), SkyTime.clock(Hives.left(BOOK.get(), h, now)), Colors.DIM, false);
         }
     }
+
+    private static Vec3 top(Hive h) { return new Vec3(h.x() + 0.5, h.y() + 1.5, h.z() + 0.5); }
 
     /** Quando a próxima enche, ou zero. */
     static long next() { return Hives.next(BOOK.get(), System.currentTimeMillis()); }

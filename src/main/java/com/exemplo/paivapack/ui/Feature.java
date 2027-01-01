@@ -131,6 +131,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "gamePtChat", "Avisos em português", "Game messages in Portuguese", "O que o jogo e os NPCs dizem no chat. Jogador nunca muda.", "What the game and NPCs say. Players are never changed.");
         add(c, "gamePtTitle", "Títulos em português", "Titles in Portuguese", "O texto grande no meio da tela e a frase em cima dos itens.", "The big text on screen and the line above your items.");
         add(c, "gamePtTab", "Tab em português", "Tab list in Portuguese", "A lista que abre com Tab. O nome de quem joga nunca muda.", "The list that opens with Tab. Player names never change.");
+        add(c, "gamePtMissing", "Anotar o que falta traduzir", "Note what lacks a translation", "Só neste computador. /semtraducao abre o arquivo.", "On this computer only. /untranslated opens the file.");
         add(c, "translateNpc", "NPC pelo tradutor da internet", "NPCs by the web translator", "A fala que o mod não conhece vai para o site MyMemory.", "Lines the mod does not know are sent to MyMemory.");
         add(c, "compactChat", "Chat compacto", "Compact chat", "Mensagem repetida vira uma só, com [2x].", "A repeated message becomes one, with [2x].");
         add(c, "placesOn", "Lugares salvos", "Saved places", "/waypoint: escreva a coordenada e ela fica marcada até excluir.", "/waypoint: type coordinates, marked until you delete them.");
@@ -481,8 +482,9 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "safariHotspotTell", "Safari: hotspot na party", "Safari: hotspot to party", "Escreve o seu hotspot no chat da party ao entrar.", "Writes your hotspot in party chat when you enter.");
         add(c, "safariInvite", "Safari: quem convidar", "Safari: who to invite", "Um botão por amigo que ainda quer a sparkling que apareceu.", "One button per friend who still wants the sparkling in sight.");
         add(c, "miria", "Concurso da Miria", "Miria's contest", "Tempo, pontos, ticket e recompensas por pegar.", "Time, points, ticket and rewards left to claim.");
-        add(c, "miriaAlerts", "Avisos da Miria", "Miria alerts", "Ticket garantido, fim do concurso e recompensas cheias.", "Ticket secured, contest ending and rewards full.");
+        add(c, "miriaAlerts", "Avisos da Miria", "Miria alerts", "Medalha Common, ticket, fim do concurso e recompensas cheias.", "Common medal, ticket, contest ending and rewards full.");
         add(c, "miriaBest", "Miria: primeira classe", "Miria: first class", "Só conta o ticket de primeira classe como garantido.", "Only a First Class ticket counts as secured.");
+        add(c, "medalSound", "Som da medalha da Miria", "Miria medal sound", "Toca na medalha Common e no ticket. Escolha em /sons.", "Plays on the Common medal and the ticket. Pick in /sounds.");
         add(c, "doomThrow", "Doomspiral: hora da cápsula", "Doomspiral: capsule timing", "Quanto falta para jogar a cápsula, com ele por perto.", "When to throw the capsule, with it nearby.");
         add(c, "doomReel", "Doomspiral: sorteio", "Doomspiral: reveal", "Três colunas giram até ele sair: comum ou sparkling.", "Three reels spin until it comes out: regular or sparkling.");
         add(c, "safariExtra", "Safari: conferir no Unique", "Safari: Unique checks", "Honeybug, Gazer e Gimmiegold que o grupo não tem sparkling.", "Honeybug, Gazer and Gimmiegold your party has no sparkling of.");
@@ -614,7 +616,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "fishingNpc", "Pesca: vender no NPC", "Fishing: sell to NPC", "A conta usa o preço do NPC no lugar do mercado.", "Uses the NPC price instead of the market.");
         add(c, "trophies", "Troféus", "Trophies", "Conta os peixes troféu desta sessão.", "Counts the trophy fish of this session.");
         add(c, "goldenFish", "Peixe dourado", "Golden Fish", "Quando pode vir e quando vai embora.", "When it may come and when it leaves.");
-        add(c, "hotspots", "Hotspots", "Hotspots", "O círculo, o bônus e a distância.", "The circle, the bonus and the distance.");
+        add(c, "hotspots", "Hotspots", "Hotspots", "A luz, o círculo, o bônus e a distância.", "The beam, the circle, the bonus and the distance.");
         add(c, "hotspotAlerts", "Avisos de hotspot", "Hotspot alerts", "Quando acaba ou a boia cai fora dele.", "When it ends or the bobber lands outside.");
         add(c, "tikiMask", "Lembrar da Tiki Mask", "Tiki Mask reminder", "Avisa se pescar em um hotspot sem ela.", "Tells you when fishing a hotspot without it.");
         add(c, "shareHotspot", "Contar o hotspot", "Share the hotspot", "Um clique manda o lugar ao grupo.", "One click sends the place to the party.");
@@ -663,7 +665,8 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "forestPanel", "Sessão na floresta", "Foraging session", "Árvores e Whispers por hora, e o que caiu de raro.", "Trees and Whispers per hour, and rare drops.");
         add(c, "beacon", "Farol da floresta", "Forest beacon", "Cliques que faltam: E é o botão esquerdo, D o direito.", "Clicks left: L is the left button, R the right one.");
         add(c, "forestPlants", "Plantas da floresta", "Forest plants", "Lushlilac, Sea Lumies e Ruby Veilshroom à vista.", "Lushlilac, Sea Lumies and Ruby Veilshroom in sight.");
-        add(c, "hives", "Colmeias do Torrhus", "Torrhus Honeyhives", "O tempo de cada uma das 19, a mais perto e um aviso.", "The timer of each of the 19, the nearest and an alert.");
+        add(c, "hives", "Colmeias do Torrhus", "Torrhus Honeyhives", "Feixe e contorno nas cheias, de longe, e o tempo das outras.", "Beam and outline on full ones, from afar, and the others' timer.");
+        add(c, "hivesTicket", "Honeyhives: só até o ticket", "Honeyhives: until the ticket", "As marcas somem com o ticket garantido e voltam no próximo.", "Marks go away once your ticket is secured, until the next.");
         add(c, "forestPuzzles", "Enigmas dos templos", "Temple puzzles", "As voltas do Forest Temple e a ordem do Desert Temple.", "Forest Temple turns and the Desert Temple order.");
         add(c, "forestSounds", "Floresta sem barulho", "Quiet forest", "Cala phantoms e o estalo das árvores.", "Mutes phantoms and the cracking of trees.");
         add(c, "cleanTrees", "Árvores sem pedaços voando", "No flying tree blocks", "Esconde os pedaços que voam ao cortar. Deixa mais leve.", "Hides the pieces that fly around. Runs lighter.");
@@ -718,8 +721,8 @@ record Feature(Category category, String option, String portuguese, String engli
 
         c = Category.SCREEN;
         add(c, "ownTitle", "Menu principal do PaivaSky", "PaivaSky main menu", "Os mesmos botões, até os de outros mods, com outra cara.", "The same buttons, other mods' included, with a new look.");
-        add(c, "ownLoading", "Abertura do PaivaSky", "PaivaSky loading screen", "A ilha se monta enquanto o jogo carrega.", "The island comes together while the game loads.");
-        add(c, "ownButtons", "Botões do jogo com linha fina", "Thin line game buttons", "Nas opções, mundos, servidores e Esc. Os baús não mudam.", "In options, worlds, servers and Esc. Chests stay the same.");
+        add(c, "ownLoading", "Abertura do PaivaSky", "PaivaSky loading screen", "As ilhas chegam enquanto o jogo carrega.", "The islands arrive while the game loads.");
+        add(c, "ownButtons", "Telas do jogo no visual do PaivaSky", "Game screens in the PaivaSky look", "Opções, mundos, servidores e Esc. Os baús não mudam.", "Options, worlds, servers and Esc. Chests stay the same.");
         add(c, "panelSnap", "Encaixe ao arrastar painéis", "Snap while dragging panels", "Perto de uma borda ou de outro painel, ele se alinha sozinho", "Near an edge or another panel, it lines up by itself");
         add(c, "panelFrame", "Moldura colorida nos painéis", "Colored frame on panels", "Cada assunto tem a sua cor. Desligado, fica só o texto.", "Each subject has its own color. When off, only the text stays.");
         add(c, "panelIcons", "Ícones nas linhas dos painéis", "Icons in panel lines", "O item de cada linha aparece antes do nome dela.", "The item of each line shows before its name.");
@@ -753,6 +756,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "blockOverlay", "Bloco na mira", "Block overlay", "Contorno e cor no bloco que você está olhando.", "Outline and color on the block you look at.");
         add(c, "skyClock", "Hora do céu", "Sky time", "Escolha com /ceu dia, /ceu noite ou /ceu normal.", "Pick with /skytime day, /skytime night or /skytime normal.");
         add(c, "noHypixelTextures", "Sem texturas do Hypixel", "No Hypixel textures", "Itens, cabeças, dicas e cores do texto como antes do pacote.", "Items, heads, tooltips, and text colors as before the pack.");
+        add(c, "packAccept", "Entrar sem a tela do pacote", "Join without the pack screen", "Aceita sozinho o pacote que o SkyBlock exige.", "Accepts the pack SkyBlock requires by itself.");
         add(c, "noMobFire", "Sem fogo nos mobs", "No fire on mobs", "Quem está queimando não fica coberto de fogo.", "Burning mobs and players are not covered in fire.");
         add(c, "noFrontCamera", "F5 sem a frente", "F5 without front view", "O F5 vai das costas direto para o normal.", "F5 goes from the back view straight to normal.");
         add(c, "ownName", "Meu nick no F5", "My name in F5", "No F5, o seu nick aparece em cima da sua cabeça.", "In F5, your name shows above your own head.");

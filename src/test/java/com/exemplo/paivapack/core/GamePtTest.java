@@ -38,6 +38,16 @@ class GamePtTest {
     private static String text(List<GamePt.Piece> made) { return String.join("", made.stream().map(GamePt.Piece::text).toList()); }
 
     @Test
+    void theQuestGuideIsInPortuguese() {
+        says("Melhore seu Dolphin Pet para INCOMUM", "Upgrade your Dolphin Pet to UNCOMMON");
+        says("Fishing Outpost ➜ Capítulo III", "Fishing Outpost ➜ Chapter III");
+        assertEquals(List.of("Kat, lá no Hub, melhora seu Dolphin Pet para INCOMUM se você der a ela um Small Dolphin Charm. Consiga um pescando um Sea Archer no Hub Fishing Challenge!", "",
+                "Digite /hub para voltar mais rápido para o Hub!", "", "Recompensa:", "+500 Coins"),
+                shown("Kat back in The Hub can upgrade", "your Dolphin Pet to UNCOMMON if", "you give her a Small Dolphin Charm.", "Get one by catching a Sea Archer as", "part of the Hub Fishing Challenge!", "",
+                        "Type /hub to travel back to The Hub", "faster!", "", "Reward:", "+500 Coins"));
+    }
+
+    @Test
     void numbersAndStatsGoToTheRightPlace() {
         says("Força: +30 (+5)", "Strength: +30 (+5)");
         says("❁ Força: +1,250", "❁ Strength: +1,250");

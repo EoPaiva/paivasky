@@ -3,7 +3,6 @@ package com.exemplo.paivapack.ui;
 import static com.exemplo.paivapack.core.Words.t;
 
 import com.exemplo.paivapack.core.Ease;
-import com.exemplo.paivapack.core.Figures;
 import com.exemplo.paivapack.core.Hypixel;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.TitleList;
@@ -12,6 +11,7 @@ import com.exemplo.paivapack.mixin.WidgetAccessor;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.world.Updates;
 import com.exemplo.paivapack.paint.Ink;
+import com.exemplo.paivapack.paint.Kit;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
 import com.exemplo.paivapack.performance.Startup;
@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
@@ -46,7 +47,7 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import org.slf4j.LoggerFactory;
 
 /**
- * A abertura do jogo e o menu principal, uma cena só: a ilha se monta enquanto o jogo carrega e fica no lugar quando os botões chegam.
+ * A abertura do jogo e o menu principal, uma cena só: as ilhas chegam enquanto o jogo carrega e ficam no lugar quando os botões aparecem.
  * Os botões são os do próprio jogo, com os que outros mods puseram. O mod muda onde ficam e como aparecem; clique, teclado e narração são deles.
  */
 public final class Opening {
@@ -56,17 +57,20 @@ public final class Opening {
     /** Depois de tanto tempo sem aparecer, o menu entra de novo. */
     private static final long AWAY = 300_000_000L;
     private static final int LISTED = 3;
-    /** Quanto da ilha se monta por segundo quando o carregamento já acabou. */
-    private static final float REST = 0.9F;
+    /** Nas outras telas o céu fica mais escuro, para as opções aparecerem. */
+    private static final int DIM = 0x94090416;
+    private static final int REST = 0xCC0F0722;
+    /** Em pontos de uma tela de 1080 de altura. */
+    private static final int WIDE = 360;
+    private static final int ROUND = 8;
+    private static final int OVER = 0xD93A2077;
 
     /** @param first o botão do mod, que entra direto no Hypixel */
     private record Entry(AbstractWidget widget, Place place, String text, boolean first) { }
 
-    private static final Ink scene = new Ink();
     /** Ao sumir, a abertura e o menu saem no mesmo quadro: cada um tem o seu desenho. */
     private static final Ink start = new Ink();
     private static final Ink ink = new Ink();
-    private static final Cloud cloud = new Cloud(Startup.config().lightVideo);
     private static final Map<AbstractWidget, Float> heat = new WeakHashMap<>();
     private static final List<Entry> entries = new ArrayList<>();
     private static Button join;
@@ -77,10 +81,8 @@ public final class Opening {
     private static boolean pending;
     /** Outro mod interrompe o menu no meio: o do jogo volta e fica até o jogo fechar. */
     private static boolean broken;
-    private static float built;
     private static long last;
     private static long entered;
-    private static long sceneLast;
     private static List<Wait> soon = List.of();
     private static long soonAt;
 
@@ -93,6 +95,7 @@ public final class Opening {
     private Opening() { }
 
     public static void register() {
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> { if (mc.level != null && mc.gui.screen() == null && mc.gui.overlay() == null) Sky.drop(); });
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
             if (!mine(screen)) return;
             newer = Button.builder(Component.empty(), b -> { if (Updates.news() != null && com.exemplo.paivapack.world.Updater.cannot() == null) mc.gui.setScreen(new UpdateScreen(mc.gui.screen())); else if (Updates.news() != null) ConfirmLinkScreen.confirmLinkNow(screen, Updates.news().page()); }).bounds(0, 0, 98, 20).build();
@@ -139,22 +142,9 @@ public final class Opening {
 
     private static float base() { return h * 0.31F; }
 
-    private static void island(Ink to, float part, float alpha) {
-        long now = System.nanoTime();
-        float seconds = Math.min(0.1F, (now - sceneLast) / 1e9F);
-        sceneLast = now;
-        // Se o jogo terminou de carregar antes, a ilha acaba de se montar já no menu
-        float next = part < 1 ? part : Math.min(1, built + seconds * REST);
-        if (built < 1 || next < 1) cloud.build(Figures.Kind.ISLAND, next);
-        built = next;
-        to.fade(alpha);
-        cloud.draw(to, w * 0.7F, h * 0.46F, Math.min(h * 0.29F, w * 0.19F), s, seconds);
-        to.fade(1);
-    }
-
     private static float name(Ink to, float alpha) {
         Type type = Style.GIANT.at(s * k);
-        to.text(type, "PaivaSky", left() - 5 * s * k, base(), Colors.argb(alpha, Colors.WHITE));
+        to.text(type, "PaivaSky", left() - 5 * s * k, base(), Kit.faded(Kit.TEXT, alpha));
         return type.width("PaivaSky") - 10 * s * k;
     }
 
@@ -165,12 +155,14 @@ public final class Opening {
     /** @param progress quanto já carregou, de 0 a 1; @param alpha menor que 1 quando a tela aparece ou some */
     public static void load(GuiGraphicsExtractor g, float progress, float alpha) {
         measure();
+        Sky.draw(g, Math.min(progress, 0.995F), alpha, true);
         start.start();
-        island(start, Math.min(progress, 0.995F), alpha);
-        float wide = name(start, alpha);
+        start.fade(alpha);
+        float wide = name(start, 1);
         float y = base() + 46 * s * k;
-        start.rect(left(), y, wide, Math.max(1, 2 * s), Colors.argb(0.16 * alpha, Colors.WHITE));
-        start.rect(left(), y, wide * Math.clamp(progress, 0, 1), Math.max(1, 2 * s), Colors.argb(alpha, Colors.WHITE));
+        float tall = Math.max(3, Math.round(5 * s));
+        start.round(left(), y, wide, tall, tall / 2, Kit.CONTROL_HOVER);
+        if (progress > 0) start.round(left(), y, Math.max(tall, wide * Math.min(1, progress)), tall, tall / 2, Kit.VIOLET);
         start.show(g);
     }
 
@@ -179,11 +171,9 @@ public final class Opening {
     /** @return falso se a paisagem do jogo é que deve aparecer */
     public static boolean back(Screen screen, GuiGraphicsExtractor g, int width, int height) {
         if (!Startup.config().ownTitle || MENU_TAKEN || screen instanceof TitleScreen && !showing) return false;
-        g.fill(0, 0, width, height, 0xFF000000);
-        measure();
-        scene.start();
-        island(scene, 1, screen instanceof TitleScreen ? 1 : 0.3F);
-        scene.show(g);
+        boolean menu = screen instanceof TitleScreen;
+        Sky.draw(g, 1, 1, menu);
+        if (!menu) g.fill(0, 0, width, height, DIM);
         return true;
     }
 
@@ -256,58 +246,98 @@ public final class Opening {
 
     private static void lines(GuiGraphicsExtractor g, int mouseX, int mouseY, float seconds) {
         float x = left();
-        float y = base() + 46 * s * k;
+        float y = base() + 48 * s * k;
         int order = 0;
         List<Entry> main = new ArrayList<>(entries.stream().filter(e -> e.place == Place.MAIN && !e.first).toList());
         List<Entry> small = new ArrayList<>(entries.stream().filter(e -> e.place == Place.SMALL).toList());
-        float step = 54 * s * Math.max(k, 0.74F);
+        float squeeze = Math.max(k, 0.74F);
+        float gap = 10 * s * squeeze;
+        float tall = 46 * s * squeeze;
+        float wide = WIDE * s;
+        for (Entry e : entries) if (e.place == Place.MAIN) wide = Math.max(wide, Style.ROW.at(s).width(e.text) + 76 * s);
         for (Entry e : entries) {
             if (!e.first) continue;
-            Type type = Style.ROW.at(s);
-            float wide = type.width(e.text) + 56 * s;
-            float tall = 50 * s;
+            float high = 54 * s * squeeze;
             float in = arrive(order++);
-            float hot = touch(g, e, x, y, wide, tall, mouseX, mouseY, seconds);
-            double shown = in * (e.widget.active ? 1 : 0.35);
-            ink.round(x, y, wide, tall, tall / 2, Colors.argb(shown * (0.93 + 0.07 * hot), Colors.WHITE));
-            ink.text(type, e.text, x + 28 * s, y + tall / 2 + 6.4F * s, Colors.argb(shown, Colors.BLACK));
-            y += tall + 26 * s * k;
+            float hot = touch(g, e, x, y, wide, high, mouseX, mouseY, seconds);
+            ink.fade(in * (e.widget.active ? 1 : 0.4F));
+            ink.round(x, y, wide, high, ROUND * s, Kit.mix(Kit.VIOLET, 0xFF9A75F7, hot));
+            ink.text(Style.ROW.at(s), e.text, x + 20 * s, y + high / 2 + 6.5F * s, 0xFFFFFFFF);
+            arrow(x + wide - 24 * s + 3 * s * hot, y + high / 2, 0xFFFFFFFF);
+            y += high + gap;
         }
-        float foot = h - 72 * s;
-        int fits = TitleList.fits(main.size(), foot - 34 * s - y, step);
-        while (main.size() > fits) small.addFirst(main.removeLast());
+        List<List<Entry>> rows = rows(small, w - 2 * x);
+        float foot = h - 92 * s - (rows.size() - 1) * 40 * s;
+        int fits = TitleList.fits(main.size(), foot - 14 * s - y, tall + gap);
+        if (main.size() > fits) {
+            while (main.size() > fits) small.addFirst(main.removeLast());
+            rows = rows(small, w - 2 * x);
+            foot = h - 92 * s - (rows.size() - 1) * 40 * s;
+        }
         for (Entry e : main) {
-            Type type = Style.HERO.at(s * Math.max(k, 0.74F));
-            float in = arrive(order++);
-            float hot = touch(g, e, x, y, type.width(e.text) + 30 * s, step, mouseX, mouseY, seconds);
-            ink.rect(x, y + step / 2, 20 * s * hot, Math.max(1, s), Colors.argb(in * hot, Colors.WHITE));
-            ink.text(type, e.text, x + 32 * s * hot, y + step * 0.68F, Colors.argb(in * (e.widget.active ? 0.72 + 0.28 * hot : 0.3), Colors.WHITE));
-            y += step;
+            float hot = touch(g, e, x, y, wide, tall, mouseX, mouseY, seconds);
+            button(e, x, y, wide, tall, hot, arrive(order++));
+            ink.text(Style.ROW.at(s), e.text, x + 20 * s, y + tall / 2 + 6.5F * s, Kit.TEXT);
+            if (hot > 0) arrow(x + wide - 24 * s + 3 * s * hot, y + tall / 2, Kit.faded(Kit.ACCENT, hot));
+            y += tall + gap;
         }
         Type body = Style.BODY.at(s);
-        float at = x;
         float in = arrive(order);
-        for (int i : TitleList.order(small.stream().map(e -> key(e.widget)).toList())) {
-            Entry e = small.get(i);
-            float wide = body.width(e.text);
-            float hot = touch(g, e, at - 6 * s, foot - 20 * s, wide + 12 * s, 30 * s, mouseX, mouseY, seconds);
-            ink.text(body, e.text, at, foot, Colors.argb(in * (e.widget.active ? 0.62 + 0.38 * hot : 0.3), Colors.WHITE));
-            at += wide + 28 * s;
+        for (List<Entry> row : rows) {
+            float at = x;
+            for (Entry e : row) {
+                float size = body.width(e.text) + 24 * s;
+                float hot = touch(g, e, at, foot, size, 32 * s, mouseX, mouseY, seconds);
+                button(e, at, foot, size, 32 * s, hot, in);
+                ink.text(body, e.text, at + 12 * s, foot + 21.5F * s, Kit.mix(Kit.SOFT, Kit.TEXT, hot));
+                at += size + 8 * s;
+            }
+            foot += 40 * s;
         }
+        ink.fade(1);
         Type fine = Style.LABEL.at(s);
         String versions = "Minecraft " + SharedConstants.getCurrentVersion().name() + "   PaivaSky " + version();
-        ink.text(fine, versions, x, h - 30 * s, Colors.argb(in * 0.42, Colors.WHITE));
+        ink.text(fine, versions, x, h - 30 * s, Kit.faded(Kit.SOFT, in * 0.75F));
         for (Entry e : entries) {
             if (e.place == Place.NEWS) {
                 float from = x + fine.width(versions) + 20 * s;
                 float hot = touch(g, e, from - 6 * s, h - 48 * s, fine.width(e.text) + 12 * s, 26 * s, mouseX, mouseY, seconds);
-                ink.text(fine, e.text, from, h - 30 * s, Colors.argb(in * (0.8 + 0.2 * hot), Colors.READY));
+                ink.text(fine, e.text, from, h - 30 * s, Kit.faded(Kit.GOLD, in * (0.85F + 0.15F * hot)));
             }
             if (e.place != Place.CREDIT) continue;
-            float wide = fine.width(e.text);
-            float hot = touch(g, e, w - left() - wide - 6 * s, h - 48 * s, wide + 12 * s, 26 * s, mouseX, mouseY, seconds);
-            ink.text(fine, e.text, w - left() - wide, h - 30 * s, Colors.argb(in * (0.42 + 0.58 * hot), Colors.WHITE));
+            float size = fine.width(e.text);
+            float hot = touch(g, e, w - left() - size - 6 * s, h - 48 * s, size + 12 * s, 26 * s, mouseX, mouseY, seconds);
+            ink.text(fine, e.text, w - left() - size, h - 30 * s, Kit.faded(Kit.mix(Kit.SOFT, Kit.TEXT, hot), in * (0.75F + 0.25F * hot)));
         }
+    }
+
+    /** Os botões pequenos em linhas que cabem na tela: cada mod pode trazer mais um. */
+    private static List<List<Entry>> rows(List<Entry> small, float room) {
+        List<List<Entry>> out = new ArrayList<>(List.of(new ArrayList<>()));
+        Type body = Style.BODY.at(s);
+        float used = 0;
+        for (int i : TitleList.order(small.stream().map(e -> key(e.widget)).toList())) {
+            float size = body.width(small.get(i).text) + 32 * s;
+            if (used > 0 && used + size > room) {
+                out.add(new ArrayList<>());
+                used = 0;
+            }
+            out.getLast().add(small.get(i));
+            used += size;
+        }
+        return out;
+    }
+
+    private static void button(Entry e, float x, float y, float wide, float tall, float hot, float in) {
+        ink.fade(in * (e.widget.active ? 1 : 0.4F));
+        ink.round(x, y, wide, tall, ROUND * s, Kit.mix(REST, OVER, hot));
+        ink.ring(x, y, wide, tall, ROUND * s, Math.max(1, Math.round(s)), Kit.mix(Kit.EDGE, Kit.ACCENT, hot));
+    }
+
+    private static void arrow(float x, float y, int argb) {
+        Kit kit = new Kit(ink);
+        kit.size(2 * s);
+        kit.glyph(Kit.Glyph.RIGHT, x / (2 * s), y / (2 * s), argb);
     }
 
     private static String key(AbstractWidget b) { return b.getMessage().getContents() instanceof TranslatableContents c ? c.getKey() : ""; }
@@ -330,25 +360,35 @@ public final class Opening {
         return hot;
     }
 
-    /** O que já dá para pegar e o que vem a seguir, embaixo da ilha. */
+    /** O que já dá para pegar e o que vem a seguir, no canto de baixo. */
     private static void soon() {
         long now = System.currentTimeMillis();
         if (now - soonAt > 1000) {
             soon = Clocks.front(now, LISTED);
             soonAt = now;
         }
+        if (soon.isEmpty()) return;
         Type body = Style.BODY.at(s);
-        float right = w - left();
-        float y = h - 72 * s - (soon.size() - 1) * 27 * s;
-        for (int i = 0; i < soon.size(); i++, y += 27 * s) {
-            Wait next = soon.get(i);
-            float in = arrive(4 + i);
+        float row = 28 * s;
+        float pad = 18 * s;
+        float wide = 340 * s;
+        float tall = 2 * pad + 20 * s + soon.size() * row;
+        float left = w - left() - wide;
+        float y = h - 104 * s - tall;
+        float in = arrive(4);
+        ink.fade(in);
+        ink.round(left, y, wide, tall, 12 * s, 0xD90F0722);
+        ink.ring(left, y, wide, tall, 12 * s, Math.max(1, Math.round(s)), Kit.faded(Kit.RIM, 0.8F));
+        ink.text(Style.HEAD.at(s), t("A seguir", "Coming up"), left + pad, y + pad + 11 * s, Kit.ACCENT);
+        y += pad + 20 * s;
+        for (Wait next : soon) {
             String when = next.ready(now) ? t("pronto", "ready") : SkyTime.clock(next.at() - now);
-            float wide = Math.max(74 * s, body.width(when));
-            ink.text(body, when, right - body.width(when), y, Colors.argb(in, next.ready(now) ? Colors.READY : Colors.WHITE));
-            String name = body.fit(next.name(), 260 * s);
-            ink.text(body, name, right - wide - 16 * s - body.width(name), y, Colors.argb(in * 0.55, Colors.WHITE));
+            float size = body.width(when);
+            ink.text(body, when, left + wide - pad - size, y + 19 * s, next.ready(now) ? Colors.argb(1, Colors.READY) : Kit.TEXT);
+            ink.text(body, body.fit(next.name(), wide - 2 * pad - size - 14 * s), left + pad, y + 19 * s, Kit.SOFT);
+            y += row;
         }
+        ink.fade(1);
     }
 
     /** Para os testes: os botões que o mod está desenhando. */
@@ -358,4 +398,6 @@ public final class Opening {
     public static AbstractWidget button(String text) { return entries.stream().filter(e -> e.text.equals(text)).map(Entry::widget).findFirst().orElse(null); }
 
     public static List<Wait> waiting() { return soon; }
+
+    public static int pictures() { return Sky.kept(); }
 }

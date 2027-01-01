@@ -8005,3 +8005,27 @@ Time Left|Falta
 Cookie: not active|Cookie: desligado
 God Potion: not active|God Potion: desligada
 Interest: * (#)|Juros: * (#)
+
+// O guia de missões do SkyBlock
+n|The Hub|Hub
+n|COMMON|COMUM
+n|UNCOMMON|INCOMUM
+n|RARE|RARO
+n|EPIC|ÉPICO
+n|LEGENDARY|LENDÁRIO
+n|MYTHIC|MÍTICO
+Upgrade your * to *|Melhore seu * para *
+* back in * can upgrade your * to * if you give her a *.|*, lá no *, melhora seu * para * se você der a ela um *.
+* back in * can upgrade your * to * if you give him a *.|*, lá no *, melhora seu * para * se você der a ele um *.
+* in * can upgrade your * to * if you give her a *.|*, no *, melhora seu * para * se você der a ela um *.
+* in * can upgrade your * to * if you give him a *.|*, no *, melhora seu * para * se você der a ele um *.
+Get one by catching a * as part of the *!|Consiga um pescando um * no *!
+Get one by catching an * as part of the *!|Consiga um pescando um * no *!
+Get one by killing a * as part of the *!|Consiga um matando um * no *!
+Type /hub to travel back to * faster!|Digite /hub para voltar mais rápido para o *!
+Type /hub to travel to * faster!|Digite /hub para ir mais rápido para o *!
+Type /is to travel back to * faster!|Digite /is para voltar mais rápido para *!
+Type /warp * to travel back to * faster!|Digite /warp * para voltar mais rápido para *!
+Type /warp * to travel to * faster!|Digite /warp * para ir mais rápido para *!
+* ➜ Chapter *|* ➜ Capítulo *
+Chapter *|Capítulo *

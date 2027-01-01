@@ -70,9 +70,11 @@ public class Assina {
                 mod = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             }
             if (!find(mod, "version").equals(name.group(2)) || !find(mod, "id").equals("paivapack")) throw new IllegalArgumentException("A versão de dentro não é a do nome: " + jar.getFileName());
+            String loader = find(mod, "fabricloader").replaceAll("[^0-9.]", ""), java = find(mod, "java").replaceAll("[^0-9]", "");
+            if (!loader.matches("\\d\\.\\d{1,2}\\.\\d{1,2}") || !java.matches("\\d{2}")) throw new IllegalArgumentException("Fabric ou Java inesperado: " + loader + ", " + java);
             if (i > 3) all.append(',');
             all.append("{\"edition\":\"").append(name.group(1)).append("\",\"version\":\"").append(name.group(2)).append("\",\"minecraft\":[\"").append(a[2]).append("\"],\"loader\":\"")
-                    .append(find(mod, "fabricloader").replaceAll("[^0-9.]", "")).append("\",\"java\":").append(find(mod, "java").replaceAll("[^0-9]", "")).append(",\"name\":\"").append(jar.getFileName())
+                    .append(loader).append("\",\"java\":").append(java).append(",\"name\":\"").append(jar.getFileName())
                     .append("\",\"size\":").append(Files.size(jar)).append(",\"sha256\":\"").append(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(jar)))).append("\"}");
             folder = jar.getParent();
         }
@@ -88,6 +90,7 @@ public class Assina {
     private static String find(String json, String name) {
         Matcher m = Pattern.compile("\"" + name + "\"\\s*:\\s*\"([^\"]*)\"").matcher(json);
         if (!m.find()) throw new IllegalArgumentException("Falta " + name);
-        return m.group(1);
+        // O Gradle escreve ">=" com códigos, e os números deles entravam na versão
+        return Pattern.compile("\\\\u([0-9a-fA-F]{4})").matcher(m.group(1)).replaceAll(c -> Matcher.quoteReplacement(String.valueOf((char) Integer.parseInt(c.group(1), 16))));
     }
 }

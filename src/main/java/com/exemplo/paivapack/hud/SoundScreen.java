@@ -61,6 +61,7 @@ public final class SoundScreen extends InkScreen {
         own(OwnSound.SECRET, () -> c.secretSound, v -> c.secretSound = v);
         own(OwnSound.RNG, () -> c.rngSound, v -> c.rngSound = v);
         own(OwnSound.DOUBLE, () -> c.doubleSound, v -> c.doubleSound = v);
+        own(OwnSound.MEDAL, () -> c.medalSound, v -> c.medalSound = v);
         own(OwnSound.CAP, () -> c.seaCap, v -> c.seaCap = v);
         sheet.slider(t("Apitar com", "Ring at"), "seaCapAt", 5, com.exemplo.paivapack.core.SeaCap.LIMIT, 1, () -> c.seaCapAt, v -> c.seaCapAt = (int) v, v -> "" + Math.round(v))
                 .toggle(t("Repetir até matar", "Repeat until you kill"), () -> c.seaCapRepeat, v -> c.seaCapRepeat = v);

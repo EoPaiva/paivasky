@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.Panorama;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Fora de um mundo, o fundo de toda tela do jogo é a paisagem girando. Com o menu do mod ele é preto, com a ilha apagada, e custa menos. */
+/** Fora de um mundo, o fundo de toda tela do jogo é a paisagem girando. Com o menu do mod é o céu dele, mais escuro, e custa menos. */
 @Mixin(Screen.class)
 abstract class ScreenBackMixin {
     @WrapWithCondition(method = "extractPanorama", require = 0, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/Panorama;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V"))

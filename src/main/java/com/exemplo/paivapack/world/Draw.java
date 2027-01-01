@@ -197,6 +197,22 @@ final class Draw {
         top(Gizmos.circle(at, radius, m.fill > 0 ? GizmoStyle.strokeAndFill(stroke, thick, argb(m.fill, c)) : GizmoStyle.stroke(stroke, thick)), top);
     }
 
+    /** Um círculo em um lugar parado, com o feixe no meio; aparece atrás dos blocos como uma caixa. @param radius zero enquanto não se sabe o tamanho */
+    static void spot(Kind kind, Vec3 at, float radius, int color) {
+        MarkStyle m = style(kind);
+        if (!m.on) return;
+        beam(m, at, color, true);
+        if (radius <= 1) return;
+        if (Edition.FULL && m.behind > 0) circle(m, at, radius, m.color(color), m.behind, true);
+        if (!Edition.FULL || m.behind < 1) circle(m, at, radius, m.color(color), 1, false);
+    }
+
+    private static void circle(MarkStyle m, Vec3 at, float radius, int color, double strength, boolean top) {
+        int stroke = argb(m.line * strength, color);
+        float thick = THICK * (float) m.width;
+        top(Gizmos.circle(at, radius, m.fill > 0 ? GizmoStyle.strokeAndFill(stroke, thick, argb(m.fill * strength, color)) : GizmoStyle.stroke(stroke, thick)), top);
+    }
+
     /** Um bloco com a forma dele: cada parte ganha o fundo, e o conjunto, o contorno. */
     static void block(Kind kind, List<AABB> parts, AABB whole, int color) {
         MarkStyle m = style(kind);
