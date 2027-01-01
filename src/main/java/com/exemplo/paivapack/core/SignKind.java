@@ -8,7 +8,7 @@ public enum SignKind {
     private static final int WIDE = 15;
 
     public static SignKind of(String third, String fourth) {
-        if (third.strip().endsWith("query")) return SEARCH;
+        if (third.strip().endsWith("query") || fourth.strip().endsWith("query")) return SEARCH;
         if (third.contains("price")) return PRICE;
         if (third.strip().equals("Your auction") && fourth.strip().equals("starting bid")) return AUCTION;
         return fourth.strip().equals("to order") ? AMOUNT : OTHER;

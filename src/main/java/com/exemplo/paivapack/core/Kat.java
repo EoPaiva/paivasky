@@ -10,7 +10,7 @@ import java.util.List;
 
 /** O que a Kat cobra para subir a raridade de cada pet. Fonte: NotEnoughUpdates-REPO (MIT). */
 public final class Kat {
-    private static final List<String> TIERS = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC");
+    static final List<String> TIERS = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC");
 
     /**
      * @param pet     "TIGER"

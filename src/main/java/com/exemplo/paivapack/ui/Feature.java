@@ -241,7 +241,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "auctionDeals", "Barato ou caro na AH", "Cheap or dear on the AH", "Na lista: quanto cada BIN está abaixo ou acima do que vale.", "In the list: how far each BIN is below or above its worth.");
         add(c, "shopDeals", "Melhor compra das lojas", "Best shop deals", "O que mais rende por Brass, Bits, medalha ou cupom.", "What pays most per Brass, Bits, medal or coupon.");
         add(c, "searchSum", "Conta na pesquisa", "Sums in the search", "10x10 ou 64*1.2m na pesquisa. Enter copia o resultado.", "10x10 or 64*1.2m in the search. Enter copies the result.");
-        add(c, "signFind", "Sugestões na pesquisa da AH", "AH search suggestions", "Itens enquanto você digita na AH e no Bazar. Clique ou Tab.", "Items as you type in the AH and Bazaar. Click or Tab.");
+        add(c, "signFind", "Busca do Bazar e da AH", "Bazaar and AH search", "No lugar da placa: itens, preços, nível do pet e estrelas.", "Instead of the sign: items, prices, pet level and stars.");
         add(c, "signAmounts", "Quantidades prontas", "Quick amounts", "64, 1.024, 71.680 e o que faltou, na placa do Bazar.", "64, 1,024, 71,680 and what was missing, on the Bazaar sign.");
         add(c, "signAuctionFill", "Preço do BIN já escrito", "BIN price filled in", "A placa abre com o menor preço menos 1. Você confirma.", "The sign opens at the lowest price minus 1. You confirm.");
         add(c, "signAuction", "Preço do leilão pronto", "Quick auction price", "Na placa do preço: 1 a menos que o menor, igual e a média.", "On the price sign: 1 below the lowest, equal, and average.");

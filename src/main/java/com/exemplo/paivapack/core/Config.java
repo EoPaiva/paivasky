@@ -910,8 +910,9 @@ public final class Config {
     public Set<String> flipStars = new LinkedHashSet<>();
     /** A taxa que o jogo mostrou por último nos menus de venda. */
     public double bazaarTax = 0.0125;
-    /** As últimas pesquisas na AH e no Bazar, da mais nova para a mais velha. */
+    /** As últimas pesquisas na AH, da mais nova para a mais velha; embaixo, as do Bazar. */
     public List<String> signHistory = new ArrayList<>();
+    public List<String> bazaarHistory = new ArrayList<>();
     public boolean autoGg;
     public boolean autoTip;
     public boolean dailyReward = true;
@@ -1259,6 +1260,8 @@ public final class Config {
         carries.removeIf(k -> k == null || !k.fix());
         if (signHistory == null) signHistory = new ArrayList<>();
         signHistory.removeIf(k -> k == null || k.isBlank());
+        if (bazaarHistory == null) bazaarHistory = new ArrayList<>();
+        bazaarHistory.removeIf(k -> k == null || k.isBlank());
         if (alarms == null) alarms = new ArrayList<>();
         alarms.removeIf(a -> a == null || a.text == null);
         if (priceWatches == null) priceWatches = new ArrayList<>();

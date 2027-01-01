@@ -38,7 +38,7 @@ public final class ConfigFile {
      * Nunca saem nem entram: quem o jogador procurou, os clientes, os recordes, o servidor de perfis (um arquivo de fora mandaria as buscas
      * para outro lugar) e o vídeo, que depende do PC.
      */
-    static final Set<String> KEPT = Set.of("profileServer", "recentPlayers", "carries", "signHistory", "zealots", "slayerBests", "dungeonBests", "cakeUntil", "bazaarTax", "videoBackup", "turnedOff", "lightVideo", "minVideo", "rngAsked", "rngNoted", "recentOptions", "ai", "update", "lastVersion");
+    static final Set<String> KEPT = Set.of("profileServer", "recentPlayers", "carries", "signHistory", "bazaarHistory", "zealots", "slayerBests", "dungeonBests", "cakeUntil", "bazaarTax", "videoBackup", "turnedOff", "lightVideo", "minVideo", "rngAsked", "rngNoted", "recentOptions", "ai", "update", "lastVersion");
 
     private static final String MARK = "paivasky";
     private static final String KIND = "config";

@@ -69,6 +69,7 @@ import com.exemplo.paivapack.ui.DeathScreen;
 import com.exemplo.paivapack.ui.DebugScreen;
 import com.exemplo.paivapack.ui.DropListScreen;
 import com.exemplo.paivapack.ui.DropScreen;
+import com.exemplo.paivapack.ui.FindScreen;
 import com.exemplo.paivapack.ui.FlipScreen;
 import com.exemplo.paivapack.ui.ItemScreen;
 import com.exemplo.paivapack.ui.LedgerScreen;
@@ -326,6 +327,16 @@ public class PaivaPack implements ClientModInitializer {
                     .then(ClientCommands.argument("jogador", StringArgumentType.word())
                             .suggests((c, all) -> SharedSuggestionProvider.suggest(c.getSource().getOnlinePlayerNames(), all))
                             .executes(c -> view(StringArgumentType.getString(c, "jogador")))));
+            for (String name : new String[] {"procurar", "market"}) {
+                dispatcher.register(ClientCommands.literal(name).requires(c -> config.signFind).executes(c -> {
+                    next = () -> new FindScreen("");
+                    return 1;
+                }).then(ClientCommands.argument("item", StringArgumentType.greedyString()).executes(c -> {
+                    String typed = StringArgumentType.getString(c, "item");
+                    next = () -> new FindScreen(typed);
+                    return 1;
+                })));
+            }
             for (String name : new String[] {"itens", "items", "preco", "price"}) {
                 dispatcher.register(ClientCommands.literal(name).requires(c -> config.coflHistory)
                         .executes(c -> item(null))

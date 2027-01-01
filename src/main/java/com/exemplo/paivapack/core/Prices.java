@@ -286,6 +286,14 @@ public final class Prices {
     /** A média dos últimos três dias. Zero se não há. */
     public double average(String key) { return find(average, key); }
 
+    /** Tudo o que já foi visto no leilão, pelo menor preço ou pela média. */
+    public Set<String> auctions() {
+        Set<String> all = new HashSet<>(sell.keySet());
+        all.addAll(average.keySet());
+        all.removeAll(bazaar);
+        return all;
+    }
+
     public boolean bazaar(String key) { return bazaar.contains(key); }
 
     /** O maior nível que existe desse encantamento; zero se não é conhecido. */

@@ -33,6 +33,7 @@ public final class Hub {
 
         g = Group.MONEY;
         add(g, "flip", "Flips do Bazar", "Bazaar flips");
+        add(g, "procurar", "Busca do Bazar e da AH", "Bazaar and AH search");
         add(g, "itens", "Itens e preços", "Items and prices");
         add(g, "metas", "Metas", "Goals");
         add(g, "extrato", "Extrato", "Coin ledger");

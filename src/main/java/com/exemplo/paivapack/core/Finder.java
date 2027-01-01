@@ -54,16 +54,23 @@ public final class Finder<T> {
             Set.of("foraging", "coleta", "madeira"), Set.of("mouse", "cursor"), Set.of("leilao", "auction", "ah"), Set.of("bazar", "bazaar", "bz"), Set.of("atualizar", "atualizacao", "update", "versao"));
 
     private final List<Doc<T>> docs;
+    private final boolean filters;
 
-    public Finder(List<Doc<T>> docs) { this.docs = List.copyOf(docs); }
+    public Finder(List<Doc<T>> docs) { this(docs, true); }
+
+    /** @param filters se "ligadas" e "desligadas" filtram; onde nada liga, são palavras como as outras */
+    public Finder(List<Doc<T>> docs, boolean filters) {
+        this.docs = List.copyOf(docs);
+        this.filters = filters;
+    }
 
     static List<String> words(String text) { return Arrays.stream(Search.simple(text).split("[^\\p{L}\\p{N}]+")).filter(w -> !w.isEmpty()).toList(); }
 
     public List<T> search(String query) {
         List<String> tokens = new ArrayList<>(words(query));
-        boolean on = tokens.stream().anyMatch(ON::contains);
-        boolean off = tokens.stream().anyMatch(OFF::contains);
-        tokens.removeIf(w -> ON.contains(w) || OFF.contains(w));
+        boolean on = filters && tokens.stream().anyMatch(ON::contains);
+        boolean off = filters && tokens.stream().anyMatch(OFF::contains);
+        if (filters) tokens.removeIf(w -> ON.contains(w) || OFF.contains(w));
         if (tokens.isEmpty() && !on && !off) return List.of();
         String whole = String.join("", tokens);
         List<List<Typo>> typos = tokens.stream().map(Finder::meant).toList();

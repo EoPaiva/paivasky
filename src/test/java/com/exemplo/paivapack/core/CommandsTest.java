@@ -41,6 +41,18 @@ class CommandsTest {
         assertEquals(Set.of(), ours);
     }
 
+    /** O segundo com o mesmo nome tomaria o lugar do primeiro, sem erro nenhum: a busca do Bazar já tomou o do /find. */
+    @Test
+    void noTwoCommandsOfTheModShareAName() throws java.io.IOException {
+        String code = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/java/com/exemplo/paivapack/PaivaPack.java"));
+        var lists = java.util.regex.Pattern.compile("dispatcher\\.register\\(ClientCommands\\.literal\\(\"([a-z0-9]+)\"\\)|for \\(String name : new String\\[] \\{([^}]*)}").matcher(code);
+        java.util.List<String> all = new java.util.ArrayList<>();
+        while (lists.find()) for (String one : (lists.group(1) != null ? lists.group(1) : lists.group(2)).replaceAll("[\" ]", "").split(",")) all.add(one);
+        assertTrue(all.contains("pv") && all.contains("achar") && all.size() > 60, "os comandos do mod não foram lidos: " + all.size());
+        Set<String> seen = new HashSet<>();
+        assertEquals(List.of(), all.stream().filter(n -> !seen.add(n)).toList());
+    }
+
     @Test
     void everyCommandIsWellFormed() {
         Set<String> seen = new HashSet<>();

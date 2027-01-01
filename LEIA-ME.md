@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-0.3.15-alpha.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-0.3.16-alpha.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -48,6 +48,7 @@ dungeon; de fábrica elas vêm sem tecla.
 
 | Comando | O que faz |
 |---|---|
+| `/procurar` ou `/market nome` | Procura no Bazar ou na AH com sugestões, nível do pet e estrelas. Um clique só pesquisa. |
 | `/itens` ou `/preco nome` | A lista de itens do SkyBlock, com preço e receita. |
 | `/guardado` | Ender Chest e mochilas em uma tela só, com busca. |
 | `/pv nome` | O perfil de um jogador: skills, dungeon, itens, patrimônio e mais. |
@@ -292,7 +293,12 @@ quantos mobs não vem um raro, e a resposta da esfinge aparece em um botão.
 
 **`/ir nome`:** uma linha até qualquer NPC. Se ele fica em outra ilha, aparece o botão para ir até lá.
 
-**Placas da AH e do Bazar:** itens enquanto você digita, as últimas pesquisas e quantidades prontas.
+**Busca do Bazar e da AH:** ao clicar em Search, a busca do mod abre no lugar da placa. Os itens aparecem enquanto você digita, com ícone, raridade e preço, mesmo
+com erro de digitação, número no lugar do romano ("sharpness 7") ou só as iniciais ("aotd"). Na AH você escolhe o nível do pet e as estrelas, ou escreve
+"tiger lvl 100" e "hyperion 5*". Setas e Enter escolhem, Tab pega o primeiro, Esc volta. Com o campo vazio ficam as últimas pesquisas de cada mercado,
+com um X para apagar. Nada é comprado: ela só responde a placa. Para voltar à do jogo, desligue "Busca do Bazar e da AH".
+
+**Placas da AH e do Bazar:** quantidades prontas e sugestões de preço.
 
 **Próximo upgrade (`/upgrade`):** diz o que comprar para ficar mais forte e monta um plano com o dinheiro que você tem.
 Segure sua arma e clique em **Ler agora**: o mod abre o `/stats`, lê seus atributos, a armadura e o equipamento, e volta para a tela.
@@ -565,7 +571,7 @@ São 748, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Barato ou caro na AH | Na lista: quanto cada BIN está abaixo ou acima do que vale. |
 | Melhor compra das lojas | O que mais rende por Brass, Bits, medalha ou cupom. |
 | Conta na pesquisa | 10x10 ou 64*1.2m na pesquisa. Enter copia o resultado. |
-| Sugestões na pesquisa da AH | Itens enquanto você digita na AH e no Bazar. Clique ou Tab. |
+| Busca do Bazar e da AH | No lugar da placa: itens, preços, nível do pet e estrelas. |
 | Quantidades prontas | 64, 1.024, 71.680 e o que faltou, na placa do Bazar. |
 | Preço do BIN já escrito | A placa abre com o menor preço menos 1. Você confirma. |
 | Preço do leilão pronto | Na placa do preço: 1 a menos que o menor, igual e a média. |
@@ -1329,12 +1335,12 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 ## Licença e créditos
 
 PaivaSky Pack, Copyright (C) 2026 uPaiva e os autores dos projetos abaixo. A licença é a GPL-3.0 (arquivo `LICENSE`), sem nenhuma garantia. Quem
-repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.15-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
+repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.16-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
 e desde quando.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,
   wyannnnn, Itplays e FlameOfWar, com a lista de secrets de Quantizr. Convertidos para um arquivo menor.
-- **[Skyblocker](https://github.com/SkyblockerMod/Skyblocker) (LGPL-3.0):** a tela de personalizar itens inteira (código e imagens; o pincel é de yuflow), lista de criaturas marinhas, dados dos enigmas e aparelhos da dungeon,
+- **[Skyblocker](https://github.com/SkyblockerMod/Skyblocker) (LGPL-3.0):** a tela de personalizar itens inteira (código e imagens; o pincel é de yuflow), a ideia da busca do Bazar e da AH, lista de criaturas marinhas, dados dos enigmas e aparelhos da dungeon,
   formas dos fósseis, conta da Wishing Compass, dicas do celeiro, fábrica de chocolate, farol e machados da floresta, caminhos da Mirrorverse
   (de TylertheTurtled) e textos do chat e dos combates.
 - **[SkyHanni](https://github.com/hannibal002/SkyHanni) (LGPL-2.1):** contas da pá e da seta da Diana, do DNA, das frutas do carnaval, da

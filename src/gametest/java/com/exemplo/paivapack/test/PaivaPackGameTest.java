@@ -450,7 +450,11 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             }
             if (part.equals("extra")) {
                 brand("Hypixel BungeeCord (teste)");
-                each(this::searchSums, this::manners, this::guides, this::mouseLock, this::signSearch, this::optionCopy, this::lobbyFill);
+                each(this::searchSums, this::manners, this::guides, this::mouseLock, this::signSearch, this::findScreen, this::optionCopy, this::lobbyFill);
+            }
+            if (part.equals("busca")) {
+                brand("Hypixel BungeeCord (teste)");
+                each(this::signSearch, this::findScreen);
             }
             if (part.equals("d")) {
                 brand("Hypixel BungeeCord (teste)");
@@ -16032,24 +16036,8 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         platform(60, 74, 60, 30);
         server("setblock 60 74 62 oak_sign");
         ctx.waitTicks(20);
-        cfg().signHistory.clear();
-        ctx.runOnClient(mc -> {
-            Market.set(Prices.parse("{\"products\":{\"ENCHANTED_DIAMOND\":{\"quick_status\":{\"sellPrice\":1000,\"buyPrice\":1200},\"buy_summary\":[{\"amount\":100,\"pricePerUnit\":1200,\"orders\":1}],\"sell_summary\":[{\"amount\":100,\"pricePerUnit\":1000,\"orders\":1}]}}}",
-                    "{\"HYPERION\":900000000,\"ASPECT_OF_THE_DRAGON\":4000000}"));
-            ItemDrawer.set(items("ENCHANTED_DIAMOND\tEnchanted Diamond\tDIAMOND\t0\t\t-1\t1\tUNCOMMON\t\t1280\t0\nHYPERION\tHyperion\tIRON_SWORD\t0\t\t-1\t0\tLEGENDARY\tSWORD\t0\t0\nASPECT_OF_THE_DRAGON\tAspect of the Dragons\tDIAMOND_SWORD\t0\t\t-1\t0\tLEGENDARY\tSWORD\t0\t0"));
-        });
-        chest("Auctions Browser", Map.of(48, named(Items.OAK_SIGN, "Search")));
-        openSign("", "^^^^^^^^^^^^^^^", "Enter query", "");
-        ctx.getInput().typeChars("asp");
-        settle(300);
-        shots("placa-pesquisa");
-        press(GLFW.GLFW_KEY_TAB);
-        check(signLine(0).equals("fechada"), "a placa não fechou");
-        check(cfg().signHistory.equals(java.util.List.of("Aspect of the Dragons")), "histórico: " + cfg().signHistory);
-        openSign("", "^^^^^^^^^^^^^^^", "Enter query", "");
-        press(GLFW.GLFW_KEY_DOWN);
-        ctx.takeScreenshot("placa-historico");
-        esc();
+        ctx.runOnClient(mc -> Market.set(Prices.parse("{\"products\":{}}", "{}")));
+        chest("Bazaar", Map.of(48, named(Items.OAK_SIGN, "Search")));
         openSign("", "^^^^^^^^^^^^^^^", "Enter amount", "to order");
         settle(300);
         shots("placa-quantidade");
@@ -16069,6 +16057,203 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         check(!signLine(0).equals("fechada"), "Enter fechou uma placa que não é de pesquisa");
         esc();
         ok("placas da AH e do Bazar");
+    }
+
+    private static final net.minecraft.core.BlockPos SIGN = new net.minecraft.core.BlockPos(60, 74, 62);
+
+    /** O servidor abre a placa para o jogador, como o Hypixel faz ao clicar em "Search". */
+    private void askSign(String... lines) {
+        world.getServer().runOnServer(s -> {
+            var player = s.getPlayerList().getPlayers().getFirst();
+            var sign = (net.minecraft.world.level.block.entity.SignBlockEntity) player.level().getBlockEntity(SIGN);
+            var text = new net.minecraft.world.level.block.entity.SignText();
+            for (int i = 0; i < 4; i++) text = text.setMessage(i, Component.literal(lines[i]));
+            sign.setText(text, true);
+        });
+        ctx.waitTicks(4); // o texto viaja no fim do ciclo do servidor, e tem de chegar antes da ordem de abrir
+        world.getServer().runOnServer(s -> {
+            var player = s.getPlayerList().getPlayers().getFirst();
+            var sign = (net.minecraft.world.level.block.entity.SignBlockEntity) player.level().getBlockEntity(SIGN);
+            sign.setAllowedPlayerEditor(player.getUUID());
+            player.openTextEdit(sign, true);
+        });
+        ctx.waitTicks(6);
+    }
+
+    /** O que o servidor recebeu de volta, e se ele já deu a placa por respondida. */
+    private String answered() {
+        ctx.waitTicks(6);
+        return world.getServer().computeOnServer(s -> {
+            var sign = (net.minecraft.world.level.block.entity.SignBlockEntity) s.getPlayerList().getPlayers().getFirst().level().getBlockEntity(SIGN);
+            return sign.getFrontText().getMessage(0, false).getString() + "|" + sign.getFrontText().getMessage(1, false).getString() + (sign.getPlayerWhoMayEdit() == null ? "" : " (sem resposta)");
+        });
+    }
+
+    private void askSearch() { askSign("", "", "^^^^^^^^^^^^^^^", "Enter query"); }
+
+    private void inFind(String name) {
+        ctx.waitTicks(3);
+        check(is(mc -> mc.gui.screen() instanceof com.exemplo.paivapack.ui.FindScreen), "a busca não está aberta: " + name);
+        double[] at = ctx.computeOnClient(mc -> ((com.exemplo.paivapack.ui.FindScreen) mc.gui.screen()).spot(name));
+        if (at == null) ctx.takeScreenshot("sem-" + name.replace(":", "-"));
+        check(at != null, "não achei na busca: " + name);
+        double scale = ctx.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
+        pressAt(new double[] {at[0] * scale, at[1] * scale});
+    }
+
+    private boolean findOpen() { return is(mc -> mc.gui.screen() instanceof com.exemplo.paivapack.ui.FindScreen); }
+
+    private void findScreen() {
+        ctx.getInput().resizeWindow(1920, 1080);
+        board("Hub");
+        tab("Area: Hub");
+        platform(60, 74, 60, 30);
+        server("setblock 60 74 62 oak_sign");
+        ctx.waitTicks(20);
+        cfg().signHistory.clear();
+        cfg().bazaarHistory.clear();
+        String wither = "ESSENCE_WITHER:10;ESSENCE_WITHER:20;ESSENCE_WITHER:30;ESSENCE_WITHER:40;ESSENCE_WITHER:50";
+        ctx.runOnClient(mc -> {
+            Market.set(Prices.parse("{\"products\":{" + String.join(",", product("ENCHANTED_DIAMOND", 1300, 1500.4, 1, 1), product("ENCHANTED_DIAMOND_BLOCK", 210_000, 231_500, 1, 1), product("SHARD_GROVE", 41_000, 52_300, 1, 1),
+                            product("ESSENCE_DIAMOND", 900, 1100, 1, 1), product("ENCHANTMENT_SHARPNESS_6", 2e6, 2.3e6, 1, 1), product("ENCHANTMENT_SHARPNESS_7", 5.4e7, 6e7, 1, 1), product("BOOSTER_COOKIE", 1.1e7, 1.16e7, 1, 1)) + "}}",
+                    "{\"HYPERION\":900000000,\"ASPECT_OF_THE_DRAGON\":4000000,\"SHADOW_ASSASSIN_CHESTPLATE\":9000000,\"DRAGON_HORN\":12000000,\"DYE_PURE_WHITE\":80000000,\"PET-ENDER_DRAGON-EPIC\":210000000,\"PET-ENDER_DRAGON-LEGENDARY\":540000000,\"PET-ENDER_DRAGON-EPIC-100\":260000000,\"PET-ENDER_DRAGON-LEGENDARY-100\":790000000,"
+                            + "\"PET-GOLDEN_DRAGON-LEGENDARY\":610000000,\"PET-GOLDEN_DRAGON-LEGENDARY-200\":1500000000}", "{\"HYPERION\":915000000,\"PET-ENDER_DRAGON-LEGENDARY\":560000000,\"PET-ENDER_DRAGON-LEGENDARY-100\":805000000,\"SHADOW_ASSASSIN_CHESTPLATE\":9400000,\"DRAGON_HORN\":12500000}"));
+            ItemDrawer.set(items(String.join("\n", "ENCHANTED_DIAMOND\tEnchanted Diamond\tDIAMOND\t0\t\t-1\t1\tUNCOMMON\t\t1280\t0", "ENCHANTED_DIAMOND_BLOCK\tEnchanted Diamond Block\tDIAMOND_BLOCK\t0\t\t-1\t1\tRARE\t\t204800\t0",
+                    "BOOSTER_COOKIE\tBooster Cookie\tCOOKIE\t0\t\t-1\t1\tLEGENDARY\t\t0\t0", "HYPERION\tHyperion\tIRON_SWORD\t0\t\t-1\t0\tLEGENDARY\tSWORD\t0\t0\t\t\t\t" + wither, "DRAGON_HORN\tDragon Horn\tGOLD_INGOT\t0\t\t-1\t0\tEPIC\t\t0\t0",
+                    "ASPECT_OF_THE_DRAGON\tAspect of the Dragons\tDIAMOND_SWORD\t0\t\t-1\t0\tLEGENDARY\tSWORD\t0\t0\t\t\t\t" + wither, "SHADOW_ASSASSIN_CHESTPLATE\tShadow Assassin Chestplate\tDIAMOND_CHESTPLATE\t0\t\t-1\t0\tEPIC\tCHESTPLATE\t0\t0\t\t\t\t" + wither)));
+        });
+        // No Bazar, sem nível nem estrelas
+        chest("Bazaar \u279c Mining", Map.of(48, named(Items.OAK_SIGN, "Search")));
+        settle(600);
+        askSearch();
+        check(findOpen(), "a placa de pesquisa não deu lugar à busca: " + ctx.computeOnClient(mc -> "" + mc.gui.screen()));
+        check(is(mc -> ((com.exemplo.paivapack.ui.FindScreen) mc.gui.screen()).spot("star:5") == null), "o Bazar não tem estrelas");
+        ctx.getInput().typeChars("ench diam");
+        settle(300);
+        shots("busca-bazar");
+        ctx.getInput().resizeWindow(1920, 1080);
+        press(GLFW.GLFW_KEY_TAB);
+        check(answered().equals("Enchanted|Diamond"), "Tab no Bazar: " + answered());
+        check(cfg().bazaarHistory.equals(List.of("Enchanted Diamond")) && cfg().signHistory.isEmpty(), "histórico do Bazar: " + cfg().bazaarHistory + cfg().signHistory);
+        askSearch();
+        ctx.getInput().typeChars("sharpness 7");
+        press(GLFW.GLFW_KEY_DOWN);
+        press(GLFW.GLFW_KEY_ENTER);
+        check(answered().equals("Sharpness VII|"), "a seta e o Enter: " + answered());
+        askSearch();
+        ctx.getInput().typeChars("coisa nova");
+        press(GLFW.GLFW_KEY_ENTER);
+        check(answered().equals("coisa nova|"), "o texto livre: " + answered());
+        // Esc responde a placa vazia, como no jogo, e nada entra no histórico
+        askSearch();
+        ctx.getInput().typeChars("diam");
+        esc();
+        check(answered().equals("|"), "Esc não respondeu a placa vazia: " + answered());
+        askSearch();
+        settle(300);
+        check(is(mc -> ((com.exemplo.paivapack.ui.FindScreen) mc.gui.screen()).spot("row:2") != null && ((com.exemplo.paivapack.ui.FindScreen) mc.gui.screen()).spot("row:3") == null), "as três últimas pesquisas");
+        shots("busca-historico");
+        ctx.getInput().resizeWindow(1920, 1080);
+        inFind("forget:0");
+        check(findOpen() && cfg().bazaarHistory.equals(List.of("Sharpness VII", "Enchanted Diamond")), "apagar uma do histórico: " + cfg().bazaarHistory);
+        inFind("row:1");
+        check(answered().equals("Enchanted|Diamond"), "clicar no histórico: " + answered());
+        // Na AH: o nível do pet
+        chest("Auctions Browser", Map.of(48, named(Items.OAK_SIGN, "Search")));
+        settle(600);
+        askSearch();
+        ctx.getInput().typeChars("dragon");
+        inFind("level:100");
+        settle(300);
+        shots("busca-ah-pet");
+        ctx.getInput().resizeWindow(1920, 1080);
+        press(GLFW.GLFW_KEY_TAB);
+        String pet = answered();
+        check(pet.equals("[Lvl 100] Ender|Dragon") || pet.equals("[Lvl 100]|Golden Dragon"), "o pet no nível 100: " + pet);
+        askSearch();
+        ctx.getInput().typeChars("golden dragon");
+        inFind("level:200");
+        press(GLFW.GLFW_KEY_ENTER);
+        check(answered().equals("[Lvl 200]|Golden Dragon"), "o nível 200: " + answered());
+        askSearch();
+        ctx.getInput().typeChars("ender dragon");
+        inFind("level:other");
+        ctx.getInput().typeChars("87");
+        press(GLFW.GLFW_KEY_ENTER);
+        check(findOpen(), "o Enter no campo do nível fechou a busca");
+        press(GLFW.GLFW_KEY_ENTER);
+        check(answered().equals("[Lvl 87] Ender|Dragon"), "outro nível: " + answered());
+        askSearch();
+        ctx.getInput().typeChars("ender dragon");
+        press(GLFW.GLFW_KEY_ENTER);
+        check(answered().equals("Ender Dragon|"), "o texto livre, sem nível, procura tudo: " + answered());
+        askSearch();
+        ctx.getInput().typeChars("ender dragon");
+        press(GLFW.GLFW_KEY_DOWN);
+        settle(300);
+        ctx.takeScreenshot("busca-ah-qualquer");
+        press(GLFW.GLFW_KEY_ENTER);
+        check(answered().equals("] Ender Dragon|"), "a linha do pet, em qualquer nível: " + answered());
+        // e um item que não é pet, sem mexer em nada
+        askSearch();
+        ctx.getInput().typeChars("hyperion");
+        press(GLFW.GLFW_KEY_ENTER);
+        check(answered().equals("Hyperion|"), "um item comum, sem nível nem estrelas: " + answered());
+        // e as estrelas, no botão e escritas
+        askSearch();
+        ctx.getInput().typeChars("hyperion");
+        inFind("star:7");
+        settle(300);
+        shots("busca-ah-estrelas");
+        ctx.getInput().resizeWindow(1920, 1080);
+        press(GLFW.GLFW_KEY_ENTER);
+        check(answered().equals("Hyperion|\u272a\u272a\u272a\u272a\u272a\u278b"), "sete estrelas: " + answered());
+        askSearch();
+        ctx.getInput().typeChars("shadow assassin chestplate 5*");
+        press(GLFW.GLFW_KEY_ENTER);
+        check(answered().equals("ssin Chestplate|\u272a\u272a\u272a\u272a\u272a"), "o nome comprido com estrelas: " + answered());
+        // clicar de novo na estrela tira todas, mesmo as escritas
+        askSearch();
+        ctx.getInput().typeChars("hyperion 5*");
+        inFind("star:5");
+        press(GLFW.GLFW_KEY_ENTER);
+        check(answered().equals("Hyperion|"), "tirar as estrelas: " + answered());
+        ctx.runOnClient(mc -> cfg().language = "en");
+        askSearch();
+        ctx.getInput().typeChars("dragon lvl 100");
+        settle(300);
+        shots("busca-en");
+        ctx.getInput().resizeWindow(1920, 1080);
+        esc();
+        ctx.runOnClient(mc -> cfg().language = "pt");
+        // desligada, ou em outra placa, a do jogo abre como sempre
+        cfg().signFind = false;
+        askSearch();
+        check(signLine(3).equals("Enter query"), "desligada e mesmo assim trocou a placa");
+        esc();
+        cfg().signFind = true;
+        askSign("", "^^^^^^^^^^^^^^^", "Enter amount", "to order");
+        check(signLine(2).equals("Enter amount"), "trocou a placa de quantidade");
+        esc();
+        // pelo comando, com a troca entre Bazar e AH
+        sent.clear();
+        command("/procurar hyperion");
+        check(findOpen(), "/procurar não abriu a busca");
+        inFind("in:auction");
+        settle(600);
+        inFind("star:5");
+        settle(300);
+        shots("busca-comando");
+        ctx.getInput().resizeWindow(1920, 1080);
+        inFind("row:0");
+        check(sent.contains("ahs Hyperion \u272a\u272a\u272a\u272a\u272a") && !findOpen(), "o comando: " + sent);
+        command("/market");
+        inFind("in:bazaar");
+        ctx.getInput().typeChars("enchanted diamond");
+        press(GLFW.GLFW_KEY_ENTER);
+        check(sent.contains("bz Enchanted Diamond"), "o comando no Bazar: " + sent);
+        ctx.getInput().resizeWindow(854, 480);
+        ok("busca do Bazar e da AH");
     }
 
     private void optionCopy() {

@@ -211,6 +211,7 @@ public final class Commands {
         add(run(g, "mapa", "", "O mapa da dungeon: tamanho, cores e o que aparece", "The dungeon map: size, colors and what it shows"));
         add(run(g, "pv", "profileviewer", "O seu perfil", "Your profile"));
         add(ask(g, "pv ", t2("jogador", "player"), "", "O perfil de um jogador", "A player's profile"));
+        add(run(g, "procurar", "market buscar search bazar ah", "Procura no Bazar ou na AH, com sugestões, nível do pet e estrelas", "Searches the Bazaar or the AH, with suggestions, pet level and stars"));
         add(run(g, "itens", "items preco price", "Todos os itens, com preço e receita", "Every item, with price and recipe"));
         add(ask(g, "achar ", t2("item", "item"), "find", "Em qual baú, mochila ou Ender Chest está um item", "Which chest, backpack or Ender Chest has an item"));
         add(run(g, "guardado", "stored", "Tudo o que você guardou, com busca", "Everything you stored, with search"));

@@ -68,6 +68,7 @@ class ConfigFileTest {
         Config mine = config();
         mine.recentPlayers.add("Fulano");
         mine.signHistory.add("hyperion");
+        mine.bazaarHistory.add("fortune");
         mine.profileServer = "https://meu.exemplo";
         String text = ConfigFile.write(mine, "1.0");
         for (String secret : new String[] {"Fulano", "hyperion", "meu.exemplo", "videoBackup"}) assertFalse(text.contains(secret), secret);

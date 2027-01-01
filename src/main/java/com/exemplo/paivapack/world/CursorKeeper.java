@@ -3,6 +3,7 @@ package com.exemplo.paivapack.world;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.core.CursorMemory;
 import com.exemplo.paivapack.core.CursorMemory.Kind;
+import com.exemplo.paivapack.ui.FindScreen;
 import com.exemplo.paivapack.ui.SafariScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -35,7 +36,7 @@ public final class CursorKeeper {
     private static Kind kind(Screen s) {
         if (s instanceof InventoryScreen || s instanceof CreativeModeInventoryScreen) return Kind.BAG;
         // Placas e livros fazem parte do caminho: a quantidade no Bazar, o preço no leilão
-        boolean chain = s instanceof AbstractContainerScreen<?> || s instanceof AbstractSignEditScreen || s instanceof BookViewScreen;
+        boolean chain = s instanceof AbstractContainerScreen<?> || s instanceof AbstractSignEditScreen || s instanceof FindScreen || s instanceof BookViewScreen;
         return chain || s != null && s.getClass().getPackageName().equals(SafariScreen.class.getPackageName()) ? Kind.MENU : Kind.OTHER;
     }
 
