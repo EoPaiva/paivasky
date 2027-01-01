@@ -15,7 +15,7 @@
 </p>
 
 O PaivaSky junta em um mod só o que normalmente pede uma pasta cheia deles: mapa e rotas da dungeon, preços, lucro, pesca, mineração, chat e desempenho.
-São mais de 500 funções, em português e inglês, e cada uma liga e desliga no menu. Foi feito para rodar em computador fraco.
+São mais de 700 funções, em português e inglês, e cada uma liga e desliga no menu. Foi feito para rodar em computador fraco.
 
 > [!IMPORTANT]
 > O PaivaSky não é afiliado ao Hypixel nem aprovado por ele. Nenhum mod é garantido, e quem usa assume o risco. Leia [as regras](LEIA-ME.md#regras-do-hypixel-leia-antes-de-usar) antes de jogar.
@@ -48,11 +48,15 @@ A rota sai de onde você está e passa pelos secrets da sala na melhor ordem. El
 <table>
 <tr>
 <td width="50%" valign="top"><img src="imagens/menu.webp" alt="Menu do PaivaSky, com as funções por categoria"><br><b><code>/ps</code></b> O menu, com busca e todas as funções.</td>
-<td width="50%" valign="top"><img src="imagens/perfil.png" alt="Perfil de um jogador inventado"><br><b><code>/pv nome</code></b> O perfil de qualquer jogador: skills, itens e patrimônio.</td>
+<td width="50%" valign="top"><img src="imagens/perfil.webp" alt="Perfil de um jogador inventado"><br><b><code>/pv nome</code></b> O perfil de qualquer jogador: skills, itens e patrimônio.</td>
 </tr>
 <tr>
 <td valign="top"><img src="imagens/menus.webp" alt="Lista com todas as telas do mod"><br><b>Tecla K.</b> Todas as telas do mod em um lugar, com busca.</td>
 <td valign="top"><img src="imagens/mes.webp" alt="Calendário do mês com moedas, dungeons e drops raros"><br><b>Seu mês.</b> Quanto você jogou e ganhou, com recordes e drops raros.</td>
+</tr>
+<tr>
+<td valign="top"><img src="imagens/personalizar.webp" alt="Tela de personalizar, com o boneco de armadura e a lista de cabeças"><br><b><code>/personalizar</code></b> Textura, cor, brilho, enfeites e nome dos seus itens. Só você vê.</td>
+<td valign="top"><img src="imagens/pesca.webp" alt="Tela de pesca com a margem por hora e os itens que mais renderam"><br><b><code>/pesca</code></b> Quanto a pescaria rende, as criaturas, os troféus e o histórico.</td>
 </tr>
 </table>
 
@@ -60,7 +64,7 @@ A rota sai de onde você está e passa pelos secrets da sala na melhor ordem. El
 |---|---|
 | **Dinheiro** | Preço e receita de qualquer item, valor dos baús, flipper do Bazar e lucro por hora |
 | **Mineração** | Comissões, rotas, mapa das Crystal Hollows e quanto a mina rendeu |
-| **Pesca e fazenda** | Criaturas marinhas, hotspots, pragas, visitantes e contadores |
+| **Pesca e fazenda** | Criaturas marinhas, XP até o próximo nível, troféus, hotspots, pragas, visitantes e contadores |
 | **Combate** | Slayer, Kuudra, bosses e tempo de recarga das habilidades |
 | **Inventário** | Busca em todos os baús, itens protegidos e atalhos nos espaços |
 | **Chat** | Tradutor, pedidos do grupo como `!warp` e coordenadas que viram marca com um clique |
@@ -90,7 +94,7 @@ As funções que mostram através da parede vão contra as regras do Hypixel e p
 <img src="https://img.shields.io/badge/Minecraft-26.2-8f42e4?style=for-the-badge&labelColor=1d0b3d" alt="Minecraft 26.2">
 <img src="https://img.shields.io/badge/Fabric-0.20.1-8f42e4?style=for-the-badge&labelColor=1d0b3d" alt="Fabric Loader 0.20.1">
 <img src="https://img.shields.io/badge/Gradle-Loom%201.20-8f42e4?style=for-the-badge&logo=gradle&logoColor=white&labelColor=1d0b3d" alt="Gradle com Loom 1.20">
-<img src="https://img.shields.io/badge/JUnit-998%20testes-8f42e4?style=for-the-badge&logo=junit5&logoColor=white&labelColor=1d0b3d" alt="JUnit, 998 testes">
+<img src="https://img.shields.io/badge/JUnit-2055%20testes-8f42e4?style=for-the-badge&logo=junit5&logoColor=white&labelColor=1d0b3d" alt="JUnit, 2055 testes">
 <img src="https://img.shields.io/badge/servidor-Vercel-8f42e4?style=for-the-badge&logo=vercel&logoColor=white&labelColor=1d0b3d" alt="Servidor na Vercel">
 <img src="https://img.shields.io/badge/bot-Node.js-8f42e4?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=1d0b3d" alt="Bot do Discord em Node.js">
 </p>
@@ -103,8 +107,11 @@ O mod é todo em Java e usa a fonte Inter. Os testes também abrem o jogo de ver
 
 ## Privacidade
 
-O mod não pede senha nem chave de API. O nome de quem você procura no `/pv`, ou de quem entra no seu grupo, vai para o servidor do PaivaSky, que guarda a
+O mod não pede senha nem chave da API do Hypixel. O nome de quem você procura no `/pv`, ou de quem entra no seu grupo, vai para o servidor do PaivaSky, que guarda a
 resposta por alguns minutos na memória e nada em disco. Preços vêm de listas públicas. O tradutor só envia uma mensagem quando você clica em traduzir ou liga a tradução automática.
+
+Quando cai um drop raro, ele vai com o seu nick para o canal RNG do nosso Discord. Isso vem ligado: o mod avisa no chat antes do primeiro envio, e `/canalrng` desliga.
+O Assistente de IA é opcional. Ele usa a chave que você criar e só envia algo quando você pergunta.
 [Os detalhes estão no guia](LEIA-ME.md#regras-do-hypixel-leia-antes-de-usar).
 
 ## Uso do código

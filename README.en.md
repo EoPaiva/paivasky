@@ -16,7 +16,7 @@
 </p>
 
 PaivaSky puts into one mod what usually takes a folder full of them: dungeon map and routes, prices, profit, fishing, mining, chat, and performance.
-It has more than 500 features, in Portuguese and English, and each one turns on and off in the menu. It is made for slow computers.
+It has more than 700 features, in Portuguese and English, and each one turns on and off in the menu. It is made for slow computers.
 
 > [!IMPORTANT]
 > PaivaSky is not affiliated with, approved by, or endorsed by Hypixel. No mod is guaranteed, and all use is at your own risk.
@@ -49,11 +49,15 @@ The route starts where you are and visits the secrets of the room in the best or
 <table>
 <tr>
 <td width="50%" valign="top"><img src="imagens/menu.webp" alt="The PaivaSky menu, with features by category"><br><b><code>/ps</code></b> The menu, with a search and every feature.</td>
-<td width="50%" valign="top"><img src="imagens/perfil.png" alt="The profile of an invented player"><br><b><code>/pv name</code></b> The profile of any player: skills, items, and net worth.</td>
+<td width="50%" valign="top"><img src="imagens/perfil.webp" alt="The profile of an invented player"><br><b><code>/pv name</code></b> The profile of any player: skills, items, and net worth.</td>
 </tr>
 <tr>
 <td valign="top"><img src="imagens/menus.webp" alt="A list of every screen in the mod"><br><b>The K key.</b> Every screen of the mod in one place, with a search.</td>
 <td valign="top"><img src="imagens/mes.webp" alt="A monthly calendar with coins, dungeons, and rare drops"><br><b>Your month.</b> How much you played and earned, with records and rare drops.</td>
+</tr>
+<tr>
+<td valign="top"><img src="imagens/personalizar.webp" alt="The customize screen, with the player model in armor and the list of heads"><br><b><code>/customitem</code></b> Texture, color, glint, trims, and name for your items. Only you see it.</td>
+<td valign="top"><img src="imagens/pesca.webp" alt="The fishing screen with profit per hour and the items that earned the most"><br><b><code>/fishing</code></b> What your fishing earns, the creatures, the trophies, and the history.</td>
 </tr>
 </table>
 
@@ -61,7 +65,7 @@ The route starts where you are and visits the secrets of the room in the best or
 |---|---|
 | **Money** | Price and recipe of any item, chest value, a Bazaar flipper, and profit per hour |
 | **Mining** | Commissions, routes, a Crystal Hollows map, and what your session earned |
-| **Fishing and farming** | Sea creatures, hotspots, pests, visitors, and counters |
+| **Fishing and farming** | Sea creatures, XP to the next level, trophies, hotspots, pests, visitors, and counters |
 | **Combat** | Slayer, Kuudra, bosses, and ability cooldowns |
 | **Inventory** | Search across every chest, protected items, and slot shortcuts |
 | **Chat** | A translator, party requests such as `!warp`, and coordinates that become a mark with one click |
@@ -130,7 +134,7 @@ turned off in the menu.
 <img src="https://img.shields.io/badge/Minecraft-26.2-8f42e4?style=for-the-badge&labelColor=1d0b3d" alt="Minecraft 26.2">
 <img src="https://img.shields.io/badge/Fabric-0.20.1-8f42e4?style=for-the-badge&labelColor=1d0b3d" alt="Fabric Loader 0.20.1">
 <img src="https://img.shields.io/badge/Gradle-Loom%201.20-8f42e4?style=for-the-badge&logo=gradle&logoColor=white&labelColor=1d0b3d" alt="Gradle with Loom 1.20">
-<img src="https://img.shields.io/badge/JUnit-998%20tests-8f42e4?style=for-the-badge&logo=junit5&logoColor=white&labelColor=1d0b3d" alt="JUnit, 998 tests">
+<img src="https://img.shields.io/badge/JUnit-2055%20tests-8f42e4?style=for-the-badge&logo=junit5&logoColor=white&labelColor=1d0b3d" alt="JUnit, 2055 tests">
 <img src="https://img.shields.io/badge/server-Vercel-8f42e4?style=for-the-badge&logo=vercel&logoColor=white&labelColor=1d0b3d" alt="Server on Vercel">
 <img src="https://img.shields.io/badge/bot-Node.js-8f42e4?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=1d0b3d" alt="Discord bot in Node.js">
 </p>
