@@ -71,14 +71,13 @@ public final class CraftScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
         Type body = Style.BODY.at(s);
         String add = t("Escolher item", "Pick an item");
         word("add", add, w - margin - body.width(add), top, false, () -> minecraft.gui.setScreen(new ItemScreen(this, null, ItemStack.EMPTY)));
-        float base = top + (tall ? 88 : 46) * s;
+        float base = top;
         CraftGoal goal = goal();
         if (goal == null) {
-            title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Montar um item", "Craft planner"), margin, base, Colors.WHITE);
+            title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Montar um item", "Craft planner"), margin, base, Colors.WHITE);
             float line = base + 56 * s;
             for (String l : body.wrap(t("Escolha um item e clique em Montar. O mod abre a receita inteira, desconta o que você já tem no inventário, nos sacks e nas mochilas, e mostra o que falta e quanto custa.",
                     "Pick an item and click Plan it. The mod opens the whole recipe, discounts what you already have in your inventory, sacks and backpacks, and shows what is missing and what it costs."), Math.min(w - 2 * margin, 640 * s))) {
@@ -88,7 +87,7 @@ public final class CraftScreen extends InkScreen {
             pill("start", add, margin, line + 6 * s, pillWidth(add), 34 * s, true, () -> minecraft.gui.setScreen(new ItemScreen(this, null, ItemStack.EMPTY)));
             return;
         }
-        Style big = tall ? Style.TITLE : Style.TITLE_SMALL;
+        Style big = tall ? Style.HEADLINE : Style.HEADLINE_SMALL;
         title(big, big.at(s).fit(ItemDrawer.name(goal.id), w - 2 * margin), margin, base, Colors.WHITE);
         float from = base + (tall ? 58 : 36) * s;
         float bottom = h - (tall ? 56 : 24) * s;
@@ -105,11 +104,11 @@ public final class CraftScreen extends InkScreen {
         double part = done.getOrDefault(goal, 0D);
         shown = Ease.follow(shown, (float) part, seconds, 7);
         ink.text(label, t("Já tem", "You have"), x, y, Colors.argb(1, Colors.DIM));
-        ink.text(Style.HERO.at(s), waiting ? "..." : Crafting.percent(part), x, y + 44 * s, Colors.argb(1, !waiting && plan.ready() ? Colors.READY : Colors.WHITE));
+        ink.text(Style.FIGURE.at(s), waiting ? "..." : Crafting.percent(part), x, y + 44 * s, Colors.argb(1, !waiting && plan.ready() ? Colors.READY : Colors.WHITE));
         bar(x, y + 60 * s, width, shown, !waiting && plan.ready() ? Colors.READY : Colors.WHITE, 1);
         y += 92 * s;
         ink.text(label, waiting ? t("Falta", "Missing") : plan.cut() ? t("Falta (conta parcial)", "Missing (partial count)") : Crafting.left(plan), x, y, Colors.argb(1, Colors.DIM));
-        ink.text(Style.MARK.at(s), waiting ? "..." : plan.ready() ? t("Nada", "Nothing") : plan.cut() && plan.missing().isEmpty() ? t("Receita grande demais", "Recipe too big") : cost > 0 ? Prices.format(cost) : t("Sem preço", "No price"), x, y + 32 * s, 0xFFFFFFFF);
+        ink.text(Style.HEADLINE.at(s), waiting ? "..." : plan.ready() ? t("Nada", "Nothing") : plan.cut() && plan.missing().isEmpty() ? t("Receita grande demais", "Recipe too big") : cost > 0 ? Prices.format(cost) : t("Sem preço", "No price"), x, y + 32 * s, 0xFFFFFFFF);
         y += 66 * s;
         ink.text(body, t("Quantidade", "Amount"), x, y + 18 * s, Colors.argb(1, Colors.DIM));
         float size = 28 * s;

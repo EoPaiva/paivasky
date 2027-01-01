@@ -10,6 +10,7 @@ public final class Combat {
         BlockChanges.register();
         SlayerHelp.register();
         KillShare.register();
+        BossBeam.register();
         BossHealth.register();
         BossBars.register();
         EndIsland.register();

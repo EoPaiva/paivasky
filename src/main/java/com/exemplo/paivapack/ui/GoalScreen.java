@@ -28,15 +28,14 @@ public final class GoalScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
         Type body = Style.BODY.at(s);
         String add = t("Escolher item", "Pick an item");
         float at = w - margin - body.width(add);
         word("add", add, at, top, false, () -> minecraft.gui.setScreen(new ItemScreen(this, null, ItemStack.EMPTY)));
-        float sum = 170 * s;
+        float sum = 215 * s;
         field("coins", "", t("Ou uma quantia: 500m", "Or an amount: 500m"), at - sum - 30 * s, top - 23 * s, sum, 14, this::amount);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Metas", "Goals"), margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Metas", "Goals"), margin, base, Colors.WHITE);
         float from = base + (tall ? 58 : 36) * s;
         float bottom = h - (tall ? 56 : 24) * s;
         if (Goals.goals().isEmpty()) {
@@ -63,7 +62,7 @@ public final class GoalScreen extends InkScreen {
 
     private void side(float x, float y, float width, double pace) {
         ink.text(Style.LABEL.at(s), t("Você tem", "You have"), x, y, Colors.argb(1, Colors.DIM));
-        ink.text(Style.HERO.at(s), Prices.format(Goals.coins()), x, y + 44 * s, 0xFFFFFFFF);
+        ink.text(Style.FIGURE.at(s), Prices.format(Goals.coins()), x, y + 44 * s, 0xFFFFFFFF);
         y += 84 * s;
         y = fact(t("Na bolsa", "In your purse"), Prices.format(Goals.purse()), x, y, width);
         y = fact(t("No banco", "In the bank"), Goals.knowsBank() ? Prices.format(Goals.bank()) : "?", x, y, width);
@@ -122,7 +121,7 @@ public final class GoalScreen extends InkScreen {
                 Goals.goals().remove(goal);
                 Goals.changed();
             });
-            end -= off + 22 * s;
+            end -= off + 28 * s;
             if (item) {
                 float plus = 24 * s;
                 pill("more:" + i, "+", end - plus, at + 10 * s, plus, plus, false, () -> more(goal, 1));

@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.inventory;
 
+import com.exemplo.paivapack.world.FishingWatch;
 import com.exemplo.paivapack.world.Solvers;
 import com.exemplo.paivapack.world.Texts;
 import static com.exemplo.paivapack.core.Words.t;
@@ -12,6 +13,7 @@ import com.exemplo.paivapack.core.Digits;
 import com.exemplo.paivapack.core.DungeonChest;
 import com.exemplo.paivapack.core.Experiment;
 import com.exemplo.paivapack.core.Menus;
+import com.exemplo.paivapack.core.FishingNotice;
 import com.exemplo.paivapack.core.FishingText;
 import com.exemplo.paivapack.core.Party;
 import com.exemplo.paivapack.core.Prices;
@@ -88,7 +90,9 @@ public final class MenuHelp {
         SlotMarks.add(title -> c.sellHelp && title.startsWith("Salvage Item") ? MenuHelp::salvage : null);
         SlotMarks.add(title -> c.sellHelp && title.startsWith("Bazaar") ? MenuHelp::sales : null);
         SlotMarks.add(title -> c.fishSell && title.equals("Trades") ? MenuHelp::fished : null);
-        SlotMarks.add(title -> c.trophyPity && title.contains("Trophy") ? MenuHelp::trophies : null);
+        SlotMarks.add(title -> c.trophyPity && (title.contains("Trophy") || title.endsWith("Pity")) ? MenuHelp::trophies : null);
+        SlotMarks.add(title -> title.contains("Bait Sack") ? MenuHelp::baits : null);
+        SlotMarks.add(title -> c.fishSlots ? MenuHelp::bottles : null);
         SlotMarks.add(title -> c.priceWarning && (title.equals("BIN Auction View") || title.equals("Create BIN Auction")) ? s -> auction(s, title.startsWith("Create")) : null);
         SlotMarks.add(title -> c.levels && !(c.auctionDeals && AuctionDeals.is(title)) ? new Levels(title) : null);
         SlotMarks.add(title -> c.duplicates && title.startsWith("Accessory Bag") ? MenuHelp::duplicates : null);
@@ -324,6 +328,28 @@ public final class MenuHelp {
     private static List<Mark> fished(List<Slot> slots) {
         List<Mark> marks = new ArrayList<>();
         for (Slot s : slots) if (mine(s) && s.hasItem() && FISHED.contains(SkyBlockItem.id(s.getItem()))) marks.add(Mark.of(s.index, GOLD, 0.8));
+        return marks;
+    }
+
+    /** Se as iscas da Bait Sack estão ligadas: é o próprio menu que diz. */
+    private static List<Mark> baits(List<Slot> slots) {
+        for (Slot s : slots) {
+            Boolean on = mine(s) || !s.hasItem() ? null : FishingNotice.baits(Texts.plain(s.getItem().getHoverName()).strip(), SkyBlockItem.lore(s.getItem()));
+            if (on != null) FishingWatch.baits(on);
+        }
+        return List.of();
+    }
+
+    /** Quanto falta para a garrafa encher e para o Moby-Duck ficar pronto. */
+    private static List<Mark> bottles(List<Slot> slots) {
+        List<Mark> marks = new ArrayList<>();
+        for (Slot s : slots) {
+            String id = SkyBlockItem.id(s.getItem());
+            if (!id.contains("BOTTLE") && !id.contains("MOBY")) continue;
+            var data = SkyBlockItem.tag(s.getItem());
+            int full = FishingNotice.full(Texts.plain(s.getItem().getHoverName()).strip(), name -> data.getIntOr(name, 0));
+            if (full >= 0) marks.add(Mark.text(s.index, full + "%", full >= 100 ? GOLD : Colors.WHITE, 0));
+        }
         return marks;
     }
 

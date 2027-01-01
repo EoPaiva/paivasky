@@ -57,7 +57,7 @@ public final class DropListScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
+        mark(t("Drops raros", "Rare drops"), margin, top);
         String[] names = {t("Todos", "All"), t("Faltam", "Missing"), t("Tenho", "Mine")};
         float at = w - margin;
         for (int i = names.length - 1; i >= 0; i--) {
@@ -70,11 +70,11 @@ public final class DropListScreen extends InkScreen {
             });
             at -= 10 * s;
         }
-        float base = top + (tall ? 88 : 46) * s;
+        float base = top + (tall ? 52 : 38) * s;
         int all = (int) DropList.all().stream().filter(this::listed).count();
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, got.size() + t(" de ", " of ") + all + " drops", margin, base, Colors.WHITE);
+        title(tall ? Style.FIGURE : Style.FIGURE_SMALL, got.size() + t(" de ", " of ") + all + " drops", margin, base, Colors.WHITE);
         Type body = Style.BODY.at(s);
-        float y = base + (tall ? 40 : 26) * s;
+        float y = base + (tall ? 42 : 31) * s;
         float x = word("copy", t("Copiar meu código", "Copy my code"), margin, y, false, this::copy) + 28 * s;
         x = word("compare", friend == null ? t("Comparar com um amigo", "Compare with a friend") : t("Parar de comparar", "Stop comparing"), x, y, friend != null, this::compare) + 28 * s;
         String story = !said.isEmpty() ? said : friend != null ? versus()

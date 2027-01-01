@@ -34,11 +34,10 @@ public final class PlaceScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
         String here = SkyBlock.area();
         List<SavedPlace> all = SavedPlace.sorted(PaivaPack.config().places, here);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, all.isEmpty() ? t("Lugares salvos", "Saved places") : all.size() + (all.size() == 1 ? t(" lugar salvo", " saved place") : t(" lugares salvos", " saved places")),
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, all.isEmpty() ? t("Lugares salvos", "Saved places") : all.size() + (all.size() == 1 ? t(" lugar salvo", " saved place") : t(" lugares salvos", " saved places")),
                 margin, base, Colors.WHITE);
         float from = base + (tall ? 52 : 32) * s;
         float bottom = h - (tall ? 56 : 24) * s;

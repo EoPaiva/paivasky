@@ -43,13 +43,16 @@ formats, starting on the date in each row, and changed again in later versions. 
 |---|---|---|
 | [SecretRoutes](https://github.com/yourboykyle/SecretRoutes), yourboykyle, wyannnnn, Itplays, FlameOfWar; Quantizr | GPL-3.0 | 2026-12-23 |
 | [Skyblocker](https://github.com/SkyblockerMod/Skyblocker); TylertheTurtled | LGPL-3.0 | 2026-12-23 |
+| Skyblocker 6.11.0: a tela de personalizar itens, com o código e as imagens (pacote `custom`, `OkLab`; ícone do pincel por yuflow) / the item customize screen, code and images | LGPL-3.0 | 2026-12-31 |
 | [SkyHanni](https://github.com/hannibal002/SkyHanni) | LGPL-2.1 | 2026-12-23 |
 | [SkyHanni-REPO](https://github.com/SkyHanniStudios/SkyHanni-REPO) | MIT | 2026-12-23 |
 | [NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) | LGPL-3.0 | 2026-12-23 |
 | NotEnoughUpdates-REPO | MIT | 2026-12-23 |
+| NotEnoughUpdates-REPO: cabeças, cabeças animadas e corantes / heads, animated heads and dyes (`31a2df0`) | MIT | 2026-12-31 |
 | [SkyHelper-Networth](https://github.com/Altpapier/SkyHelper-Networth), Altpapier | MIT | 2026-12-25 |
 | [Riccio Fishing Utils](https://github.com/Ricciow/RiccioFishingUtils-Modern) | GPL-3.0 | 2026-12-23 |
-| feesh | Apache-2.0 | 2026-12-23 |
+| [feesh](https://github.com/Sleepy-Panda/Feesh) | Apache-2.0 | 2026-12-23 |
+| [I Hate Trophy Fishing](https://github.com/DeveloperGr3y/IHateTrophyFishing), DeveloperGr3y | CC0-1.0 | 2026-12-31 |
 | [NoammAddons](https://github.com/Noamm9/NoammAddons) | GPL-3.0 | 2026-12-23 |
 | [PackDisabler](https://github.com/Noamm9/PackDisabler), Noamm, jcnlk | GPL-3.0 | 2026-12-27 |
 | quoi, jcnlk | GPL-3.0 | 2026-12-24 |

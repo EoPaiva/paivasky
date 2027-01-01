@@ -462,7 +462,7 @@ abstract class KitScreen extends Screen implements Curtain {
 
     /** As teclas de edição de um texto. @return falso se não era uma delas */
     protected boolean write(Input input, KeyEvent event) {
-        boolean shift = minecraft.hasShiftDown();
+        boolean shift = event.hasShiftDown() || minecraft.hasShiftDown();
         String before = input.text();
         if (event.isSelectAll()) input.selectAll();
         else if (event.isCopy()) copy(input);

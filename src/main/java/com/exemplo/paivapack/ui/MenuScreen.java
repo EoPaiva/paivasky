@@ -119,6 +119,8 @@ public final class MenuScreen extends KitScreen {
             Map.entry(Kind.GHOST, "roomGhost"),
             Map.entry(Kind.BEAM, "mageBeam"),
             Map.entry(Kind.SLAYER, "slayerHelp slayerZombie slayerSpider slayerWolf slayerEnder slayerBlaze slayerVampire slayerOutline minibosses arachne"),
+            Map.entry(Kind.BOSS, "bossBeam"),
+            Map.entry(Kind.ZEALOT, "zealotBeam"),
             Map.entry(Kind.END, "protectorPhase zealotCount"),
             Map.entry(Kind.KUUDRA, "kuudra kuudraSpots kuudraBuild kuudraMissing"),
             Map.entry(Kind.RIFT, "riftMobs effigies berberis splatterHearts livingCave motesOrbs agaricus timite"),

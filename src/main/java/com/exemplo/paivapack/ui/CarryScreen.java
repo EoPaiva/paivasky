@@ -29,10 +29,10 @@ public final class CarryScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
+        mark("Carry", margin, top);
         int left = config.carries.stream().mapToInt(c -> Math.max(0, c.asked - c.done)).sum();
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, left == 0 ? "Carry" : (left == 1 ? t("Falta ", "To go: ") : t("Faltam ", "To go: ")) + left, margin, base, Colors.WHITE);
+        float base = top + (tall ? 52 : 38) * s;
+        title(tall ? Style.FIGURE : Style.FIGURE_SMALL, left == 0 ? t("Ninguém na fila", "Nobody waiting") : (left == 1 ? t("Falta ", "To go: ") : t("Faltam ", "To go: ")) + left, margin, base, Colors.WHITE);
         float fieldW = Math.min(360 * s, w * 0.42F);
         float fieldX = w - margin - fieldW;
         field("add", "", t("Nome, quantas e preço: Bia 5 1.2m", "Name, how many and price: Bia 5 1.2m"), fieldX, base - 30 * s, fieldW, 40, this::add);
@@ -91,7 +91,7 @@ public final class CarryScreen extends InkScreen {
         at -= body.width(remove);
         word("remove:" + n, remove, at, base, false, () -> change(() -> config.carries.remove(c)));
         String tell = t("Avisar", "Tell");
-        at -= pillWidth(tell) + 22 * s;
+        at -= pillWidth(tell) + 30 * s;
         pill("tell:" + n, tell, at, y + 9 * s, pillWidth(tell), size, false, () -> KeyCommands.send(Carries.report(c)));
         at -= size + 22 * s;
         pill("more:" + n, "+", at, y + 9 * s, size, size, false, () -> change(() -> c.done = Math.min(Carry.MOST, c.done + 1)));

@@ -81,9 +81,8 @@ public final class FlipScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 36) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float base = top + (tall ? 84 : 42) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, "Flipper", margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, "Flipper", margin, base, Colors.WHITE);
         money(w - margin, top, base);
         float y = base + (tall ? 46 : 32) * s;
         float x = margin;
@@ -272,7 +271,7 @@ public final class FlipScreen extends InkScreen {
     // ---- o escolhido ----
 
     private void card(Flip f, float x, float y, float width, float bottom, boolean tall) {
-        Type hero = (tall ? Style.HERO : Style.MARK).at(s);
+        Type hero = (tall ? Style.FIGURE : Style.HEADLINE).at(s);
         Type row = Style.ROW.at(s);
         item(icon(f.id()), x, y - 12 * s, 34 * s, false);
         ink.text(row, row.fit(name(f.id()), width - 48 * s), x + 48 * s, y + 11 * s, 0xFFFFFFFF);
@@ -311,8 +310,8 @@ public final class FlipScreen extends InkScreen {
         pill("open", go, x, at, pillWidth(go), 32 * s, true, () -> open(f, first(f)));
         String copy = t("Copiar preço", "Copy price");
         pill("copy", copy, x + pillWidth(go) + 8 * s, at, pillWidth(copy), 32 * s, false, () -> copy(f));
-        float next = word("star", PaivaPack.config().flipStars.contains(f.id()) ? t("Tirar dos favoritos", "Remove favourite") : t("Favoritar", "Favourite"), x, bottom - 6 * s, false, () -> star(f)) + 22 * s;
-        next = word("chart", t("Gráfico", "Chart"), next, bottom - 6 * s, false, () -> chart(f)) + 22 * s;
+        float next = word("star", PaivaPack.config().flipStars.contains(f.id()) ? t("Tirar dos favoritos", "Remove favourite") : t("Favoritar", "Favourite"), x + 8 * s, bottom - 6 * s, false, () -> star(f)) + 24 * s;
+        next = word("chart", t("Gráfico", "Chart"), next, bottom - 6 * s, false, () -> chart(f)) + 24 * s;
         if (f.kind() == Kind.CRAFT) word("recipe", t("Receita", "Recipe"), next, bottom - 6 * s, false, () -> recipe(f));
     }
 
@@ -439,7 +438,7 @@ public final class FlipScreen extends InkScreen {
         }
         float side = (wide ? 380 : 250) * s;
         long total = FlipLog.total(book);
-        Type hero = Style.HERO.at(s);
+        Type hero = Style.FIGURE.at(s);
         ink.text(Style.LABEL.at(s), t("Desde sempre", "All time"), x, top, Colors.argb(1, Colors.DIM));
         float y = top + 40 * s;
         ink.text(hero, Flipper.signed(total), x, y, Colors.argb(1, total < 0 ? Colors.DANGER : Colors.READY));

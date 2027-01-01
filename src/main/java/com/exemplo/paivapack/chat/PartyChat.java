@@ -211,6 +211,7 @@ public final class PartyChat {
             case "cf" -> random.nextBoolean() ? t("Cara", "Heads") : t("Coroa", "Tails");
             case "dice" -> t("Dado: ", "Dice: ") + random.nextInt(1, 7);
             case "8ball" -> new String[] {t("Sim", "Yes"), t("Não", "No"), t("Talvez", "Maybe"), t("Com certeza", "For sure"), t("Nem pensar", "No way")}[random.nextInt(5)];
+            case String s when s.equals("fishing") || s.startsWith("rares") -> com.exemplo.paivapack.world.FishingWatch.fact(s.split(" ")[0], s.contains(" ") ? s.substring(s.indexOf(' ') + 1) : "");
             default -> com.exemplo.paivapack.world.SafariKeeper.fact(what);
         };
     }

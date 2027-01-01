@@ -1,11 +1,13 @@
 package com.exemplo.paivapack.ui;
 
+import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Ease;
 import com.exemplo.paivapack.core.Input;
 import com.exemplo.paivapack.hud.Curtain;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
+import com.exemplo.paivapack.paint.Kit;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
 import java.util.ArrayList;
@@ -23,19 +25,19 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 
-/** A base das telas cheias do mod: o fundo escuro, os lugares de clique, a rolagem, um campo de texto e a nota que segue o mouse. */
+/** A base das telas cheias do mod: a janela roxa do menu, os lugares de clique, a rolagem, um campo de texto e a nota que segue o mouse. */
 public abstract class InkScreen extends Screen implements Curtain {
     private record Spot(String name, float x, float y, float w, float h, Runnable action) {
         boolean has(double px, double py) { return px >= x && px < x + w && py >= y && py < y + h; }
     }
     private record Picture(Pictures.Photo of, float x, float y, float width, float height, float top, float bottom) {
         /** Só as linhas da foto que estão dentro da janela da lista. */
-        void show(GuiGraphicsExtractor g, float gui) {
+        void show(GuiGraphicsExtractor g, float gui, float ox, float oy) {
             int from = Math.clamp(Math.round((top - y) / height * of.height()), 0, of.height());
             int to = Math.clamp(Math.round((bottom - y) / height * of.height()), from, of.height());
             if (to == from) return;
             g.pose().pushMatrix();
-            g.pose().translate(x / gui, (y + from * height / of.height()) / gui);
+            g.pose().translate((ox + x) / gui, (oy + y + from * height / of.height()) / gui);
             g.pose().scale(width / of.width() / gui, height / of.height() / gui);
             g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, of.id(), 0, 0, 0, from, of.width(), to - from, of.width(), of.height());
             g.pose().popMatrix();
@@ -48,6 +50,7 @@ public abstract class InkScreen extends Screen implements Curtain {
     private final Ink back = new Ink();
     protected final Ink ink = new Ink();
     private final Ink above = new Ink();
+    private final Kit frame = new Kit(back);
     private final List<Spot> spots = new ArrayList<>();
     private final List<Thing> things = new ArrayList<>();
     protected final Screen parent;
@@ -59,6 +62,9 @@ public abstract class InkScreen extends Screen implements Curtain {
     protected float s;
     protected float w;
     protected float h;
+    /** Onde a tela desenhada começa na de verdade: em um monitor grande ela fica no meio. */
+    private float ox;
+    private float oy;
     protected float mx;
     protected float my;
     protected float scroll;
@@ -86,7 +92,22 @@ public abstract class InkScreen extends Screen implements Curtain {
     public double[] spot(String name) {
         double gui = minecraft.getWindow().getGuiScale();
         return spots.stream().filter(p -> p.name.equals(name)).findFirst()
-                .map(p -> new double[] {(p.x + p.w / 2) / gui, (p.y + p.h / 2) / gui}).orElse(null);
+                .map(p -> new double[] {(ox + p.x + p.w / 2) / gui, (oy + p.y + p.h / 2) / gui}).orElse(null);
+    }
+
+    /** Para os testes: os lugares de clique que se cruzam ou que passam da janela. Um dentro do outro pode: é o botão na linha. */
+    public List<String> clashes() {
+        List<String> all = new ArrayList<>();
+        float side = (w / s >= 1500 ? 56 : 14) * s, high = (h / s >= 860 ? 28 : 10) * s, low = h - (h / s >= 860 ? 8 : 4) * s;
+        for (int i = 0; i < spots.size(); i++) {
+            Spot a = spots.get(i);
+            if (a.x < side || a.x + a.w > w - side || a.y < high || a.y + a.h > low) all.add(a.name + " fora");
+            for (Spot b : spots.subList(i + 1, spots.size())) {
+                float wide = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), tall = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+                if (wide > 1.5F * s && tall > 1.5F * s && (wide < Math.min(a.w, b.w) - s || tall < Math.min(a.h, b.h) - 4 * s)) all.add(a.name + " x " + b.name);
+            }
+        }
+        return all;
     }
 
     protected abstract void draw(GuiGraphicsExtractor g);
@@ -104,10 +125,12 @@ public abstract class InkScreen extends Screen implements Curtain {
         lastFrame = now;
         var window = minecraft.getWindow();
         s = Ink.screens();
-        w = window.getWidth();
-        h = window.getHeight();
-        mx = (float) (minecraft.mouseHandler.xpos() * w / window.getScreenWidth());
-        my = (float) (minecraft.mouseHandler.ypos() * h / window.getScreenHeight());
+        w = centered() ? Math.min(window.getWidth(), WIDEST * s) : window.getWidth();
+        h = centered() ? Math.min(window.getHeight(), TALLEST * s) : window.getHeight();
+        ox = Math.round((window.getWidth() - w) / 2);
+        oy = Math.max(0, Math.round((window.getHeight() - h) / 2 - 10 * s)); // a janela tem mais folga em cima do que embaixo
+        mx = (float) (minecraft.mouseHandler.xpos() * window.getWidth() / window.getScreenWidth()) - ox;
+        my = (float) (minecraft.mouseHandler.ypos() * window.getHeight() / window.getScreenHeight()) - oy;
         spots.clear();
         things.clear();
         tip = List.of();
@@ -116,23 +139,23 @@ public abstract class InkScreen extends Screen implements Curtain {
         clipBottom = h;
         scrollTo = Math.clamp(scrollTo, 0, Math.max(0, furthest));
         scroll = Ease.follow(scroll, scrollTo, seconds, 18);
-        back.start();
-        back.rect(0, 0, w, h, Colors.argb(PaivaPack.config().menuDark * Ease.expoOut(age(opened) / 0.45F), Colors.BLACK));
+        back.start().move(ox, oy);
+        ground(back, Ease.expoOut(age(opened) / 0.45F));
         back.show(g); // antes de tudo: o boneco do jogador entra na tela na hora em que é pedido
-        ink.start();
+        ink.start().night(night()).move(ox, oy);
         pictures.clear();
         draw(g);
         float gui = window.getGuiScale();
-        for (Picture p : pictures) p.show(g, gui);
+        for (Picture p : pictures) p.show(g, gui, ox, oy);
         ink.show(g);
         for (Thing t : things) {
             g.pose().pushMatrix();
-            g.pose().translate(t.x / gui, t.y / gui);
+            g.pose().translate((ox + t.x) / gui, (oy + t.y) / gui);
             g.pose().scale(t.size / 16 / gui);
             g.item(t.stack, 0, 0);
             g.pose().popMatrix();
         }
-        above.start();
+        above.start().night(night()).move(ox, oy);
         for (Thing t : things) {
             if (!t.count || t.stack.getCount() < 2) continue;
             Type type = Style.LABEL.at(s);
@@ -145,6 +168,42 @@ public abstract class InkScreen extends Screen implements Curtain {
         if (!tipItem.isEmpty()) g.setTooltipForNextFrame(font, tipItem, mouseX, mouseY);
     }
 
+    private static final float WIDEST = 1600;
+    private static final float TALLEST = 940;
+
+    /** Quanto da direita outra folha ocupa: a janela para antes, e o X é o da folha. */
+    protected float taken() { return 0; }
+
+    /** Falso para quem usa a tela de ponta a ponta. */
+    protected boolean centered() { return night(); }
+
+    /** De um ponto da interface do jogo para o desenho desta tela. */
+    protected float atX(double gui) { return (float) (gui * minecraft.getWindow().getGuiScale()) - ox; }
+
+    protected float atY(double gui) { return (float) (gui * minecraft.getWindow().getGuiScale()) - oy; }
+
+    /** O contrário: do desenho para a interface do jogo. */
+    protected float outX(float x) { return (ox + x) / minecraft.getWindow().getGuiScale(); }
+
+    protected float outY(float y) { return (oy + y) / minecraft.getWindow().getGuiScale(); }
+
+    protected void clip(float x, float y, float width, float height) { ink.clip(ox + x, oy + y, width, height); }
+
+    /** Falso nas telas em que as cores precisam aparecer sobre o preto. */
+    protected boolean night() { return true; }
+
+    /** O que fica atrás de tudo: a janela, com o X no canto. @param in de 0 a 1, na entrada */
+    protected void ground(Ink back, float in) {
+        float unit = 2 * s, left = (w / s >= 1500 ? 56 : 14) * s, top = (h / s >= 860 ? 28 : 10) * s;
+        back.rect(-ox, -oy, w + 2 * ox + 1, h + 2 * oy + 1, Kit.faded(Kit.SCRIM, in * (float) (PaivaPack.config().menuDark / Config.MENU_DARK)));
+        frame.size(unit);
+        frame.window(left / unit, top / unit, (w - 2 * left - taken()) / unit, (h - top - (h / s >= 860 ? 8 : 4) * s) / unit, Kit.GLASS, in);
+        if (taken() > 0) return;
+        float size = (h / s >= 860 ? 24 : 20) * s, x = w - left - size, y = top + (h / s >= 860 ? 20 : 9) * s;
+        boolean over = spot("close", x, y, size, size, () -> minecraft.gui.setScreen(parent));
+        frame.glyph(Kit.Glyph.CROSS, (x + size / 2) / unit, (y + size / 2) / unit, Kit.faded(over ? Kit.TEXT : Kit.FAINT, in));
+    }
+
     private void note() {
         Type type = Style.DETAIL.at(s);
         float wide = 0;
@@ -153,8 +212,8 @@ public abstract class InkScreen extends Screen implements Curtain {
         float boxH = tip.size() * 21 * s + 18 * s;
         float x = Math.min(mx + 16 * s, w - boxW - 8 * s);
         float y = Math.min(my + 14 * s, h - boxH - 8 * s);
-        above.round(x, y, boxW, boxH, 10 * s, 0xF2161616);
-        above.ring(x, y, boxW, boxH, 10 * s, line(), Colors.argb(0.16, Colors.WHITE));
+        above.round(x, y, boxW, boxH, 8 * s, night() ? Kit.MENU : 0xF2161616);
+        above.ring(x, y, boxW, boxH, 8 * s, line(), night() ? Kit.RIM : Colors.argb(0.16, Colors.WHITE));
         for (int i = 0; i < tip.size(); i++) above.text(type, tip.get(i), x + 14 * s, y + (24 + i * 21) * s, Colors.argb(1, i == 0 ? Colors.WHITE : 0xBDBDBD));
     }
 
@@ -187,7 +246,7 @@ public abstract class InkScreen extends Screen implements Curtain {
     protected void window(float top, float bottom) {
         clipTop = top;
         clipBottom = bottom;
-        ink.clip(0, top, w, bottom - top);
+        clip(0, top, w, bottom - top);
     }
 
     protected void noWindow() {
@@ -211,46 +270,58 @@ public abstract class InkScreen extends Screen implements Curtain {
 
     protected boolean pill(String name, String text, float x, float y, float width, float height, boolean on, Runnable action) {
         boolean over = spot(name, x, y, width, height, action);
-        if (on) ink.round(x, y, width, height, height / 2, 0xFFFFFFFF);
-        else ink.ring(x, y, width, height, height / 2, line(), Colors.argb(over ? 1 : 0.34, Colors.WHITE));
+        plate(x, y, width, height, on, over);
         Type type = Style.LABEL.at(s);
-        ink.text(type, text, x + (width - type.width(text)) / 2, y + height / 2 + 4.6F * s, on ? 0xFF000000 : Colors.argb(1, over ? Colors.WHITE : 0xD0D0D0));
+        ink.text(type, text, x + (width - type.width(text)) / 2, y + height / 2 + 4.6F * s, on || over ? Kit.TEXT : Kit.SOFT);
         return over;
+    }
+
+    private void plate(float x, float y, float width, float height, boolean on, boolean over) {
+        ink.round(x, y, width, height, 8 * s, on ? Kit.SELECTED : over ? Kit.CONTROL_HOVER : Kit.CONTROL);
+        if (on) ink.ring(x, y, width, height, 8 * s, line(), Kit.RIM);
     }
 
     protected float pillWidth(String text) { return Style.LABEL.at(s).width(text) + 30 * s; }
 
-    /** Uma palavra que se clica, sem caixa: branca quando está escolhida. */
+    /** Uma palavra que se clica, em uma placa: roxa quando está escolhida. */
     protected float word(String name, String text, float x, float base, boolean on, Runnable action) {
         Type type = Style.BODY.at(s);
         float width = type.width(text);
+        float edge = (w / s >= 1500 ? 112 : 44) * s; // encostada na margem, quem alinha é a placa
+        if (Math.abs(x - edge) < 0.5F) x += 8 * s;
+        else if (Math.abs(x + width - (w - edge)) < 0.5F) x -= 8 * s;
         boolean over = spot(name, x - 6 * s, base - 19 * s, width + 12 * s, 27 * s, action);
-        ink.text(type, text, x, base, Colors.argb(1, on || over ? Colors.WHITE : Colors.DIM));
+        plate(x - 8 * s, base - 17 * s, width + 16 * s, 24 * s, on, over);
+        ink.text(type, text, x, base, on || over ? Kit.TEXT : Kit.SOFT);
         return x + width;
     }
 
-    /** O título grande que sobe na entrada da página. */
+    /** O nome da tela no alto da janela, para as que têm um número como título. */
+    protected void mark(String text, float x, float base) { ink.text(Style.HEADLINE_SMALL.at(s), text, x, base, Kit.TEXT); }
+
+    /** O título, que sobe na entrada da página e para antes dos botões da mesma linha. */
     protected void title(Style style, String text, float x, float base, int color) {
         Type type = style.at(s);
         float step = type.width("M") * 1.35F;
-        float up = Ease.expoOut(age(entered) / 0.6F);
-        ink.clip(0, base - step, w, step * 1.35F);
+        float up = Ease.expoOut(age(entered) / 0.6F), end = w;
+        for (Spot p : spots) if (p.x > x && p.y < base && p.y + p.h > base - step * 0.7F) end = Math.min(end, p.x - 18 * s);
+        text = type.fit(text, end - x);
+        clip(0, base - step, w, step * 1.35F);
         ink.text(type, text, x, base + (1 - up) * step * 1.2F, Colors.argb(1, color));
         ink.noClip();
     }
 
     protected void bar(float x, float y, float width, float part, int color, double alpha) {
-        float thick = Math.max(2, 2 * s);
-        ink.rect(x, y, width, thick, Colors.argb(0.12 * alpha, Colors.WHITE));
-        ink.rect(x, y, width * Math.clamp(part, 0, 1), thick, Colors.argb(0.9 * alpha, color));
+        float thick = Math.max(3, 5 * s), full = width * Math.clamp(part, 0, 1);
+        ink.round(x, y - s, width, thick, thick / 2, Kit.faded(Kit.CONTROL_HOVER, (float) alpha));
+        if (full > 0) ink.round(x, y - s, Math.max(thick, full), thick, thick / 2, Colors.argb(alpha, color == Colors.WHITE ? Kit.VIOLET & 0xFFFFFF : color));
     }
 
     protected void rail(float x, float top, float bottom, float content) {
         float seen = bottom - top;
         if (content <= seen + 1) return;
         float size = Math.max(30 * s, seen * seen / content);
-        ink.rect(x, top, line(), seen, Colors.argb(0.13, Colors.WHITE));
-        ink.rect(x, top + (seen - size) * scroll / (content - seen), line(), size, Colors.argb(0.8, Colors.WHITE));
+        ink.round(x, top + (seen - size) * scroll / (content - seen), 5 * s, size, 2.5F * s, Kit.EDGE);
     }
 
     /** O campo de texto da tela; só existe um por tela. */
@@ -263,7 +334,9 @@ public abstract class InkScreen extends Screen implements Curtain {
         });
         Type type = Style.BODY.at(s);
         float base = y + 23 * s;
-        ink.rect(x, y + 34 * s, width, line(), Colors.argb(mine ? 1 : over ? 0.55 : 0.2, Colors.WHITE));
+        float in = box(x, y, width, mine, over);
+        x += in;
+        width -= 2 * in;
         if (!mine) {
             ink.text(type, type.fit(value.isEmpty() ? empty : value, width), x, base, Colors.argb(1, value.isEmpty() ? 0x7C7C7C : Colors.WHITE));
             return;
@@ -285,6 +358,13 @@ public abstract class InkScreen extends Screen implements Curtain {
         }
     }
 
+    /** A caixa de um campo de texto. @return quanto o texto entra nela */
+    protected float box(float x, float y, float width, boolean mine, boolean over) {
+        ink.round(x, y + s, width, 34 * s, 8 * s, Kit.FIELD);
+        ink.ring(x, y + s, width, 34 * s, 8 * s, line(), mine ? Kit.ACCENT : over ? Kit.EDGE : Kit.LINE);
+        return 12 * s;
+    }
+
     protected void focus(String value, int limit, Consumer<String> done) {
         typing = null;
         if (input == null) input = new Input(value, limit);
@@ -298,9 +378,8 @@ public abstract class InkScreen extends Screen implements Curtain {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double gui = minecraft.getWindow().getGuiScale();
-        double x = event.x() * gui;
-        double y = event.y() * gui;
+        double x = atX(event.x());
+        double y = atY(event.y());
         if (event.button() != 0) return false;
         for (Spot p : spots.reversed()) {
             if (!p.has(x, y)) continue;
@@ -334,7 +413,7 @@ public abstract class InkScreen extends Screen implements Curtain {
             return true;
         }
         if (input == null) return key(event.key());
-        boolean shift = minecraft.hasShiftDown();
+        boolean shift = event.hasShiftDown() || minecraft.hasShiftDown();
         String before = input.text();
         if (event.isSelectAll()) input.selectAll();
         else if (event.isCopy() || event.isCut()) {

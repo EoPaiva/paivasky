@@ -65,6 +65,7 @@ public final class MarksScreen extends Screen {
         Sheet next = sheet = new Sheet(k.label(), () -> { }, this::onClose);
         if (k.switched()) next.toggle(t("Aparece", "Shown"), () -> m.on, v -> m.on = v);
         if (k.painted()) next.color(t("Cor", "Color"), k.sample, () -> m.color, v -> m.color = v);
+        if (k.vivid()) next.toggle(t("Cor forte", "Strong color"), () -> m.strong, v -> m.strong = v);
         if (k.mob()) {
             next.choice(t("Formato", "Shape"), List.of(t("Corpo", "Body"), t("Cantos", "Corners"), t("Linhas", "Lines"), t("Fundo", "Fill")),
                     () -> m.shape.ordinal(), v -> m.shape = Shape.values()[v]);
@@ -77,6 +78,12 @@ public final class MarksScreen extends Screen {
         if (k.lined()) next.percent(k.screen() && k.shape != Shape.SLOT && !k.line() ? t("Opacidade", "Opacity") : t("Opacidade da linha", "Line opacity"), 0, 1, () -> m.line, v -> m.line = v);
         if (k.filled()) next.slider(t("Opacidade do fundo", "Fill opacity"), 0, 1, 0.02, () -> m.fill, v -> m.fill = v, v -> Math.round(v * 100) + "%");
         if (k.hidden()) next.percent(t("Força atrás da parede", "Strength behind walls"), 0, 1, () -> m.behind, v -> m.behind = v);
+        if (k.tall()) {
+            next.head(t("Feixe de beacon", "Beacon beam"));
+            if (k.shape != Shape.TOWER) next.toggle(t("Mostrar o feixe", "Show the beam"), () -> m.tower, v -> m.tower = v);
+            next.percent(t("Largura do feixe", "Beam width"), 0.4, 4, () -> m.towerWidth, v -> m.towerWidth = v)
+                    .percent(t("Opacidade do feixe", "Beam opacity"), 0, 1, () -> m.towerLine, v -> m.towerLine = v);
+        }
         if (k.lit()) next.toggle(t("Luzes que andam", "Moving lights"), () -> m.lights, v -> m.lights = v);
         if (k.named()) {
             next.head(t("Nome", "Name")).toggle(t("Mostrar o nome", "Show the name"), () -> m.name, v -> m.name = v)
@@ -222,6 +229,11 @@ public final class MarksScreen extends Screen {
         int color = m.color(kind.sample);
         float y = h / 2F;
         float dim = m.on ? 1 : 0.25F;
+        if (kind.tall() && m.tower) {
+            float half = size * 0.09F * (float) m.towerWidth, top = y - size * 1.5F;
+            ink.rect(middle - half * 2.2F, top, half * 4.4F, y - top, Colors.argb(0.3 * m.towerLine * dim, color));
+            ink.rect(middle - half, top, 2 * half, y - top, Colors.argb(m.towerLine * dim, color));
+        }
         if (m.shape.ordinal() > Shape.LINE.ordinal()) {
             special(m, middle, y, size, color, dim);
         } else if (m.shape == Shape.BODY) {
@@ -295,6 +307,7 @@ public final class MarksScreen extends Screen {
                 ink.round(x - size, y, 1.4F * size, high, high / 2, stroke);
                 ink.shaded(Style.VALUE.at(1.4F * s * (float) m.letters), kind == Kind.HEALTH ? "1.420 / 2.030" : "840 / 1.200", x - size, y - 12 * s, Colors.argb(strength, Colors.WHITE));
             }
+            case TOWER -> ink.round(x - size * 0.2F, y, size * 0.4F, size * 0.8F, size * 0.05F, Colors.argb(0.16 * strength, Colors.WHITE));
             case SCREEN -> {
                 float tall = size * 1.1F, step = tall * 0.22F * (float) m.width / 10;
                 ink.rect(x - size, y - tall / 2, 2 * size, tall, Colors.argb(0.08, Colors.WHITE));

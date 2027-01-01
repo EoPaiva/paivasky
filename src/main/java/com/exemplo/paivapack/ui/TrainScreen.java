@@ -86,8 +86,8 @@ public final class TrainScreen extends InkScreen {
         float margin = (w / s >= 1500 ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
         Type body = Style.BODY.at(s);
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float x = w - margin;
+        title(Style.HEADLINE_SMALL, t("Treino", "Training"), margin, top, Colors.WHITE);
+        float x = w - margin - 8 * s; // a placa é que encosta na margem
         for (TerminalGame.Kind k : List.of(TerminalGame.Kind.values()).reversed()) {
             x -= body.width(name(k));
             word("kind:" + k, name(k), x, top, k == kind, () -> {
@@ -113,7 +113,7 @@ public final class TrainScreen extends InkScreen {
                 ping = n;
                 times.clear();
                 restart();
-            }) + 16 * s;
+            }) + 24 * s;
         }
         String keys = t("R ou espaço: outro", "R or space: another");
         ink.text(body, keys, w - margin - body.width(keys), foot, Colors.argb(1, Colors.DIM));
@@ -167,7 +167,7 @@ public final class TrainScreen extends InkScreen {
         float width = 230 * s;
         ink.text(Style.LABEL.at(s), record ? t("Novo recorde", "New record") : t("Tempo", "Time"), x, y, Colors.argb(1, record ? Colors.READY : Colors.DIM));
         long now = took > 0 ? took : started == 0 ? 0 : System.currentTimeMillis() - started;
-        ink.text(Style.HERO.at(s), seconds(now), x, y + 42 * s, Colors.argb(1, record ? Colors.READY : Colors.WHITE));
+        ink.text(Style.FIGURE.at(s), seconds(now), x, y + 42 * s, Colors.argb(1, record ? Colors.READY : Colors.WHITE));
         y += 84 * s;
         y = row(t("Recorde", "Record"), Notes.book().has(key()) ? seconds(Notes.book().get(key())) : "-", x, y, width);
         y = row(t("Média das últimas " + LAST, "Average of the last " + LAST), times.isEmpty() ? "-" : seconds((long) times.stream().mapToLong(l -> l).average().orElse(0)), x, y, width);
@@ -202,7 +202,7 @@ public final class TrainScreen extends InkScreen {
         if (event.button() < 2 && took == 0) {
             float u = unit();
             for (Terminal.Cell c : game.cells()) {
-                if (event.x() * u < slotX(c.slot()) - u || event.x() * u >= slotX(c.slot()) + 17 * u || event.y() * u < slotY(c.slot()) - u || event.y() * u >= slotY(c.slot()) + 17 * u) continue;
+                if (atX(event.x()) < slotX(c.slot()) - u || atX(event.x()) >= slotX(c.slot()) + 17 * u || atY(event.y()) < slotY(c.slot()) - u || atY(event.y()) >= slotY(c.slot()) + 17 * u) continue;
                 // Como no jogo: enquanto a resposta não volta, o menu não aceita outro clique
                 if (waiting >= 0) return true;
                 long now = System.currentTimeMillis();
@@ -220,7 +220,7 @@ public final class TrainScreen extends InkScreen {
     public TerminalGame game() { return game; }
 
     /** Para os testes: o meio de um espaço, nas medidas do jogo. */
-    public double[] slot(int slot) { return new double[] {(slotX(slot) + 8 * unit()) / unit(), (slotY(slot) + 8 * unit()) / unit()}; }
+    public double[] slot(int slot) { return new double[] {outX(slotX(slot) + 8 * unit()), outY(slotY(slot) + 8 * unit())}; }
 
     @Override
     protected boolean key(int key) {

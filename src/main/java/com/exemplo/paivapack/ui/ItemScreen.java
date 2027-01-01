@@ -122,7 +122,6 @@ public final class ItemScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
         if (key == null) list(margin, top, tall);
         else one(margin, top, tall, wide);
     }
@@ -134,10 +133,10 @@ public final class ItemScreen extends InkScreen {
             started = true;
             focus(query, 40, done -> { });
         }
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Itens", "Items"), margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Itens", "Items"), margin, base, Colors.WHITE);
         float fieldW = Math.min(360 * s, w * 0.34F);
-        field("find", query, t("Buscar item", "Search items"), w - margin - fieldW, base - 30 * s, fieldW, 40, this::pick);
+        field("find", query, t("Buscar item", "Search items"), w - margin - fieldW, base - 23 * s, fieldW, 40, this::pick);
         float x = margin;
         float y = base + (tall ? 46 : 34) * s;
         for (Group k : Group.values()) {
@@ -196,7 +195,7 @@ public final class ItemScreen extends InkScreen {
         }
         noWindow();
         ink.fade(1);
-        rail(w - margin + 22 * s, gridTop, bottom, content);
+        rail(w - margin + 18 * s, gridTop, bottom, content);
     }
 
     private static String kind(Catalog.Entry e) {
@@ -241,10 +240,11 @@ public final class ItemScreen extends InkScreen {
 
     private void one(float margin, float top, boolean tall, boolean wide) {
         Type body = Style.BODY.at(s);
+        mark(t("Itens e preços", "Items and prices"), margin, top);
         String all = before.isEmpty() ? t("Todos os itens", "All items") : t("Voltar", "Back");
         word("back", all, w - margin - body.width(all), top, false, this::back);
         float left = (wide ? 340 : 250) * s;
-        float bottom = h - (tall ? 72 : 44) * s;
+        float bottom = h - (tall ? 72 : 52) * s;
         Prices prices = Market.prices();
         boolean bazaar = prices != null && prices.bazaar(key);
         facts(margin, top + (tall ? 50 : 22) * s, left, bottom, prices, bazaar, tall);
@@ -252,7 +252,7 @@ public final class ItemScreen extends InkScreen {
         history(x, top + (tall ? 50 : 22) * s, w - margin - x, bottom, bazaar, tall);
         Type small = Style.LABEL.at(s);
         String credit = t("Preços: SkyCofl", "Prices: SkyCofl");
-        float y = h - (tall ? 40 : 18) * s;
+        float y = h - (tall ? 40 : 26) * s;
         boolean over = spot("credit", margin - 4 * s, y - 18 * s, small.width(credit) + 8 * s, 26 * s, () -> link(Cofl.page(key)));
         ink.text(small, credit, margin, y, Colors.argb(1, over ? Colors.WHITE : 0x7C7C7C));
         if (ItemDrawer.catalog() == null || ItemDrawer.catalog().get(key) == null) return;
@@ -311,7 +311,7 @@ public final class ItemScreen extends InkScreen {
         item(stack, x, y, icon, false);
         if (!held.isEmpty() && over(x, y, icon, icon)) tip(held);
         y += icon + 34 * s;
-        Type big = Style.MARK.at(s);
+        Type big = Style.HEADLINE.at(s);
         for (String l : big.wrap(name(e), width)) {
             ink.text(big, l, x, y, Colors.argb(1, Rarity.soft(tier)));
             y += 32 * s;
@@ -381,7 +381,7 @@ public final class ItemScreen extends InkScreen {
         float tx = beside ? x + 3 * (cell + gap) + 14 * s : x;
         if (!beside) y += 3 * (cell + gap) - 4 * s;
         ink.text(Style.LABEL.at(s), t("Fabricar custa", "Crafting costs"), tx, y + 16 * s, Colors.argb(1, Colors.DIM));
-        ink.text(Style.MARK.at(s), Prices.format(cost), beside ? tx : x + width - Style.MARK.at(s).width(Prices.format(cost)), y + (beside ? 46 : 20) * s, 0xFFFFFFFF);
+        ink.text(Style.HEADLINE.at(s), Prices.format(cost), beside ? tx : x + width - Style.HEADLINE.at(s).width(Prices.format(cost)), y + (beside ? 46 : 20) * s, 0xFFFFFFFF);
         Type small = Style.LABEL.at(s);
         String note = missing > 0 ? t("faltou o preço de " + missing, missing + " without a price")
                 : now <= 0 ? "" : cost < now ? Prices.format(now - cost) + t(" a menos", " less") : Prices.format(cost - now) + t(" a mais", " more");
@@ -432,7 +432,7 @@ public final class ItemScreen extends InkScreen {
         Answer<List<Point>> answer = CoflPrices.ask(Cofl.history(key, span), Cofl::readHistory);
         List<Point> all = answer.value();
         boolean ready = all != null && all.size() > 1;
-        float at = x;
+        float at = x + 8 * s;
         for (Span k : Span.values()) {
             at = word("span:" + k.name(), k.label(), at, top + 18 * s, k == span, () -> {
                 span = k;
@@ -450,7 +450,7 @@ public final class ItemScreen extends InkScreen {
         }
         Point last = all.getLast();
         double change = last.average() / all.getFirst().average() - 1;
-        float end = ink.text(Style.TITLE_SMALL.at(s), Prices.format(last.average()), x, y, 0xFFFFFFFF);
+        float end = ink.text(Style.HEADLINE_SMALL.at(s), Prices.format(last.average()), x, y, 0xFFFFFFFF);
         ink.text(Style.BODY.at(s), (change >= 0 ? "+" : "") + percent(change), end + 14 * s, y, Colors.argb(1, Math.abs(change) < 0.005 ? Colors.DIM : change > 0 ? Colors.READY : Colors.DANGER));
         float contentTop = y + 26 * s;
         window(contentTop, bottom);
@@ -462,7 +462,7 @@ public final class ItemScreen extends InkScreen {
         noWindow();
         float content = cy + scroll - contentTop;
         furthest = Math.max(0, content - (bottom - contentTop));
-        rail(x + width + 26 * s, contentTop, bottom, content);
+        rail(x + width + 18 * s, contentTop, bottom, content);
     }
 
     /** Prepara a linha uma vez só: o desenho de cada quadro apenas repete as alturas. */

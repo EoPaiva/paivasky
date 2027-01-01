@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-0.3.14-alpha.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-0.3.15-alpha.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -108,10 +108,11 @@ dungeon; de fábrica elas vêm sem tecla.
 | `/lembrar 10m pegar minions` | Um aviso daqui a dez minutos. |
 | `/mochila 3 Nome` | Dá nome a uma mochila. |
 | `/safari` | Troca o modo do Critter Safari. `/safari historico`, `/safari marcas`, `/safari grupo` e `/safari importar` abrem o resto. |
-| `/shards` ou `/orcamento` | O que melhorar primeiro nos atributos com as coins que você tem. |
+| `/orcamento` ou `/budget` | Que shard melhorar primeiro nos atributos com as coins que você tem. |
 | `/atualizar` | A sua versão, o que saiu de novo e o que o mod faz quando sai uma versão. |
 | `/diagnostico` | Copia um resumo do jogo para você colar quando pedir ajuda. Não tem nomes, conversas nem chaves. |
-| `/renomear` ou `/renameitem` | Troca o nome de um item, com cores e degradê. Só você vê. Direto: `/renomear &6Espada &lBoa` com o item na mão. |
+| `/personalizar` ou `/customitem` | A tela de personalizar, igual à do Skyblocker: textura, brilho, cor, corante, enfeite, cabeça e nome. Só você vê. Abre também pelo pincel ao lado do boneco no inventário. |
+| `/renomear` ou `/renameitem` | Abre a mesma tela na aba do item. Direto: `/renomear &6Espada &lBoa` com o item na mão. |
 
 **Chat novo:** fechado, é só a letra, sem fundo. Aberto (T), ele tem:
 
@@ -400,7 +401,7 @@ mostra as próximas na tentativa seguinte, mesmo que você caia no meio.
 sparklings que o grupo ainda não tem. Os painéis dizem o que falta no bioma, os objetivos, os tempos e a hora de jogar a cápsula. Em
 `/safari historico` ficam as partidas, os recordes, o lucro e 85 conquistas. O mod nunca joga cápsula, aceita missão nem convida ninguém sozinho.
 
-**O que melhorar (`/shards`):** diga quanto quer gastar e o objetivo. O mod compara comprar pronto com fundir, desconta os shards que você já tem e
+**O que melhorar (`/orcamento`):** diga quanto quer gastar e o objetivo. O mod compara comprar pronto com fundir, desconta os shards que você já tem e
 mostra a lista de compras e as fusões na ordem. Abra a Hunting Box e o menu de atributos uma vez para ele conhecer os seus. Ele não compra nem
 funde nada.
 
@@ -415,7 +416,7 @@ Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não gua
 
 ## Funções
 
-São 729, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
+São 748, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 ### Atalhos
 
@@ -541,7 +542,8 @@ São 729, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Níveis nos itens | Pet, skill, coleção, minion, livro e bolo. |
 | Acessório repetido | Marca os iguais na bolsa e no inventário. |
 | Shift arrastando | Segure Shift e o clique e passe pelos itens: todos vão. |
-| Renomear itens | /renomear: nome, cores e degradê. Só você vê. |
+| Personalizar itens | Nome, textura, cor, brilho e enfeites. /personalizar |
+| Pincel no inventário | Ao lado do boneco: abre a tela de personalizar. |
 | Tudo guardado em uma tela | /ec ou /bp: todas as páginas e mochilas juntas. Clique abre. |
 | Fazer o Ender Chest caber | Diminui a interface só nessa tela, para caber sem rolar. |
 | Ver dentro da mochila | No /storage, passe o mouse. /mochila 3 Nome. |
@@ -759,6 +761,7 @@ São 729, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Painel de slayer | Bosses por hora e tempo de cada um. |
 | Avisar boss de slayer | Seu boss nasceu: um clique manda o lugar. |
 | Marcar seu boss e miniboss | Na sua tela: onde está, e o lugar da última morte. |
+| Feixe de beacon no boss | Segue seu boss e os da party até você dar o primeiro golpe. |
 | Mandar o boss ao nascer | Seu boss nasceu: o lugar vai na party sozinho. |
 | Mandar o boss morto | Matou o boss do slayer: o lugar vai na party sozinho. |
 | Mandar o miniboss ao nascer | Seu miniboss nasceu: o lugar vai na party sozinho. |
@@ -782,6 +785,7 @@ São 729, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Dá para passar? | /pronto: cada andar e slayer, pelo que você já fez. |
 | Painel do End | Zealots, olhos e o Protector. |
 | Contador de zealots | Conta espada, arco e habilidade, e a sua parte no Protector. |
+| Feixe no Special Zealot | Segue o Special Zealot até você dar o primeiro golpe. |
 | Fase do Protector | Avisa a fase quando você entra no lobby e quando ela muda. |
 | Ender Nodes | Contorna os que estão à vista e diz o tipo do mais perto. |
 | ESP dos Ender Nodes * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
@@ -939,6 +943,20 @@ São 729, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Função | O que faz |
 |---|---|
 | Painel de pesca | Tempo da isca, criaturas e média por hora. |
+| XP da pesca | Nível, XP por hora e tempo até o próximo e a meta. |
+| Raras desta ilha | Há quantas criaturas cada uma não vem, e a média. |
+| Chance de Double Hook | Que parte das suas fisgadas trouxe duas. |
+| Fishing Festival | Seus tubarões, o tempo que resta e o recorde. |
+| Avisos do clima | Um minuto antes, quando começa e quando acaba. |
+| Bait Sack desligada | Avisa se você pescar sem as iscas dela. |
+| Wormhole e Chum Bucket | Avisa quando um fecha ou o outro volta. |
+| Rara no casulo | Avisa quando a rara que você matou vai voltar. |
+| Ar acabando | No Moonglade Marsh e no Torrhus Canyon. |
+| Puddle Jumper chegando | Avisa pouco antes de ele parar de pular. |
+| Para onde a Nessie foi | Diz em qual das duas cavernas ela entrou. |
+| Worm the Fish | Avisa quando ele sai com a Dirt Rod. |
+| Garrafas e Moby-Duck | Quanto cada um já encheu, em cima do item. |
+| Esconder bronze e prata * | Os troféus comuns saem do chat e continuam contados. |
 | Aviso de criatura rara | Lendárias e míticas, com som. |
 | Criaturas por perto | Quantas são, e avisa se juntar ou demorar. |
 | Chamar o grupo | Fisgou uma rara: um clique manda o lugar. |
@@ -1010,7 +1028,7 @@ São 729, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Sessão de caça | Shards por hora, quanto valem e as fusões. |
 | Menus de shards | Nível, o que já dá para subir e quanto falta para o 10. |
 | Assistente * | /ps ia: tira dúvidas do plano, com a chave que você escolher. |
-| Orçamento de shards | /shards: o que melhorar primeiro com as coins que você tem. |
+| Orçamento de shards | /orcamento: o que melhorar primeiro com as coins que você tem. |
 | Plano de fusão | /fusao: comprar, fundir ou misturar, o que sai mais barato. |
 | Próxima fusão no menu | Na Fusion Machine, marca 1, 2 e 3. Você é quem clica. |
 | Fusão na tela | O próximo passo do plano e quanto já foi feito. |
@@ -1090,6 +1108,7 @@ São 729, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Aviso de bônus acabando | Biscoito, bolos e flechas no fim. |
 | Aviso de drop raro | O nome e quanto vale, como Warden Heart [+54m]. |
 | Drop raro no centro | O item que caiu, animado, com o nome e o +valor. |
+| Skeleton Master perfeito | O Chestplate 50/50 que cair na dungeon conta como drop RNG. |
 | Animação do drop raro | Os itens correm na tela e param no que caiu. |
 | Animação nos baús | Também ao abrir um baú de dungeon com item raro. |
 | Sem fogo na tela | Tira o fogo que tapa a visão. |
@@ -1102,6 +1121,7 @@ São 729, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Sem texturas do Hypixel * | Itens, cabeças, dicas e cores do texto como antes do pacote. |
 | Sem fogo nos mobs | Quem está queimando não fica coberto de fogo. |
 | F5 sem a frente | O F5 vai das costas direto para o normal. |
+| Meu nick no F5 * | No F5, o seu nick aparece em cima da sua cabeça. |
 | F5 atravessa parede * | A câmera não gruda em você. Contra as regras: pode dar ban. |
 | Sem números de dano | Esconde todos os números que saltam ao bater. |
 | Dano curto | 1.234.567 vira 1.2M. |
@@ -1309,12 +1329,12 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 ## Licença e créditos
 
 PaivaSky Pack, Copyright (C) 2026 uPaiva e os autores dos projetos abaixo. A licença é a GPL-3.0 (arquivo `LICENSE`), sem nenhuma garantia. Quem
-repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.14-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
+repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.15-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
 e desde quando.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,
   wyannnnn, Itplays e FlameOfWar, com a lista de secrets de Quantizr. Convertidos para um arquivo menor.
-- **[Skyblocker](https://github.com/SkyblockerMod/Skyblocker) (LGPL-3.0):** lista de criaturas marinhas, dados dos enigmas e aparelhos da dungeon,
+- **[Skyblocker](https://github.com/SkyblockerMod/Skyblocker) (LGPL-3.0):** a tela de personalizar itens inteira (código e imagens; o pincel é de yuflow), lista de criaturas marinhas, dados dos enigmas e aparelhos da dungeon,
   formas dos fósseis, conta da Wishing Compass, dicas do celeiro, fábrica de chocolate, farol e machados da floresta, caminhos da Mirrorverse
   (de TylertheTurtled) e textos do chat e dos combates.
 - **[SkyHanni](https://github.com/hannibal002/SkyHanni) (LGPL-2.1):** contas da pá e da seta da Diana, do DNA, das frutas do carnaval, da
@@ -1322,12 +1342,14 @@ e desde quando.
   visitantes, do Composter, do concurso do Jacob, da Experimentation Table, do HOTM e dos shards.
   **SkyHanni-REPO (MIT):** o nível máximo de cada encantamento, os caminhos das Dwarven Mines e dos túneis de gelo, os lugares das relíquias do
   Spider's Den e das Enigma Souls, as moedas do prestígio, os itens que sobem encantamento e as rotas das
-  corridas do Dungeon Hub, do Park, do End e do Rift.
+  corridas do Dungeon Hub, do Park, do End e do Rift. A lista de criaturas do mar foi conferida com a dela e com a do feesh.
 - **[NotEnoughUpdates](https://github.com/NotEnoughUpdates/NotEnoughUpdates) (LGPL-3.0):** páginas do visualizador de perfil e a fórmula do peso
-  de Senither. **NotEnoughUpdates-REPO (MIT):** as frases em inglês do dicionário do jogo em português, receitas, encantamentos, atributos e o que cada um dá, acessórios, desenhos dos pets, medidor de slayer e
+  de Senither. **NotEnoughUpdates-REPO (MIT):** cabeças e corantes da tela de personalizar, as frases em inglês do dicionário do jogo em português, receitas, encantamentos, atributos e o que cada um dá, acessórios, desenhos dos pets, medidor de slayer e
   lugares das Fairy Souls e dos NPCs, reforges do ferreiro, pedras de poder, estrelas e gemas, o que a Kat cobra por pet, a árvore do HOTM e as tabelas do servidor de perfis.
 - **[SkyHelper-Networth](https://github.com/Altpapier/SkyHelper-Networth) (MIT), de Altpapier:** como o jogo guarda o que foi posto em cada item e a pedra de cada reforge.
-- **[Riccio Fishing Utils](https://github.com/Ricciow/RiccioFishingUtils-Modern) (GPL-3.0) e feesh (Apache-2.0):** funções e textos de pesca.
+- **[Riccio Fishing Utils](https://github.com/Ricciow/RiccioFishingUtils-Modern) (GPL-3.0) e [feesh](https://github.com/Sleepy-Panda/Feesh) (Apache-2.0):** funções e textos de pesca.
+  Do feesh também: a ilha de cada criatura, os climas do Tab e o caminho da Nessie.
+- **[I Hate Trophy Fishing](https://github.com/DeveloperGr3y/IHateTrophyFishing) (CC0-1.0), de DeveloperGr3y:** onde vem cada peixe e sapo troféu e os limites do garantido.
 - **[NoammAddons](https://github.com/Noamm9/NoammAddons) (GPL-3.0):** mapa da dungeon, tempos do andar 7 e do Watcher, falas dos bosses, vida dos bosses na barra, portões e pilares do andar 7, dragões do M7, portas de vidro, mobs através da parede e invisíveis, mão, câmera e sons do seu jeito, pets em roda, painel do grupo, exceções da conversa com NPC (de quoi, GPL-3.0) e lugares
   das relíquias, dos cristais e das lanternas, e onde o teleporte não funciona.
 - **[OdinClient](https://github.com/skies-starred/OdinClient) (BSD-3-Clause), de Starred:** os ajustes do Camera Helper. Os testes repetem os encaixes dele e do

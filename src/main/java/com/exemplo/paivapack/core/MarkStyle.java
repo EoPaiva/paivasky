@@ -17,7 +17,7 @@ public final class MarkStyle {
         BEST_ORE(4, 0x9BE8BF, Shape.EDGES), NEAR_ORE(4, 0xFFFFFF, Shape.CORNERS), CORPSE(4, 0x7C9CFF, Shape.CORNERS), CRITTER(4, 0x9BE8BF, Shape.CORNERS), SAFARI_PLACE(4, 0xFFD58A, Shape.CORNERS), NODE(4, 0x5FD0E6, Shape.EDGES), NODE_LINE(4, 0x5FD0E6, Shape.LINE),
         MINE_PLACE(4, 0xC9B8FF, Shape.CORNERS), CAPSULE(4, 0x9BE8BF, Shape.LINE),
         BLOCK(5, 0xC9B8FF, Shape.EDGES), AIM(5, 0x9BE8BF, Shape.CORNERS), WAND(5, 0x9BE8BF, Shape.CORNERS), WAY(5, 0xC9B8FF, Shape.LINE), RACE(5, 0x9BE8BF, Shape.CORNERS), GHOST(5, 0xFFFFFF, Shape.LINE), BEAM(5, 0xC9B8FF, Shape.LINE),
-        SLAYER(5, 0xFF8A8A, Shape.CORNERS), SLAYER_LINE(5, 0xFF8A8A, Shape.LINE), END(5, 0xD0A6FF, Shape.CORNERS), KUUDRA(5, 0xFFC08A, Shape.CORNERS), RIFT(5, 0xD0A6FF, Shape.CORNERS), HUNT(5, 0xFFD58A, Shape.CORNERS), FISHING(5, 0x5FD0E6, Shape.CORNERS),
+        SLAYER(5, 0xFF8A8A, Shape.CORNERS), SLAYER_LINE(5, 0xFF8A8A, Shape.LINE), BOSS(5, 0xFF5C5C, Shape.TOWER), ZEALOT(5, 0xF5B3EC, Shape.TOWER), END(5, 0xD0A6FF, Shape.CORNERS), KUUDRA(5, 0xFFC08A, Shape.CORNERS), RIFT(5, 0xD0A6FF, Shape.CORNERS), HUNT(5, 0xFFD58A, Shape.CORNERS), FISHING(5, 0x5FD0E6, Shape.CORNERS),
         FARM(5, 0x9BE8BF, Shape.CORNERS), FOREST(5, 0x9BE8BF, Shape.CORNERS), DIANA(5, 0xFFD58A, Shape.CORNERS), DIANA_LINE(5, 0xFFD58A, Shape.LINE), FINDS(5, 0xFF9ECF, Shape.CORNERS), GAMES(5, 0x9BE8BF, Shape.CORNERS),
         GYRO(5, 0x9BE8BF, Shape.RING), HOTSPOT(5, 0xFF9ECF, Shape.RING), LOOT_RANGE(5, 0x9BE8BF, Shape.RING), TRAPPER(5, 0x9BE8BF, Shape.RING), OTHER(5, 0xFFFFFF, Shape.CORNERS), OTHER_LINE(5, 0xFFFFFF, Shape.LINE),
         ALERT(6, 0xFFFFFF, Shape.TEXT), COUNTDOWN(6, 0x9BE8BF, Shape.TEXT), DROP(6, 0xFFD58A, Shape.TEXT), PLACE_TITLE(6, 0xFFFFFF, Shape.TEXT), WAYPOINT(6, 0xC9B8FF, Shape.TEXT), FLOATING(6, 0x9BE8BF, Shape.TEXT), ARROW(6, 0x9BE8BF, Shape.LINE),
@@ -78,32 +78,54 @@ public final class MarkStyle {
         public boolean letters() { return named() || shape == Shape.TEXT || shape == Shape.BAR; }
 
         /** Se há um traço para engrossar. */
-        public boolean thick() { return shape != Shape.TEXT && this != REST_SLOT && this != COOLDOWN_SLOT || this == ALERT || this == COUNTDOWN || this == PLACE_TITLE || this == DROP; }
+        public boolean thick() { return shape != Shape.TOWER && shape != Shape.TEXT && this != REST_SLOT && this != COOLDOWN_SLOT || this == ALERT || this == COUNTDOWN || this == PLACE_TITLE || this == DROP; }
 
-        public boolean lined() { return this != REST_SLOT && this != COOLDOWN_SLOT; }
+        public boolean lined() { return shape != Shape.TOWER && this != REST_SLOT && this != COOLDOWN_SLOT; }
 
-        public boolean filled() { return !line() && shape != Shape.TEXT && shape != Shape.SCREEN || this == TAB; }
+        public boolean filled() { return !line() && shape != Shape.TOWER && shape != Shape.TEXT && shape != Shape.SCREEN || this == TAB; }
 
         /** A raridade é a própria cor: pintar todas de uma só tiraria o sentido. */
         public boolean painted() { return this != RARITY_SLOT; }
 
         /** Se pode sumir por aqui; o resto da tela já tem a opção dele no menu. */
-        public boolean switched() { return !screen() || this == FLOATING || this == ARROW || this == WAYPOINT; }
+        public boolean switched() { return !screen() && shape != Shape.TOWER || this == FLOATING || this == ARROW || this == WAYPOINT; }
 
         public boolean lit() { return this == ROUTE || this == DOOR_ROUTE || this == WAY; }
 
         /** De quem ela copia o visual enquanto ninguém mexe nela: antes todas estas eram uma só. */
         public Kind parent() {
-            if (group != 4 && group != 5 && !LATER.contains(this) || this == OTHER || this == OTHER_LINE || this == BLOCK || shape == Shape.RING || ordinal() >= BEST_ORE.ordinal() && ordinal() <= NODE.ordinal()) return null;
+            if (group != 4 && group != 5 && !LATER.contains(this) || this == OTHER || this == OTHER_LINE || this == BLOCK || shape == Shape.RING || shape == Shape.TOWER || ordinal() >= BEST_ORE.ordinal() && ordinal() <= NODE.ordinal()) return null;
             return line() ? OTHER_LINE : OTHER;
         }
 
         private static final java.util.Set<Kind> LATER = java.util.EnumSet.of(BLOOD_LINE, DRAGON_TIME, CLICKED, DUNGEON_PLACE);
-        private static final java.util.Set<Kind> SILENT = java.util.EnumSet.of(BLOOD_MOB, WRONG, GATE, DRAGON, CLICKED, BLOCK, AIM, WAND, FOREST, FISHING, GYRO, LOOT_RANGE);
-        private static final java.util.Set<Kind> SEEN = java.util.EnumSet.of(LIVID, BLOOD_MOB, BLOOD_LINE, GATE, DRAGON, BEST_ORE, NEAR_ORE, BLOCK, AIM, WAND, GHOST, BEAM, FISHING, FOREST, HUNT);
+        private static final java.util.Set<Kind> SILENT = java.util.EnumSet.of(BLOOD_MOB, WRONG, GATE, DRAGON, CLICKED, BLOCK, AIM, WAND, FOREST, FISHING, GYRO, LOOT_RANGE, BOSS, ZEALOT);
+        private static final java.util.Set<Kind> SEEN = java.util.EnumSet.of(LIVID, BLOOD_MOB, BLOOD_LINE, GATE, DRAGON, BEST_ORE, NEAR_ORE, BLOCK, AIM, WAND, GHOST, BEAM, FISHING, FOREST, HUNT, BOSS, ZEALOT);
+        /** Lugares parados, o boss e o Special Zealot, que podem ganhar um feixe de luz por cima. */
+        private static final java.util.Set<Kind> TALL = java.util.EnumSet.of(DRAGON_TIME, SECRET, OTHER_SECRET, ETHERWARP, CLICK, BOOM, PEARL, NOTE, MIMIC, DUNGEON_PLACE, CORPSE, MINE_PLACE, RACE, SLAYER, END, KUUDRA, RIFT, FARM, DIANA, FINDS, GAMES, OTHER, WAYPOINT, BOSS, ZEALOT);
+
+        // Lugares para onde se anda: cor forte, caixa mais cheia e, fora das salas da dungeon, o feixe
+        static {
+            for (Kind k : values()) {
+                MarkStyle m = k.normal;
+                m.strong = k == WAYPOINT || k.shape == Shape.TOWER || k == OTHER || k == OTHER_LINE || k.parent() != null || (k.group == 1 || k.group == 2 || k.group == 4) && k != OTHER_SECRET;
+                m.tower = TALL.contains(k) && (k.group != 2 || k.parent() != null);
+                if (!m.strong || k.line() || k == WAYPOINT || k.shape == Shape.TOWER) continue;
+                m.fill = 0.24;
+                m.width = Math.max(m.width, 1.3);
+                m.behind = 0.85;
+            }
+            WAYPOINT.normal.behind = 0.85;
+            WAYPOINT.normal.letters = 1.2;
+        }
+
+        public boolean tall() { return TALL.contains(this); }
+
+        /** Se tem um tom para reforçar: em uma marca branca o ajuste não faria nada. */
+        public boolean vivid() { return (!screen() || this == WAYPOINT) && this != SOON && this != GHOST && this != WITHER && this != NEAR_ORE; }
 
         /** Se pode aparecer atrás de blocos. */
-        public boolean hidden() { return Edition.FULL && !screen() && shape != Shape.RING && !SEEN.contains(this); }
+        public boolean hidden() { return Edition.FULL && this == WAYPOINT || Edition.FULL && !screen() && shape != Shape.RING && !SEEN.contains(this); }
 
         public String label() {
             return switch (this) {
@@ -166,6 +188,8 @@ public final class MarkStyle {
                 case BEAM -> t("Raio do mago", "Mage beam");
                 case SLAYER -> t("Slayers e bosses", "Slayers and bosses");
                 case SLAYER_LINE -> t("Linhas dos slayers", "Slayer lines");
+                case BOSS -> t("Feixe no boss", "Beam on the boss");
+                case ZEALOT -> t("Feixe no Special Zealot", "Beam on the Special Zealot");
                 case END -> "The End";
                 case KUUDRA -> "Kuudra";
                 case RIFT -> "Rift";
@@ -224,7 +248,7 @@ public final class MarkStyle {
 
     /** Os quatro primeiros o jogador troca entre si; os outros são de uma marca só. */
     public enum Shape {
-        BODY, CORNERS, EDGES, PLAIN, LINE, RING, SLOT, TEXT, BAR, SCREEN;
+        BODY, CORNERS, EDGES, PLAIN, LINE, RING, SLOT, TEXT, BAR, SCREEN, TOWER;
 
         boolean free() { return ordinal() <= PLAIN.ordinal(); }
     }
@@ -247,23 +271,31 @@ public final class MarkStyle {
     public double letters = 1;
     /** Luzes que andam pela linha, no sentido do caminho. */
     public boolean lights = true;
+    /** A cor normal com mais força. Nulo é um arquivo de antes disto existir: {@link #fix} põe o de fábrica. */
+    public Boolean strong;
+    /** O feixe de luz para cima, como o de um beacon. */
+    public Boolean tower;
+    public double towerWidth = 1;
+    public double towerLine = 1;
 
     @SuppressWarnings("unused") // o Gson
     private MarkStyle() { this(Shape.CORNERS); }
 
     MarkStyle(Shape shape) { this.shape = shape; }
 
-    public int color(int normal) { return color < 0 ? normal : color; }
+    public int color(int normal) { return color >= 0 ? color : Boolean.TRUE.equals(strong) ? Vivid.of(normal) : normal; }
 
     public MarkStyle copy() {
         MarkStyle m = new MarkStyle(shape);
         m.on = on;
         m.color = color;
+        m.strong = strong;
+        m.tower = tower;
         m.take(this);
         return m;
     }
 
-    /** Tudo menos a cor e se aparece: é o que "usar em todas" leva. O formato só muda entre os que servem para as duas. */
+    /** Tudo menos a cor, se aparece e se tem feixe: é o que "usar em todas" leva. O formato só muda entre os que servem para as duas. */
     public void take(MarkStyle from) {
         if (shape.free() && from.shape.free() && from.shape != Shape.BODY) shape = from.shape;
         width = from.width;
@@ -274,6 +306,8 @@ public final class MarkStyle {
         distance = from.distance;
         letters = from.letters;
         lights = from.lights;
+        towerWidth = from.towerWidth;
+        towerLine = from.towerLine;
     }
 
     /** Um arquivo editado à mão não pode derrubar o jogo. */
@@ -285,6 +319,10 @@ public final class MarkStyle {
         behind = part(behind, kind.normal.behind);
         letters = PanelLook.within(letters, 0.5, 3);
         if (color > 0xFFFFFF) color = -1;
+        if (strong == null) strong = kind.normal.strong;
+        if (tower == null) tower = kind.normal.tower;
+        towerWidth = PanelLook.within(towerWidth, 0.4, 4);
+        towerLine = part(towerLine, kind.normal.towerLine);
         return this;
     }
 
@@ -294,6 +332,7 @@ public final class MarkStyle {
 
     public boolean same(MarkStyle n) {
         return on == n.on && color == n.color && shape == n.shape && width == n.width && line == n.line && fill == n.fill && behind == n.behind
-                && name == n.name && distance == n.distance && letters == n.letters && lights == n.lights;
+                && name == n.name && distance == n.distance && letters == n.letters && lights == n.lights
+                && java.util.Objects.equals(strong, n.strong) && java.util.Objects.equals(tower, n.tower) && towerWidth == n.towerWidth && towerLine == n.towerLine;
     }
 }

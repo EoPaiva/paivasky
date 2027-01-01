@@ -35,10 +35,10 @@ public final class ChallengeScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float base = top + (tall ? 88 : 46) * s;
+        mark(t("Desafios", "Challenges"), margin, top);
+        float base = top + (tall ? 52 : 38) * s;
         long done = all.stream().filter(ChallengeWatch.State::ready).count();
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, all.isEmpty() ? t("Desafios do dia", "Daily challenges") : done + t(" de ", " of ") + all.size() + t(" hoje", " today"), margin, base, Colors.WHITE);
+        title(tall ? Style.FIGURE : Style.FIGURE_SMALL, all.isEmpty() ? t("Ainda não há desafios", "No challenges yet") : done + t(" de ", " of ") + all.size() + t(" hoje", " today"), margin, base, Colors.WHITE);
         Type body = Style.BODY.at(s);
         float width = Math.min(w - 2 * margin, 1000 * s);
         float y = base + (tall ? 40 : 26) * s;
@@ -72,10 +72,9 @@ public final class ChallengeScreen extends InkScreen {
         int color = c.ready() ? Colors.READY : Colors.WHITE;
         ink.text(name, name.fit(c.what().text(), width - value.width(right) - 24 * s), x, base, Colors.argb(1, Colors.WHITE));
         ink.text(value, right, x + width - value.width(right), base, Colors.argb(1, c.best() > 0 || c.ready() ? color : Colors.DIM));
-        float bar = y + height * 0.78F;
+        float low = y + height * 0.78F;
         double part = c.ready() ? 1 : c.best() <= 0 ? 0 : c.what().kind() == Kind.PACE ? c.what().goal() / c.best() : c.best() / c.what().goal();
-        ink.rect(x, bar, width, line(), Colors.argb(0.14, Colors.WHITE));
-        ink.rect(x, bar - line(), (float) (width * Math.clamp(part, 0, 1) * in), Math.max(2, 2 * s), Colors.argb(1, color));
+        bar(x, low, width, (float) Math.clamp(part, 0, 1) * in, color, 1);
     }
 
     private static String best(ChallengeWatch.State c) {

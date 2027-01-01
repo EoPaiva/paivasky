@@ -23,7 +23,7 @@ class MarkStyleTest {
         assertEquals(4, m.width);
         assertEquals(0, m.fill);
         assertEquals(0, m.line);
-        assertEquals(0x123456, m.color(0x123456));
+        assertEquals(Vivid.of(0x123456), m.color(0x123456));
         assertEquals(Shape.LINE, new Gson().fromJson("{\"shape\":\"BODY\"}", MarkStyle.class).fix(Kind.ROUTE).shape);
         assertEquals(Shape.CORNERS, new Gson().fromJson("{\"shape\":\"BODY\"}", MarkStyle.class).fix(Kind.KEY).shape);
     }
@@ -74,6 +74,7 @@ class MarkStyleTest {
         outside.color = 0x112233;
         outside.width = 2;
         assertEquals(0x112233, c.mark(Kind.SLAYER).color);
+        assertEquals(-1, c.mark(Kind.BOSS).color, "o feixe do boss é só dele");
         assertEquals(2, c.mark(Kind.FARM).width);
         assertEquals(-1, c.mark(Kind.OTHER_LINE).color);
         assertEquals(-1, c.mark(Kind.SECRET).color);
@@ -106,8 +107,8 @@ class MarkStyleTest {
     @Test void everythingDrawnCanBeChanged() {
         for (Kind k : Kind.values()) {
             assertTrue(k.painted() || k == Kind.RARITY_SLOT, k.name());
-            assertTrue(k.lined() || k.filled(), k.name() + " sem opacidade");
-            assertTrue(k.thick() || k.letters() || k.filled(), k.name() + " sem largura nem tamanho");
+            assertTrue(k.lined() || k.filled() || k.shape == Shape.TOWER, k.name() + " sem opacidade");
+            assertTrue(k.thick() || k.letters() || k.filled() || k.shape == Shape.TOWER, k.name() + " sem largura nem tamanho");
         }
     }
 
@@ -134,22 +135,22 @@ class MarkStyleTest {
     @Test void eachSheetOffersOnlyWhatWorks() {
         assertEquals("ALERT COUNTDOWN DROP PLACE_TITLE WAYPOINT FLOATING ARROW HEALTH MANA DEFENSE LOW_HEALTH COLD TAB FOUND_SLOT REST_SLOT HELP_SLOT LOCKED_SLOT BOUND_SLOT RARITY_SLOT COOLDOWN_SLOT", kinds(Kind::screen));
         assertEquals("ALERT COUNTDOWN DROP PLACE_TITLE WAYPOINT FLOATING HEALTH MANA DEFENSE TAB", kinds(k -> k.screen() && k.letters()));
-        assertEquals("WAYPOINT FLOATING DEFENSE TAB REST_SLOT COOLDOWN_SLOT", kinds(k -> !k.thick()));
-        assertEquals("REST_SLOT COOLDOWN_SLOT", kinds(k -> !k.lined()));
+        assertEquals("BOSS ZEALOT WAYPOINT FLOATING DEFENSE TAB REST_SLOT COOLDOWN_SLOT", kinds(k -> !k.thick()));
+        assertEquals("BOSS ZEALOT REST_SLOT COOLDOWN_SLOT", kinds(k -> !k.lined()));
         assertEquals("HEALTH MANA TAB FOUND_SLOT REST_SLOT HELP_SLOT LOCKED_SLOT BOUND_SLOT RARITY_SLOT COOLDOWN_SLOT", kinds(k -> k.screen() && k.filled()));
-        assertEquals(kinds(k -> !k.screen() && !k.line()), kinds(k -> !k.screen() && k.filled()));
+        assertEquals(kinds(k -> !k.screen() && !k.line() && k.shape != Shape.TOWER), kinds(k -> !k.screen() && k.filled()));
         assertEquals("WAYPOINT FLOATING ARROW", kinds(k -> k.screen() && k.switched()));
         assertEquals("DOOR_ROUTE ROUTE WAY", kinds(Kind::lit));
-        assertEquals("BLOCK AIM WAND GYRO LOOT_RANGE", kinds(k -> k.group == 5 && !k.line() && !k.named() && k != Kind.FISHING && k != Kind.FOREST));
+        assertEquals("BLOCK AIM WAND BOSS ZEALOT GYRO LOOT_RANGE", kinds(k -> k.group == 5 && !k.line() && !k.named() && k != Kind.FISHING && k != Kind.FOREST));
         for (Kind k : new Kind[] {Kind.LIVID, Kind.MATE, Kind.SKELETON_MASTER, Kind.SECRET, Kind.HOTSPOT, Kind.TRAPPER, Kind.SLAYER}) assertTrue(k.named(), k.name());
         for (Kind k : new Kind[] {Kind.STAR, Kind.ROUTE, Kind.WRONG, Kind.ALERT, Kind.FOUND_SLOT}) assertFalse(k.named(), k.name());
         assertEquals("BLOOD_LINE DRAGON_TIME CLICKED DUNGEON_PLACE NODE_LINE MINE_PLACE CAPSULE AIM WAND WAY RACE GHOST BEAM SLAYER SLAYER_LINE END KUUDRA RIFT HUNT FISHING FARM FOREST DIANA DIANA_LINE FINDS GAMES", kinds(k -> k.parent() != null));
     }
 
-    /** De fábrica, tudo fica como era antes de poder mudar. */
+    /** Os círculos, as barras e o inventário ficam como eram. Os lugares ficaram fortes a pedido: caixa mais cheia, linha mais grossa. */
     @Test void factoryLooksDidNotMove() {
         StringBuilder all = new StringBuilder();
-        for (Kind k : Kind.values()) if (k.normal.line != 1 || k.normal.fill != 0.14) all.append(k).append(' ').append(k.normal.line).append(' ').append(k.normal.fill).append('\n');
+        for (Kind k : Kind.values()) if (!k.normal.strong && (k.normal.line != 1 || k.normal.fill != 0.14)) all.append(k).append(' ').append(k.normal.line).append(' ').append(k.normal.fill).append('\n');
         assertEquals("""
                 BLOCK 0.95 0.16
                 GYRO 0.95 0.1
@@ -167,12 +168,18 @@ class MarkStyleTest {
                 RARITY_SLOT 0.9 0.42
                 COOLDOWN_SLOT 1.0 0.63
                 """, all.toString());
+        for (Kind k : Kind.values()) if (k.normal.strong && !k.line() && k.shape.ordinal() <= Shape.PLAIN.ordinal()) {
+            assertEquals(0.24, k.normal.fill, k.name());
+            assertTrue(k.normal.width >= 1.3 && k.normal.behind == 0.85, k.name());
+        }
+        assertEquals("STAR MINIBOSS FEL SKELETON_MASTER WITHER BAT BAT_LINE KEY LIVID BLOOD_MOB LAST_SEEN MATE THORN SPIRIT_BEAR SPIRIT_BOW DRAGON DRAGON_LINE OTHER_SECRET NOW SOON WRONG PUZZLE_LINE BLOCK GYRO HOTSPOT LOOT_RANGE TRAPPER",
+                kinds(k -> !k.screen() && !k.normal.strong), "mobs e solvers não mudaram de cor");
     }
 
     @Test void anyChangeCounts() {
         assertEquals(0, black().color(0x123456), "preto também é uma escolha");
         List<java.util.function.Consumer<MarkStyle>> changes = List.of(m -> m.on = false, m -> m.color = 0, m -> m.shape = Shape.EDGES, m -> m.width = 2, m -> m.line = 0.5, m -> m.fill = 0.5,
-                m -> m.behind = 0.1, m -> m.name = false, m -> m.distance = false, m -> m.letters = 2, m -> m.lights = false);
+                m -> m.behind = 0.1, m -> m.name = false, m -> m.distance = false, m -> m.letters = 2, m -> m.lights = false, m -> m.strong = false, m -> m.tower = true, m -> m.towerWidth = 2, m -> m.towerLine = 0.5);
         for (int i = 0; i < changes.size(); i++) {
             MarkStyle m = Kind.SECRET.normal.copy();
             changes.get(i).accept(m);

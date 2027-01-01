@@ -235,10 +235,10 @@ public final class Commands {
         add(run(g, "azar", "luck", "As suas secas, a chance de cada drop e um simulador", "Your droughts, the odds of each drop and a simulator"));
         add(run(g, "mesa", "superpairs", "Há quantas rodadas não sai um ultrarraro na Experimentation Table", "How many rounds since the last ultra-rare at the Experimentation Table"));
         add(run(g, "planohotm", "hotmplan", "Quanto pó e tempo faltam para a sua build do Heart of the Mountain", "How much powder and time your Heart of the Mountain build still needs"));
-        add(run(g, "shards", "orcamento budget upgradeshards", "O que melhorar primeiro nos atributos com as coins que você tem", "What to upgrade first in your attributes with the coins you have"));
+        add(run(g, "orcamento", "budget upgradeshards", "Que shard melhorar primeiro nos atributos com as coins que você tem", "Which shard to upgrade first in your attributes with the coins you have"));
         add(run(g, "ia", "assistente assistant", "Perguntas sobre o seu plano, com a sua própria chave de IA", "Questions about your plan, with your own AI key"));
         add(run(g, "fusao", "fusion", "O jeito mais barato de conseguir um shard: comprar, fundir ou misturar", "The cheapest way to get a shard: buy, fuse or mix"));
-        add(run(g, "pesca", "fishing", "Quanto a sua pesca rende, com as iscas descontadas", "What your fishing earns, with the baits taken off"));
+        add(run(g, "pesca", "fishing", "Quanto a pesca rende, criaturas, raras, troféus e nível", "What fishing earns, creatures, rares, trophies and level"));
         add(run(g, "visitantes", "visitors", "Os visitantes do Garden: quanto custa cada um e o histórico", "Garden visitors: what each one costs, and the history"));
         add(run(g, "compostagem", "composter", "O que pôr no Composter para ele durar até você voltar", "What to add to the Composter so it lasts until you are back"));
         add(run(g, "concurso", "contest", "Em que faixa o seu ritmo termina no concurso do Jacob", "Which bracket your pace ends in at Jacob's contest"));
@@ -277,6 +277,7 @@ public final class Commands {
         add(ask(g, "lembrar ", t2("10m texto", "10m text"), "remind", "Um lembrete", "A reminder"));
         add(ask(g, "avisarpreco ", t2("450m item", "450m item"), "pricealert", "Avisa quando o item chegar no preço", "Alerts when an item reaches a price"));
         add(run(g, "protectitem", "proteger", "Protege o item da mão", "Protects the item in your hand"));
+        add(run(g, "personalizar", "customitem", "Troca textura, cor, brilho e enfeites dos seus itens", "Changes texture, colour, glint and trims of your items"));
         add(run(g, "renomear", "renameitem", "Troca o nome do item da mão", "Renames the item in your hand"));
         add(run(g, "waypoint", "waypoints", "Salva coordenadas, marcadas até você excluir", "Saves coordinates, marked until you delete them"));
         add(run(g, "limparwaypoints", "clearwaypoints", "Tira as marcas que vieram do chat; as salvas ficam", "Removes marks that came from chat; saved ones stay"));

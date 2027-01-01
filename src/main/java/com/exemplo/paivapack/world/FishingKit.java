@@ -9,7 +9,6 @@ import com.exemplo.paivapack.core.Digits;
 import com.exemplo.paivapack.core.FishingText;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Notebook;
-import com.exemplo.paivapack.core.SeaCreatures;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.hud.Alerts;
@@ -22,7 +21,6 @@ import com.exemplo.paivapack.hud.Row;
 import com.exemplo.paivapack.inventory.SkyBlockItem;
 import com.exemplo.paivapack.paint.Colors;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -71,12 +69,12 @@ final class FishingKit {
 
     private FishingKit() { }
 
-    static void register(SeaCreatures creatures) {
+    static void register() {
         Config c = PaivaPack.config();
         Hud.add(new Panel("tempopesca", "Efeitos da pesca", "Fishing effects", Stack.Side.LEFT, () -> c.fishingEffects, FishingKit::effects, () -> List.of(
                 Row.of("Moby-Duck", "42:10"), Row.of("Bobbin' Time", "3/5"), Row.of(t("Iscas", "Bait"), "184"))));
         Hud.add(new Panel("raras", "Sem cair há", "Dry streak", Stack.Side.RIGHT, () -> c.rareLog, FishingKit::streaks, () -> List.of(
-                Row.of("Radioactive Vial", "61 Jawbus"), Row.of("Thunder", t("há 212 criaturas", "212 creatures ago")))));
+                Row.of("Radioactive Vial", "61"), Row.of("Flash I", "212"))));
         SkyBlock.onLeave(() -> {
             sponges.clear();
             baitLeft = -1;
@@ -91,7 +89,7 @@ final class FishingKit {
             return InteractionResult.PASS;
         });
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (!overlay && SkyBlock.active()) heard(Texts.plain(message).strip(), creatures);
+            if (!overlay && SkyBlock.active()) heard(Texts.plain(message).strip());
         });
         WorldDrawing.add(camera -> {
             if (c.sulphurRange) for (BlockPos p : sponges) Draw.visible(Kind.FISHING, new AABB(p).inflate(4), 0xFFE08A);
@@ -126,7 +124,7 @@ final class FishingKit {
         }
     }
 
-    private static void heard(String text, SeaCreatures creatures) {
+    private static void heard(String text) {
         Config c = PaivaPack.config();
         Notebook book = Notes.book();
         long now = System.currentTimeMillis();
@@ -136,15 +134,6 @@ final class FishingKit {
         if (over != null) {
             book.remove("effect." + over);
             if (c.fishingEffects) Alerts.show(over + t(" acabou", " ran out"), Colors.DANGER);
-        }
-        SeaCreatures.Creature creature = creatures.fromChat(text);
-        if (creature != null) {
-            book.add("sea.total", 1);
-            if (creature.rare()) {
-                book.add("sea.count." + creature.name(), 1);
-                book.set("sea.last." + creature.name(), book.get("sea.total"));
-            }
-            for (FishingText.Drop d : FishingText.drops()) if (d.from().contains(creature.name())) book.add("dry." + d.name(), 1);
         }
         FishingText.Drop drop = FishingText.rare(text);
         if (drop != null) {
@@ -276,16 +265,13 @@ final class FishingKit {
         return rows;
     }
 
-    /** As criaturas raras e os drops que mais fazem falta agora. */
+    /** Os drops que mais fazem falta. */
     private static List<Row> streaks() {
         if (!fishing()) return List.of();
         Notebook book = Notes.book();
         List<Row> rows = new ArrayList<>();
         book.under("dry.").entrySet().stream().filter(e -> e.getValue() > 0).sorted(Map.Entry.<String, Long>comparingByValue().reversed()).limit(4)
                 .forEach(e -> rows.add(Row.of(e.getKey(), "" + e.getValue())));
-        long total = book.get("sea.total");
-        book.under("sea.last.").entrySet().stream().sorted(Comparator.comparingLong(e -> -e.getValue())).limit(3)
-                .forEach(e -> rows.add(Row.of(e.getKey(), total - e.getValue() + t(" criaturas", " creatures"))));
         return rows;
     }
 }

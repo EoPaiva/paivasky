@@ -105,9 +105,8 @@ public final class SoundScreen extends InkScreen {
         float right = w - Sheet.WIDTH * s - (wide ? 90 : 44) * s;
         float width = right - margin;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, choosing == null ? t("Sons", "Sounds") : choosing.label(), margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, choosing == null ? t("Sons", "Sounds") : choosing.label(), margin, base, Colors.WHITE);
         float y = base + (tall ? 52 : 34) * s;
         float x = margin;
         String[] tabs = {t("Recentes", "Recent"), t("Mudados", "Changed"), t("Todos", "All")};
@@ -199,6 +198,13 @@ public final class SoundScreen extends InkScreen {
         list();
         scroll = scrollTo = 0;
     }
+
+    /** A folha dos ajustes ocupa a direita de ponta a ponta. */
+    @Override
+    protected boolean centered() { return false; }
+
+    @Override
+    protected float taken() { return Sheet.WIDTH * s; }
 
     private double px(double gui) { return gui * minecraft.getWindow().getGuiScale(); }
 

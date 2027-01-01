@@ -330,6 +330,10 @@ public final class Config {
     public boolean shiftSweep = true;
     /** O nome que a pessoa deu a cada item, pelo código dele. */
     public Map<String, String> itemNames = new LinkedHashMap<>();
+    /** A textura, a cor e os enfeites que a pessoa deu a cada item, pelo código dele. */
+    public Map<String, ItemLook> itemLooks = new LinkedHashMap<>();
+    /** O pincel ao lado do boneco no inventário. */
+    public boolean customizeButton = true;
 
     // Pesca, segunda parte
     public boolean hotspots = true;
@@ -772,6 +776,24 @@ public final class Config {
     public boolean trophies = true;
     public boolean goldenFish = true;
     public boolean hideHooks = true;
+    public boolean fishingXp = true;
+    /** O nível de Fishing que o jogador quer; zero é o último do jogo. */
+    public int fishingGoal;
+    public boolean islandRares = true;
+    public boolean doubleHooks = true;
+    public boolean festival = true;
+    public boolean weatherAlerts = true;
+    public boolean baitSack = true;
+    public boolean fishGone = true;
+    public boolean cocoons = true;
+    public boolean lowAir = true;
+    public boolean puddleJumper = true;
+    /** Segundos entre fisgar o Puddle Jumper e o aviso: ele leva de 43 a 55 para parar. */
+    public int puddleWait = 40;
+    public boolean nessieWay = true;
+    public boolean wormFish = true;
+    public boolean fishSlots = true;
+    public boolean hideTrophies;
 
     // Slayer, skills e informação
     public boolean slayerPanel = true;
@@ -789,6 +811,8 @@ public final class Config {
     public boolean slayerTimers = true;
     public boolean minibosses = true;
     public boolean slayerMarks = true;
+    /** Um feixe de beacon segue o boss até o primeiro golpe. */
+    public boolean bossBeam = true;
     public boolean bossBornShare = true;
     public boolean bossKillShare = true;
     public boolean miniBornShare = true;
@@ -799,6 +823,8 @@ public final class Config {
     public boolean bossHealth = true;
     public boolean endPanel = true;
     public boolean zealotCount = true;
+    /** O mesmo feixe do boss no Special Zealot. */
+    public boolean zealotBeam = true;
     public boolean protectorPhase = true;
     public boolean enderNodes = true;
     /** Mostra os Ender Nodes atrás dos blocos. Só na Completa. */
@@ -817,6 +843,8 @@ public final class Config {
     public boolean skillPanel = true;
     public boolean petPanel;
     public boolean eventPanel;
+    /** Skeleton Master Chestplate perfeito conta como drop dos mais raros. */
+    public boolean perfectDrop = true;
     public boolean dropAlert = true;
     public boolean dropReel = true;
     public boolean dropShow = true;
@@ -896,6 +924,8 @@ public final class Config {
     public boolean noHypixelTextures;
     public boolean noMobFire = true;
     public boolean noFrontCamera = true;
+    /** O próprio nome em cima da cabeça na terceira pessoa. */
+    public boolean ownName = false;
     /** Desligado de fábrica: a câmera passa a ver o outro lado de uma parede, e a regra do Hypixel fala disso. */
     public boolean freeCamera;
     public boolean hideDamage = true;
@@ -1024,7 +1054,7 @@ public final class Config {
     public double alertHeight = ALERT_HEIGHT;
     public static final double ALERT_HEIGHT = 0.235;
     private static final PanelLook PLAIN = new PanelLook();
-    private static final double MENU_DARK = 0.87;
+    public static final double MENU_DARK = 0.87;
 
     /** Para mudar; para só olhar, {@link #seen}. */
     public PanelLook look(String panel) { return looks.computeIfAbsent(panel, k -> new PanelLook()); }
@@ -1309,6 +1339,8 @@ public final class Config {
         capsuleNear = HandLook.within(capsuleNear, 0.5, 6, 2);
         capsuleWidth = HandLook.within(capsuleWidth, 1, 5, 2);
         doomDelay = Math.clamp(doomDelay, 40, 200);
+        fishingGoal = Math.clamp(fishingGoal, 0, 100);
+        puddleWait = Math.clamp(puddleWait, 30, 55);
         doomLead = Math.clamp(doomLead, 0, 40);
         safariMode = Math.clamp(safariMode, 0, SafariRun.Mode.values().length - 1);
         menuDark = Double.isFinite(menuDark) ? Math.clamp(menuDark, 0.3, 1) : MENU_DARK;
@@ -1319,6 +1351,8 @@ public final class Config {
         alertHeight = Double.isFinite(alertHeight) ? Math.clamp(alertHeight, 0.02, 0.85) : ALERT_HEIGHT;
         if (pageNames == null) pageNames = new LinkedHashMap<>();
         if (itemNames == null) itemNames = new LinkedHashMap<>();
+        if (itemLooks == null) itemLooks = new LinkedHashMap<>();
+        itemLooks.values().removeIf(l -> l == null || l.clean().empty());
         pageNames.values().removeIf(n -> n == null || n.isBlank());
         if (slotPairs == null) slotPairs = new LinkedHashMap<>();
         slotPairs.entrySet().removeIf(e -> e.getKey() < 5 || e.getKey() > 35 || e.getValue() == null || e.getValue() < 36 || e.getValue() > 44);

@@ -38,14 +38,13 @@ public final class MineScreen extends InkScreen {
         long now = System.currentTimeMillis();
         if (now - read > FRESH) load(now);
         Type body = Style.BODY.at(s);
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
         String own = t("Nesta sessão", "This session");
         String all = t("Desde sempre", "All time");
         word("ever", all, w - margin - body.width(all), top, ever, () -> look(true, place));
-        word("session", own, w - margin - body.width(all) - 26 * s - body.width(own), top, !ever, () -> look(false, place));
+        word("session", own, w - margin - body.width(all) - 34 * s - body.width(own), top, !ever, () -> look(false, place));
 
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Mineração", "Mining"), margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Mineração", "Mining"), margin, base, Colors.WHITE);
         float y = base + (tall ? 46 : 34) * s;
         float x = margin;
         for (String p : places) x = word("place:" + p, MineProfit.name(p), x, y, p.equals(place), () -> look(ever, p)) + 26 * s;
@@ -79,7 +78,7 @@ public final class MineScreen extends InkScreen {
         MineLedger ledger = MineProfit.ledger();
         long running = place.isEmpty() || place.equals(ledger.place()) ? ledger.running(now) : 0;
         double rate = report.perHour(report.coins(), running);
-        Type hero = (tall ? Style.TITLE_SMALL : Style.HERO).at(s);
+        Type hero = (tall ? Style.HEADLINE_SMALL : Style.FIGURE).at(s);
         ink.text(Style.LABEL.at(s), t("Lucro por hora", "Profit per hour"), x, y, Colors.argb(1, Colors.DIM));
         y += (tall ? 46 : 38) * s;
         ink.text(hero, rate == 0 ? "0" : SkyTime.number(rate), x, y, Colors.argb(1, rate < 0 ? Colors.DANGER : rate > 0 ? Colors.READY : Colors.DIM));
@@ -152,12 +151,12 @@ public final class MineScreen extends InkScreen {
         }
         ink.fade(1);
         noWindow();
-        rail(right + 22 * s, start, bottom, content);
+        rail(right + 18 * s, start, bottom, content);
     }
 
     private void foot(float x, float y, long now) {
         var c = PaivaPack.config();
-        x = word("orders", t("Ordem de venda", "Sell offer"), x, y, c.mineOrders, () -> price(true)) + 22 * s;
+        x = word("orders", t("Ordem de venda", "Sell offer"), x, y, c.mineOrders, () -> price(true)) + 24 * s;
         x = word("instant", t("Vender na hora", "Instant sell"), x, y, !c.mineOrders, () -> price(false)) + 60 * s;
         if (ever) return;
         boolean sure = now - asked < 4000;

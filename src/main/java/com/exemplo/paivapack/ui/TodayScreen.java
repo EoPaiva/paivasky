@@ -30,12 +30,12 @@ public final class TodayScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
+        mark(t("Hoje", "Today"), margin, top);
         Config c = PaivaPack.config();
         List<Task> all = Daily.tasks(Notes.book(), c.dailyTasks, now);
         long left = all.stream().filter(Task::ready).count();
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, left == 0 ? t("Tudo feito", "All done") : left + (left == 1 ? t(" para hoje", " left today") : t(" para hoje", " left today")), margin, base, Colors.WHITE);
+        float base = top + (tall ? 52 : 38) * s;
+        title(tall ? Style.FIGURE : Style.FIGURE_SMALL, left == 0 ? t("Tudo feito", "All done") : left + (left == 1 ? t(" para hoje", " left today") : t(" para hoje", " left today")), margin, base, Colors.WHITE);
         if (c.dailyChallenges) {
             String name = t("Desafios", "Challenges");
             pill("challenges", name, w - margin - pillWidth(name), top - 21 * s, pillWidth(name), 28 * s, false, () -> minecraft.gui.setScreen(new ChallengeScreen()));

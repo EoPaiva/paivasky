@@ -54,7 +54,7 @@ public final class TableScreen extends InkScreen {
         boolean tall = h / s >= 860;
         float margin = (w / s >= 1500 ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
+        mark(t("Seca da mesa", "Table drought"), margin, top);
         float at = w - margin;
         for (Page p : List.of(Page.ROUNDS, Page.NOW)) {
             String name = p == Page.NOW ? t("A seca", "The drought") : t("Rodadas", "Rounds");
@@ -62,9 +62,9 @@ public final class TableScreen extends InkScreen {
             pill("page:" + p.name().toLowerCase(Locale.ROOT), name, at, top - 20 * s, pillWidth(name), 28 * s, page == p, () -> go(() -> page = p));
             at -= 10 * s;
         }
-        float base = top + (tall ? 88 : 46) * s;
+        float base = top + (tall ? 52 : 38) * s;
         float bottom = h - (tall ? 56 : 22) * s;
-        Style big = tall ? Style.TITLE : Style.TITLE_SMALL;
+        Style big = tall ? Style.FIGURE : Style.FIGURE_SMALL;
         float width = w - 2 * margin;
         if (!TableLog.BOOK.ready()) {
             title(big, t("Lendo as suas rodadas", "Reading your rounds"), margin, base, Colors.WHITE);
@@ -76,7 +76,7 @@ public final class TableScreen extends InkScreen {
         }
         Streak n = report.now();
         title(big, big.at(s).fit(page == Page.ROUNDS ? t("Suas rodadas", "Your rounds") : head(n), width), margin, base, n.misses() == 0 && report.got() != null && page == Page.NOW ? Colors.READY : Colors.WHITE);
-        float y = filters(margin, base + (tall ? 44 : 24) * s, width);
+        float y = filters(margin, base + (tall ? 44 : 30) * s, width);
         if (page == Page.NOW) now(margin, y, width, bottom);
         else rounds(margin, y, width, bottom);
     }
@@ -126,12 +126,12 @@ public final class TableScreen extends InkScreen {
         String typedNow = "target".equals(typing) && input != null ? input.text() : "";
         at = x + Math.min(width, 320 * s) + 24 * s;
         float line = y + 24 * s;
-        if (!target.isEmpty()) at = word("any", t("Voltar a todos", "Back to all of them"), at, line, false, () -> go(() -> target = "")) + 20 * s;
+        if (!target.isEmpty()) at = word("any", t("Voltar a todos", "Back to all of them"), at, line, false, () -> go(() -> target = "")) + 24 * s;
         String pick = TableLog.BOOK.get().pick;
         List<String> names = !typedNow.isBlank() ? found(typedNow) : pick.isEmpty() || pick.equals(target) || found(pick).isEmpty() ? List.of() : List.of(pick);
         for (String n : names) {
             if (at + Style.BODY.at(s).width(n) > x + width) break;
-            at = word("pick:" + n, n, at, line, false, () -> go(() -> target = n)) + 20 * s;
+            at = word("pick:" + n, n, at, line, false, () -> go(() -> target = n)) + 24 * s;
         }
         return y + 56 * s;
     }

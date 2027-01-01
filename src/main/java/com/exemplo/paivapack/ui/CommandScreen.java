@@ -52,9 +52,8 @@ public final class CommandScreen extends InkScreen {
         boolean tall = h / s >= 860;
         float margin = (w / s >= 1500 ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Comandos", "Commands"), margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Comandos", "Commands"), margin, base, Colors.WHITE);
         float y = base + (tall ? 34 : 14) * s;
         field("search", query, t("Digite o comando ou o que você quer fazer", "Type the command or what you want to do"), margin, y, Math.min(w - 2 * margin, 460 * s), LONGEST, text -> { });
         y += (tall ? 74 : 54) * s;
@@ -103,7 +102,6 @@ public final class CommandScreen extends InkScreen {
         for (Commands.Group g : groups.keySet()) {
             float base = y + 20 * s + step * i;
             boolean on = !searching && g == now;
-            if (on) ink.rect(x - 16 * s, base - 13 * s, Math.max(2, 2 * s), 17 * s, 0xFFFFFFFF);
             word("group:" + g, Commands.name(g), x, base, on, () -> open(g));
             i++;
         }

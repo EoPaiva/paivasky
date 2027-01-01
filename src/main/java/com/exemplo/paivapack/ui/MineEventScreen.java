@@ -79,9 +79,8 @@ public final class MineEventScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Eventos das minas", "Mines events"), margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Eventos das minas", "Mines events"), margin, base, Colors.WHITE);
         float from = base + (tall ? 56 : 26) * s;
         float bottom = h - (tall ? 64 : 24) * s;
         float nav = (wide ? 270 : 214) * s;
@@ -101,7 +100,6 @@ public final class MineEventScreen extends InkScreen {
         float base = y + 14 * s;
         for (Page p : pages) {
             boolean on = p == page;
-            if (on) ink.rect(x - 16 * s, base - 13 * s, Math.max(2, 2 * s), 17 * s, 0xFFFFFFFF);
             String left = left(p, now);
             word("page:" + p.id(), Style.BODY.at(s).fit(p.name(), width - (left.isEmpty() ? 0 : small.width(left) + 10 * s)), x, base, on, () -> open(p));
             if (!left.isEmpty()) ink.text(small, left, x + width - small.width(left), base, Colors.argb(1, GOLD));
@@ -115,7 +113,7 @@ public final class MineEventScreen extends InkScreen {
         float y = from + 22 * s - scroll;
         float start = y;
         int order = 0;
-        ink.text(Style.HERO.at(s), page.name(), x, y + 6 * s, Colors.argb(arrive(order), Colors.WHITE));
+        ink.text(Style.FIGURE.at(s), page.name(), x, y + 6 * s, Colors.argb(arrive(order), Colors.WHITE));
         y += 38 * s;
         String state = state(page, now);
         if (!state.isEmpty()) {

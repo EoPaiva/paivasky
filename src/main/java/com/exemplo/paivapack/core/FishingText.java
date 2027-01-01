@@ -19,6 +19,7 @@ public final class FishingText {
     private static final Pattern TROPHY =
             Pattern.compile("(?:\\W )?TROPHY (FISH|FROG)! You caught (?:an? )?(.+?) (BRONZE|SILVER|GOLD|DIAMOND)(?: x(\\d+))?[!.]");
     private static final Pattern PROGRESS = Pattern.compile("Progress to (GOLD|DIAMOND): ([\\d,]+)/.*");
+    private static final Pattern OWNED = Pattern.compile("(Bronze|Silver|Gold|Diamond) ([✔✖])(?: \\(([\\d,]+)\\))?");
     private static final Pattern DUCK = Pattern.compile("You consumed a Moby-Duck(?:: Collector's Edition)? and gained .* for (\\d+)m!");
     private static final Pattern BLESSING = Pattern.compile("WISE! You've been granted (.+) for (\\d+)m while on the Lotus Atoll!");
     private static final Pattern CAKE = Pattern.compile("(?:Big )?Yum! You (?:gain|refresh) .* for 48 hours!");
@@ -52,7 +53,7 @@ public final class FishingText {
 
     private static Map.Entry<String, Drop> drop(String name, String... from) { return Map.entry(name, new Drop(name, List.of(from))); }
 
-    private static Map.Entry<String, int[]> fillet(String name, int... values) { return Map.entry(name.toLowerCase(java.util.Locale.ROOT), values); }
+    private static Map.Entry<String, int[]> fillet(String name, int... values) { return Map.entry(TrophyBook.key(name), values); }
 
     public static boolean bite(String name) { return name.equals("!!!"); }
 
@@ -66,20 +67,25 @@ public final class FishingText {
 
     /** O contador de cada peixe até o ouro e o diamante garantidos. Um ouro zera o próprio contador e conta para o diamante. */
     public static void pity(Notebook book, Trophy t) {
-        String gold = "pity.GOLD." + t.name;
-        String diamond = "pity.DIAMOND." + t.name;
+        String name = TrophyBook.name(t.name);
+        String gold = "pity.GOLD." + name;
+        String diamond = "pity.DIAMOND." + name;
         if (t.tier.equals("GOLD")) book.set(gold, 0);
         else book.add(gold, t.count);
         if (t.tier.equals("DIAMOND")) book.set(diamond, 0);
         else book.add(diamond, t.count);
-        book.add("trophy." + t.tier + "." + t.name, t.count);
+        book.add("trophy." + t.tier + "." + name, t.count);
     }
 
-    /** Corrige os contadores com o que o menu do jogo diz do peixe. */
-    public static void sync(Notebook book, String fish, List<String> lore) {
+    /** Corrige os contadores com o que o menu do jogo diz do peixe: quantos de cada, no Odger, e o garantido, no /pity. */
+    public static void sync(Notebook book, String item, List<String> lore) {
+        TrophyBook.Fish fish = TrophyBook.find(item);
+        if (fish == null) return;
         for (String line : lore) {
             Matcher m = PROGRESS.matcher(line.strip());
-            if (m.matches()) book.set("pity." + m.group(1) + "." + fish, Digits.large(m.group(2)));
+            if (m.matches()) book.set("pity." + m.group(1) + "." + fish.name(), Digits.large(m.group(2)));
+            m = OWNED.matcher(line.strip());
+            if (m.matches()) book.set("trophy." + m.group(1).toUpperCase(java.util.Locale.ROOT) + "." + fish.name(), m.group(2).equals("✖") ? 0 : m.group(3) == null ? 1 : Digits.large(m.group(3)));
         }
     }
 
@@ -141,7 +147,7 @@ public final class FishingText {
     public static int fillets(String name) {
         for (int i = 0; i < TIERS.size(); i++) {
             if (!name.toUpperCase(java.util.Locale.ROOT).endsWith(" " + TIERS.get(i))) continue;
-            int[] all = FILLETS.get(name.substring(0, name.length() - TIERS.get(i).length() - 1).strip().toLowerCase(java.util.Locale.ROOT));
+            int[] all = FILLETS.get(TrophyBook.key(name.substring(0, name.length() - TIERS.get(i).length() - 1)));
             return all == null ? 0 : all[i];
         }
         return 0;

@@ -22,8 +22,8 @@ public final class ConfigFile {
         /** O que manda comandos em nome do jogador. */
         COMMANDS(Set.of("shortcuts", "inventory", "aliases")),
         /** O que o jogador escreveu ou escolheu para a conta dele. */
-        LISTS(Set.of("slotPairs", "dailyTasks", "places", "alarms", "priceWatches", "crafts", "goals", "pageNames", "itemNames", "tunnelOre", "hoops", "roomNotes",
-                "upgradeGoal", "upgradeMode", "safariMode", "critterWhich", "critterPaint", "critterShow", "critterColors", "safariStyle", "hotspotOrder", "doomDelay", "doomLead", "waterForest", "waterCavern", "waterIcy", "waterHaunted", "capsuleNear", "capsuleWidth", "upgradeBudget", "flipBudget", "flipTurn", "flipStars", "favourites")),
+        LISTS(Set.of("slotPairs", "dailyTasks", "places", "alarms", "priceWatches", "crafts", "goals", "pageNames", "itemNames", "itemLooks", "tunnelOre", "hoops", "roomNotes",
+                "upgradeGoal", "upgradeMode", "safariMode", "critterWhich", "critterPaint", "critterShow", "critterColors", "safariStyle", "hotspotOrder", "doomDelay", "doomLead", "fishingGoal", "puddleWait", "waterForest", "waterCavern", "waterIcy", "waterHaunted", "capsuleNear", "capsuleWidth", "upgradeBudget", "flipBudget", "flipTurn", "flipStars", "favourites")),
         /** O que esconde ou troca o que aparece no chat: pode enganar quem não leu. */
         CHAT(Set.of("chatAlerts", "chatHidden", "chatWords", "critterNames", "safariQuiet")),
         /** O que segura um engano (itens protegidos, espaços trancados e limites de gasto) e o que o mod escreve na party pelo jogador. */
@@ -94,7 +94,7 @@ public final class ConfigFile {
         var texts = Stream.of(c.aliases, c.chatAlerts, c.chatHidden, c.chatWords).flatMap(l -> l.stream()).flatMap(a -> Stream.of(a.name, a.command)).toList();
         var commands = Stream.concat(c.shortcuts.stream().flatMap(k -> Stream.of(k.key, k.command)), c.inventory.stream().map(b -> b.command)).toList();
         var names = Stream.of(c.itemNames, c.pageNames).flatMap(m -> m.entrySet().stream()).flatMap(e -> Stream.of(e.getKey(), e.getValue())).toList();
-        return texts.size() <= 2 * MOST && commands.size() <= 2 * MOST && names.size() <= 2 * MOST
+        return texts.size() <= 2 * MOST && commands.size() <= 2 * MOST && names.size() <= 2 * MOST && c.itemLooks.size() <= MOST
                 && Stream.of(texts, commands).flatMap(l -> l.stream()).allMatch(x -> x != null && x.length() <= LONGEST)
                 && names.stream().allMatch(x -> x != null && x.length() <= LONGEST_NAME);
     }

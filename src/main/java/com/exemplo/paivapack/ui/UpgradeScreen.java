@@ -80,9 +80,8 @@ public final class UpgradeScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 36) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float base = top + (tall ? 84 : 42) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Próximo upgrade", "Next upgrade"), margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Próximo upgrade", "Next upgrade"), margin, base, Colors.WHITE);
         float bottom = h - (tall ? 72 : 36) * s;
         float y = base + (tall ? 46 : 32) * s;
         if (!Upgrader.ready()) {
@@ -141,7 +140,7 @@ public final class UpgradeScreen extends InkScreen {
         else word("read", again, x, y, false, this::read);
         String weapon = Upgrader.weapon();
         String text = weapon == null ? t("Sem arma", "No weapon") : weapon;
-        ink.text(body, text, x - 22 * s - body.width(text), y, Colors.argb(1, weapon == null ? Flipper.GOLD : 0xDADADA));
+        ink.text(body, text, x - 32 * s - body.width(text), y, Colors.argb(1, weapon == null ? Flipper.GOLD : 0xDADADA));
     }
 
     private float choices(float margin, float y, boolean wide) {
@@ -294,7 +293,7 @@ public final class UpgradeScreen extends InkScreen {
 
     private void side(float x, float y, float width, float bottom, boolean tall) {
         if (found == null) return;
-        Type hero = (tall ? Style.HERO : Style.MARK).at(s);
+        Type hero = (tall ? Style.FIGURE : Style.HEADLINE).at(s);
         Type label = Style.LABEL.at(s);
         Goal goal = Upgrader.goal();
         if (!everything && !lines.isEmpty()) {

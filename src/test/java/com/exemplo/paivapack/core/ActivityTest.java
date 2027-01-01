@@ -29,12 +29,14 @@ class ActivityTest {
         log.bar("1,000/1,000❤     +10 Farming (48.39%)     500/500✎ Mana", 500); // o mesmo texto ainda na tela
         log.bar("+20.5 Farming (1,020/5,000)", 60_000);
         assertEquals("Farming", log.skill());
-        assertEquals(30.5, log.total(), 0.01);
-        assertEquals(1830, log.perHour(60_000), 1);
-        assertEquals("2h 10m", SkyTime.clock(log.left(60_000)));
-        log.bar("+5 Mining (1%)", 61_000); // trocou de skill: começa de novo
-        assertEquals(5, log.total(), 0.01);
-        assertEquals(-1, log.left(61_000), "sem o XP que falta não dá para calcular");
+        SkillLog.Pace farming = log.pace("Farming", 0, 60_000);
+        assertEquals(30.5, farming.gained(), 0.01);
+        assertEquals(1830, farming.hour(), 1);
+        assertEquals("2h 10m", SkyTime.clock(farming.next()));
+        log.bar("+5 Mining (1%)", 61_000);
+        assertEquals("Mining", log.skill());
+        assertEquals(5, log.pace("Mining", 0, 61_000).gained(), 0.01);
+        assertEquals(-1, log.pace("Mining", 0, 61_000).next(), "sem o XP que falta não dá para calcular");
     }
 
     @Test void dropsAreValued() {

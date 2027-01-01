@@ -54,10 +54,10 @@ public final class Hub {
         add(g, "visitantes", "Visitantes", "Visitors");
         add(g, "compostagem", "Composter", "Composter");
         add(g, "concurso", "Concurso do Jacob", "Jacob's contest");
-        add(g, "pesca", "Lucro da pesca", "Fishing profit");
+        add(g, "pesca", "Pesca", "Fishing");
         add(g, "safari historico", "Safari", "Safari");
         add(g, "safari marcas", "Marcas do Safari", "Safari marks");
-        add(g, "shards", "Orçamento de shards", "Shard budget");
+        add(g, "orcamento", "Orçamento de shards", "Shard budget");
         add(g, "fusao", "Fusão de shards", "Shard fusion");
         add(g, "ia", "Assistente", "Assistant");
 
@@ -71,7 +71,7 @@ public final class Hub {
         add(g, "prefeito", "Prefeito", "Mayor");
         add(g, "viagem", "Viagem", "Travel");
         add(g, "pv", "Seu perfil", "Your profile");
-        add(g, "renomear", "Renomear item", "Rename an item");
+        add(g, "personalizar", "Personalizar itens", "Customize items");
 
         g = Group.MOMENTS;
         add(g, "azar", "Sorte e azar", "Luck and droughts");

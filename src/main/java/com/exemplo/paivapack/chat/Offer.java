@@ -15,11 +15,15 @@ import net.minecraft.network.chat.Style;
 public final class Offer {
     /** Saem no fim do tick, para ficar embaixo da mensagem que as causou. */
     private static final List<Component> waiting = new ArrayList<>();
+    private static final List<Component> returned = new ArrayList<>();
 
     private Offer() { }
 
     static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            // O que é do servidor volta como veio, sem a marca do mod
+            for (Component line : returned) mc.gui.hud.getChat().addClientSystemMessage(line);
+            returned.clear();
             if (waiting.isEmpty()) return;
             // Linhas que saem juntas são uma mensagem só: a marca vai na primeira e as outras ficam recuadas
             for (int i = 0; i < waiting.size(); i++) mc.gui.hud.getChat().addClientSystemMessage(i == 0 ? marked(waiting.get(i)) : Component.literal("  ").append(waiting.get(i)));
@@ -32,6 +36,9 @@ public final class Offer {
 
     /** Uma linha já montada. */
     public static void add(Component line) { waiting.add(line); }
+
+    /** Uma mensagem do servidor que ficou segura e volta para o chat. */
+    static void giveBack(Component message) { returned.add(message); }
 
     public static MutableComponent text(String text, int color) { return Component.literal(text).withColor(color); }
 

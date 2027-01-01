@@ -30,9 +30,8 @@ public final class HollowsScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, "Crystal Hollows", margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, "Crystal Hollows", margin, base, Colors.WHITE);
         float from = base + (tall ? 56 : 28) * s;
         float bottom = h - (tall ? 64 : 24) * s;
         float size = Math.min(bottom - (tall ? 60 : 30) * s, w - 2 * margin - 360 * s);

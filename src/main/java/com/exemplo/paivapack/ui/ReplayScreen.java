@@ -74,11 +74,11 @@ public final class ReplayScreen extends InkScreen {
         boolean large = w / s >= 1500;
         float margin = (large ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
+        mark("Replay", margin, top);
         String back = t("Raio-X", "Report");
         word("back", back, w - margin - Style.BODY.at(s).width(back), top, false, this::onClose);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, run.floor + t(" em ", " in ") + SkyTime.clock(run.time), margin, base, Colors.WHITE);
+        float base = top + (tall ? 52 : 38) * s;
+        title(tall ? Style.FIGURE : Style.FIGURE_SMALL, run.floor + t(" em ", " in ") + SkyTime.clock(run.time), margin, base, Colors.WHITE);
         float from = base + (tall ? 62 : 34) * s;
         float foot = h - (tall ? 64 : 30) * s;
         float bottom = foot - (tall ? 86 : 62) * s;
@@ -212,7 +212,7 @@ public final class ReplayScreen extends InkScreen {
         float at = x + 90 * s;
         for (int i = 0; i < SPEEDS.length; i++) {
             int n = i;
-            at = word("speed:" + i, SPEEDS[i] + "x", at, foot, speed == i, () -> speed = n) + 20 * s;
+            at = word("speed:" + i, SPEEDS[i] + "x", at, foot, speed == i, () -> speed = n) + 24 * s;
         }
         String clock = SkyTime.clock((long) now) + " / " + SkyTime.clock(replay.length());
         ink.text(value, clock, right - value.width(clock), foot, 0xFFFFFFFF);
@@ -245,7 +245,7 @@ public final class ReplayScreen extends InkScreen {
         } else playing = !playing;
     }
 
-    private void pull(double x) { now = Math.clamp((x * minecraft.getWindow().getGuiScale() - barX) / barW, 0, 1) * replay.length(); }
+    private void pull(double x) { now = Math.clamp((atX(x) - barX) / (double) barW, 0, 1) * replay.length(); }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {

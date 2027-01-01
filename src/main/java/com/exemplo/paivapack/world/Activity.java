@@ -8,6 +8,7 @@ import com.exemplo.paivapack.chat.Offer;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.DropNews;
 import com.exemplo.paivapack.core.DropText;
+import com.exemplo.paivapack.core.PerfectDrop;
 import com.exemplo.paivapack.core.RngPost;
 import com.exemplo.paivapack.core.DungeonText;
 import com.exemplo.paivapack.core.Prices;
@@ -60,12 +61,16 @@ public final class Activity {
                 Row.of(t("Média", "Average"), "0:24"))));
         Hud.add(new PetPanel());
         Hud.add(new Panel("skill", "Skill", "Skill", Stack.Side.CORNER, () -> c.skillPanel, Activity::skillRows, () -> List.of(
-                Row.big("Farming", "1.2M/h", Colors.WHITE), Row.of(t("Próximo nível", "Next level"), "1h 12m"))));
+                Row.big("Farming 52", "1.2M/h", Colors.WHITE), Row.bar(t("Até o ", "To ") + 53, "62%", Colors.READY, 0.62), Row.of(t("Próximo nível", "Next level"), "1h 12m"))));
         Hud.add(new Panel("eventos", "Eventos", "Events", Stack.Side.RIGHT, () -> c.eventPanel, Activity::eventRows, () -> List.of(
                 Row.of("Dark Auction", "12:40"))));
 
         SkyBlock.onLeave(() -> roomSecrets = "");
-        com.exemplo.paivapack.Profile.onChange(p -> over.clear());
+        com.exemplo.paivapack.Profile.onChange(p -> {
+            over.clear();
+            skills.clear();
+        });
+        SkyBlock.onRead(() -> skills.tab(SkyBlock.tab().section("Skills")));
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!SkyBlock.active()) return;
             String text = Texts.plain(message);
@@ -98,10 +103,12 @@ public final class Activity {
     /** Os mais raros avisam sempre; os outros, só quando valem a pena. */
     private static void dropped(Config c, DropText loot, long now) {
         LuckKeeper.drop(loot, now);
+        // O chat não diz a qualidade, e o preço do nome mistura as perfeitas com as comuns: quem decide é o item, no PerfectWatch
+        if (c.perfectDrop && loot.name().equals(PerfectDrop.PIECE)) return;
         double worth = Drops.worth(loot);
         Drops.note(loot, worth, now);
         if (!loot.rarest() && worth < WORTH_TELLING) return;
-        tell(loot, worth, now, "", 0);
+        tell(loot, worth, now, "", 0, "");
     }
 
     /**
@@ -114,16 +121,24 @@ public final class Activity {
         DropText loot = new DropText(name, 1, "", true, 0);
         double worth = Drops.worth(loot);
         Drops.keep(loot, worth, now);
-        tell(loot, worth, now, RngPost.TABLE + (stake.isEmpty() ? "" : " (" + stake + ")"), round);
+        tell(loot, worth, now, RngPost.TABLE + (stake.isEmpty() ? "" : " (" + stake + ")"), round, "");
     }
 
-    /** @param place onde foi, ou "" para o lugar de agora */
-    private static void tell(DropText loot, double worth, long now, String place, int tries) {
+    /** Um Skeleton Master Chestplate perfeito. Sem valor: o menor preço do leilão é o de uma peça comum. @param quality como "50/50 M7" */
+    static void perfect(String quality) {
+        long now = System.currentTimeMillis();
+        DropText loot = new DropText(PerfectDrop.NAME, 1, "", true, 0);
+        Drops.note(loot, 0, now);
+        tell(loot, 0, now, "", 0, " " + quality);
+    }
+
+    /** @param place onde foi, ou "" para o lugar de agora @param after o que vai depois do nome e do valor, ou "" */
+    private static void tell(DropText loot, double worth, long now, String place, int tries, String after) {
         String name = loot.count() > 1 ? loot.count() + "x " + loot.name() : loot.name();
         String value = worth > 0 ? " [+" + Prices.format(worth).toLowerCase(Locale.ROOT) + "]" : "";
-        DropShow.tell(new DropNews(loot.name(), loot.tier(), name, worth));
+        DropShow.tell(new DropNews(loot.name(), loot.tier(), name, worth, after));
         if (!loot.rarest() && worth < WORTH_SHARING) return;
-        PartyChat.drop(name + value);
+        PartyChat.drop(name + value + after);
         RngFeed.drop(loot, worth, now, place, tries);
     }
 
@@ -179,11 +194,28 @@ public final class Activity {
 
     private static List<Row> skillRows() {
         long now = System.currentTimeMillis();
-        if (skills.skill() == null || skills.idle(now)) return List.of();
+        if (skills.skill() == null || skills.skill().equals("Fishing") && PaivaPack.config().fishingXp) return List.of(); // a pesca tem o painel dela
+        SkillLog.Pace p = skills.pace(skills.skill(), 0, now);
+        return p.idle() ? List.of() : rows(p, false);
+    }
+
+    /** @param goal o nível que o jogador quer, ou zero. @return nulo se nada se sabe da skill */
+    public static SkillLog.Pace pace(String skill, int goal) { return skills.pace(skill, goal, System.currentTimeMillis()); }
+
+    /** Começa a contar o XP de novo. */
+    public static void forget() { skills.clear(); }
+
+    /** @param full com a meta, o que falta e em quantas vezes */
+    static List<Row> rows(SkillLog.Pace p, boolean full) {
         List<Row> rows = new ArrayList<>();
-        rows.add(Row.big(skills.skill(), SkyTime.number(skills.perHour(now)) + "/h", Colors.WHITE));
-        rows.add(Row.of(t("Ganho", "Gained"), "+" + SkyTime.number(skills.total())));
-        if (skills.left(now) >= 0) rows.add(Row.of(t("Próximo nível", "Next level"), SkyTime.clock(skills.left(now))));
+        rows.add(Row.big(p.level() < 0 ? p.skill() : p.skill() + " " + p.level(), p.gains() == 0 ? "-" : p.idle() ? t("parado", "paused") : SkyTime.number(p.hour()) + "/h", p.idle() ? Colors.DIM : Colors.WHITE));
+        if (p.part() >= 0) rows.add(Row.bar(p.level() < 0 ? t("Neste nível", "This level") : t("Até o ", "To ") + (p.level() + 1), String.format(java.util.Locale.ROOT, "%.1f%%", Math.floor(p.part() * 1000) / 10), Colors.READY, p.part()));
+        if (p.next() >= 0) rows.add(Row.of(t("Próximo nível", "Next level"), SkyTime.clock(p.next())));
+        else if (p.gains() > 0 && p.need() > 0) rows.add(Row.of(t("Próximo nível", "Next level"), t("medindo", "measuring")));
+        if (full && p.need() > 0) rows.add(Row.of(t("Faltam", "Left"), SkyTime.number(p.need() - p.now())));
+        if (full && p.missing() >= 0 && p.goal() > p.level() + 1) rows.add(Row.of(t("Nível ", "Level ") + p.goal(), p.goalIn() >= 0 ? SkyTime.clock(p.goalIn()) : SkyTime.number(p.missing()) + " XP"));
+        if (p.gains() > 0) rows.add(Row.of(t("Ganho", "Gained"), "+" + SkyTime.number(p.gained())));
+        if (full && p.gains() > 1 && p.need() > 0) rows.add(Row.of(t("Vezes até o nível", "Times to the level"), SkyTime.number(Math.ceil((p.need() - p.now()) / p.each()))));
         return rows;
     }
 

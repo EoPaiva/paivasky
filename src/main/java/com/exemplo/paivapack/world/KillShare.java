@@ -70,6 +70,9 @@ public final class KillShare {
         });
     }
 
+    /** Se este miniboss é do jogador. */
+    static boolean mine(int id) { return kills.mine(id); }
+
     private static void clear() {
         kills.reset();
         alive.clear();
@@ -92,7 +95,7 @@ public final class KillShare {
             String mob = quest == null ? Waypoints.BOSS : quest;
             if (c.bossKillShare) send(mob, at);
             Waypoints.drop(BOSS);
-            if (c.slayerMarks) Waypoints.own(DEATH, SlayerKills.fallen(mob), at);
+            if (c.slayerMarks) Waypoints.own(DEATH, false, SlayerKills.fallen(mob), at);
             boss = null;
             slain = true;
         }
@@ -108,7 +111,7 @@ public final class KillShare {
             boolean first = boss == null;
             boss = (mob == null ? e : mob).blockPosition();
             if (!c.slayerMarks) return;
-            if (first || Entities.sight(e)) Waypoints.own(BOSS, t("Seu boss", "Your boss"), boss);
+            if (first || Entities.sight(e)) Waypoints.own(BOSS, true, t("Seu boss", "Your boss"), boss);
             else Waypoints.keep(BOSS);
             return;
         }
@@ -127,7 +130,7 @@ public final class KillShare {
                 Waypoints.drop(id);
                 if (kills.fell(id)) {
                     if (c.miniKillShare) send(m.name, at);
-                    if (c.slayerMarks) Waypoints.own(DEATH, SlayerKills.fallen(m.name), at);
+                    if (c.slayerMarks) Waypoints.own(DEATH, false, SlayerKills.fallen(m.name), at);
                 }
                 return m.mob.isRemoved(); // enquanto cai, continua na lista para não entrar de novo
             }
@@ -138,7 +141,7 @@ public final class KillShare {
             boolean born = kills.born(id);
             if (born && c.miniBornShare) say(SlayerKills.spot(m.name, at.getX(), at.getY(), at.getZ()));
             if (!c.slayerMarks || !kills.mine(id)) return false;
-            if (born || Entities.visible(m.mob)) Waypoints.own(id, m.name, at);
+            if (born || Entities.visible(m.mob)) Waypoints.own(id, true, m.name, at);
             else Waypoints.keep(id);
             return false;
         });

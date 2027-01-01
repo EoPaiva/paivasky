@@ -67,7 +67,7 @@ final class PartyReply {
     }
 
     private static void giveBack() {
-        hidden.forEach(Offer::add);
+        hidden.forEach(Offer::giveBack);
         forget();
     }
 

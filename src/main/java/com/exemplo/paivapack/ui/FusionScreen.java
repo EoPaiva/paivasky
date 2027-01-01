@@ -76,7 +76,7 @@ public final class FusionScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
+        mark(t("Fusão de shards", "Shard fusion"), margin, top);
         float at = w - margin;
         for (Page p : List.of(Page.STOCK, Page.PLAN)) {
             String name = p == Page.PLAN ? t("Plano", "Plan") : t("Seus shards", "Your shards");
@@ -84,9 +84,9 @@ public final class FusionScreen extends InkScreen {
             pill("page:" + p.name().toLowerCase(Locale.ROOT), name, at, top - 20 * s, pillWidth(name), 28 * s, page == p, () -> go(p));
             at -= 10 * s;
         }
-        float base = top + (tall ? 88 : 46) * s;
+        float base = top + (tall ? 52 : 38) * s;
         float bottom = h - (tall ? 56 : 22) * s;
-        Style big = tall ? Style.TITLE : Style.TITLE_SMALL;
+        Style big = tall ? Style.FIGURE : Style.FIGURE_SMALL;
         if (!ShardKeeper.BOOK.ready()) {
             title(big, t("Lendo os seus shards", "Reading your shards"), margin, base, Colors.WHITE);
             return;
@@ -169,7 +169,7 @@ public final class FusionScreen extends InkScreen {
     // ---- escolher o shard
 
     private void pick(Style big, float x, float base, float y, float width, float bottom) {
-        title(big, t("Fusão de shards", "Shard fusion"), x, base, Colors.WHITE);
+        title(big, t("O que você quer?", "What do you want?"), x, base, Colors.WHITE);
         field("search", query, t("Que shard você quer?", "Which shard do you want?"), x, y, 320 * s, 40, text -> { });
         if (picking) word("back", t("Voltar", "Back"), x + 348 * s, y + 23 * s, false, () -> picking = false);
         y += 56 * s;
@@ -229,13 +229,13 @@ public final class FusionScreen extends InkScreen {
                 : coins(r.paid() + (book().worth ? r.worth() : 0)) + t(" para ter ", " for ") + want + " " + name(target);
         title(big, big.at(s).fit(head, width), x, base, fresh && a != null ? a.need() == 0 ? Colors.READY : r == null ? Colors.DANGER : Colors.WHITE : Colors.WHITE);
         // A meta
-        float at = word("goal:have", t("Ter", "Have"), x, y + 23 * s, p.level == 0, () -> change(b -> b.pin.level = 0)) + 10 * s;
+        float at = word("goal:have", t("Ter", "Have"), x, y + 23 * s, p.level == 0, () -> change(b -> b.pin.level = 0)) + 24 * s;
         field("count", p.level == 0 ? "" + p.count : "", "", at, y, 64 * s, 6, text -> number(text, n -> change(b -> {
             b.pin.count = Math.clamp(n, 1, 100_000);
             b.pin.level = 0;
         })));
         at += 88 * s;
-        at = word("goal:level", t("Nível", "Level"), at, y + 23 * s, p.level > 0, () -> change(b -> b.pin.level = Math.min(10, b.level.getOrDefault(p.id, 0) + 1))) + 10 * s;
+        at = word("goal:level", t("Nível", "Level"), at, y + 23 * s, p.level > 0, () -> change(b -> b.pin.level = Math.min(10, b.level.getOrDefault(p.id, 0) + 1))) + 24 * s;
         field("level", p.level > 0 ? "" + p.level : "", "", at, y, 44 * s, 2, text -> number(text, n -> change(b -> b.pin.level = Math.clamp(n, 1, 10))));
         at += 72 * s;
         String other = t("Trocar shard", "Change shard");

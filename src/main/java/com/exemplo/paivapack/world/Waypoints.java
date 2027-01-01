@@ -39,7 +39,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Marcas no mundo, feitas a partir de coordenadas do chat. Só existem no jogo de quem marcou. */
 public final class Waypoints {
-    private record Mark(String name, Vec3 pos, long until) { }
+    /** @param alive a marca é de um mob vivo: ele tem o feixe dele, no {@link BossBeam} */
+    private record Mark(String name, Vec3 pos, long until, boolean alive) { }
 
     private static final String COMMAND = "paivamarcar";
     /** A quantos blocos se chegou ao lugar salvo, e a quantos se saiu dele. */
@@ -68,12 +69,12 @@ public final class Waypoints {
     public static List<String> own() { return own.values().stream().map(Mark::name).sorted().toList(); }
 
     /** O boss ou miniboss do próprio jogador. A chave é o mob: marcar de novo muda o lugar. */
-    static void own(int key, String name, BlockPos at) {
-        own.put(key, new Mark(name, new Vec3(at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5), System.currentTimeMillis() + OWN_LIFE));
+    static void own(int key, boolean alive, String name, BlockPos at) {
+        own.put(key, new Mark(name, new Vec3(at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5), System.currentTimeMillis() + OWN_LIFE, alive));
     }
 
     /** Continua vivo, mas fora da vista: a marca fica onde ele foi visto. */
-    static void keep(int key) { own.computeIfPresent(key, (k, m) -> new Mark(m.name, m.pos, System.currentTimeMillis() + OWN_LIFE)); }
+    static void keep(int key) { own.computeIfPresent(key, (k, m) -> new Mark(m.name, m.pos, System.currentTimeMillis() + OWN_LIFE, m.alive)); }
 
     static void drop(int key) { own.remove(key); }
 
@@ -128,20 +129,25 @@ public final class Waypoints {
             long now = System.currentTimeMillis();
             marks.removeIf(m -> now > m.until || m.pos.distanceToSqr(mc.player.position()) < ARRIVED * ARRIVED);
         });
-        Labels.source(() -> {
-            for (Mark m : marks) Labels.add(Kind.WAYPOINT, m.pos, m.name, Colors.MOON, true);
-            saved();
-            if (own.isEmpty() || !PaivaPack.config().slayerMarks) return;
-            Vec3 me = Minecraft.getInstance().player.position();
-            for (Mark m : own.values()) if (m.pos.distanceToSqr(me) > OWN_NEAR * OWN_NEAR) Labels.add(Kind.WAYPOINT, m.pos, m.name, Colors.MOON, true);
-        });
+        Labels.source(() -> each((name, at, edge, alive) -> Labels.add(Kind.WAYPOINT, at, name, Colors.MOON, edge)));
+        // O nome fica um bloco acima do chão; o feixe sai do chão
+        WorldDrawing.add(camera -> each((name, at, edge, alive) -> {
+            if (!alive) Draw.beam(Kind.WAYPOINT, at.add(0, -1, 0), Colors.MOON);
+        }));
     }
 
-    /** Os que ficam para sempre só aparecem na direção deles: na borda da tela, muitos juntos atrapalhariam. */
-    private static void saved() {
-        if (!PaivaPack.config().placesOn) return;
-        String here = SkyBlock.area();
-        for (SavedPlace p : PaivaPack.config().places) if (p.area.equals(here)) Labels.add(Kind.WAYPOINT, new Vec3(p.x + 0.5, p.y + 1, p.z + 0.5), p.name, Colors.MOON, false);
+    private interface Shower { void show(String name, Vec3 at, boolean edge, boolean alive); }
+
+    /** Todas as marcas de agora. Os lugares que ficam para sempre só aparecem na direção deles: na borda da tela, muitos juntos atrapalhariam. */
+    private static void each(Shower to) {
+        for (Mark m : marks) to.show(m.name, m.pos, true, m.alive);
+        if (PaivaPack.config().placesOn) {
+            String here = SkyBlock.area();
+            for (SavedPlace p : PaivaPack.config().places) if (p.area.equals(here)) to.show(p.name, new Vec3(p.x + 0.5, p.y + 1, p.z + 0.5), false, false);
+        }
+        if (own.isEmpty() || !PaivaPack.config().slayerMarks) return;
+        Vec3 me = Minecraft.getInstance().player.position();
+        for (Mark m : own.values()) if (m.pos.distanceToSqr(me) > OWN_NEAR * OWN_NEAR) to.show(m.name, m.pos, true, m.alive);
     }
 
     /** O nome do lugar salvo, uma vez a cada chegada: é preciso se afastar para ele aparecer de novo. */
@@ -166,7 +172,7 @@ public final class Waypoints {
     private static void add(String name, int x, int y, int z) {
         Vec3 pos = new Vec3(x + 0.5, y + 1, z + 0.5);
         marks.removeIf(m -> m.pos.equals(pos) || name.endsWith(BOSS) && m.name.equals(name) || SlayerKills.replaces(name, m.name)); // cada pessoa tem um boss só
-        put(new Mark(name, pos, System.currentTimeMillis() + LIFE));
+        put(new Mark(name, pos, System.currentTimeMillis() + LIFE, false));
         ding();
     }
 
@@ -176,7 +182,7 @@ public final class Waypoints {
         Vec3 pos = new Vec3(at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5);
         marks.removeIf(m -> m.name.equals(name));
         if (pos.distanceToSqr(Minecraft.getInstance().player.position()) < ARRIVED * ARRIVED) return;
-        put(new Mark(name, pos, System.currentTimeMillis() + BOSS_LIFE));
+        put(new Mark(name, pos, System.currentTimeMillis() + BOSS_LIFE, true));
         if (isNew) ding();
     }
 

@@ -55,9 +55,8 @@ public final class ShaftScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, "Mineshaft", margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, "Mineshaft", margin, base, Colors.WHITE);
         float y = base + (tall ? 46 : 34) * s;
         float x = word("shafts", t("Por tipo", "By type"), margin, y, view == View.SHAFTS, () -> look(View.SHAFTS)) + 26 * s;
         x = word("corpses", t("Por corpo", "By corpse"), x, y, view == View.CORPSES, () -> look(View.CORPSES)) + 26 * s;
@@ -84,7 +83,7 @@ public final class ShaftScreen extends InkScreen {
         long time = visits.stream().mapToLong(v -> v.time).sum();
         ink.text(Style.LABEL.at(s), session ? t("Lucro por hora, com a busca", "Profit per hour, search included") : t("Lucro por hora lá dentro", "Profit per hour inside"), x, y, Colors.argb(1, Colors.DIM));
         y += (tall ? 46 : 38) * s;
-        ink.text((tall ? Style.TITLE_SMALL : Style.HERO).at(s), rate == 0 ? "0" : SkyTime.number(rate), x, y, Colors.argb(1, rate < 0 ? Colors.DANGER : rate > 0 ? Colors.READY : Colors.DIM));
+        ink.text((tall ? Style.HEADLINE_SMALL : Style.FIGURE).at(s), rate == 0 ? "0" : SkyTime.number(rate), x, y, Colors.argb(1, rate < 0 ? Colors.DANGER : rate > 0 ? Colors.READY : Colors.DIM));
         y += (tall ? 44 : 32) * s;
         y = row(t("Lucro total", "Total profit"), SkyTime.number(total), x, y, width);
         double keys = ShaftLog.keys(visits);
@@ -139,6 +138,6 @@ public final class ShaftScreen extends InkScreen {
         }
         ink.fade(1);
         noWindow();
-        rail(right + 22 * s, start, bottom, content);
+        rail(right + 18 * s, start, bottom, content);
     }
 }

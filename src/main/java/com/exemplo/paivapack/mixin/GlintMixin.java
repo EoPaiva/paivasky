@@ -1,5 +1,6 @@
 package com.exemplo.paivapack.mixin;
 
+import com.exemplo.paivapack.inventory.ItemLooks;
 import com.exemplo.paivapack.inventory.Untouched;
 import com.exemplo.paivapack.PaivaPack;
 import net.minecraft.world.item.ItemStack;
@@ -14,6 +15,8 @@ abstract class GlintMixin {
 
     @Inject(method = "hasFoil", at = @At("HEAD"), cancellable = true)
     private void paivapack$noGlint(CallbackInfoReturnable<Boolean> cir) {
-        if (PaivaPack.config().noGlint && !Untouched.open()) cir.setReturnValue(false);
+        Boolean chosen = ItemLooks.glint((ItemStack) (Object) this); // o que a pessoa escolheu para este item vale mais
+        if (chosen != null) cir.setReturnValue(chosen);
+        else if (PaivaPack.config().noGlint && !Untouched.open()) cir.setReturnValue(false);
     }
 }

@@ -7,9 +7,11 @@ import com.exemplo.paivapack.core.Edition;
 import com.exemplo.paivapack.core.MarkStyle;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.MarkStyle.Shape;
+import com.exemplo.paivapack.core.Tower;
 import com.exemplo.paivapack.hud.Labels;
 import com.exemplo.paivapack.paint.Colors;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gizmos.GizmoProperties;
@@ -33,11 +35,23 @@ final class Draw {
     private static final double GAP = 3;
     private static final double SPEED = 5;
     private static final int LIGHTS = 10;
+    /** Quanto do feixe aparece por cima dos blocos, com a força atrás da parede em 100%. */
+    private static final double BEHIND = 0.4;
     private static Vec3 camera = Vec3.ZERO;
 
     private Draw() { }
 
-    static void from(Vec3 at) { camera = at; }
+    private record Beam(MarkStyle style, Vec3 at, int color, double away, boolean place) { }
+    /** Um feixe pronto para o {@link BeaconPaint}: o pé, a metade da largura, a cor e quanto aparece. */
+    record Ready(double[] foot, double half, int rgb, double alpha) { }
+    private static final List<Beam> beams = new ArrayList<>();
+    private static final List<Ready> ready = new ArrayList<>();
+
+    static void from(Vec3 at) {
+        camera = at;
+        beams.clear();
+        ready.clear();
+    }
 
     static MarkStyle style(Kind kind) {
         MarkStyle general = PaivaPack.config().mark(kind);
@@ -51,7 +65,52 @@ final class Draw {
         MarkStyle m = style(kind);
         if (!m.on) return;
         box(m, new AABB(pos).inflate(0.005), color, 1, true);
+        if (kind.tall()) beam(m, Vec3.atBottomCenterOf(pos), color, true);
         if (text != null) name(m, Vec3.atCenterOf(pos).add(0, 0.9, 0), text, color, false);
+    }
+
+    // ---- o feixe de luz, como o de um beacon
+
+    /** Em cima de um lugar parado. Nunca usar com a posição atual de um mob ou jogador: para eles, {@link #over}. */
+    static void beam(Kind kind, Vec3 at, int color) {
+        MarkStyle m = style(kind);
+        if (m.on) beam(m, at, color, true);
+    }
+
+    /** Em cima de um mob que este jogo está vendo: as paredes sempre tapam. */
+    static void over(Kind kind, Vec3 at, int color) {
+        MarkStyle m = style(kind);
+        if (m.on) beam(m, at, color, false);
+    }
+
+    private static void beam(MarkStyle m, Vec3 at, int color, boolean place) {
+        if (Boolean.TRUE.equals(m.tower) && m.towerLine > 0) beams.add(new Beam(m, at, m.color(color), Math.hypot(at.x - camera.x, at.z - camera.z), place));
+    }
+
+    static List<Ready> ready() { return ready; }
+
+    static Vec3 camera() { return camera; }
+
+    /** Prepara os feixes que as funções pediram neste quadro. @param reach até onde o jogo desenha, em blocos */
+    static void beams(double reach) {
+        if (beams.size() > Tower.MOST) beams.sort(Comparator.comparingDouble(Beam::away));
+        for (Beam b : beams.subList(0, Math.min(Tower.MOST, beams.size()))) {
+            MarkStyle m = b.style;
+            double strength = m.towerLine * Tower.near(b.away);
+            if (strength <= 0) continue;
+            double[] foot = Tower.pull(camera.x, camera.y, camera.z, b.at.x, b.at.y, b.at.z, reach);
+            double half = Tower.half(Math.min(b.away, reach), m.towerWidth);
+            ready.add(new Ready(foot, half, com.exemplo.paivapack.paint.Ink.see(b.color), strength));
+            if (Edition.FULL && b.place && m.behind > 0) ghost(foot, half, argb(strength * m.behind * BEHIND, b.color));
+        }
+    }
+
+    /** O feixe do jogo some atrás dos blocos: esta sombra dele continua. */
+    private static void ghost(double[] foot, double half, int argb) {
+        AABB b = new AABB(foot[0] - half, foot[1], foot[2] - half, foot[0] + half, Math.max(foot[1], camera.y) + Tower.TALL, foot[2] + half);
+        int faces = BoxShape.faces(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, camera.x, camera.y, camera.z);
+        GizmoStyle fill = GizmoStyle.fill(argb);
+        for (int i = 0; i < 6; i++) if (i / 2 != 1 && (faces >> i & 1) != 0) side(b, i, fill, true);
     }
 
     /** Um lugar do mapa que ainda não é a vez. */

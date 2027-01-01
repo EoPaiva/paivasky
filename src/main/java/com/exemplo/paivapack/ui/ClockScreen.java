@@ -25,11 +25,11 @@ public final class ClockScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
+        mark(t("Tempos", "Clocks"), margin, top);
         List<Clocks.Wait> mine = Clocks.mine(now);
         long ready = mine.stream().filter(m -> m.ready(now)).count();
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, ready == 0 ? t("Esperando", "Waiting on") : ready + (ready == 1 ? t(" pronto", " ready") : t(" prontos", " ready")), margin, base, Colors.WHITE);
+        float base = top + (tall ? 52 : 38) * s;
+        title(tall ? Style.FIGURE : Style.FIGURE_SMALL, ready == 0 ? t("Esperando", "Waiting on") : ready + (ready == 1 ? t(" pronto", " ready") : t(" prontos", " ready")), margin, base, Colors.WHITE);
         float from = base + (tall ? 52 : 32) * s;
         float bottom = h - (tall ? 56 : 24) * s;
         float gap = (wide ? 110 : 48) * s;

@@ -68,7 +68,8 @@ public final class PlainLook {
         return old == null ? sent : old;
     }
 
-    private static CompoundTag tag(ItemStack item) {
+    /** Os dados do item, sem copiar de novo: as cópias que o jogo faz do item a cada quadro dividem o mesmo dado. Só para ler. */
+    static CompoundTag tag(ItemStack item) {
         CustomData data = item.get(DataComponents.CUSTOM_DATA);
         return data == null ? new CompoundTag() : tags.computeIfAbsent(data, CustomData::copyTag);
     }

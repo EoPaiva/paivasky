@@ -48,7 +48,7 @@ public final class LedgerScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
+        mark(t("Extrato", "Coin ledger"), margin, top);
         float at = w - margin;
         String[] names = {t("Hoje", "Today"), t("7 dias", "7 days"), t("30 dias", "30 days")};
         for (int i = SPANS.length - 1; i >= 0; i--) {
@@ -68,8 +68,8 @@ public final class LedgerScreen extends InkScreen {
         long today = Purse.today();
         Map<Kind, Flow> all = Ledger.sum(Notes.book(), today - span + 1, today);
         Flow total = Ledger.total(all);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, all.isEmpty() ? t("Extrato", "Coin ledger") : signed(total.net()), margin, base, all.isEmpty() ? Colors.WHITE : color(total.net()));
+        float base = top + (tall ? 52 : 38) * s;
+        title(tall ? Style.FIGURE : Style.FIGURE_SMALL, all.isEmpty() ? t("Nada ainda", "Nothing yet") : signed(total.net()), margin, base, all.isEmpty() ? Colors.WHITE : color(total.net()));
         Type body = Style.BODY.at(s);
         float y = base + (tall ? 40 : 26) * s;
         if (all.isEmpty()) {

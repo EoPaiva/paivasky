@@ -61,11 +61,10 @@ public final class HubScreen extends InkScreen {
         float margin = (w / s >= 1500 ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
         Type body = Style.BODY.at(s);
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
         float search = (tall ? 300 : 230) * s;
         field("search", query, t("Digite e aperte Enter", "Type and press Enter"), w - margin - search, top - 23 * s, search, LONGEST, text -> { });
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, "Menus", margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, "Menus", margin, base, Colors.WHITE);
         float y = base + (tall ? 62 : 30) * s;
         numbers = tall && query.isBlank() && !favorites.isEmpty();
         if (tall && !favorites.isEmpty()) y = favorites(margin, y);
@@ -109,7 +108,7 @@ public final class HubScreen extends InkScreen {
             float in = arrive(c);
             float width = step - gap;
             ink.rect(x, y, width * in, line(), Colors.argb(0.2, Colors.WHITE));
-            ink.text(Style.LABEL.at(s), Hub.name(groups[c]), x, y + head, Colors.argb(in, Colors.DIM));
+            ink.text(Style.LABEL.at(s), Style.LABEL.at(s).fit(Hub.name(groups[c]), width), x, y + head, Colors.argb(in, Colors.DIM));
             float at = y + head + tallRow;
             for (Door door : Hub.of(groups[c])) {
                 boolean fits = query.isBlank() || found.contains(door);

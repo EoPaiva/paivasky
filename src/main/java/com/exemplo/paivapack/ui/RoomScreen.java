@@ -149,9 +149,8 @@ public final class RoomScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, room == null ? t("Salas", "Rooms") : RoomBook.name(room.name()), margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, room == null ? t("Salas", "Rooms") : RoomBook.name(room.name()), margin, base, Colors.WHITE);
         float from = base + (tall ? 52 : 32) * s;
         float bottom = h - (tall ? 56 : 24) * s;
         DungeonData data = DungeonRooms.ready();
@@ -164,7 +163,7 @@ public final class RoomScreen extends InkScreen {
         list(data, margin, from, side, bottom);
         if (room == null) return;
         float x = margin + side + (wide ? 90 : 46) * s;
-        facts(x, base, w - margin);
+        facts(x, base + 14 * s, w - margin);
         float words = bottom - (tall ? 92 : 74) * s;
         viewX = x;
         viewY = from - 10 * s;
@@ -172,7 +171,7 @@ public final class RoomScreen extends InkScreen {
         viewH = words - 26 * s - viewY;
         if (!touched) view.turn(SPIN * seconds, 0);
         view.frame(viewX, viewY + 8 * s, viewW, viewH - 16 * s);
-        ink.clip(viewX, viewY, viewW, viewH);
+        clip(viewX, viewY, viewW, viewH);
         scene();
         ink.noClip();
         words(x, words, bottom);

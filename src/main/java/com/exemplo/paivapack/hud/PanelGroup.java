@@ -9,7 +9,7 @@ enum PanelGroup {
     GENERAL, DUNGEON("dungeon", "dungeons", "pontos", "tempos", "mapa", "marcos", "dragoes", "shield", "vida", "setimo", "terminais", "sangue", "gelo", "mascaras", "bausdarun", "runs"),
     COMBAT("slayer", "slayertempos", "boss", "medidor", "bestiario", "end", "crimson", "pedidos", "diana", "arachne", "fantasmas", "efeitos", "kuudra"),
     MINING("po", "forja", "comissoes", "mineshaft", "corpos", "portal", "escavacao", "tuneis", "nucleus", "pecas", "tesouros", "rei", "scatha", "ferramenta", "gecko", "pickobulus", "flowstate", "melhorbloco", "dwarven", "hollows", "lucromina", "eventominas", "hotm"),
-    FISHING("pesca", "pescalucro", "tempopesca", "trofeus", "raras", "chefesmar", "dourado"), FARMING("colheita", "garden", "concurso", "visitantes", "pragas", "trapper"),
+    FISHING("pesca", "pescalucro", "tempopesca", "trofeus", "raras", "chefesmar", "dourado", "xppesca", "rarasilha", "festival"), FARMING("colheita", "garden", "concurso", "visitantes", "pragas", "trapper"),
     FORAGING("arvore", "floresta", "caca", "fusao", "laco", "safari", "safarifalta", "safariobj", "safaricapturas", "safaritempos", "safaribrilho", "safarihotspot", "safariespera", "safariscrappy", "safaripaga", "doom", "miria", "colmeias", "crux"), EVENTS("rift", "ovos", "halloween", "presentes", "frutas", "bingo", "almas", "enigma", "reliquias");
 
     private final Set<String> ids;
@@ -32,7 +32,7 @@ enum PanelGroup {
             case "minions" -> "island";
             case "grupo", "classes", "carry" -> "armor";
             case "colecao" -> "painting";
-            case "skill", "estado" -> "experience_bottle";
+            case "skill", "estado", "xppesca" -> "experience_bottle";
             case "servidor", "lobby" -> "hub";
             case "corrida" -> "feather";
             case "mapa", "hollows", "dwarven" -> "filled_map";

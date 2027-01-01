@@ -52,9 +52,8 @@ public final class TravelScreen extends InkScreen {
         float margin = (w / s >= 1500 ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
         Type body = Style.BODY.at(s);
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Para onde?", "Where to?"), margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Para onde?", "Where to?"), margin, base, Colors.WHITE);
 
         float y = base + (tall ? 34 : 14) * s;
         field("search", query, t("Digite o lugar e aperte Enter", "Type the place and press Enter"), margin, y, Math.min(w - 2 * margin, 460 * s), LONGEST, text -> { });

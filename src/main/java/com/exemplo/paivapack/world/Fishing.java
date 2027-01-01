@@ -14,6 +14,8 @@ import com.exemplo.paivapack.core.GoldenFish;
 import com.exemplo.paivapack.core.SeaCreatures;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.Stack;
+import com.exemplo.paivapack.core.TrophyBook;
+import com.exemplo.paivapack.core.Weather;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Hud;
 import com.exemplo.paivapack.hud.Panel;
@@ -82,7 +84,8 @@ public final class Fishing {
 
         Hotspots.register();
         SeaBosses.register();
-        FishingKit.register(creatures);
+        FishingKit.register();
+        FishingWatch.register(creatures);
         FishKeeper.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -152,7 +155,12 @@ public final class Fishing {
             lastFished = now;
             FishKeeper.caught(log.total() - caught, now);
             LuckKeeper.creature(c.name(), log.total() - caught, now);
-            if (c.rare() && PaivaPack.config().creatureAlert) Alerts.show(c.name() + "!", c.rarity().equals("MYTHIC") ? Colors.MYTHIC : Colors.WHITE);
+            String after = FishingWatch.caught(c, log.total() - caught, now);
+            if (c.rare() && PaivaPack.config().creatureAlert) {
+                int color = c.rarity().equals("MYTHIC") ? Colors.MYTHIC : Colors.WHITE;
+                if (after.isEmpty()) Alerts.show(c.name() + "!", color);
+                else Alerts.show(c.name() + "!", after, color, 1.3F);
+            }
             if (c.rare() && PaivaPack.config().shareCreature) {
                 Vec3 at = Minecraft.getInstance().player.position();
                 Offer.line(t("Você fisgou: ", "You caught: ") + c.name() + ". ", t("[Chamar o grupo]", "[Call the party]"),
@@ -162,8 +170,9 @@ public final class Fishing {
         FishingText.Trophy trophy = FishingText.trophy(text);
         if (trophy != null) {
             lastFished = now;
-            lastTrophy = trophy.name();
-            trophies.computeIfAbsent(trophy.name(), k -> new int[FishingText.TIERS.size()])[FishingText.TIERS.indexOf(trophy.tier())] += trophy.count();
+            TrophyBook.Fish fish = TrophyBook.find(trophy.name());
+            lastTrophy = fish == null ? trophy.name() : fish.name();
+            trophies.computeIfAbsent(lastTrophy, k -> new int[FishingText.TIERS.size()])[FishingText.TIERS.indexOf(trophy.tier())] += trophy.count();
             FishingText.pity(Notes.book(), trophy);
             FishKeeper.caught(0, now);
         }
@@ -172,6 +181,7 @@ public final class Fishing {
             lastFished = now;
             FishKeeper.caught(0, now);
             treasures.merge(treasure.endsWith("JUNK") ? "junk" : "treasure", 1, Integer::sum);
+            Notes.book().add("treasure." + treasure, 1);
         }
     }
 
@@ -191,6 +201,16 @@ public final class Fishing {
 
     private static boolean away(long now) { return now - lastFished > AWAY; }
 
+    /** Pescou há pouco: os painéis da pesca fazem sentido. */
+    static boolean recent() { return !away(System.currentTimeMillis()); }
+
+    /** A boia está na água ou na lava. */
+    static boolean floating() { return inFluid; }
+
+    public static FishingLog log() { return log; }
+
+    public static SeaCreatures creatures() { return creatures; }
+
     static long lastFished() { return lastFished; }
 
     static long castAt() { return cast; }
@@ -207,14 +227,12 @@ public final class Fishing {
             rows.add(Row.of(inLava ? t("Na lava há", "In lava for") : t("Na água há", "In water for"), SkyTime.clock(now - cast)));
         }
         if (!near.isEmpty()) rows.add(Row.of(t("Por perto", "Nearby"), near.size() + "  " + SkyTime.clock(oldest()), crowded || old ? Colors.DANGER : Colors.WHITE));
-        for (String weather : new String[] {"Rain", "Thunder"}) {
-            String left = SkyBlock.tab().value(weather);
-            if (left != null) rows.add(Row.of(weather.equals("Rain") ? t("Chuva", "Rain") : t("Tempestade", "Thunder"), left));
-        }
+        for (Weather.State s : FishingWatch.sky()) rows.add(FishingWatch.row(s));
         if (log.total() > 0) {
             rows.add(Row.of(t("Criaturas", "Creatures"), "" + log.total()));
             if (log.rate().time(now) > 60_000) rows.add(Row.of(t("Por hora", "Per hour"), SkyTime.number(log.rate().perHour(now))));
-            rows.add(Row.of(log.lastRare() == null ? t("Sem rara há", "Since a rare")
+            if (PaivaPack.config().doubleHooks && log.doubles() > 0) rows.add(Row.of("Double Hook", String.format(java.util.Locale.ROOT, "%.1f%%", log.doubles() * 100)));
+            if (!PaivaPack.config().islandRares) rows.add(Row.of(log.lastRare() == null ? t("Sem rara há", "Since a rare")
                     : t("Desde ", "Since ") + log.lastRare(), "" + log.sinceRare()));
             treasures.forEach((kind, n) -> rows.add(Row.of(kind.equals("junk") ? t("Lixo", "Junk") : t("Tesouros", "Treasures"), "" + n)));
             log.top(3).forEach(e -> rows.add(Row.of(e.getKey(), "" + e.getValue())));
@@ -227,10 +245,12 @@ public final class Fishing {
         List<Row> rows = new ArrayList<>();
         trophies.forEach((name, n) -> rows.add(Row.of(name, "B%d S%d G%d D%d".formatted(n[0], n[1], n[2], n[3]))));
         if (lastTrophy != null && PaivaPack.config().trophyPity) {
+            TrophyBook.Fish fish = TrophyBook.find(lastTrophy);
+            int most = fish == null ? FishingText.GOLD_PITY : fish.gold(), top = fish == null ? FishingText.DIAMOND_PITY : fish.diamond();
             long gold = Notes.book().get("pity.GOLD." + lastTrophy);
             long diamond = Notes.book().get("pity.DIAMOND." + lastTrophy);
-            rows.add(Row.bar(t("Ouro de ", "Gold ") + lastTrophy, gold + "/" + FishingText.GOLD_PITY, 0xFFD58A, (double) gold / FishingText.GOLD_PITY));
-            rows.add(Row.bar(t("Diamante", "Diamond"), diamond + "/" + FishingText.DIAMOND_PITY, 0x8FE3F2, (double) diamond / FishingText.DIAMOND_PITY));
+            rows.add(Row.bar(t("Ouro de ", "Gold ") + lastTrophy, gold + "/" + most, 0xFFD58A, (double) gold / most));
+            rows.add(Row.bar(t("Diamante", "Diamond"), diamond + "/" + top, 0x8FE3F2, (double) diamond / top));
         }
         return rows;
     }

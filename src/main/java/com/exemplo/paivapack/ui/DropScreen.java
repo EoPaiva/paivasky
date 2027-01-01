@@ -42,7 +42,7 @@ public final class DropScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
+        mark(t("Seus drops", "Your drops"), margin, top);
         String[] names = {t("24 horas", "24 hours"), t("7 dias", "7 days"), t("30 dias", "30 days"), t("Tudo", "All")};
         float at = w - margin;
         for (int i = SPANS.length - 1; i >= 0; i--) {
@@ -61,8 +61,8 @@ public final class DropScreen extends InkScreen {
         pill("list", list, at, top - 20 * s, pillWidth(list), 28 * s, false, () -> minecraft.gui.setScreen(new DropListScreen()));
         long now = System.currentTimeMillis();
         List<Drop> seen = Drops.log().since(span == 0 ? 0 : now - span * 24 * HOUR);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, seen.isEmpty() ? t("Drops raros", "Rare drops") : Prices.format(DropLog.worth(seen)), margin, base, Colors.WHITE);
+        float base = top + (tall ? 52 : 38) * s;
+        title(tall ? Style.FIGURE : Style.FIGURE_SMALL, seen.isEmpty() ? t("Nada ainda", "Nothing yet") : Prices.format(DropLog.worth(seen)), margin, base, Colors.WHITE);
         Type body = Style.BODY.at(s);
         float y = base + (tall ? 40 : 26) * s;
         if (seen.isEmpty()) {

@@ -298,7 +298,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             if (part.equals("versao")) each(this::newVersion);
             if (part.equals("rng")) {
                 brand("Hypixel BungeeCord (teste)");
-                each(this::rngChannel);
+                each(this::rngChannel, this::perfectPiece);
             }
             if (part.equals("baus")) {
                 brand("Hypixel BungeeCord (teste)");
@@ -331,6 +331,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             if (part.equals("pescaria")) {
                 brand("Hypixel BungeeCord (teste)");
                 each(this::fishingTrip);
+                each(this::fishingWatch);
             }
             if (part.equals("fusao")) {
                 brand("Hypixel BungeeCord (teste)");
@@ -399,6 +400,10 @@ public class PaivaPackGameTest implements FabricClientGameTest {
                 brand("Hypixel BungeeCord (teste)");
                 each(this::bestBlock, this::shaftCall);
             }
+            if (part.equals("feixes")) {
+                brand("Hypixel BungeeCord (teste)");
+                each(this::beacons, this::bossBeacon, this::zealotBeacon);
+            }
             if (part.equals("lugares")) {
                 brand("Hypixel BungeeCord (teste)");
                 each(this::savedPlaces);
@@ -410,6 +415,14 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             if (part.equals("recados")) {
                 brand("Hypixel BungeeCord (teste)");
                 each(this::idle, this::reserve, this::memos, this::dangerBoss);
+            }
+            if (part.equals("nick")) {
+                brand("Hypixel BungeeCord (teste)");
+                ownName();
+            }
+            if (part.equals("telas")) {
+                brand("Hypixel BungeeCord (teste)");
+                screens();
             }
             if (part.equals("dias")) {
                 brand("Hypixel BungeeCord (teste)");
@@ -5694,7 +5707,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         esc();
         ctx.getInput().resizeWindow(1920, 1080);
         ctx.runOnClient(mc -> Market.set(Prices.parse("{\"products\":{}}", "{\"CARROT\":9999999,\"WARDEN_HEART\":54000000,\"PET-BABY_YETI-EPIC\":2400000,\"NECRON_HANDLE\":420000000}")));
-        ctx.runOnClient(mc -> cfg().dropReel = false);
+        ctx.runOnClient(mc -> cfg().dropReel = cfg().dropShow = false);
         String me = ctx.computeOnClient(mc -> mc.getUser().getName());
         tell("§5§lINSANE DROP! §7(§6Warden Heart§7) §b(+§b312% §b✯ Magic Find§b)");
         ctx.waitTicks(3);
@@ -6628,7 +6641,13 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ok("notas da sala");
     }
 
+    /** O que o mod ou o jogo escreveu por último, sem a marca do mod: quem confere a marca é {@link #expectLast}. */
     private String lastChat() {
+        String last = lastLine();
+        return last.startsWith("[PaivaSky] ") ? last.substring(11) : last;
+    }
+
+    private String lastLine() {
         return ctx.computeOnClient(mc -> {
             List<?> all = chatList(mc, "allMessages");
             return all.isEmpty() ? "" : ((net.minecraft.client.multiplayer.chat.GuiMessage) all.getFirst()).content().getString();
@@ -6701,6 +6720,8 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         spot("allback");
         settle(500);
         java.util.Set<String> back = ctx.computeOnClient(mc -> switches());
+        back.remove("rngAsked"); // não é uma opção: guarda que o jogador já respondeu sobre o canal
+        before.remove("rngAsked");
         check(back.equals(before), "não voltou como estava: " + before.stream().filter(n -> !back.contains(n)).toList() + " " + back.stream().filter(n -> !before.contains(n)).toList());
         check(is(mc -> cfg().turnedOff.isEmpty()), "guardou a lista depois de voltar");
     }
@@ -7855,6 +7876,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
     }
 
     private void fishing() {
+        ctx.runOnClient(mc -> cfg().islandRares = false); // sem o painel da ilha, a espera fica neste
         tab("Area: Crimson Isle");
         ctx.waitTicks(15);
         String[] messages = ctx.computeOnClient(mc -> creatureMessages());
@@ -7870,7 +7892,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         row("pesca", "Desde Thunder", "0");
         tell("TROPHY FISH! You caught a Lava Horse BRONZE!");
         ctx.waitTicks(10);
-        check(rows("trofeus").contains("Lava Horse"), "troféus: " + rows("trofeus"));
+        check(rows("trofeus").contains("Lavahorse"), "troféus: " + rows("trofeus"));
         tell("You spot a Golden Fish surface from beneath the lava!");
         ctx.waitTicks(10);
         check(rows("dourado").contains("apareceu!"), "peixe dourado: " + rows("dourado"));
@@ -9629,7 +9651,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         check(Math.abs(a.cart().gain() - gain) < 0.001 && a.cart().spent() == spent && a.buy().equals(buy), what + ": " + a.cart() + " compra " + a.buy() + " usa " + a.used());
     }
 
-    /** /shards: a melhor compra do orçamento, com o que já está guardado, as reservas, o nível do menu e o Ironman. */
+    /** /orcamento: a melhor compra do orçamento, com o que já está guardado, as reservas, o nível do menu e o Ironman. */
     private void shardBudget() {
         ctx.getInput().resizeWindow(1920, 1080);
         tell("Profile ID: 0a1b2c3d-7777-aaaa-9999-444455556666");
@@ -9638,7 +9660,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> Market.set(Prices.parse("{\"products\":{\"SHARD_PHANFLARE\":{\"quick_status\":{\"sellPrice\":900000,\"buyPrice\":1000000}},"
                 + "\"SHARD_BAMBLOOM\":{\"quick_status\":{\"sellPrice\":1400000,\"buyPrice\":1500000}}}}", "{}")));
         ctx.waitTicks(40);
-        command("/ps shards");
+        command("/ps orcamento");
         ctx.waitTicks(10);
         check(is(mc -> shardBook().wish.goal.equals("fig") && shardBook().wish.budget == 10_000_000), "a meta do lugar: " + ctx.computeOnClient(mc -> shardBook().wish.goal));
         budget("fuse"); // sem fusão a conta é exata
@@ -9676,7 +9698,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         chest("Hunting Box", Map.of(10, shard("Phanflare", 4)));
         ctx.waitTicks(10);
         esc();
-        command("/shards");
+        command("/orcamento");
         cart("com quatro guardados", 50, 9_000_000, Map.of("SHARD_BAMBLOOM", 6L));
         budget("page:ready");
         look("orcamento-guardado");
@@ -9698,7 +9720,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.waitTicks(10);
         check(is(mc -> shardBook().level.getOrDefault("SHARD_BAMBLOOM", 0) == 2 && Math.abs(shardBook().per.getOrDefault("SHARD_BAMBLOOM", 0.0) - 12) < 0.001), "o nível e o ganho lidos no menu: " + ctx.computeOnClient(mc -> shardBook().level + " " + shardBook().per));
         esc();
-        command("/shards");
+        command("/orcamento");
         // Bambloom 2 para 4 custa 9m e dá 24; Phanflare até 2 já está guardado
         cart("com o nível lido", 44, 9_000_000, Map.of("SHARD_BAMBLOOM", 6L));
         ctx.runOnClient(mc -> cfg().language = "en");
@@ -9713,7 +9735,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         // Ironman não compra
         board("Galatea", "Purse: 60,000,000", "Ironman");
         ctx.waitTicks(30);
-        command("/shards");
+        command("/orcamento");
         cart("Ironman", 20, 0, Map.of());
         look("orcamento-ironman");
         ctx.getInput().resizeWindow(1920, 1080);
@@ -9741,7 +9763,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             ctx.takeScreenshot("tamanho-" + size[0] + "-safari");
         }
         ctx.runOnClient(mc -> options(1));
-        for (int[] size : new int[][] {{1280, 720}, {3440, 1440}}) for (String line : new String[] {"/ps", "/shards", "/ps ia", "/atualizar", "/paineis"}) {
+        for (int[] size : new int[][] {{1280, 720}, {3440, 1440}}) for (String line : new String[] {"/ps", "/orcamento", "/ps ia", "/atualizar", "/paineis"}) {
             ctx.getInput().resizeWindow(size[0], size[1]);
             command(line);
             settle(500);
@@ -10064,7 +10086,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         esc();
 
         // Do plano para a pergunta, e de volta ao mesmo plano
-        command("/shards");
+        command("/orcamento");
         settle(1500);
         double[] at = ctx.computeOnClient(mc -> ((com.exemplo.paivapack.ui.BudgetScreen) mc.gui.screen()).spot("page:cheap"));
         check(at != null, "a tela de shards não abriu");
@@ -10303,6 +10325,135 @@ public class PaivaPackGameTest implements FabricClientGameTest {
     }
 
     /** Uma pescaria de verdade, com a vara do jogo na água: o que entra, as iscas gastas e o que não é lucro. */
+    /** O que os mods de pesca mais usados têm: XP até o nível, a espera de cada rara, festival, clima e os avisos que o jogo dá uma vez só. */
+    private void fishingWatch() {
+        ctx.getInput().resizeWindow(1920, 1080);
+        platform(60, 74, 60, 30);
+        server("fill 51 71 61 69 73 75 stone");
+        server("fill 52 72 62 68 73 74 water");
+        server("clear @a");
+        tell("Profile ID: 0a1b2c3d-8888-aaaa-9999-444455556666");
+        board("Crimson Isle");
+        tab("Area: Crimson Isle", "Thunderstorm: in 7m", "", "Skills:", " Fishing 43: 50%");
+        ctx.waitTicks(40);
+        String[] says = ctx.computeOnClient(mc -> new String[] {com.exemplo.paivapack.world.Fishing.creatures().message("Moogma"), creatureMessages()[1]});
+
+        // A frase do jogo de verdade, que não começa por "Double Hook"
+        tell("It's a Double Hook! Woot woot!");
+        tell(says[0]);
+        ctx.waitTicks(12);
+        row("pesca", "Criaturas", "2");
+        row("pesca", "Double Hook", "100.0%");
+        row("pesca", "Thunderstorm", "em 7:00");
+        check(rows("xppesca").contains("Fishing 43"), "o Tab não disse o nível: " + rows("xppesca"));
+
+        bar("+1,000 Fishing (500,000/2.75M)");
+        ctx.waitTicks(12);
+        check(rows("xppesca").contains("Fishing 44") && rows("xppesca").contains("18.1%") && rows("xppesca").contains("medindo"), "XP da pesca: " + rows("xppesca"));
+        check(!rows("skill").contains("Fishing"), "a pesca apareceu em dois painéis: " + rows("skill"));
+        play(31_000);
+        bar("+1,000 Fishing (600,000/2.75M)");
+        play(31_000);
+        bar("+1,000 Fishing (700,000/2.75M)");
+        ctx.waitTicks(12);
+        row("xppesca", "Faltam", "2M");
+        row("xppesca", "Ganho", "+201k");
+        check(rows("xppesca").contains("Nível 50") && !rows("xppesca").contains("medindo"), "o tempo até a meta: " + rows("xppesca"));
+        ctx.runOnClient(mc -> cfg().fishingGoal = 47);
+        ctx.waitTicks(12);
+        check(rows("xppesca").contains("Nível 47"), "a meta do jogador: " + rows("xppesca"));
+        ctx.runOnClient(mc -> cfg().fishingGoal = 0);
+
+        tell(says[1]);
+        alert("Thunder!");
+        check(is(mc -> com.exemplo.paivapack.hud.Alerts.detail().equals("depois de 3 criaturas")), "a espera: " + ctx.computeOnClient(mc -> com.exemplo.paivapack.hud.Alerts.detail()));
+        tell(says[0]);
+        ctx.waitTicks(12);
+        check(rows("rarasilha").contains("Thunder") && rows("rarasilha").contains("Lord Jawbus") && !rows("rarasilha").contains("Titanoboa"), "raras da ilha: " + rows("rarasilha"));
+
+        tab("Area: Crimson Isle", "Thunderstorm: in 50s");
+        ctx.waitTicks(20);
+        alert("Thunderstorm em 1 minuto");
+        tab("Area: Crimson Isle", "Thunderstorm: for 5m 0s");
+        ctx.waitTicks(20);
+        alert("Thunderstorm começou");
+
+        tell("CAUGHT! You cocooned a Lord Jawbus!");
+        alert("Lord Jawbus no casulo: vai voltar");
+        tell("Your Wormhole closed up...");
+        alert("O Wormhole fechou");
+        tell("Party > Ana: !raras thunder");
+        check(lastChat().contains("[Responder]") || is(mc -> !sent.isEmpty() && sent.getLast().contains("Thunder")), "a resposta para o grupo: " + lastChat() + sent);
+
+        for (String shark : new String[] {"Great White Shark", "Nurse Shark"}) tell(ctx.computeOnClient(mc -> com.exemplo.paivapack.world.Fishing.creatures().message(shark)));
+        ctx.waitTicks(12);
+        row("festival", "Nurse Shark", "1");
+        ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+        shots("pesca-paineis");
+        ctx.getInput().resizeWindow(1920, 1080);
+        tell("FISHING FESTIVAL The festival has concluded! Time to dry off and repair your rods!");
+        ctx.waitTicks(4);
+        check(lastLine().contains("2 tubarões"), "o fim do festival: " + lastLine());
+        check(rows("festival").equals("[]"), "o festival continuou: " + rows("festival"));
+
+        // A Bait Sack desligada só incomoda quando a boia já está na água
+        tell("Use Baits From Sacks are now disabled!");
+        bag(0, real(Items.FISHING_ROD, "Hellfire Rod", "HELL_ROD", 1));
+        server("tp @a 60 74 60 0 30");
+        ctx.waitTicks(10);
+        ctx.getInput().pressKey(GLFW.GLFW_KEY_1);
+        ctx.waitTicks(5);
+        ctx.getInput().pressKey(o -> o.keyUse);
+        play(3000);
+        check(lastLine().contains("[Abrir a Bait Sack]"), "a Bait Sack: " + lastLine());
+        ctx.getInput().pressKey(o -> o.keyUse);
+        ItemStack knob = named(Items.STONE_BUTTON, "Use Baits From Sacks");
+        knob.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Click to disable!"))));
+        chest("Bait Sack", Map.of(13, knob));
+        check(is(mc -> !com.exemplo.paivapack.Notes.book().has("bait.off")), "o menu da Bait Sack não foi lido");
+        esc();
+
+        // O menu dos sapos se chama "Lotus Atoll Pity": o título não tem "Trophy"
+        ItemStack frog = named(Items.SLIME_BALL, "Exploding Frog");
+        frog.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Progress to GOLD: 12/50"), Component.literal("Gold ✖"), Component.literal("Bronze ✔ (31)"))));
+        chest("Lotus Atoll Pity", Map.of(13, frog));
+        check(is(mc -> com.exemplo.paivapack.Notes.book().get("pity.GOLD.Exploding Frog") == 12 && com.exemplo.paivapack.Notes.book().get("trophy.BRONZE.Exploding Frog") == 31), "o /pity dos sapos não foi lido");
+        esc();
+        for (String c : new String[] {"Vanille BRONZE", "Vanille SILVER", "Lavahorse GOLD", "Karate Fish DIAMOND"}) tell("♔ TROPHY FISH! You caught a " + c + "!");
+        ctx.waitTicks(5);
+
+        command("/pesca");
+        ctx.waitTicks(20);
+        tap("page:creatures");
+        ctx.waitTicks(20);
+        look("pesca-criaturas");
+        ctx.getInput().resizeWindow(1920, 1080);
+        tap("ever");
+        ctx.waitTicks(20);
+        look("pesca-criaturas-sempre");
+        ctx.getInput().resizeWindow(1920, 1080);
+        tap("page:trophies");
+        ctx.waitTicks(20);
+        check(!rows("pesca").contains("Desde"), "a espera da rara apareceu em dois painéis: " + rows("pesca"));
+        look("pesca-trofeus");
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.runOnClient(mc -> cfg().language = "en");
+        tap("frogs");
+        ctx.waitTicks(20);
+        look("pesca-sapos-ingles");
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.runOnClient(mc -> cfg().language = "pt");
+        tap("page:creatures");
+        ctx.waitTicks(10);
+        tap("session");
+        tap("again");
+        ctx.waitTicks(10);
+        check(is(mc -> com.exemplo.paivapack.world.Fishing.log().total() == 0), "contar de novo não zerou");
+        check(is(mc -> com.exemplo.paivapack.Notes.book().get("sea.total") == 6), "contar de novo apagou o de sempre: " + ctx.computeOnClient(mc -> com.exemplo.paivapack.Notes.book().get("sea.total")));
+        esc();
+        ok("a pesca completa");
+    }
+
     private void fishingTrip() {
         ctx.getInput().resizeWindow(1920, 1080);
         platform(60, 74, 60, 30);
@@ -10369,6 +10520,8 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         check(margin > 1_800_000 && margin < 2_100_000, "a margem: " + margin);
         look("pescaria-despesa");
         ctx.getInput().resizeWindow(1920, 1080);
+        tap("expense:0");
+        check(is(mc -> com.exemplo.paivapack.world.FishKeeper.now().expenses.isEmpty()), "a despesa não saiu");
         tap("npc");
         check(is(mc -> cfg().fishingNpc), "o modo NPC");
         tap("market");
@@ -10389,7 +10542,6 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         look("pescaria-ingles");
         ctx.getInput().resizeWindow(1920, 1080);
         ctx.runOnClient(mc -> cfg().language = "pt");
-        press(GLFW.GLFW_KEY_ESCAPE);
         esc();
         ctx.getInput().pressKey(o -> o.keyUse);
         ctx.waitTicks(5);
@@ -11727,7 +11879,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         seen("spirit-bow", bow, 20);
         server("fill -8 -60 4 8 -45 4 stone");
         ctx.waitTicks(20);
-        int hidden = pixels("thorn-atras", thorn);
+        int hidden = pixels("thorn-atras", thorn, false); // o vermelho forte é o dos números do placar
         check(hidden < 60, "sem a opção de ver através, a parede tapa o Thorn: " + hidden);
         server("fill -8 -60 4 8 -45 4 air");
         server("kill @e[type=!player]");
@@ -11834,8 +11986,54 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.waitTicks(3);
     }
 
-    /** Renomear item: o nome muda na descrição e na barra, e as contas seguem com o de verdade. */
+    /** Todos os botões e campos comuns do jogo na tela aberta, dentro dos outros. */
+    private static void widgets(net.minecraft.client.gui.components.events.ContainerEventHandler from, List<net.minecraft.client.gui.components.AbstractWidget> into) {
+        for (var child : from.children()) {
+            if (child instanceof net.minecraft.client.gui.components.AbstractWidget w && !into.contains(w)) into.add(w);
+            if (child instanceof net.minecraft.client.gui.components.events.ContainerEventHandler more) widgets(more, into);
+        }
+    }
+
+    /** O primeiro que serve e está à vista: posição na janela, em pixels. */
+    private double[] vanilla(java.util.function.Predicate<net.minecraft.client.gui.components.AbstractWidget> which) {
+        return ctx.computeOnClient(mc -> {
+            List<net.minecraft.client.gui.components.AbstractWidget> all = new ArrayList<>();
+            widgets(mc.gui.screen(), all);
+            double z = mc.getWindow().getGuiScale();
+            return all.stream().filter(w -> w.visible && which.test(w)).findFirst().map(w -> new double[] {w.getX() * z, w.getY() * z, w.getWidth() * z, w.getHeight() * z}).orElse(null);
+        });
+    }
+
+    private void button(String what, java.util.function.Predicate<net.minecraft.client.gui.components.AbstractWidget> which, double part) {
+        double[] at = vanilla(which);
+        check(at != null, "não achei na tela: " + what);
+        click((float) (at[0] + at[2] * part), (float) (at[1] + at[3] / 2));
+    }
+
+    private void button(String text) { button(text, w -> w.getMessage().getString().equals(text) || w.getMessage().getString().startsWith(text + ":"), 0.5); }
+
+    /** Uma peça da tela pelo nome da classe. */
+    private void piece(String type, int number, double part) {
+        int[] left = {number};
+        button(type + " " + number, w -> w.getClass().getName().endsWith(type) && left[0]-- == 0, part);
+    }
+
+    private com.exemplo.paivapack.core.ItemLook given(String uuid) { return ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.ItemLooks.of(uuid).copy()); }
+
+    private void type(String text) {
+        ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(GLFW.GLFW_KEY_A, 0, GLFW.GLFW_MOD_CONTROL)));
+        ctx.getInput().typeChars(text);
+        ctx.waitTicks(3);
+    }
+
+    private void wide() {
+        ctx.getInput().resizeWindow(1920, 1080);
+        ctx.waitTicks(3);
+    }
+
+    /** A tela de personalizar, igual à do Skyblocker: nome, textura, brilho, cor, enfeite e cabeça, e as contas seguem com o item de verdade. */
     private void rename() {
+        var screen = com.exemplo.paivapack.custom.CustomizeScreen.class;
         board("Hub");
         server("clear @a");
         ctx.waitTicks(25);
@@ -11847,71 +12045,201 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             bag.setItem(1, own("Juju Shortbow", "JUJU_SHORTBOW", "renome-2"));
             bag.setItem(2, real(Items.COBBLESTONE, "Cobblestone", "COBBLESTONE", 12));
             bag.setItem(20, own("Terminator", "TERMINATOR", "renome-3"));
+            var player = s.getPlayerList().getPlayers().getFirst();
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, tagged(real(Items.PLAYER_HEAD, "Wither Goggles", "WITHER_GOGGLES", 1), t -> t.putString("uuid", "peca-0")));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, tagged(real(Items.LEATHER_CHESTPLATE, "Storm's Chestplate", "WISE_WITHER_CHESTPLATE", 1), t -> t.putString("uuid", "peca-1")));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, tagged(real(Items.DIAMOND_LEGGINGS, "Necron's Leggings", "POWER_WITHER_LEGGINGS", 1), t -> t.putString("uuid", "peca-2")));
+            player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, real(Items.LEATHER_BOOTS, "Leather Boots", "LEATHER_BOOTS", 1));
         });
         ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(0));
         ctx.waitTicks(10);
-        command("/renomear");
-        settle(700);
-        check(is(mc -> mc.gui.screen() instanceof com.exemplo.paivapack.ui.RenameScreen), "a tela de renomear não abriu");
-        check(is(mc -> ((InkScreen) mc.gui.screen()).spot("item:2") != null && ((InkScreen) mc.gui.screen()).spot("item:3") == null), "só entram os itens que guardam nome");
-        shots("renomear");
 
-        // Escreve no lugar do nome todo; a cor do original continua
-        ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(GLFW.GLFW_KEY_A, 0, GLFW.GLFW_MOD_CONTROL)));
-        ctx.getInput().typeChars("Espada do Paiva");
-        ctx.waitTicks(3);
-        check(title(0).equals("Espada do Paiva"), "o nome na descrição: " + title(0));
-        check(ctx.computeOnClient(mc -> cfg().itemNames.get("renome-1")).equals("§#ffaa00Espada do Paiva"), "a cor sumiu: " + ctx.computeOnClient(mc -> cfg().itemNames.get("renome-1")));
-
-        // Só as seis primeiras letras
+        // O pincel ao lado do boneco
+        wide();
         ctx.runOnClient(mc -> {
-            var screen = mc.gui.screen();
-            screen.keyPressed(new net.minecraft.client.input.KeyEvent(GLFW.GLFW_KEY_HOME, 0, 0));
-            for (int i = 0; i < 6; i++) screen.keyPressed(new net.minecraft.client.input.KeyEvent(GLFW.GLFW_KEY_RIGHT, 0, GLFW.GLFW_MOD_SHIFT));
+            mc.gui.toastManager().clear(); // os avisos de conquista tapam as fotos
+            ItemDrawer.set(items("DYE_CARMINE\tCarmine Dye\tINK_SACK\t1\t\t-1\t\tEPIC\t\t1\t0\t\n"));
         });
-        tap("cor:b");
-        tap("estilo:1");
-        String saved = ctx.computeOnClient(mc -> cfg().itemNames.get("renome-1"));
-        check(saved.equals("§#55ffff§lEspada§#ffaa00 do Paiva"), "as letras escolhidas: " + saved);
-        settle(200);
-        shots("renomear-letras");
+        ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+        ctx.waitTicks(5);
+        shots("pincel");
+        wide();
+        piece("CustomizeButton", 0, 0.5);
+        check(is(mc -> screen.isInstance(mc.gui.screen())), "o pincel não abriu a tela");
 
-        // Clicar no nome tira a escolha, e o degradê vale para tudo
-        tap("nome");
-        tap("degrade");
-        tap("ponta:1");
-        tap("cor:d");
-        saved = ctx.computeOnClient(mc -> cfg().itemNames.get("renome-1"));
-        check(saved.startsWith("§#55ffff") && saved.contains("§#ff55ff") && com.exemplo.paivapack.core.FancyName.read(saved).runs().size() > 10, "o degradê: " + saved);
-        tap("codigo:1");
-        ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(GLFW.GLFW_KEY_A, 0, GLFW.GLFW_MOD_CONTROL)));
-        ctx.getInput().typeChars("#00FF88");
-        ctx.waitTicks(2);
-        check(ctx.computeOnClient(mc -> cfg().itemNames.get("renome-1")).contains("§#00ff88"), "a cor escrita: " + ctx.computeOnClient(mc -> cfg().itemNames.get("renome-1")));
-        settle(200);
-        shots("renomear-degrade");
+        // Aba da armadura: cabeça parada e animada
+        settle(1500);
+        shots("personalizar-cabeca");
+        wide();
+        check(vanilla(w -> w.getClass().getName().endsWith("HeadSelectionWidget")) != null, "a cabeça não abriu a lista de cabeças");
+        button("busca", w -> w instanceof net.minecraft.client.gui.components.EditBox, 0.5);
+        type("warden");
+        settle(1500);
+        shots("personalizar-cabeca-busca");
+        wide();
+        piece("HeadSelectionWidget$HeadButton", 1, 0.5);
+        check(given("peca-0").head != null && given("peca-0").live == null, "a cabeça parada não foi escolhida");
+        piece("HeadSelectionWidget$AnimatedHeadButton", 0, 0.5);
+        check(given("peca-0").live != null && given("peca-0").head == null, "a cabeça animada não foi escolhida");
+        settle(1500);
+        ctx.takeScreenshot("personalizar-cabeca-animada");
+        piece("HeadSelectionWidget$HeadButton", 0, 0.5);
+        check(given("peca-0").empty(), "a barreira não tirou a cabeça");
+        piece("HeadSelectionWidget$HeadButton", 1, 0.5);
 
-        // Arrastar em cima do nome escolhe letras
-        double[] name = ctx.computeOnClient(mc -> ((InkScreen) mc.gui.screen()).spot("nome"));
-        double gui = ctx.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
-        ctx.getInput().setCursorPos(name[0] * gui - 170, name[1] * gui);
-        ctx.waitTick();
-        ctx.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
-        ctx.waitTicks(2);
-        ctx.getInput().setCursorPos(name[0] * gui - 100, name[1] * gui);
+        // Peitoral de couro: cor, enfeite e modelo
+        piece("PieceSelectionWidget", 0, 1.5 / 4);
+        shots("personalizar-peitoral");
+        wide();
+        piece("TrimElementButton$Pattern", 3, 0.5);
+        check(given("peca-1").trimPattern != null && given("peca-1").trimMaterial != null, "o enfeite não foi escolhido");
+        piece("TrimElementButton$Material", 4, 0.5);
+        String material = given("peca-1").trimMaterial;
+        check(ctx.computeOnClient(mc -> com.exemplo.paivapack.inventory.ItemLooks.trim(mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST), null)).material().getRegisteredName().equals(material), "o enfeite não vale para a peça vestida: " + material);
+        piece("ARGBTextInput", 0, 0.05);
+        ctx.getInput().typeChars("00FF66");
         ctx.waitTicks(3);
-        ctx.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
-        ctx.waitTicks(2);
-        tap("estilo:4");
-        String under = ctx.computeOnClient(mc -> cfg().itemNames.get("renome-1"));
-        long lines = under.chars().filter(c -> c == 'n').count();
-        check(lines > 0 && lines < 12, "arrastar não escolheu letras: " + under);
-        esc();
+        check(Integer.valueOf(0xFF00FF66).equals(given("peca-1").color), "a cor escrita: " + given("peca-1").color);
+        settle(300);
+        shots("personalizar-cor");
+        wide();
+        button("Animado");
+        var dye = given("peca-1").dye;
+        check(dye != null && dye.cycleBack() && dye.keyframes().size() == 2, "a cor animada: " + dye);
+        piece("AnimatedDyeTimelineWidget", 0, 0.5);
+        check(given("peca-1").dye.keyframes().size() == 3, "o clique na linha do tempo não criou um ponto");
+        button("Ida e volta");
+        check(!given("peca-1").dye.cycleBack(), "a ida e volta não desligou");
+        button("Duração", w -> w.getMessage().getString().startsWith("Duração"), 0.8);
+        check(given("peca-1").dye.duration() > 6, "a duração: " + given("peca-1").dye.duration());
+        settle(300);
+        shots("personalizar-cor-animada");
+        wide();
+        button("Corantes");
+        settle(300);
+        check(vanilla(w -> w.getMessage().getString().equals("Carmine Dye")) != null, "o corante não mostra o nome do jogo");
+        shots("personalizar-corantes");
+        wide();
+        piece("DyeSelectPopup$StaticDyeButton", 2, 0.5);
+        check(given("peca-1").dye == null && given("peca-1").color != null, "o corante parado: " + given("peca-1").color);
+        button("modelo da armadura", w -> w.getClass().getName().endsWith("IdentifierTextField"), 0.5);
+        type("dia");
+        check("minecraft:dia".equals(given("peca-1").armor), "o modelo pela metade: " + given("peca-1").armor);
+        check(ctx.computeOnClient(mc -> {
+            var worn = mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+            var sent = worn.get(DataComponents.EQUIPPABLE).assetId().orElseThrow();
+            return com.exemplo.paivapack.inventory.ItemLooks.armor(worn, sent).equals(sent);
+        }), "um modelo que não existe deixa a peça invisível");
+        type("diamond");
+        check(ctx.computeOnClient(mc -> {
+            var worn = mc.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+            return com.exemplo.paivapack.inventory.ItemLooks.armor(worn.copy(), worn.get(DataComponents.EQUIPPABLE).assetId().orElseThrow()).identifier().getPath();
+        }).equals("diamond"), "o modelo certo não vale na cópia que o jogo desenha");
+        check("minecraft:diamond".equals(given("peca-1").armor), "o modelo da armadura: " + given("peca-1").armor);
+        settle(300);
+        shots("personalizar-modelo-armadura");
+        wide();
+        button("modelo da armadura", w -> w.getClass().getName().endsWith("IdentifierTextField"), 0.5);
+        ctx.runOnClient(mc -> {
+            mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(GLFW.GLFW_KEY_A, 0, GLFW.GLFW_MOD_CONTROL));
+            mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(GLFW.GLFW_KEY_BACKSPACE, 0, 0));
+        });
+        check(given("peca-1").armor == null, "o campo vazio não devolveu o modelo");
 
-        // O nome que aparece ao trocar de item na barra
+        // Aba do item: escolher outro, brilho, modelo e nome
+        button("Item");
+        shots("personalizar-item");
+        wide();
+        button("Brilho");
+        check(Boolean.TRUE.equals(given("renome-1").glint) || Boolean.FALSE.equals(given("renome-1").glint), "o brilho não mudou");
+        button("Escolher modelo");
+        settle(500);
+        shots("personalizar-modelos");
+        wide();
+        button("busca", w -> w instanceof net.minecraft.client.gui.components.EditBox, 0.5);
+        type("golden sword");
+        piece("ModelSelectionPopup$Widget", 0, 0.5);
+        button("Concluído");
+        check("minecraft:golden_sword".equals(given("renome-1").model), "o modelo: " + given("renome-1").model);
+        check(is(mc -> com.exemplo.paivapack.inventory.ItemLooks.model(mc.player.getInventory().getItem(0), net.minecraft.resources.Identifier.parse("minecraft:iron_sword")).getPath().equals("golden_sword")), "o item da mão não trocou de desenho");
+        piece("CustomizeNameWidget$TextField", 0, 0.9);
+        type("Espada do Paiva");
+        check(title(0).equals("Espada do Paiva"), "o nome na descrição: " + title(0));
+
+        // Escolher da direita para a esquerda, copiar (no original isso derrubava o jogo) e pintar só essas letras
+        ctx.runOnClient(mc -> {
+            for (int i = 0; i < 5; i++) mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(GLFW.GLFW_KEY_LEFT, 0, GLFW.GLFW_MOD_SHIFT));
+            mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(GLFW.GLFW_KEY_C, 0, GLFW.GLFW_MOD_CONTROL));
+        });
+        check(ctx.computeOnClient(mc -> mc.keyboardHandler.getClipboard()).equals("Paiva"), "copiou: " + ctx.computeOnClient(mc -> mc.keyboardHandler.getClipboard()));
+        piece("CustomizeNameWidget$ColorButton", 10, 0.5);
+        piece("CustomizeNameWidget$FormattingButton", 0, 0.5);
+        String saved = ctx.computeOnClient(mc -> cfg().itemNames.get("renome-1"));
+        check(saved.endsWith("Espada do §#55ff55§lPaiva"), "as letras escolhidas: " + saved);
+        settle(300);
+        shots("personalizar-nome");
+        wide();
+        button("Outra");
+        settle(300);
+        shots("personalizar-outra-cor");
+        wide();
+        button("Cancelar");
+        check(is(mc -> screen.isInstance(mc.gui.screen())), "a janela da cor não voltou para a tela");
+        piece("CustomizeNameWidget$TextField", 0, 0.9);
+        ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(GLFW.GLFW_KEY_A, 0, GLFW.GLFW_MOD_CONTROL)));
+        button("Degradê");
+        settle(300);
+        shots("personalizar-degrade");
+        wide();
+        piece("ARGBTextInput", 0, 0.05);
+        ctx.getInput().typeChars("FF0000");
+        piece("ARGBTextInput", 1, 0.05);
+        ctx.getInput().typeChars("0000FF");
+        button("Concluído");
+        saved = ctx.computeOnClient(mc -> cfg().itemNames.get("renome-1"));
+        check(com.exemplo.paivapack.core.FancyName.read(saved).runs().size() > 10 && saved.startsWith("§#ff0000"), "o degradê: " + saved);
+        button("Escolher item");
+        settle(300);
+        shots("personalizar-escolher-item");
+        wide();
+        button("Terminator");
+        check(is(mc -> screen.isInstance(mc.gui.screen())), "escolher o item não voltou para a tela");
+        button("Brilho");
+        check(given("renome-3").glint != null, "o item escolhido não é o que mudou");
+
+        // Cancelar devolve tudo
+        button("Cancelar");
+        check(is(mc -> cfg().itemLooks.isEmpty() && cfg().itemNames.isEmpty()), "cancelar deixou algo: " + ctx.computeOnClient(mc -> cfg().itemLooks.keySet() + " " + cfg().itemNames));
+        check(title(0).equals("Heroic Hyperion"), "o nome não voltou: " + title(0));
+
+        // Concluir guarda, e o corpo e a barra mostram
+        ctx.runOnClient(mc -> mc.gui.setScreen(null));
+        command("/personalizar");
+        ctx.waitTicks(5);
+        check(is(mc -> screen.isInstance(mc.gui.screen())), "/personalizar não abriu");
+        piece("PieceSelectionWidget", 0, 1.5 / 4);
+        piece("ARGBTextInput", 0, 0.05);
+        ctx.getInput().typeChars("00FF00");
+        button("Concluído");
+        check(Integer.valueOf(0xFF00FF00).equals(given("peca-1").color), "concluir não guardou");
         noPanels();
+        server("time set noon");
+        ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        ctx.waitTicks(5);
+        int body = pixels("personalizar-no-corpo", 0x00FF00);
+        check(body > 200, "a cor não apareceu no corpo: " + body);
+        ctx.runOnClient(mc -> cfg().renameItems = false);
+        ctx.waitTicks(5);
+        int off = pixels("personalizar-desligado", 0x00FF00);
+        check(off < body / 4, "desligado, a cor continuou: " + off + " de " + body);
+        ctx.runOnClient(mc -> {
+            cfg().renameItems = true;
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        });
+
+        // O nome que aparece ao trocar de item na barra, e o comando direto
         server("time set midnight");
-        ctx.runOnClient(mc -> cfg().itemNames.put("renome-2", "§#00ff00Arco Verde"));
+        ctx.runOnClient(mc -> com.exemplo.paivapack.inventory.ItemNames.put("renome-2", "§#00ff00Arco Verde"));
         ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(1));
         ctx.waitTicks(6);
         int green = pixels("nome-na-barra", 0x00FF00);
@@ -11925,20 +12253,24 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(2));
         ctx.waitTicks(3);
         command("/renomear Pedra");
-        check(ctx.computeOnClient(mc -> cfg().itemNames.size()) == 2, "material não guarda nome");
+        check(ctx.computeOnClient(mc -> cfg().itemNames.size()) == 1, "material não guarda nome");
 
-        ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(1));
-        ctx.waitTicks(3);
-        command("/renomear");
-        settle(300);
-        tap("original");
-        check(ctx.computeOnClient(mc -> cfg().itemNames.get("renome-2")) == null, "não voltou ao original");
-        tap("item:1");
-        esc();
+        // Sem nada que possa mudar, as duas abas dizem isso
         server("clear @a");
-        ctx.runOnClient(mc -> cfg().itemNames.clear());
+        ctx.runOnClient(mc -> {
+            cfg().itemNames.clear();
+            cfg().itemLooks.clear();
+        });
         ctx.waitTicks(10);
-        ok("renomear item");
+        command("/renomear");
+        ctx.waitTicks(5);
+        shots("personalizar-vazio");
+        wide();
+        button("Armadura");
+        ctx.takeScreenshot("personalizar-vazio-armadura");
+        esc();
+        ctx.runOnClient(mc -> ItemDrawer.set(null));
+        ok("personalizar item");
     }
 
     private String title(int slot) {
@@ -11968,7 +12300,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         mark("g1");
         settle(400);
         shots("marcas-portas");
-        check(is(mc -> cfg().mark(com.exemplo.paivapack.core.MarkStyle.Kind.WITHER_DOOR).width == 1), "mexer em uma mudou outra");
+        check(is(mc -> cfg().mark(com.exemplo.paivapack.core.MarkStyle.Kind.WITHER_DOOR).width == com.exemplo.paivapack.core.MarkStyle.Kind.WITHER_DOOR.normal.width), "mexer em uma mudou outra");
         mark("g2");
         settle(400);
         shots("marcas-rota");
@@ -11998,15 +12330,16 @@ public class PaivaPackGameTest implements FabricClientGameTest {
             cfg().looks.clear();
             cfg().sizes.clear();
         });
+        ctx.getInput().resizeWindow(1920, 1080);
         command("/paineis");
         settle(500);
-        float[] fishing = ctx.computeOnClient(mc -> ((HudEditor) mc.gui.screen()).word("FISHING"));
-        click(fishing[0], fishing[1]);
+        editor("FISHING");
         int[] at = ctx.computeOnClient(mc -> Hud.bounds("dourado"));
         click(at[0] + at[2] / 2F, at[1] + at[3] / 2F);
         check(is(mc -> sheet(mc) != null), "clicar no painel não abriu os ajustes");
         settle(500);
         shots("ajustes-painel");
+        at = ctx.computeOnClient(mc -> Hud.bounds("dourado")); // os prints mudaram o tamanho da janela
         adjust("Tamanho de tudo", 0.999);
         check(is(mc -> cfg().look("dourado").size == 3), "o tamanho não foi ao máximo: " + ctx.computeOnClient(mc -> cfg().look("dourado").size + " folha " + (sheet(mc) == null ? "fechada" : java.util.Arrays.toString(sheet(mc).spot("Tamanho de tudo")))
                 + " mouse " + mc.mouseHandler.xpos() + "," + mc.mouseHandler.ypos() + " janela " + mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight() + " guardados " + cfg().looks.keySet()));
@@ -12029,7 +12362,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         check(is(mc -> cfg().look("dourado").letters > 1.4 && cfg().look("dourado").rim > 0.4 && cfg().look("dourado").backColor >= 0), "letras, linha e cor do fundo");
         settle(300);
         shots("ajustes-letras-borda");
-        adjust("Voltar ao normal", 0.5);
+        adjust("Voltar tudo ao normal", 0.5);
         check(is(mc -> cfg().look("dourado").size == 1 && cfg().look("dourado").title && cfg().look("dourado").valueColor < 0), "não voltou ao normal");
         adjust("close", 0.5);
         check(is(mc -> sheet(mc) == null), "Fechar não fechou");
@@ -12922,7 +13255,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         adjust("Rosto (senão, um ponto)", 0.5);
         settle(300);
         shots("mapa-pontos");
-        adjust("Voltar ao normal", 0.5);
+        adjust("Voltar tudo ao normal", 0.5);
         check(is(mc -> cfg().map.size == 1 && cfg().map.zoom == 1 && !cfg().map.turn && cfg().map.faces), "o mapa não voltou ao normal");
         ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
         ctx.waitTicks(2);
@@ -13557,6 +13890,170 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ok("compras dos visitantes");
     }
 
+    private int beams() { return ctx.computeOnClient(mc -> com.exemplo.paivapack.world.WorldDrawing.beams()); }
+
+    private void beams(int wanted, String what) {
+        for (int i = 0; i < 12 && beams() != wanted; i++) ctx.waitTicks(3);
+        check(beams() == wanted, what + ": " + beams() + " feixes");
+    }
+
+    /** Os waypoints: cor forte e o feixe do beacon, perto, longe demais para o jogo desenhar e atrás da parede. */
+    private void beacons() {
+        ctx.getInput().resizeWindow(1920, 1080);
+        server("time set noon");
+        board("Village", "Purse: 60,000,000");
+        tab("Area: Hub", "Profile: Apple");
+        server("tp @a 0.5 -60 0.5 0 -8");
+        ctx.runOnClient(mc -> {
+            options(1);
+            cfg().marks.clear();
+            cfg().places.clear();
+            for (int[] p : new int[][] {{0, 24}, {-14, 40}, {200, 1500}}) cfg().places.add(new com.exemplo.paivapack.core.SavedPlace("Lugar " + p[1], p[0], -60, p[1], "Hub"));
+        });
+        command("/limparwaypoints");
+        ctx.waitTicks(25);
+        emptyChat();
+        beams(3, "os lugares salvos");
+        tell("[MVP+] Ana: 9 -60 26");
+        beams(4, "a coordenada do chat");
+        emptyChat();
+        ctx.waitTicks(4);
+        pixels("feixes-dia", 0);
+        int strong = MarkStyle.Kind.WAYPOINT.normal.color(0xC9B8FF);
+        check(strong != 0xC9B8FF, "a cor de fábrica continua pastel");
+        server("time set midnight");
+        ctx.waitTicks(10);
+        pixels("feixes-noite", 0);
+        // Uma parede na frente: o feixe do jogo some atrás dela
+        server("fill -30 -60 10 30 -40 10 stone");
+        ctx.waitTicks(10);
+        // Só na Completa, uma sombra suave dele continua por cima dos blocos
+        int shadow = pixels("feixes-parede", 0x7468A0);
+        ctx.runOnClient(mc -> cfg().markToChange(MarkStyle.Kind.WAYPOINT).behind = 0);
+        ctx.waitTicks(3);
+        int bare = pixels("feixes-parede-sem", 0x7468A0);
+        ctx.runOnClient(mc -> cfg().marks.clear());
+        check(com.exemplo.paivapack.core.Edition.FULL ? shadow > bare + 2000 : shadow < bare + 300, "a sombra do feixe na parede: " + shadow + " e, sem ela, " + bare);
+        server("fill -30 -60 10 30 -40 10 air");
+        server("time set noon");
+        // Chegando, ele sai da frente
+        server("tp @a 0.5 -60 23.5 0 0");
+        beams(3, "em cima do lugar, o feixe ficou na frente");
+        server("tp @a 0.5 -60 0.5 0 -8");
+        beams(4, "ao se afastar, ele não voltou");
+        ctx.runOnClient(mc -> {
+            var m = cfg().markToChange(MarkStyle.Kind.WAYPOINT);
+            m.color = 0xFF2020;
+            m.towerWidth = 3;
+            m.towerLine = 0.5;
+        });
+        ctx.waitTicks(4);
+        pixels("feixes-vermelho-largo", 0);
+        ctx.runOnClient(mc -> cfg().markToChange(MarkStyle.Kind.WAYPOINT).tower = false);
+        beams(0, "desligado, o feixe ficou");
+        ctx.runOnClient(mc -> cfg().marks.clear());
+        // Muitos lugares: só os mais perto ganham feixe
+        ctx.runOnClient(mc -> { for (int i = 0; i < 30; i++) cfg().places.add(new com.exemplo.paivapack.core.SavedPlace("L" + i, i * 6 - 90, -60, 60, "Hub")); });
+        beams(com.exemplo.paivapack.core.Tower.MOST, "trinta lugares");
+        ctx.runOnClient(mc -> {
+            cfg().places.clear();
+            cfg().marks.clear();
+        });
+        command("/limparwaypoints");
+        beams(0, "sem lugares");
+        command("/marcas");
+        ctx.waitTicks(10);
+        for (String[] k : new String[][] {{"g6", "WAYPOINT"}, {"g5", "BOSS"}, {"g5", "ZEALOT"}, {"g4", "MINE_PLACE"}}) {
+            mark(k[0]);
+            mark(k[1]);
+            settle(300);
+            ctx.takeScreenshot("feixes-tela-" + k[1].toLowerCase(java.util.Locale.ROOT));
+        }
+        esc();
+        ok("feixe nos waypoints");
+    }
+
+    /** Segue o boss dele e o de quem está no grupo, até o primeiro golpe; o de um desconhecido, nunca. */
+    private void bossBeacon() {
+        server("kill @e[tag=alvo]");
+        ctx.runOnClient(mc -> cfg().marks.clear());
+        server("tp @a 0.5 -60 0.5 0 -8");
+        tab("Area: The End");
+        server(tagged("enderman", "-8.5 -60 20.5", "outro", ",Invulnerable:1b"));
+        server(mark("-8.5 -57.1 20.5", "Spawned by: Fulano", "outro"));
+        ctx.waitTicks(20);
+        beams(0, "o boss de um desconhecido");
+        board("Voidgloom Seraph IV", "Slay the boss!");
+        for (String more : new String[] {"enderman", "placa"}) server(more.equals("enderman") ? tagged("enderman", "0.5 -60 18.5", "meu", "") : mark("0.5 -57.1 18.5", "Spawned by: " + me(), "meu"));
+        beams(1, "o boss dele");
+        emptyChat();
+        pixels("feixes-boss", 0);
+        server("tp @e[tag=meu,type=enderman] 7.5 -60 18.5");
+        server("tp @e[tag=meu,type=armor_stand] 7.5 -57.1 18.5");
+        ctx.waitTicks(10);
+        beams(1, "o boss andou");
+        pixels("feixes-boss-andou", 0);
+        hit("7.5");
+        beams(0, "depois do primeiro golpe");
+        // Outro corpo na mesma luta não é outro boss
+        server("kill @e[tag=meu,type=enderman]");
+        server(tagged("enderman", "7.5 -60 18.5", "meu", ""));
+        ctx.waitTicks(20);
+        check(beams() == 0, "a segunda vida acendeu o feixe de novo");
+        server("kill @e[tag=meu]");
+        tell("NICE! SLAYER BOSS SLAIN!");
+        board("Hub");
+        ctx.waitTicks(30);
+        ctx.runOnClient(mc -> com.exemplo.paivapack.world.Waypoints.forgetOwn());
+        // O próximo começa do zero, e uma flecha também é o primeiro golpe
+        board("Voidgloom Seraph IV", "Slay the boss!");
+        server(tagged("enderman", "0.5 -60 18.5", "meu", ""));
+        server(mark("0.5 -57.1 18.5", "Spawned by: " + me(), "meu"));
+        beams(1, "o boss seguinte");
+        server("damage @e[tag=meu,type=enderman,limit=1] 1");
+        beams(0, "depois de um golpe de longe");
+        server("kill @e[tag=meu]");
+        tell("NICE! SLAYER BOSS SLAIN!");
+        board("Hub");
+        ctx.waitTicks(30);
+        ctx.runOnClient(mc -> com.exemplo.paivapack.world.Waypoints.forgetOwn());
+        // O mesmo desconhecido, agora no /carry
+        client("Fulano", 3);
+        beams(1, "o boss do cliente");
+        ctx.runOnClient(mc -> cfg().bossBeam = false);
+        beams(0, "desligada a opção");
+        ctx.runOnClient(mc -> cfg().bossBeam = true);
+        beams(1, "ligada de novo");
+        hit("-8.5");
+        beams(0, "o golpe no boss do cliente");
+        ctx.runOnClient(mc -> cfg().carries.clear());
+        server("kill @e[tag=alvo]");
+        ctx.waitTicks(20);
+        ok("feixe no boss");
+    }
+
+    private void zealotBeacon() {
+        board("The End");
+        tab("Area: The End", "Protector: Resting");
+        ctx.runOnClient(mc -> cfg().marks.clear());
+        server("tp @a 0.5 -60 0.5 0 -8");
+        server(tagged("enderman", "-5.5 -60 18.5", "comum", ""));
+        ctx.waitTicks(20);
+        beams(0, "um zealot comum");
+        server("summon enderman 4.5 -60 18.5 {NoAI:1b,Silent:1b,Tags:[\"alvo\",\"especial\"],carriedBlockState:{Name:\"minecraft:end_portal_frame\"}}");
+        beams(1, "o Special Zealot");
+        emptyChat();
+        pixels("feixes-zealot", 0);
+        ctx.runOnClient(mc -> cfg().zealotBeam = false);
+        beams(0, "desligada a opção do zealot");
+        ctx.runOnClient(mc -> cfg().zealotBeam = true);
+        beams(1, "ligada de novo no zealot");
+        hit("4.5");
+        beams(0, "depois do primeiro golpe no zealot");
+        server("kill @e[tag=alvo]");
+        ok("feixe no Special Zealot");
+    }
+
     private void savedPlaces() {
         ctx.getInput().resizeWindow(1920, 1080);
         board("Village", "Purse: 60,000,000");
@@ -13691,6 +14188,131 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         check(is(mc -> !com.exemplo.paivapack.Notes.book().has("drop/2")), "clicar de novo desmarca");
         esc();
         System.out.println("[TESTE] OK: lista de drops");
+    }
+
+    /** O próprio nick na terceira pessoa: com o nível e as cores do servidor, só com a opção ligada, e nunca no boneco do inventário. */
+    private void ownName() {
+        ctx.getInput().resizeWindow(1920, 1080);
+        String me = ctx.computeOnClient(mc -> mc.player.getScoreboardName());
+        server("team add eu");
+        server("team modify eu prefix [{\"text\":\"[\",\"color\":\"dark_gray\"},{\"text\":\"312\",\"color\":\"aqua\"},{\"text\":\"] \",\"color\":\"dark_gray\"}]");
+        server("team join eu " + me);
+        ctx.waitTicks(10);
+        check(!ctx.computeOnClient(mc -> new com.exemplo.paivapack.core.Config().ownName), "o nick no F5 vem ligado de fábrica");
+        for (var camera : net.minecraft.client.CameraType.values()) for (boolean on : new boolean[] {false, true}) {
+            ctx.runOnClient(mc -> {
+                cfg().ownName = on;
+                mc.options.setCameraType(camera);
+            });
+            ctx.waitTicks(3);
+            String name = ctx.computeOnClient(mc -> {
+                Component tag = mc.getEntityRenderDispatcher().getRenderer(mc.player).createRenderState(mc.player, 1).nameTag;
+                return tag == null ? "" : tag.getString();
+            });
+            check(name.equals(on && !camera.isFirstPerson() ? "[312] " + me : ""), "nick em " + camera + " com a opção " + on + ": '" + name + "'");
+            if (camera == net.minecraft.client.CameraType.THIRD_PERSON_BACK) {
+                settle(300);
+                ctx.takeScreenshot("nick-" + (on ? "ligado" : "desligado"));
+                check(ctx.computeOnClient(mc -> {
+                    try {
+                        var doll = net.minecraft.client.gui.screens.inventory.InventoryScreen.class.getDeclaredMethod("extractRenderState", net.minecraft.world.entity.LivingEntity.class);
+                        doll.setAccessible(true);
+                        return ((net.minecraft.client.renderer.entity.state.EntityRenderState) doll.invoke(null, mc.player)).nameTag == null;
+                    } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+                }), "o boneco do inventário ganhou nome");
+            }
+        }
+        server("team modify eu nametagVisibility never");
+        ctx.waitTicks(5);
+        ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        check(is(mc -> cfg().ownName && mc.getEntityRenderDispatcher().getRenderer(mc.player).createRenderState(mc.player, 1).nameTag == null), "o nick apareceu com o servidor escondendo os nomes");
+        ctx.runOnClient(mc -> {
+            cfg().ownName = false;
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+        });
+        server("team remove eu");
+    }
+
+    /** Toda tela da base comum: a janela do menu, sem controle em cima de outro nem para fora dela, nas duas línguas; e o X fecha. */
+    private void screens() {
+        var all = new java.util.LinkedHashMap<String, java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>>();
+        all.put("fora", () -> new com.exemplo.paivapack.ui.AwayScreen());
+        all.put("carry", () -> new com.exemplo.paivapack.ui.CarryScreen());
+        all.put("desafios", () -> new com.exemplo.paivapack.ui.ChallengeScreen());
+        all.put("baus", () -> new com.exemplo.paivapack.ui.ChestScreen());
+        all.put("tempos", () -> new com.exemplo.paivapack.ui.ClockScreen());
+        all.put("comandos", () -> new com.exemplo.paivapack.ui.CommandScreen());
+        all.put("configuracao", () -> new com.exemplo.paivapack.ui.ConfigScreen(null));
+        all.put("montar", () -> new com.exemplo.paivapack.ui.CraftScreen(null));
+        all.put("morte", () -> new com.exemplo.paivapack.ui.DeathScreen());
+        all.put("lista-drops", () -> new com.exemplo.paivapack.ui.DropListScreen());
+        all.put("drops", () -> new com.exemplo.paivapack.ui.DropScreen());
+        all.put("flip", () -> new com.exemplo.paivapack.ui.FlipScreen());
+        all.put("patrimonio", () -> new com.exemplo.paivapack.ui.FortuneScreen());
+        all.put("fusao", () -> new com.exemplo.paivapack.ui.FusionScreen());
+        all.put("visitantes", () -> new com.exemplo.paivapack.ui.GardenScreen(com.exemplo.paivapack.ui.GardenScreen.Page.VISITORS));
+        all.put("composter", () -> new com.exemplo.paivapack.ui.GardenScreen(com.exemplo.paivapack.ui.GardenScreen.Page.COMPOSTER));
+        all.put("concurso", () -> new com.exemplo.paivapack.ui.GardenScreen(com.exemplo.paivapack.ui.GardenScreen.Page.CONTEST));
+        all.put("metas", () -> new com.exemplo.paivapack.ui.GoalScreen(null));
+        all.put("destaques", () -> new com.exemplo.paivapack.ui.HighlightScreen());
+        all.put("hollows", () -> new com.exemplo.paivapack.ui.HollowsScreen());
+        all.put("hotm", () -> new com.exemplo.paivapack.ui.HotmScreen());
+        all.put("menus", () -> new com.exemplo.paivapack.ui.HubScreen());
+        all.put("parados", () -> new com.exemplo.paivapack.ui.IdleScreen());
+        all.put("itens", () -> new com.exemplo.paivapack.ui.ItemScreen(null, null, ItemStack.EMPTY));
+        all.put("item", () -> new com.exemplo.paivapack.ui.ItemScreen(null, "HYPERION", ItemStack.EMPTY));
+        all.put("extrato", () -> new com.exemplo.paivapack.ui.LedgerScreen());
+        all.put("emprestimos", () -> new com.exemplo.paivapack.ui.LoanScreen());
+        all.put("azar", () -> new com.exemplo.paivapack.ui.LuckScreen());
+        all.put("prefeito", () -> new com.exemplo.paivapack.ui.MayorScreen());
+        all.put("recados", () -> new com.exemplo.paivapack.ui.MemoScreen());
+        all.put("minas", () -> new com.exemplo.paivapack.ui.MineEventScreen());
+        all.put("lucro", () -> new com.exemplo.paivapack.ui.MineScreen());
+        all.put("mes", () -> new com.exemplo.paivapack.ui.MonthScreen());
+        all.put("proximo", () -> new com.exemplo.paivapack.ui.NextScreen(""));
+        all.put("gente", () -> new com.exemplo.paivapack.ui.PeopleScreen(""));
+        all.put("lugares", () -> new com.exemplo.paivapack.ui.PlaceScreen());
+        all.put("perfil", () -> new com.exemplo.paivapack.ui.PlayerScreen("Paiva"));
+        all.put("pronto", () -> new com.exemplo.paivapack.ui.ReadyScreen());
+        all.put("salas", () -> new com.exemplo.paivapack.ui.RoomScreen(null, ""));
+        all.put("corrida", () -> new com.exemplo.paivapack.ui.RunScreen(com.exemplo.paivapack.ui.RunScreen.Page.RUN));
+        all.put("treinador", () -> new com.exemplo.paivapack.ui.RunScreen(com.exemplo.paivapack.ui.RunScreen.Page.COACH));
+        all.put("runs", () -> new com.exemplo.paivapack.ui.RunScreen(com.exemplo.paivapack.ui.RunScreen.Page.HISTORY));
+        all.put("lucro-baus", () -> new com.exemplo.paivapack.ui.RunScreen(com.exemplo.paivapack.ui.RunScreen.Page.LOOT));
+        all.put("nivel", () -> new com.exemplo.paivapack.ui.RunScreen(com.exemplo.paivapack.ui.RunScreen.Page.LEVEL));
+        all.put("shaft", () -> new com.exemplo.paivapack.ui.ShaftScreen());
+        all.put("guardado", () -> new com.exemplo.paivapack.ui.StorageScreen());
+        all.put("mesa", () -> new com.exemplo.paivapack.ui.TableScreen());
+        all.put("hoje", () -> new com.exemplo.paivapack.ui.TodayScreen());
+        all.put("treino", () -> new com.exemplo.paivapack.ui.TrainScreen(null));
+        all.put("viagem", () -> new com.exemplo.paivapack.ui.TravelScreen());
+        all.put("tuneis", () -> new com.exemplo.paivapack.ui.TunnelScreen());
+        all.put("upgrade", () -> new com.exemplo.paivapack.ui.UpgradeScreen());
+        all.put("sons", () -> new com.exemplo.paivapack.hud.SoundScreen());
+        List<String> wrong = new ArrayList<>();
+        all.forEach((name, make) -> {
+            ctx.getInput().resizeWindow(1920, 1080);
+            ctx.getInput().setCursorPos(3, 3);
+            ctx.runOnClient(mc -> mc.gui.setScreen(make.get()));
+            settle(350);
+            ctx.takeScreenshot(name + "-1080");
+            for (String language : List.of("pt", "en")) for (int size : new int[] {1080, 480}) {
+                ctx.getInput().resizeWindow(size == 1080 ? 1920 : 854, size);
+                ctx.runOnClient(mc -> cfg().language = language);
+                ctx.waitTicks(3);
+                if (size == 480 && language.equals("pt")) ctx.takeScreenshot(name + "-480");
+                List<String> clashes = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.exemplo.paivapack.ui.InkScreen i ? i.clashes() : List.of("fechou sozinha"));
+                if (!clashes.isEmpty()) wrong.add(name + " " + language + " " + size + ": " + clashes.stream().distinct().limit(6).toList());
+            }
+            ctx.runOnClient(mc -> cfg().language = "pt");
+            ctx.waitTicks(2);
+            if (name.equals("sons")) esc(); // o X é o da folha
+            else tap("close");
+            ctx.waitTicks(2);
+            if (is(mc -> mc.gui.screen() instanceof com.exemplo.paivapack.ui.InkScreen)) wrong.add(name + ": o X não fechou");
+        });
+        wrong.forEach(l -> System.out.println("[TELAS] " + l));
+        check(wrong.isEmpty(), wrong.size() + " telas com controle fora do lugar");
     }
 
     private void challenges() {
@@ -16858,6 +17480,99 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ok("roleta");
     }
 
+    /** Põe uma peça de dungeon em um espaço do inventário, como o servidor faz. @param age há quantos minutos ela existe */
+    private void piece(int slot, String id, String name, int quality, int floor, int age) {
+        server("item replace entity @p container." + slot + " with iron_chestplate[custom_name={text:\"" + name + "\",italic:false},custom_data={id:\"" + id + "\",baseStatBoostPercentage:" + quality + ",item_tier:" + floor
+                + ",uuid:\"" + java.util.UUID.randomUUID() + "\",timestamp:" + (System.currentTimeMillis() - age * 60_000L) + "L}]");
+    }
+
+    /** Só o Skeleton Master Chestplate 50/50 que cai na dungeon conta como RNG. */
+    private void perfectPiece() {
+        String id = "SKELETON_MASTER_CHESTPLATE", name = "Skeleton Master Chestplate";
+        java.util.function.Supplier<String> center = () -> ctx.computeOnClient(mc -> com.exemplo.paivapack.hud.DropShow.text());
+        var got = new java.util.concurrent.CopyOnWriteArrayList<String>();
+        com.sun.net.httpserver.HttpServer api;
+        try {
+            api = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        api.createContext("/", e -> {
+            try (e) {
+                if (e.getRequestMethod().equals("POST")) got.add(new String(e.getRequestBody().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+                e.sendResponseHeaders(200, 0);
+            }
+        });
+        api.start();
+        noPanels();
+        ctx.getInput().resizeWindow(1920, 1080);
+        String before = ctx.computeOnClient(mc -> {
+            String old = cfg().profileServer;
+            cfg().profileServer = "http://127.0.0.1:" + api.getAddress().getPort();
+            cfg().dropReel = false;
+            cfg().dropShow = cfg().dropAlert = cfg().perfectDrop = cfg().rngPost = cfg().rngAsked = cfg().rngNoted = true;
+            com.exemplo.paivapack.world.RngFeed.forget();
+            ItemDrawer.set(items(id + "\t" + name + "\tIRON_CHESTPLATE\t0\t\t-1\t1\tEPIC\t\t0\t0"));
+            // O menor preço do leilão é o de uma peça comum: não pode aparecer na perfeita
+            Market.set(Prices.parse("{\"products\":{}}", "{\"" + id + "\":90000}"));
+            return old;
+        });
+        try {
+            // Fora da dungeon ela foi comprada
+            board("⏣ Village");
+            tab("Area: Hub");
+            ctx.waitTicks(80);
+            piece(10, id, name, 50, 10, 0);
+            ctx.waitTicks(30);
+            check(center.get().isEmpty(), "contou a comprada no hub: " + center.get());
+            // Entrou na dungeon com ela
+            board("The Catacombs (M7)", "Cleared: 50% (150)");
+            tab("Dungeon: Catacombs");
+            ctx.waitTicks(25);
+            check(is(mc -> com.exemplo.paivapack.world.SkyBlock.inDungeon()), "não está na dungeon");
+            settle(3500);
+            check(center.get().isEmpty(), "contou a que ele trouxe: " + center.get());
+            // Mudar de lugar não é cair; 49/50, outra peça e uma antiga também não
+            server("item replace entity @p container.11 from entity @p container.10");
+            piece(12, id, name, 49, 10, 0);
+            piece(13, "SKELETON_MASTER_HELMET", "Skeleton Master Helmet", 50, 10, 0);
+            piece(14, id, name, 50, 10, 30);
+            tell("§6§lRARE DROP! §r§5" + name + " §r§b(+§r§b86 §r§b✯ Magic Find§r§b)");
+            ctx.waitTicks(40);
+            check(center.get().isEmpty() && got.isEmpty(), "contou o que não devia: " + center.get() + got);
+            // A perfeita
+            piece(15, id, "Ancient " + name, 50, 10, 0);
+            for (int i = 0; i < 40 && center.get().isEmpty(); i++) ctx.waitTicks(1);
+            check(center.get().equals("Perfect Skeleton Master Chestplate 50/50 M7"), "no centro: " + center.get());
+            settle(900);
+            shots("drop-perfeita");
+            ctx.getInput().resizeWindow(1920, 1080);
+            for (int i = 0; i < 100 && got.isEmpty(); i++) ctx.waitTicks(1);
+            check(got.size() == 1, "o canal: " + got);
+            var post = com.exemplo.paivapack.core.RngPost.parse(got.getFirst().split("\n", 3)[2]);
+            check(post != null && post.name().equals("Perfect " + name) && post.tier().equals("EPIC") && post.worth() == 0 && post.nth() == 1 && post.place().equals("Catacombs (M7)"), "o canal: " + got);
+            check(is(mc -> com.exemplo.paivapack.world.Drops.log().drops().getLast().id.equals(id)), "o histórico não sabe qual item é");
+            settle(3400);
+            // A mesma, em outro espaço, não conta de novo
+            server("item replace entity @p container.16 from entity @p container.15");
+            ctx.waitTicks(30);
+            check(center.get().isEmpty(), "contou duas vezes: " + center.get());
+            // Desligada
+            ctx.runOnClient(mc -> cfg().perfectDrop = false);
+            piece(17, id, name, 50, 10, 0);
+            ctx.waitTicks(40);
+            check(center.get().isEmpty() && got.size() == 1, "desligada e contou: " + center.get() + got);
+        } finally {
+            api.stop(0);
+            server("clear @p");
+            ctx.runOnClient(mc -> {
+                cfg().profileServer = before;
+                cfg().perfectDrop = cfg().dropReel = true;
+            });
+        }
+        ok("perfeita");
+    }
+
     /** Um drop raro só sai para o Discord depois do aviso, com tudo o que o canal mostra. */
     private void rngChannel() {
         var got = new java.util.concurrent.CopyOnWriteArrayList<String>();
@@ -17957,7 +18672,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
     /** Clica em algo de uma das telas cheias pelo nome. */
     private void tap(String name) {
         ctx.waitTicks(3);
-        double[] at = ctx.computeOnClient(mc -> ((InkScreen) mc.gui.screen()).spot(name));
+        double[] at = ctx.computeOnClient(mc -> mc.gui.screen() instanceof com.exemplo.paivapack.ui.FishScreen f ? f.spot(name) : ((InkScreen) mc.gui.screen()).spot(name));
         if (at == null) ctx.takeScreenshot("sem-" + name.replace(":", "-"));
         check(at != null, "não achei na tela: " + name);
         double scale = ctx.computeOnClient(mc -> (double) mc.getWindow().getGuiScale());
@@ -18083,7 +18798,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.waitTicks(3);
         ctx.takeScreenshot("lista-do-grupo");
         List<String> chat = ctx.computeOnClient(mc -> heard(mc));
-        check(chat.stream().anyMatch(l -> l.equals("Grupo 3  [Levar]  [Liberar convites]")) && chat.stream().anyMatch(l -> l.equals("  Bia  [Passar]  [Expulsar]"))
+        check(chat.stream().anyMatch(l -> l.equals("[PaivaSky] Grupo 3  [Levar]  [Liberar convites]")) && chat.stream().anyMatch(l -> l.strip().equals("Bia  [Passar]  [Expulsar]"))
                 && chat.stream().noneMatch(l -> l.startsWith("Party ") || l.startsWith("---")), "/pl: " + chat);
         esc();
         ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
@@ -18091,7 +18806,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
         for (String line : List.of(rule, "You are not currently in a party.", rule)) tell(line);
         ctx.waitTicks(5);
-        check(ctx.computeOnClient(mc -> heard(mc)).stream().filter(l -> l.startsWith("---") || l.startsWith("You are not")).count() >= 2, "uma resposta diferente sumiu: " + ctx.computeOnClient(mc -> heard(mc)));
+        check(ctx.computeOnClient(mc -> heard(mc)).stream().filter(l -> l.startsWith("---") || l.startsWith("You are not")).count() == 3, "uma resposta diferente sumiu: " + ctx.computeOnClient(mc -> heard(mc)));
 
         ItemStack ready = lore(named(Items.DIAMOND_CHESTPLATE, "Loadout 2"), "", "Left-click to equip!");
         chest("(1/2) Loadouts", Map.of(14, named(Items.BARRIER, "Loadout 1"), 15, ready));
@@ -18126,7 +18841,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         shows("setimo", "coloque");
         server("clear @a");
         ctx.waitTicks(8);
-        check(ctx.computeOnClient(mc -> heard(mc)).stream().anyMatch(l -> l.startsWith("Cristal colocado em 0.")), "o tempo do cristal: " + ctx.computeOnClient(mc -> heard(mc)));
+        check(ctx.computeOnClient(mc -> heard(mc)).stream().anyMatch(l -> l.startsWith("[PaivaSky] Cristal colocado em 0.")), "o tempo do cristal: " + ctx.computeOnClient(mc -> heard(mc)));
         tell("[BOSS] Maxor: YOU TRICKED ME!");
         alert("Maxor parou");
         tell("[BOSS] Storm: Pathetic Maxor, just like expected.");
@@ -18138,7 +18853,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         chest("Click in order!", Map.of(10, named(Items.PAPER, "1")));
         ctx.runOnClient(mc -> mc.player.closeContainer());
         tell(me + " activated a terminal! (1/7)");
-        check(ctx.computeOnClient(mc -> heard(mc)).stream().anyMatch(l -> l.startsWith("Terminal ") && l.endsWith("recorde")), "o tempo do terminal: " + ctx.computeOnClient(mc -> heard(mc)));
+        check(ctx.computeOnClient(mc -> heard(mc)).stream().anyMatch(l -> l.startsWith("[PaivaSky] Terminal ") && l.endsWith("recorde")), "o tempo do terminal: " + ctx.computeOnClient(mc -> heard(mc)));
         tell("Ana completed a lever! (2/7)");
         tell("Ana completed a device! (3/7)");
         row("terminais", "Terminais", "1/4");
@@ -18153,7 +18868,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         tell("The Core entrance is opening!");
         alert("O núcleo abriu");
         List<String> chat = ctx.computeOnClient(mc -> heard(mc));
-        check(chat.stream().anyMatch(l -> l.startsWith("Seções: ")) && chat.stream().anyMatch(l -> l.startsWith("  Ana  0 terminais  1 alavancas  1 aparelhos")), "o placar dos terminais: " + chat);
+        check(chat.stream().anyMatch(l -> l.startsWith("[PaivaSky] Seções: ")) && chat.stream().anyMatch(l -> l.strip().startsWith("Ana  0 terminais  1 alavancas  1 aparelhos")), "o placar dos terminais: " + chat);
         tell("[BOSS] Necron: All this, for nothing...");
         shows("setimo", "Relíquias");
         server("tp @a 54.5 -60 36.5 0 -80");
@@ -18225,7 +18940,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         tell("[NPC] Elle: Head over to the main platform, I will join you when I get a bite!");
         tell("[NPC] Elle: Not again!");
         ctx.waitTicks(3);
-        check(ctx.computeOnClient(mc -> heard(mc)).stream().anyMatch(l -> l.equals("Não veio caixa em Triangle. [Avisar o grupo]")), "a caixa que faltou: " + ctx.computeOnClient(mc -> heard(mc)));
+        check(ctx.computeOnClient(mc -> heard(mc)).stream().anyMatch(l -> l.equals("[PaivaSky] Não veio caixa em Triangle. [Avisar o grupo]")), "a caixa que faltou: " + ctx.computeOnClient(mc -> heard(mc)));
         alert("Puxe o Square, depois o Shop");
         tell("[NPC] Elle: Okay adventurers, I will go and fish up Kuudra!");
         server(sign("-97.5 78 -111.5", "✓ SUPPLIES RECEIVED ✓"));
@@ -18233,7 +18948,7 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         shows("kuudra", "1/6");
         tell("[MVP+] Bia recovered one of Elle's supplies! (1/6)");
         ctx.waitTicks(3);
-        check(ctx.computeOnClient(mc -> heard(mc)).stream().anyMatch(l -> l.startsWith("Bia entregou em ")), "o tempo da entrega");
+        check(ctx.computeOnClient(mc -> heard(mc)).stream().anyMatch(l -> l.startsWith("[PaivaSky] Bia entregou em ")), "o tempo da entrega");
         ctx.waitTicks(60); // o aviso no meio da tela tem a mesma cor
         seen("kuudra-entregas", 0xFFD58A, 60);
         seen("kuudra-perola", 0xC9B8FF, 30);
@@ -18817,18 +19532,25 @@ public class PaivaPackGameTest implements FabricClientGameTest {
         check(n < 60, name + " apareceu através da parede na Básica: " + n);
     }
 
-    private int pixels(String name, int color) {
+    private static boolean near(int a, int b) {
+        return Math.abs((a >> 16 & 255) - (b >> 16 & 255)) + Math.abs((a >> 8 & 255) - (b >> 8 & 255)) + Math.abs((a & 255) - (b & 255)) < 60;
+    }
+
+    private int pixels(String name, int color) { return pixels(name, color, true); }
+
+    /** @param vivid conta também a versão forte da cor */
+    private int pixels(String name, int color, boolean vivid) {
         ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false)); // o chat tapa meia tela
         ctx.getInput().resizeWindow(1920, 1080);
         ctx.waitTicks(5);
         AtomicInteger count = new AtomicInteger(-1);
         ctx.runOnClient(mc -> Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
             int n = 0;
+            int strong = vivid ? com.exemplo.paivapack.core.Vivid.of(color) : color; // os lugares são pintados com a cor forte
             for (int y = 0; y < image.getHeight(); y++) {
                 for (int x = 0; x < image.getWidth(); x++) {
                     int p = image.getPixel(x, y);
-                    if (Math.abs((p >> 16 & 255) - (color >> 16 & 255)) + Math.abs((p >> 8 & 255) - (color >> 8 & 255))
-                            + Math.abs((p & 255) - (color & 255)) < 60) n++;
+                    if (near(p, color) || near(p, strong)) n++;
                 }
             }
             try {

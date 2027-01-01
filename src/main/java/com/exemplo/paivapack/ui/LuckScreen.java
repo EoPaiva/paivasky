@@ -102,17 +102,16 @@ public final class LuckScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
         String simulate = t("Simular", "Simulate");
         String mine = t("Meus alvos", "My targets");
         float at = w - margin - pillWidth(simulate);
         pill("page:simulate", simulate, at, top - 20 * s, pillWidth(simulate), 28 * s, page == Page.SIMULATE, () -> go(Page.SIMULATE, null));
         at -= pillWidth(mine) + 10 * s;
         pill("page:targets", mine, at, top - 20 * s, pillWidth(mine), 28 * s, page != Page.SIMULATE, () -> go(Page.TARGETS, null));
-        float base = top + (tall ? 88 : 46) * s;
+        float base = top;
         float bottom = h - (tall ? 56 : 22) * s;
         if (!LuckKeeper.ready()) {
-            title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Lendo as suas chances", "Reading your chances"), margin, base, Colors.WHITE);
+            title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Lendo as suas chances", "Reading your chances"), margin, base, Colors.WHITE);
             return;
         }
         switch (page) {
@@ -139,7 +138,7 @@ public final class LuckScreen extends InkScreen {
     }
 
     private void targets(float x, float base, float width, float bottom, boolean tall) {
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Meus alvos", "My targets"), x, base, Colors.WHITE);
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Meus alvos", "My targets"), x, base, Colors.WHITE);
         float y = base + (tall ? 30 : 12) * s;
         float box = Math.min(360 * s, width * 0.42F);
         field("search", query, t("Buscar um item para acompanhar", "Find an item to follow"), x, y, box, 40, text -> search(text));
@@ -154,7 +153,7 @@ public final class LuckScreen extends InkScreen {
             right = word("period:" + p, name, right, line, period == p, () -> {
                 period = p;
                 redo();
-            }) + 22 * s;
+            }) + 24 * s;
         }
         y += 62 * s;
         float at = x;
@@ -202,7 +201,7 @@ public final class LuckScreen extends InkScreen {
         Type small = Style.LABEL.at(s);
         Type name = Style.ROW.at(s);
         Type detail = Style.DETAIL.at(s);
-        Type number = Style.HERO.at(s);
+        Type number = Style.FIGURE.at(s);
         Type value = Style.VALUE.at(s);
         boolean room = width > 760 * s;
         String[] heads = room ? new String[] {t("Seca de agora", "Dry now"), t("Maior seca", "Longest"), t("Tentativas", "Tries"), t("Saiu", "Dropped")}
@@ -338,8 +337,8 @@ public final class LuckScreen extends InkScreen {
             item(icon, x, base - size * 0.86F, size, false);
             text += size + 18 * s;
         }
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, (tall ? Style.TITLE : Style.TITLE_SMALL).at(s).fit(t.item, width - (text - x)), text, base, Colors.WHITE);
-        float y = base + (tall ? 36 : 22) * s;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, (tall ? Style.HEADLINE : Style.HEADLINE_SMALL).at(s).fit(t.item, width - (text - x)), text, base, Colors.WHITE);
+        float y = base + (tall ? 36 : 26) * s;
         float at = x;
         at = word("favorite", t.favorite ? t("Favorito", "Favorite") : t("Favoritar", "Favorite"), at, y, t.favorite, () -> {
             t.favorite = !t.favorite;
@@ -379,7 +378,7 @@ public final class LuckScreen extends InkScreen {
     }
 
     private float facts(Target t, Look l, float x, float y, float width) {
-        Type giant = Style.TITLE.at(s);
+        Type giant = Style.HEADLINE.at(s);
         Type body = Style.BODY.at(s);
         y += 62 * s;
         String now = "" + l.now();
@@ -481,18 +480,18 @@ public final class LuckScreen extends InkScreen {
         Set<String> all = new LinkedHashSet<>(LuckRules.of(t.item).keySet());
         all.addAll(t.pools);
         if (all.isEmpty()) all.addAll(book().pools().keySet());
-        float at = x;
+        float at = x + 8 * s;
         if (all.isEmpty()) ink.text(body, t("As origens aparecem aqui quando o mod as vir.", "Sources show up here once the mod sees them."), x, y, Colors.argb(1, Colors.DIM));
         for (String pool : all) {
             String name = LuckRules.title(pool);
-            if (at > x && at + body.width(name) > x + width) {
-                at = x;
+            if (at > x + 8 * s && at + body.width(name) > x + width - 8 * s) {
+                at = x + 8 * s;
                 y += 29 * s;
             }
             at = word("pool:" + pool, name, at, y, t.pools.contains(pool), () -> {
                 if (!t.pools.remove(pool)) t.pools.add(pool);
                 changed();
-            }) + 20 * s;
+            }) + 24 * s;
         }
         y += 46 * s;
         ink.text(small, t("Quanto demorou cada vez", "How long each one took"), x, y, Colors.argb(1, Colors.DIM));
@@ -533,7 +532,7 @@ public final class LuckScreen extends InkScreen {
 
     private void simulate(float x, float base, float width, float bottom, boolean tall, boolean wide) {
         LuckBook.Scenario one = book().scenario();
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Simular", "Simulate"), x, base, Colors.WHITE);
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Simular", "Simulate"), x, base, Colors.WHITE);
         Type body = Style.BODY.at(s);
         Type small = Style.LABEL.at(s);
         float y = base + (tall ? 36 : 22) * s;
@@ -561,7 +560,7 @@ public final class LuckScreen extends InkScreen {
             return;
         }
         String big = Odds.percent(Odds.some(p, one.next));
-        Type hero = Style.TITLE.at(s);
+        Type hero = Style.HEADLINE.at(s);
         ry += 58 * s;
         ink.text(hero, hero.fit(big, rw), rx, ry, 0xFFFFFFFF);
         ry += 28 * s;

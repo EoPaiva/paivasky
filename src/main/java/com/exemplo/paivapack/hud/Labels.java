@@ -111,7 +111,7 @@ public final class Labels {
             if (!seen && !l.edge) continue;
             String distance = l.plain || !l.far || to.length() < NEAR ? "" : Math.round(to.length()) + " m";
             float gap = distance.isEmpty() ? 0 : 8 * s;
-            float dot = l.plain ? 0 : 7 * s;
+            float dot = l.plain ? 0 : 10 * s;
             float space = l.plain ? 0 : 8 * s;
             float width = dot + space + name.width(l.name) + gap + far.width(distance);
             double side = ahead ? p.x : p.x > 0 ? -2 : 2; // atrás da câmera a conta sai espelhada
@@ -122,8 +122,8 @@ public final class Labels {
             if (Float.isNaN(y) || y < 14 * s) continue; // amontoados não se lê nenhum
             shown++;
             if (!l.plain) {
-                ink.round(x - 1, y - 9 * s - 1, dot + 2, dot + 2, dot, Colors.argb(0.5 * l.alpha, Colors.BLACK));
-                ink.round(x, y - 9 * s, dot, dot, dot, Colors.argb(l.alpha, l.color));
+                ink.round(x - 2, y - 10.5F * s - 2, dot + 4, dot + 4, dot, Colors.argb(0.6 * l.alpha, Colors.BLACK));
+                ink.round(x, y - 10.5F * s, dot, dot, dot, Colors.argb(l.alpha, l.color));
             }
             float end = ink.shaded(name, l.name, x + dot + space, y, Colors.argb(l.alpha, l.plain ? l.color : Colors.WHITE));
             ink.shaded(far, distance, end + gap, y, Colors.argb(0.75 * l.alpha, Colors.WHITE));

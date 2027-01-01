@@ -127,7 +127,6 @@ public final class PlayerScreen extends InkScreen {
         float top = (tall ? 69 : 44) * s;
         float left = (wide ? 300 : 210) * s;
         ink.fade(1);
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
         boolean ready = lookup.state() == State.READY;
         if (ready) {
             lookup.want(Extra.RANK);
@@ -144,7 +143,7 @@ public final class PlayerScreen extends InkScreen {
             remember();
         }
         float bottom = h - (tall ? 72 : 44) * s;
-        person(g, margin, top + (tall ? 58 : 14) * s, left, bottom, ready, tall);
+        person(g, margin, top - 30 * s, left, bottom, ready, tall);
         credit(margin, h - (tall ? 40 : 18) * s);
         float tabs = margin + left + (wide ? 64 : 30) * s;
         if (!ready) {
@@ -153,9 +152,9 @@ public final class PlayerScreen extends InkScreen {
             return;
         }
         float content = tabs + (wide ? 178 : 128) * s;
-        pages(tabs, top + (tall ? 74 : 30) * s, tall);
-        Style big = tall ? Style.TITLE : Style.TITLE_SMALL;
-        float base = top + (tall ? 88 : 44) * s;
+        pages(tabs, top - 14 * s, tall);
+        Style big = tall ? Style.HEADLINE : Style.HEADLINE_SMALL;
+        float base = top;
         title(big, page.label(), content, base, Colors.WHITE);
         float listTop = base + (tall ? 44 : 22) * s;
         float right = w - margin;
@@ -167,9 +166,9 @@ public final class PlayerScreen extends InkScreen {
     private void person(GuiGraphicsExtractor g, float x, float y, float width, float bottom, boolean ready, boolean tall) {
         float base = y + 30 * s;
         PlayerAccount who = lookup.account();
-        Type name = Style.TITLE_SMALL.at(s);
+        Type name = Style.HEADLINE.at(s);
         String text = who == null ? lookup.name : who.name();
-        if (name.width(text) > width) name = Style.MARK.at(s);
+        if (name.width(text) > width) name = Style.ROW.at(s);
         ink.text(name, name.fit(text, width), x, base, 0xFFFFFFFF);
         Type small = Style.DETAIL.at(s);
         float at = x;
@@ -201,8 +200,8 @@ public final class PlayerScreen extends InkScreen {
             float gui = minecraft.getWindow().getGuiScale();
             float middle = x + width / 2;
             float size = Math.min(room * 0.46F, width * 0.62F);
-            InventoryScreen.extractEntityInInventoryFollowsMouse(g, Math.round((middle - width / 2) / gui), Math.round((base + 40 * s) / gui),
-                    Math.round((middle + width / 2) / gui), Math.round(below / gui), Math.round(size / gui), 0.0625F, mx / gui, my / gui, figure());
+            InventoryScreen.extractEntityInInventoryFollowsMouse(g, Math.round(outX(middle - width / 2)), Math.round(outY(base + 40 * s)),
+                    Math.round(outX(middle + width / 2)), Math.round(outY(below)), Math.round(size / gui), 0.0625F, outX(mx), outY(my), figure());
         }
     }
 
@@ -221,7 +220,7 @@ public final class PlayerScreen extends InkScreen {
             });
             String more = save.kind().isEmpty() ? "" : save.kind();
             if (save.members().size() > 1) more += (more.isEmpty() ? "" : ", ") + save.members().size() + t(" no co-op", " in co-op");
-            ink.text(small, small.fit(more, x + width - end - 10 * s), end + 10 * s, below, Colors.argb(on ? 0.9 : 0.6, Colors.DIM));
+            ink.text(small, small.fit(more, x + width - end - 18 * s), end + 18 * s, below, Colors.argb(on ? 0.9 : 0.6, Colors.DIM));
             if (over(x, below - 19 * s, width, 27 * s) && save.members().size() > 1) tip(save.members());
             below -= 28 * s;
         }
@@ -305,7 +304,7 @@ public final class PlayerScreen extends InkScreen {
         float content = 0;
         for (float end : at) content = Math.max(content, end);
         furthest = Math.max(0, content - (bottom - top));
-        rail(x + width + 26 * s, top, bottom, content);
+        rail(x + width + 18 * s, top, bottom, content);
     }
 
     private void compare(float x, float top, float width, float bottom) {
@@ -478,7 +477,7 @@ public final class PlayerScreen extends InkScreen {
         ink.fade(1);
         float content = rows * (cell + gap) + 10 * s;
         furthest = Math.max(0, content - (bottom - gridTop));
-        rail(x + width + 26 * s, gridTop, bottom, content);
+        rail(x + width + 18 * s, gridTop, bottom, content);
     }
 
     private void empty(float x, float y, String text) { ink.text(Style.ROW.at(s), text, x, y + 22 * s, Colors.argb(1, Colors.DIM)); }
@@ -514,7 +513,7 @@ public final class PlayerScreen extends InkScreen {
         String first = first(lookup);
         String second = second(lookup);
         float y = h * 0.46F;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, first, x, y, Colors.WHITE);
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, first, x, y, Colors.WHITE);
         Type body = Style.ROW.at(s);
         for (String l : body.wrap(second, w - x - 60 * s)) {
             y += 34 * s;

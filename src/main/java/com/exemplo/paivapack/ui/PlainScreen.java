@@ -19,9 +19,8 @@ abstract class PlainScreen extends InkScreen {
         margin = (w / s >= 1500 ? 112 : 44) * s;
         bottom = h - (tall ? 60 : 24) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, title, margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, title, margin, base, Colors.WHITE);
         float y = base + (tall ? 40 : 26) * s;
         return words(under, margin, y, Math.min(w - 2 * margin, 760 * s)) + (tall ? 24 : 6) * s;
     }

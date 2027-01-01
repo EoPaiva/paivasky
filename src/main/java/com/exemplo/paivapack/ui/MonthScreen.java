@@ -9,6 +9,7 @@ import com.exemplo.paivapack.core.MonthRecap;
 import com.exemplo.paivapack.core.MonthRecap.Day;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.SkyTime;
+import com.exemplo.paivapack.paint.Kit;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.core.Rarity;
 import com.exemplo.paivapack.paint.Style;
@@ -58,7 +59,6 @@ public final class MonthScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
         YearMonth today = YearMonth.now();
         float at = w - margin;
         for (boolean old : new boolean[] {false, true}) {
@@ -71,8 +71,8 @@ public final class MonthScreen extends InkScreen {
             });
             at -= 10 * s;
         }
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, name(now.month()), margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, name(now.month()), margin, base, Colors.WHITE);
         Type body = Style.BODY.at(s);
         float y = base + (tall ? 40 : 26) * s;
         if (now.empty()) {
@@ -124,9 +124,9 @@ public final class MonthScreen extends InkScreen {
             double part = d.quiet() ? 0.05 : 0.16 + 0.74 * d.minutes() / most;
             boolean over = over(cx, cy, size, size);
             ink.fade(arrive(cell / 7 * 2));
-            ink.rect(cx, cy, size, size, Colors.argb(over ? Math.min(1, part + 0.1) : part, Colors.WHITE));
+            ink.rect(cx, cy, size, size, Colors.argb(over ? Math.min(1, part + 0.1) : part, Kit.VIOLET & 0xFFFFFF));
             String number = "" + (i + 1);
-            ink.text(small, number, cx + 7 * s, cy + 17 * s, Colors.argb(d.quiet() ? 0.45 : 1, part > 0.42 ? Colors.BLACK : Colors.WHITE));
+            ink.text(small, number, cx + 7 * s, cy + 17 * s, Colors.argb(d.quiet() ? 0.45 : 1, Colors.WHITE));
             ink.fade(1);
             if (over) tip(about(d));
         }

@@ -40,10 +40,10 @@ public final class IdleScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float base = top + (tall ? 88 : 46) * s;
+        mark(t("Itens parados", "Idle items"), margin, top);
+        float base = top + (tall ? 52 : 38) * s;
         double total = Idle.total(all.stream().map(IdleWatch.Parked::idle).toList());
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, total > 0 ? Prices.format(total) + t(" parados", " sitting idle") : t("Itens parados", "Idle items"), margin, base, Colors.WHITE);
+        title(tall ? Style.FIGURE : Style.FIGURE_SMALL, total > 0 ? Prices.format(total) + t(" parados", " sitting idle") : t("Nada parado", "Nothing idle"), margin, base, Colors.WHITE);
         float at = w - margin;
         for (int i = SPANS.length - 1; i >= 0; i--) {
             int span = SPANS[i];

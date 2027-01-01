@@ -140,16 +140,15 @@ public final class HighlightScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
         String settings = t("Ajustes", "Settings");
         String list = t("Linha do tempo", "Timeline");
         float at = w - margin - pillWidth(settings);
         pill("page:settings", settings, at, top - 20 * s, pillWidth(settings), 28 * s, page == Page.SETTINGS, () -> go(Page.SETTINGS, null));
         at -= pillWidth(list) + 10 * s;
         pill("page:list", list, at, top - 20 * s, pillWidth(list), 28 * s, page != Page.SETTINGS, () -> go(Page.LIST, null));
-        float base = top + (tall ? 88 : 46) * s;
+        float base = top;
         float bottom = h - (tall ? 56 : 22) * s;
-        Style big = tall ? Style.TITLE : Style.TITLE_SMALL;
+        Style big = tall ? Style.HEADLINE : Style.HEADLINE_SMALL;
         if (!Highlights.ready() && page != Page.SETTINGS) {
             title(big, t("Lendo os seus destaques", "Reading your highlights"), margin, base, Colors.WHITE);
             return;
@@ -199,9 +198,9 @@ public final class HighlightScreen extends InkScreen {
         at = word("year", year.isEmpty() ? t("Todos os anos", "All years") : year, at, line, !year.isEmpty(), () -> {
             String n = next(years, year);
             filter(new Filter(filter.text(), filter.kind(), n.isEmpty() ? 0 : Integer.parseInt(n), n.isEmpty() ? 0 : filter.month(), filter.mode(), filter.starred(), filter.media()));
-        }) + 22 * s;
+        }) + 24 * s;
         at = word("month", filter.month() == 0 ? t("Todos os meses", "All months") : month(filter.month()), at, line, filter.month() > 0, () ->
-                filter(new Filter(filter.text(), filter.kind(), filter.year(), (filter.month() + 1) % 13, filter.mode(), filter.starred(), filter.media()))) + 22 * s;
+                filter(new Filter(filter.text(), filter.kind(), filter.year(), (filter.month() + 1) % 13, filter.mode(), filter.starred(), filter.media()))) + 24 * s;
         List<String> modes = new ArrayList<>(choices.get("mode"));
         modes.addAll(choices.get("floor"));
         if (!modes.isEmpty()) word("mode", filter.mode().isEmpty() ? t("Todos os modos", "All modes") : MomentText.mode(filter.mode()), at, line, !filter.mode().isEmpty(), () ->
@@ -263,7 +262,7 @@ public final class HighlightScreen extends InkScreen {
             text += wide + 18 * s;
         }
         Type label = Style.DETAIL.at(s);
-        Type number = Style.HERO.at(s);
+        Type number = Style.FIGURE.at(s);
         String big = MomentText.big(m, true);
         float end = x + width - label.width("00/00") - 26 * s;
         ink.text(label, day, x + width - label.width(day), y + 45 * s, Colors.argb(1, Colors.DIM));
@@ -334,7 +333,7 @@ public final class HighlightScreen extends InkScreen {
         Type value = Style.VALUE.at(s);
         String big = MomentText.big(m, true);
         if (!big.isEmpty()) {
-            Type giant = Style.TITLE.at(s);
+            Type giant = Style.HEADLINE.at(s);
             y += 62 * s;
             ink.text(giant, big, x, y, 0xFFFFFFFF);
             ink.text(body, body.fit(MomentText.under(m, true), width - giant.width(big) - 16 * s), x + giant.width(big) + 16 * s, y, Colors.argb(1, Colors.DIM));
@@ -383,8 +382,8 @@ public final class HighlightScreen extends InkScreen {
         String head = t("No card:", "On the card:");
         ink.text(body, head, at, y, Colors.argb(1, Colors.DIM));
         at += body.width(head) + 16 * s;
-        at = word("share:nick", t("seu nome", "your name"), at, y, !c.shareNoNick, () -> save(() -> c.shareNoNick = !c.shareNoNick)) + 18 * s;
-        at = word("share:money", t("valores", "values"), at, y, !c.shareNoMoney, () -> save(() -> c.shareNoMoney = !c.shareNoMoney)) + 18 * s;
+        at = word("share:nick", t("seu nome", "your name"), at, y, !c.shareNoNick, () -> save(() -> c.shareNoNick = !c.shareNoNick)) + 24 * s;
+        at = word("share:money", t("valores", "values"), at, y, !c.shareNoMoney, () -> save(() -> c.shareNoMoney = !c.shareNoMoney)) + 24 * s;
         word("share:date", t("data", "date"), at, y, !c.shareNoDate, () -> save(() -> c.shareNoDate = !c.shareNoDate));
         return y + 30 * s;
     }
@@ -433,11 +432,11 @@ public final class HighlightScreen extends InkScreen {
         String length = String.format(Locale.ROOT, "%.0fs", (cutTo - cutFrom) / 1000.0) + (m.partial ? t(", clipe parcial", ", partial clip") : "");
         ink.text(body, length, x, y, Colors.argb(1, Colors.WHITE));
         float at = x + Math.max(150 * s, body.width(length) + 26 * s);
-        at = word("cut:from-", "-1s", at, y, false, () -> cut(-1000, 0)) + 10 * s;
+        at = word("cut:from-", "-1s", at, y, false, () -> cut(-1000, 0)) + 24 * s;
         ink.text(body, t("começo", "start"), at, y, Colors.argb(1, Colors.DIM));
         at += body.width(t("começo", "start")) + 10 * s;
         at = word("cut:from+", "+1s", at, y, false, () -> cut(1000, 0)) + 30 * s;
-        at = word("cut:to-", "-1s", at, y, false, () -> cut(0, -1000)) + 10 * s;
+        at = word("cut:to-", "-1s", at, y, false, () -> cut(0, -1000)) + 24 * s;
         ink.text(body, t("fim", "end"), at, y, Colors.argb(1, Colors.DIM));
         at += body.width(t("fim", "end")) + 10 * s;
         word("cut:to+", "+1s", at, y, false, () -> cut(0, 1000));
@@ -561,7 +560,7 @@ public final class HighlightScreen extends InkScreen {
         Type body = Style.BODY.at(s);
         y += 30 * s;
         ink.text(body, label, x, y, Colors.argb(1, Colors.WHITE));
-        float end = x + width;
+        float end = x + width - 8 * s; // a placa é que encosta na margem
         for (int i = names.size() - 1; i >= 0; i--) {
             int one = i;
             end -= body.width(names.get(i));
@@ -646,11 +645,11 @@ public final class HighlightScreen extends InkScreen {
         y = choice("notice", t("Avisar na tela", "Tell me on screen"), no, c.momentNotice ? 0 : 1, x, y, width, i -> save(() -> c.momentNotice = i == 0));
         y += 34 * s;
         y = head(t("Um drop comum entra a partir de", "A common drop counts from"), x, y);
-        field("worth", Prices.format(c.momentWorth), "5M", x, y - 8 * s, 160 * s, 12, text -> amount(text, v -> c.momentWorth = v));
-        y += 50 * s;
-        y = head(t("Um baú entra com esta margem", "A chest counts with this margin"), x, y);
-        field("margin", Prices.format(c.momentMargin), "10M", x, y - 8 * s, 160 * s, 12, text -> amount(text, v -> c.momentMargin = v));
+        field("worth", Prices.format(c.momentWorth), "5M", x, y - 2 * s, 160 * s, 12, text -> amount(text, v -> c.momentWorth = v));
         y += 56 * s;
+        y = head(t("Um baú entra com esta margem", "A chest counts with this margin"), x, y);
+        field("margin", Prices.format(c.momentMargin), "10M", x, y - 2 * s, 160 * s, 12, text -> amount(text, v -> c.momentMargin = v));
+        y += 62 * s;
         return note(t("Itens que você acompanha em /azar entram sempre. Para marcar um momento na hora, escolha uma tecla em Opções, Controles, PaivaSky.", "Items you follow in /luck always count. To mark a moment as it happens, set a key in Options, Controls, PaivaSky."), x, y, width);
     }
 

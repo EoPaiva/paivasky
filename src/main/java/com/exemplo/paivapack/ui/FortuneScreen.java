@@ -35,7 +35,7 @@ public final class FortuneScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
+        mark(t("Patrimônio", "Net worth"), margin, top);
         float at = w - margin;
         for (int i = SPANS.length - 1; i >= 0; i--) {
             int next = SPANS[i];
@@ -48,8 +48,8 @@ public final class FortuneScreen extends InkScreen {
             });
             at -= 10 * s;
         }
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, days.isEmpty() ? t("Seu patrimônio", "Your worth") : Prices.format(days.getLast().total()), margin, base, Colors.WHITE);
+        float base = top + (tall ? 52 : 38) * s;
+        title(tall ? Style.FIGURE : Style.FIGURE_SMALL, days.isEmpty() ? t("Nada guardado ainda", "Nothing saved yet") : Prices.format(days.getLast().total()), margin, base, Colors.WHITE);
         Type body = Style.BODY.at(s);
         float y = base + (tall ? 40 : 26) * s;
         String note = t("Conta a bolsa, o banco, o que está com você, os sacks e as mochilas que o mod já viu. Acessórios e guarda-roupa ficam de fora.",

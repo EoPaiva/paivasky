@@ -31,8 +31,6 @@ public final class FancyName {
         this.marks = marks;
     }
 
-    public static int game(int code) { return GAME[code]; }
-
     public static FancyName of(List<Run> runs) {
         StringBuilder all = new StringBuilder();
         for (Run r : runs) all.append(r.text);
@@ -98,12 +96,6 @@ public final class FancyName {
         return true;
     }
 
-    /** @return a cor escrita como #FFAA00, com ou sem o sinal, ou -1 */
-    public static int hex(String typed) {
-        String clean = typed.strip().replace("#", "");
-        return clean.length() == HEX && hex(clean, 0) ? Integer.parseInt(clean, 16) : -1;
-    }
-
     public String saved() {
         StringBuilder out = new StringBuilder();
         for (Run r : runs()) {
@@ -130,54 +122,6 @@ public final class FancyName {
     }
 
     private boolean same(int a, int b) { return colors[a] == colors[b] && marks[a] == marks[b]; }
-
-    public FancyName color(int from, int to, int color) { return gradient(from, to, color, color); }
-
-    public FancyName gradient(int from, int to, int first, int last) {
-        int[] fresh = colors.clone();
-        for (int i = from; i < to; i++) fresh[i] = to - from < 2 ? first : mix(first, last, (double) (i - from) / (to - from - 1));
-        return new FancyName(text, fresh, marks);
-    }
-
-    /** Pela luz, e não pelo número: assim o meio do caminho não escurece. */
-    private static int mix(int a, int b, double part) {
-        int out = 0;
-        for (int shift = 0; shift <= 16; shift += 8) {
-            double x = a >> shift & 255;
-            double y = b >> shift & 255;
-            out |= (int) Math.round(Math.sqrt(x * x + (y * y - x * x) * part)) << shift;
-        }
-        return out;
-    }
-
-    public FancyName mark(int from, int to, int mark, boolean on) {
-        int[] fresh = marks.clone();
-        for (int i = from; i < to; i++) fresh[i] = on ? fresh[i] | mark : fresh[i] & ~mark;
-        return new FancyName(text, colors, fresh);
-    }
-
-    /** Se todas estas letras têm o estilo. */
-    public boolean has(int from, int to, int mark) {
-        for (int i = from; i < to; i++) if ((marks[i] & mark) == 0) return false;
-        return to > from;
-    }
-
-    /** O texto mudou: o que sobrou guarda a cor, e o que entrou segue a letra de antes. */
-    public FancyName retype(String now) {
-        int start = 0;
-        int most = Math.min(text.length(), now.length());
-        while (start < most && text.charAt(start) == now.charAt(start)) start++;
-        int end = 0;
-        while (end < most - start && text.charAt(text.length() - 1 - end) == now.charAt(now.length() - 1 - end)) end++;
-        int[] c = new int[now.length()];
-        int[] m = new int[now.length()];
-        for (int i = 0; i < now.length(); i++) {
-            int old = i < start ? i : i >= now.length() - end ? text.length() - now.length() + i : start > 0 ? start - 1 : 0;
-            c[i] = text.isEmpty() ? WHITE : colors[old];
-            m[i] = text.isEmpty() ? 0 : marks[old];
-        }
-        return new FancyName(now, c, m);
-    }
 
     @Override
     public boolean equals(Object o) { return o instanceof FancyName n && runs().equals(n.runs()); }

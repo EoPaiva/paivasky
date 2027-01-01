@@ -12,6 +12,7 @@ import com.exemplo.paivapack.core.Later;
 import com.exemplo.paivapack.core.PowderPace.Method;
 import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.Words;
+import com.exemplo.paivapack.paint.Kit;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Style;
 import com.exemplo.paivapack.paint.Type;
@@ -89,7 +90,7 @@ public final class HotmScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
+        mark("Heart of the Mountain", margin, top);
         float at = w - margin;
         for (Page p : List.of(Page.BUILDS, Page.TIME, Page.TREE)) {
             String name = switch (p) {
@@ -101,15 +102,15 @@ public final class HotmScreen extends InkScreen {
             pill("page:" + p.name().toLowerCase(Locale.ROOT), name, at, top - 20 * s, pillWidth(name), 28 * s, page == p, () -> go(p));
             at -= 10 * s;
         }
-        float base = top + (tall ? 88 : 46) * s;
+        float base = top + (tall ? 52 : 38) * s;
         float bottom = h - (tall ? 56 : 22) * s;
-        Style big = tall ? Style.TITLE : Style.TITLE_SMALL;
+        Style big = tall ? Style.FIGURE : Style.FIGURE_SMALL;
         if (!HotmKeeper.BOOK.ready()) {
             title(big, t("Lendo a sua árvore", "Reading your tree"), margin, base, Colors.WHITE);
             return;
         }
         refresh();
-        float y = base + (tall ? 30 : 12) * s;
+        float y = base + (tall ? 30 : 16) * s;
         float width = w - 2 * margin;
         if (page == Page.BUILDS) {
             builds(big, margin, base, y, width, bottom);
@@ -206,12 +207,12 @@ public final class HotmScreen extends InkScreen {
             });
             boolean todo = want != null && want > now;
             float round = 6 * s;
-            if (todo) ink.round(left, up, size, size, round, 0xFFFFFFFF);
+            if (todo) ink.round(left, up, size, size, round, Kit.VIOLET);
             else ink.ring(left, up, size, size, round, link ? Math.max(2, line() * 2) : line(), Colors.argb(over ? 1 : link ? 0.9 : want != null ? 0.9 : now > 0 ? 0.5 : 0.18, want != null ? Colors.READY : Colors.WHITE));
             if (one.name().equals(perk)) ink.ring(left - 4 * s, up - 4 * s, size + 8 * s, size + 8 * s, round + 4 * s, line(), 0xFFFFFFFF);
             String text = todo ? "" + want : link ? "+1" : now > 0 ? "" + now : "";
             Type type = Style.LABEL.at(s);
-            ink.text(type, text, left + (size - type.width(text)) / 2, up + size / 2 + 4.6F * s, todo ? 0xFF000000 : Colors.argb(1, want != null ? Colors.READY : now > 0 || link ? Colors.WHITE : Colors.DIM));
+            ink.text(type, text, left + (size - type.width(text)) / 2, up + size / 2 + 4.6F * s, todo ? Kit.TEXT : Colors.argb(1, want != null ? Colors.READY : now > 0 || link ? Colors.WHITE : Colors.DIM));
             if (over) tip(List.of(one.name(), t("Agora ", "Now ") + now + t(" de ", " of ") + one.max(), want != null ? t("Na build: ", "In the build: ") + want : link ? t("Precisa abrir para ligar a build", "Has to be opened to link the build") : t("Clique para ver", "Click to see it")));
         }
         float gap = 40 * s;
@@ -290,7 +291,7 @@ public final class HotmScreen extends InkScreen {
             y += 50 * s;
             if (want > 0) {
                 y += 6 * s;
-                word("drop", t("Tirar da build", "Remove from build"), x, y, false, () -> to.accept(0));
+                word("drop", t("Tirar da build", "Remove from build"), x + 8 * s, y, false, () -> to.accept(0));
                 y += 22 * s;
             }
         }

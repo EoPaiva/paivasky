@@ -116,10 +116,9 @@ public final class RunScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
         Type body = Style.BODY.at(s);
         String[] names = {t("Última corrida", "Last run"), t("Treinador", "Coach"), t("Histórico", "History"), t("Baús", "Chests"), t("Salas", "Rooms"), t("Nível", "Level"), t("Treino", "Training")};
-        float x = w - margin;
+        float x = w - margin - 8 * s; // a placa é que encosta na margem
         for (int i = names.length - 1; i >= 0; i--) {
             if (i == Page.COACH.ordinal() && !PaivaPack.config().runTrainer) continue;
             x -= body.width(names[i]);
@@ -130,8 +129,8 @@ public final class RunScreen extends InkScreen {
             });
             x -= 26 * s;
         }
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, heading(), margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, heading(), margin, base, Colors.WHITE);
         float from = base + (tall ? 46 : 32) * s;
         float bottom = h - (tall ? 56 : 28) * s;
         if (page == Page.COACH || page == Page.HISTORY || page == Page.LEVEL || page == Page.LOOT) from = floors(margin, from);
@@ -196,7 +195,7 @@ public final class RunScreen extends InkScreen {
             x = word("floor:" + f, name, x, at, f.equals(floor), () -> {
                 floor = f;
                 enter();
-            }) + 22 * s;
+            }) + 24 * s;
         }
         if (one) return at;
         String[] names = {t("Sempre", "All time"), t("Hoje", "Today"), t("7 dias", "7 days"), t("30 dias", "30 days")};
@@ -234,7 +233,7 @@ public final class RunScreen extends InkScreen {
 
     private void hero(String label, String value, int color, float x) {
         ink.text(Style.LABEL.at(s), label, x, y, Colors.argb(1, Colors.DIM));
-        ink.text(Style.HERO.at(s), value, x, y + 42 * s, Colors.argb(1, color));
+        ink.text(Style.FIGURE.at(s), value, x, y + 42 * s, Colors.argb(1, color));
         y += 80 * s;
     }
 
@@ -264,7 +263,7 @@ public final class RunScreen extends InkScreen {
         float content = y + scroll - from;
         noWindow();
         furthest = Math.max(0, content - (bottom - from));
-        rail(right + 22 * s, from - 25 * s, bottom, content);
+        rail(right + 18 * s, from - 25 * s, bottom, content);
     }
 
     // ---- a corrida
@@ -398,7 +397,7 @@ public final class RunScreen extends InkScreen {
         if (worst != null && worst.lost() > 0) {
             ink.text(Style.LABEL.at(s), t("O que mais atrasa você", "What slows you the most"), table, y, Colors.argb(1, Colors.DIM));
             String name = DungeonRun.partName(floor, worst.key());
-            ink.text(Style.HERO.at(s), Style.HERO.at(s).fit(name + "  +" + SkyTime.clock(worst.lost()), right - table), table, y + 42 * s, 0xFFFFFFFF);
+            ink.text(Style.FIGURE.at(s), Style.FIGURE.at(s).fit(name + "  +" + SkyTime.clock(worst.lost()), right - table), table, y + 42 * s, 0xFFFFFFFF);
             y += 88 * s;
         }
         section(t("Cada parte nas últimas " + r.runs() + ", contra a sua melhor", "Each part in the last " + r.runs() + ", against your best"), table);
@@ -462,7 +461,7 @@ public final class RunScreen extends InkScreen {
         if (one && recent.size() > 1) chart(recent, table, right);
         String[] names = {t("Mais novas", "Newest"), t("Mais rápidas", "Fastest"), t("Mais pontos", "Best score"), t("Mais lucro", "Most profit"), t("Mais secrets", "Most secrets")};
         float at = table;
-        for (Order o : Order.values()) at = word("order:" + o, names[o.ordinal()], at, y, o == order, () -> order = o) + 22 * s;
+        for (Order o : Order.values()) at = word("order:" + o, names[o.ordinal()], at, y, o == order, () -> order = o) + 24 * s;
         y += 40 * s;
         String key = floor + "/" + since + "/" + order + "/" + log.runs().size();
         if (!key.equals(sortedKey)) {
@@ -604,7 +603,7 @@ public final class RunScreen extends InkScreen {
             RunLog.Loot top = all.stream().max(Comparator.comparingDouble(RunLog.Loot::profit)).orElseThrow();
             row(t("Melhor baú", "Best chest"), top.floor + "  " + Prices.format(top.profit()), Colors.READY, x, width);
         }
-        float at = word("loot:one", t("Baús", "Chests"), table, from, !byItem, () -> byItem = false) + 22 * s;
+        float at = word("loot:one", t("Baús", "Chests"), table, from, !byItem, () -> byItem = false) + 24 * s;
         at = word("loot:item", t("Itens", "Items"), at, from, byItem, () -> byItem = true) + 34 * s;
         field("loot", query, t("Procurar item", "Search item"), at, from - 23 * s, Math.min(260 * s, right - at), 30, text -> query = text);
         String low = query.strip().toLowerCase(Locale.ROOT);

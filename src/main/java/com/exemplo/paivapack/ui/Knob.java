@@ -23,6 +23,8 @@ record Knob(String label, double least, double most, double step, DoubleSupplier
                     v -> v < 1 ? t("menus em sequência", "chained menus") : t("e ao reabrir o inventário", "and your inventory")));
             case "doomThrow" -> List.of(new Knob(t("Ele sai em", "Comes out in"), 40, 200, 1, () -> c.doomDelay, v -> c.doomDelay = (int) v, v -> Sheet.number(v / 20) + "s"),
                     new Knob(t("Jogar antes", "Throw early"), 0, 40, 1, () -> c.doomLead, v -> c.doomLead = (int) v, v -> Sheet.number(v / 20) + "s"));
+            case "fishingXp" -> List.of(new Knob(t("Meta de nível", "Level goal"), 0, 100, 1, () -> c.fishingGoal, v -> c.fishingGoal = (int) v, v -> v < 1 ? t("o último", "the last") : (int) v + ""));
+            case "puddleJumper" -> List.of(new Knob(t("Avisar depois de", "Tell after"), 30, 55, 1, () -> c.puddleWait, v -> c.puddleWait = (int) v, v -> (int) v + "s"));
             case "safariWater" -> List.of(water("Forest", () -> c.waterForest, v -> c.waterForest = (int) v), water("Cavern", () -> c.waterCavern, v -> c.waterCavern = (int) v),
                     water("Icy", () -> c.waterIcy, v -> c.waterIcy = (int) v), water("Haunted", () -> c.waterHaunted, v -> c.waterHaunted = (int) v));
             case "capsulePath" -> List.of(new Knob(t("Grossura", "Width"), 1, 5, 0.5, () -> c.capsuleWidth, v -> c.capsuleWidth = v, Sheet::number));

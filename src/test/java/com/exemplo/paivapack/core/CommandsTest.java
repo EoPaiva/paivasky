@@ -22,6 +22,25 @@ class CommandsTest {
     @AfterEach
     void back() { Words.use("pt", ""); }
 
+    /** Um comando do mod com o nome de um do Hypixel tomaria o lugar dele. O /shards já foi assim. */
+    @Test
+    void theModNeverTakesAGameCommand() throws java.io.IOException {
+        Set<String> game = new HashSet<>(Set.of("shards"));
+        Commands.all().stream().filter(c -> c.group() != Commands.Group.MOD).forEach(c -> {
+            game.add(c.line().strip().split(" ")[0]);
+            game.addAll(List.of(c.also().split(" ")));
+        });
+        game.removeIf(n -> n.isEmpty() || n.matches("f[1-7]")); // f1 a f7 são só palavras para achar o /joininstance na busca
+        assertTrue(game.contains("hotm") && game.contains("wd"), "a lista do jogo não foi lida");
+        String code = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/java/com/exemplo/paivapack/PaivaPack.java"));
+        Set<String> ours = new HashSet<>();
+        var names = java.util.regex.Pattern.compile("literal\\(\"([a-z0-9]+)\"\\)|new String\\[\\] \\{([^}]*)}").matcher(code);
+        while (names.find()) for (String one : (names.group(1) != null ? names.group(1) : names.group(2)).split("[^a-z0-9]+")) ours.add(one);
+        assertTrue(ours.contains("orcamento") && ours.contains("pv"), "os comandos do mod não foram lidos");
+        ours.retainAll(game);
+        assertEquals(Set.of(), ours);
+    }
+
     @Test
     void everyCommandIsWellFormed() {
         Set<String> seen = new HashSet<>();

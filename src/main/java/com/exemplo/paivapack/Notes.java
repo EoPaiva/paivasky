@@ -51,6 +51,7 @@ public final class Notes {
                 book = new Notebook();
             }
             book.merge(earlier);
+            com.exemplo.paivapack.core.TrophyBook.tidy(book);
         });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> { if (++ticks % EVERY == 0) save(); });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> save());

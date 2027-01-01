@@ -43,6 +43,26 @@ public final class SkillOver {
         return sum;
     }
 
+    /** O último nível do jogo, ou zero se não é uma skill com tabela. */
+    static int cap(String skill) { return CAPS.getOrDefault(skill, 0); }
+
+    /** O nível em que o próximo custa isto, ou -1. */
+    static int asks(double cost) {
+        for (int i = 0; i < COSTS.length; i++) if (COSTS[i] == Math.round(cost)) return i;
+        return -1;
+    }
+
+    /** Todo o XP que um nível pede desde o começo, também depois do último do jogo. */
+    static double xpAt(int level) {
+        double sum = total(level), need = FIRST, step = STEP;
+        for (int i = COSTS.length; i < Math.min(level, MOST); i++) {
+            sum += need;
+            need += step;
+            if ((i + 1) % 10 == 0) step *= 2;
+        }
+        return sum;
+    }
+
     public static Level of(long xp, int cap) {
         long left = Math.max(0, xp);
         int level = 0;

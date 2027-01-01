@@ -17,7 +17,7 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Os ajustes do F3: o lado, a ordem e a cor de cada parte, com o resultado ao lado. */
-public final class DebugScreen extends InkScreen {
+public final class DebugScreen extends ColorScreen {
     private static final int[] TONES = {-1, 0xC9B8FF, 0x9CC4FF, 0x9BE8BF, 0xFFD58A, 0xFF9B9B, 0xF5B3EC};
     /** Um F3 de exemplo: a tela funciona fora de um mundo e não depende do que está ligado no jogo. */
     private static final List<String> LEFT = List.of("Minecraft 26.2 (Fabric)", "144 fps T: 144", "", "Integrated server @ 0.6/50.0 ms, 21 tx, 1 rx", "C: 212/2616 D: 12", "E: 38/120, SD: 12",

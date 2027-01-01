@@ -24,13 +24,12 @@ public final class LoanScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Empréstimos", "Loans"), margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Empréstimos", "Loans"), margin, base, Colors.WHITE);
         float fieldW = Math.min(360 * s, w * 0.42F);
         float fieldX = w - margin - fieldW;
-        field("add", "", t("Quem e o quê: Bia Hyperion", "Who and what: Bia Hyperion"), fieldX, base - 30 * s, fieldW, 40, this::add);
-        if (wrong) ink.text(Style.LABEL.at(s), t("Escreva assim: Bia Hyperion, ou devo Bia 5m", "Write it like this: Bia Hyperion, or owe Bia 5m"), fieldX, base + 22 * s, Colors.argb(1, Colors.DANGER));
+        field("add", "", t("Quem e o quê: Bia Hyperion", "Who and what: Bia Hyperion"), fieldX, base - 23 * s, fieldW, 40, this::add);
+        if (wrong) ink.text(Style.LABEL.at(s), t("Escreva assim: Bia Hyperion, ou devo Bia 5m", "Write it like this: Bia Hyperion, or owe Bia 5m"), fieldX, base + 30 * s, Colors.argb(1, Colors.DANGER));
         float from = base + (tall ? 52 : 34) * s;
         float bottom = h - (tall ? 56 : 24) * s;
         float width = w - 2 * margin;

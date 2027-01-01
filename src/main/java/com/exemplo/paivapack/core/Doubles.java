@@ -15,7 +15,7 @@ public final class Doubles {
             new Other("skyblocker", "Skyblocker", List.of("allSecrets", "dungeonMap", "dungeonScore", 
                     "solveBoulder", "solveBeams", "solveBlaze", "solveIcePath", "solveIceFill", "solveQuiz", "solveMaze", "solveWeirdos", "solveTicTacToe", "solveWater",
                     "solveOrder", "solvePanes", "solveStarts", "solveColors", "solveSame", "starredMobs", "fireFreeze", "dungeonChests",
-                    "fairySouls", "itemPrice", "commissions", "powder", "vitalBars", "slotLocks", "protectItems", "renameItems", "storagePreview", "experiments",
+                    "fairySouls", "itemPrice", "commissions", "powder", "vitalBars", "slotLocks", "protectItems", "renameItems", "customizeButton", "storagePreview", "experiments",
                     "metalDetector", "mineSolvers", "hollows", "visitors", "aliasesOn")),
             new Other("odin", "Odin", List.of("dungeonMap", 
                     "solveBoulder", "solveBeams", "solveBlaze", "solveIcePath", "solveIceFill", "solveQuiz", "solveMaze", "solveWeirdos", "solveTicTacToe", "solveWater",

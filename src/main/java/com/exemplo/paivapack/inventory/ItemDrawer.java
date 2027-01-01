@@ -3,6 +3,7 @@ package com.exemplo.paivapack.inventory;
 import com.exemplo.paivapack.core.Catalog;
 import com.exemplo.paivapack.core.ItemNames;
 import com.exemplo.paivapack.core.OldLooks;
+import com.exemplo.paivapack.core.PerfectDrop;
 import com.exemplo.paivapack.core.PlayerBag;
 import com.exemplo.paivapack.core.Prices;
 import com.exemplo.paivapack.core.SafeFile;
@@ -107,6 +108,7 @@ public final class ItemDrawer {
         if (named != c) {
             Map<String, String> all = new HashMap<>();
             for (Catalog.Entry e : c.entries()) all.putIfAbsent(bare(e.name()), e.id());
+            all.putIfAbsent(bare(PerfectDrop.NAME), PerfectDrop.ID);
             names = all;
             named = c;
         }

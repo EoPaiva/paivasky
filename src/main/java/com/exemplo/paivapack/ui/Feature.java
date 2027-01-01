@@ -218,7 +218,8 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "levels", "Níveis nos itens", "Levels on items", "Pet, skill, coleção, minion, livro e bolo.", "Pet, skill, collection, minion, book and cake.");
         add(c, "duplicates", "Acessório repetido", "Duplicate accessory", "Marca os iguais na bolsa e no inventário.", "Marks equal ones in the bag and inventory.");
         add(c, "shiftSweep", "Shift arrastando", "Shift and drag", "Segure Shift e o clique e passe pelos itens: todos vão.", "Hold Shift and click, and sweep over items: they all move.");
-        add(c, "renameItems", "Renomear itens", "Rename items", "/renomear: nome, cores e degradê. Só você vê.", "/renameitem: name, colors and gradient. Only you see it.");
+        add(c, "renameItems", "Personalizar itens", "Customize items", "Nome, textura, cor, brilho e enfeites. /personalizar", "Name, texture, colour, glint and trims. /customitem");
+        add(c, "customizeButton", "Pincel no inventário", "Paint brush in the inventory", "Ao lado do boneco: abre a tela de personalizar.", "Next to your character: opens the customize screen.");
         add(c, "storageBoard", "Tudo guardado em uma tela", "All storage on one screen", "/ec ou /bp: todas as páginas e mochilas juntas. Clique abre.", "/ec or /bp: every page and backpack together. Click to open.");
         add(c, "storageBoardFit", "Fazer o Ender Chest caber", "Fit the Ender Chest", "Diminui a interface só nessa tela, para caber sem rolar.", "Shrinks the interface on that screen only, so it fits.");
         add(c, "storagePreview", "Ver dentro da mochila", "Look inside backpacks", "No /storage, passe o mouse. /mochila 3 Nome.", "Hover them in /storage. /backpackname 3 Name.");
@@ -407,6 +408,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "slayerPanel", "Painel de slayer", "Slayer panel", "Bosses por hora e tempo de cada um.", "Bosses per hour and the time of each one.");
         add(c, "bossCoords", "Avisar boss de slayer", "Share slayer boss", "Seu boss nasceu: um clique manda o lugar.", "Your boss spawned: one click sends the place.");
         add(c, "slayerMarks", "Marcar seu boss e miniboss", "Mark your boss and miniboss", "Na sua tela: onde está, e o lugar da última morte.", "On your screen: where it is, and the place of the last kill.");
+        add(c, "bossBeam", "Feixe de beacon no boss", "Beacon beam on the boss", "Segue seu boss e os da party até você dar o primeiro golpe.", "Follows your boss and the party's until your first hit.");
         add(c, "bossBornShare", "Mandar o boss ao nascer", "Send the boss on spawn", "Seu boss nasceu: o lugar vai na party sozinho.", "Your boss spawned: the place goes to the party by itself.");
         add(c, "bossKillShare", "Mandar o boss morto", "Send the dead boss", "Matou o boss do slayer: o lugar vai na party sozinho.", "Slayer boss killed: the place goes to the party by itself.");
         add(c, "miniBornShare", "Mandar o miniboss ao nascer", "Send the miniboss on spawn", "Seu miniboss nasceu: o lugar vai na party sozinho.", "Your miniboss spawned: the place goes to the party.");
@@ -430,6 +432,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "readyCheck", "Dá para passar?", "Can I beat it?", "/pronto: cada andar e slayer, pelo que você já fez.", "/caniwin: each floor and slayer, from what you already did.");
         add(c, "endPanel", "Painel do End", "End panel", "Zealots, olhos e o Protector.", "Zealots, eyes and the Protector.");
         add(c, "zealotCount", "Contador de zealots", "Zealot counter", "Conta espada, arco e habilidade, e a sua parte no Protector.", "Counts sword, bow and ability, and your Protector share.");
+        add(c, "zealotBeam", "Feixe no Special Zealot", "Beam on the Special Zealot", "Segue o Special Zealot até você dar o primeiro golpe.", "Follows the Special Zealot until your first hit.");
         add(c, "protectorPhase", "Fase do Protector", "Protector phase", "Avisa a fase quando você entra no lobby e quando ela muda.", "Tells the phase when you join a lobby and when it changes.");
         add(c, "enderNodes", "Ender Nodes", "Ender Nodes", "Contorna os que estão à vista e diz o tipo do mais perto.", "Outlines the ones you can see and names the nearest type.");
         if (Edition.FULL) add(c, "enderNodeEsp", "ESP dos Ender Nodes", "Ender Node ESP", "Contra as regras do Hypixel: pode dar ban. Você assume o risco.", "Against Hypixel rules: it can get you banned. At your own risk.");
@@ -581,6 +584,20 @@ record Feature(Category category, String option, String portuguese, String engli
 
         c = Category.FISHING;
         add(c, "fishing", "Painel de pesca", "Fishing panel", "Tempo da isca, criaturas e média por hora.", "Bite timer, creatures and hourly average.");
+        add(c, "fishingXp", "XP da pesca", "Fishing XP", "Nível, XP por hora e tempo até o próximo e a meta.", "Level, XP per hour, time to the next and your goal.");
+        add(c, "islandRares", "Raras desta ilha", "Rares of this island", "Há quantas criaturas cada uma não vem, e a média.", "How many creatures since each one, and the average.");
+        add(c, "doubleHooks", "Chance de Double Hook", "Double Hook rate", "Que parte das suas fisgadas trouxe duas.", "How many of your catches brought two.");
+        add(c, "festival", "Fishing Festival", "Fishing Festival", "Seus tubarões, o tempo que resta e o recorde.", "Your sharks, the time left and your best.");
+        add(c, "weatherAlerts", "Avisos do clima", "Weather alerts", "Um minuto antes, quando começa e quando acaba.", "One minute before, when it starts and ends.");
+        add(c, "baitSack", "Bait Sack desligada", "Bait Sack turned off", "Avisa se você pescar sem as iscas dela.", "Tells you when fishing without its baits.");
+        add(c, "fishGone", "Wormhole e Chum Bucket", "Wormhole and Chum Bucket", "Avisa quando um fecha ou o outro volta.", "Tells when one closes or the other returns.");
+        add(c, "cocoons", "Rara no casulo", "Rare in a cocoon", "Avisa quando a rara que você matou vai voltar.", "Tells when the rare you killed will come back.");
+        add(c, "lowAir", "Ar acabando", "Low air", "No Moonglade Marsh e no Torrhus Canyon.", "In Moonglade Marsh and Torrhus Canyon.");
+        add(c, "puddleJumper", "Puddle Jumper chegando", "Puddle Jumper arriving", "Avisa pouco antes de ele parar de pular.", "Tells you just before it stops jumping.");
+        add(c, "nessieWay", "Para onde a Nessie foi", "Where Nessie went", "Diz em qual das duas cavernas ela entrou.", "Says which of the two caves it went into.");
+        add(c, "wormFish", "Worm the Fish", "Worm the Fish", "Avisa quando ele sai com a Dirt Rod.", "Tells you when it comes with the Dirt Rod.");
+        add(c, "fishSlots", "Garrafas e Moby-Duck", "Bottles and Moby-Duck", "Quanto cada um já encheu, em cima do item.", "How full each one is, on the item.");
+        add(c, "hideTrophies", "Esconder bronze e prata", "Hide bronze and silver", "Os troféus comuns saem do chat e continuam contados.", "Common trophies leave the chat and still count.");
         add(c, "creatureAlert", "Aviso de criatura rara", "Rare creature notice", "Lendárias e míticas, com som.", "Legendary and mythic, with a sound.");
         add(c, "nearCreatures", "Criaturas por perto", "Nearby creatures", "Quantas são, e avisa se juntar ou demorar.", "How many, with a notice if too many or too old.");
         add(c, "shareCreature", "Chamar o grupo", "Call the party", "Fisgou uma rara: um clique manda o lugar.", "Caught a rare one: one click sends the place.");
@@ -646,7 +663,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "huntPanel", "Sessão de caça", "Hunting session", "Shards por hora, quanto valem e as fusões.", "Shards per hour, their worth and your fusions.");
         add(c, "shardMenus", "Menus de shards", "Shard menus", "Nível, o que já dá para subir e quanto falta para o 10.", "Level, what can go up and how much is left to 10.");
         add(c, "assistant", "Assistente", "Assistant", "/ps ia: tira dúvidas do plano, com a chave que você escolher.", "/ps ia: answers questions about your plan, with your own key.");
-        add(c, "shardBudget", "Orçamento de shards", "Shard budget", "/shards: o que melhorar primeiro com as coins que você tem.", "/shards: what to upgrade first with the coins you have.");
+        add(c, "shardBudget", "Orçamento de shards", "Shard budget", "/orcamento: o que melhorar primeiro com as coins que você tem.", "/budget: what to upgrade first with the coins you have.");
         add(c, "fusionPlan", "Plano de fusão", "Fusion plan", "/fusao: comprar, fundir ou misturar, o que sai mais barato.", "/fusion: buy, fuse or mix, whichever costs less.");
         add(c, "fusionMarks", "Próxima fusão no menu", "Next fusion in the menu", "Na Fusion Machine, marca 1, 2 e 3. Você é quem clica.", "In the Fusion Machine, marks 1, 2 and 3. You do the clicks.");
         add(c, "fusionPanel", "Fusão na tela", "Fusion on screen", "O próximo passo do plano e quanto já foi feito.", "The next step of the plan and how far you are.");
@@ -712,6 +729,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "statusAlerts", "Aviso de bônus acabando", "Buff alerts", "Biscoito, bolos e flechas no fim.", "Cookie, cakes and arrows running out.");
         add(c, "dropAlert", "Aviso de drop raro", "Rare drop notice", "O nome e quanto vale, como Warden Heart [+54m].", "The name and its value, like Warden Heart [+54m].");
         add(c, "dropShow", "Drop raro no centro", "Rare drop in the center", "O item que caiu, animado, com o nome e o +valor.", "The item you got, animated, with its name and +value.");
+        add(c, "perfectDrop", "Skeleton Master perfeito", "Perfect Skeleton Master", "O Chestplate 50/50 que cair na dungeon conta como drop RNG.", "A 50/50 Chestplate dropped in a dungeon counts as an RNG drop.");
         add(c, "dropReel", "Animação do drop raro", "Rare drop animation", "Os itens correm na tela e param no que caiu.", "Items roll across the screen and stop on your drop.");
         add(c, "dropReelChests", "Animação nos baús", "Chest animation", "Também ao abrir um baú de dungeon com item raro.", "Also when a dungeon chest you open has a rare item.");
         add(c, "noFire", "Sem fogo na tela", "No fire on screen", "Tira o fogo que tapa a visão.", "Removes the fire that covers your view.");
@@ -725,6 +743,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "noHypixelTextures", "Sem texturas do Hypixel", "No Hypixel textures", "Itens, cabeças, dicas e cores do texto como antes do pacote.", "Items, heads, tooltips, and text colors as before the pack.");
         add(c, "noMobFire", "Sem fogo nos mobs", "No fire on mobs", "Quem está queimando não fica coberto de fogo.", "Burning mobs and players are not covered in fire.");
         add(c, "noFrontCamera", "F5 sem a frente", "F5 without front view", "O F5 vai das costas direto para o normal.", "F5 goes from the back view straight to normal.");
+        add(c, "ownName", "Meu nick no F5", "My name in F5", "No F5, o seu nick aparece em cima da sua cabeça.", "In F5, your name shows above your own head.");
         if (Edition.FULL) add(c, "freeCamera", "F5 atravessa parede", "F5 through walls", "A câmera não gruda em você. Contra as regras: pode dar ban.", "The camera keeps its distance. Against the rules: ban risk.");
         add(c, "hideDamage", "Sem números de dano", "No damage numbers", "Esconde todos os números que saltam ao bater.", "Hides every number that pops up when you hit.");
         add(c, "compactDamage", "Dano curto", "Short damage", "1.234.567 vira 1.2M.", "1,234,567 becomes 1.2M.");

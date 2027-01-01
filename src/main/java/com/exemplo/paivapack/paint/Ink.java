@@ -78,6 +78,24 @@ public final class Ink implements GuiElementRenderState {
     }
 
     private boolean exact;
+    private boolean night;
+
+    /** Os brancos e cinzas saem na escala do menu: a noite roxa no escuro, lavanda no claro. As cores não mudam. */
+    public Ink night(boolean on) {
+        night = on;
+        return this;
+    }
+
+    private static final int[] GREYS = {0x00, 0x30, 0x7C, 0x9A, 0xFF};
+    private static final int[] NIGHT = {0x0D061C, 0x261548, 0x978ABA, 0xB4A7D6, 0xF1ECFF};
+
+    static int night(int rgb) {
+        int grey = rgb & 0xFF;
+        if ((rgb >> 16 & 0xFF) != grey || (rgb >> 8 & 0xFF) != grey) return rgb;
+        int i = 1;
+        while (GREYS[i] < grey) i++;
+        return Kit.mix(NIGHT[i - 1], NIGHT[i], (grey - GREYS[i - 1]) / (float) (GREYS[i] - GREYS[i - 1]));
+    }
 
     public Ink start() {
         mine = PaivaPack.config().tints;
@@ -92,9 +110,10 @@ public final class Ink implements GuiElementRenderState {
 
     public void fade(float value) { alpha = Math.clamp(value, 0, 1); }
 
-    public void move(float x, float y) {
+    public Ink move(float x, float y) {
         dx = x;
         dy = y;
+        return this;
     }
 
     public void clip(float x, float y, float w, float h) {
@@ -163,7 +182,7 @@ public final class Ink implements GuiElementRenderState {
     /** A cor que o jogador escolheu vale mais do que a troca para daltônicos. */
     private int tinted(int argb) {
         int own = mine.isEmpty() ? argb : Tint.apply(mine, argb);
-        return own != argb ? own & 0xFFFFFF : exact ? argb & 0xFFFFFF : see(argb & 0xFFFFFF);
+        return own != argb ? own & 0xFFFFFF : exact ? argb & 0xFFFFFF : see(night ? night(argb & 0xFFFFFF) : argb & 0xFFFFFF);
     }
 
     /** Uma cor do mod do jeito que este jogador separa das outras. */

@@ -40,13 +40,13 @@ public final class DeathScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
         List<Death> all = Deaths.all();
         Type body = Style.BODY.at(s);
-        float base = top + (tall ? 88 : 46) * s;
+        mark(t("Mortes", "Deaths"), margin, top);
+        float base = top + (tall ? 52 : 38) * s;
         float y = base + (tall ? 40 : 26) * s;
         if (all.isEmpty()) {
-            title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Nenhuma morte", "No deaths"), margin, base, Colors.WHITE);
+            title(tall ? Style.FIGURE : Style.FIGURE_SMALL, t("Nenhuma morte", "No deaths"), margin, base, Colors.WHITE);
             for (String l : body.wrap(t("Quando você morrer, aqui aparece a sua vida nos últimos 10 segundos, cada golpe e o que estava em recarga.",
                     "When you die, this shows your health over the last 10 seconds, every hit and what was on cooldown."), Math.min(w - 2 * margin, 600 * s))) {
                 ink.text(body, l, margin, y, Colors.argb(1, Colors.DIM));
@@ -56,7 +56,7 @@ public final class DeathScreen extends InkScreen {
             return;
         }
         if (listing) {
-            title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Onde você mais morre", "Where you die most"), margin, base, Colors.WHITE);
+            title(tall ? Style.FIGURE : Style.FIGURE_SMALL, t("Onde você mais morre", "Where you die most"), margin, base, Colors.WHITE);
             String back = t("Última morte", "Last death");
             pill("places", back, w - margin - pillWidth(back), top - 20 * s, pillWidth(back), 28 * s, false, () -> list(false));
             places(margin, base + (tall ? 40 : 14) * s, Math.min(w - 2 * margin, 760 * s), h - (tall ? 56 : 24) * s);
@@ -75,7 +75,7 @@ public final class DeathScreen extends InkScreen {
             String places = t("Onde você mais morre", "Where you die most");
             pill("places", places, right - pillWidth(places), base - 26 * s, pillWidth(places), 28 * s, false, () -> list(true));
         }
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, Deaths.cause(d), margin, base, Colors.WHITE);
+        title(tall ? Style.FIGURE : Style.FIGURE_SMALL, Deaths.cause(d), margin, base, Colors.WHITE);
         List<String> about = new ArrayList<>(List.of(DropScreen.ago(System.currentTimeMillis() - d.when())));
         if (!d.place().isEmpty()) about.add(d.place());
         if (d.took() >= 0) about.add(Prices.format(d.most()) + Deaths.lost(d));

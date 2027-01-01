@@ -28,11 +28,11 @@ public final class MayorScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
+        mark(t("Prefeito", "Mayor"), margin, top);
         long now = System.currentTimeMillis();
         Election e = Mayor.now(Election.voting(now));
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, e == null ? t("Prefeito", "Mayor") : e.mayor().name(), margin, base, Colors.WHITE);
+        float base = top + (tall ? 52 : 38) * s;
+        title(tall ? Style.FIGURE : Style.FIGURE_SMALL, e == null ? t("Sem notícias ainda", "No news yet") : e.mayor().name(), margin, base, Colors.WHITE);
         Type body = Style.BODY.at(s);
         float y = base + (tall ? 40 : 26) * s;
         ink.text(body, e == null ? t("Perguntando ao Hypixel quem é o prefeito.", "Asking Hypixel who the mayor is.")

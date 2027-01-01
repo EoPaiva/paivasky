@@ -14,6 +14,7 @@ import com.exemplo.paivapack.core.CritterNames;
 import com.exemplo.paivapack.core.SafariChat;
 import com.exemplo.paivapack.core.Nag;
 import com.exemplo.paivapack.core.Rarity;
+import com.exemplo.paivapack.core.FishingText;
 import com.exemplo.paivapack.core.SeaCreatures;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.paint.Colors;
@@ -90,6 +91,7 @@ public final class ChatHelp {
                 || c.hideAds && ChatRules.about(Topic.ADS, text)
                 || c.hideBuffs && ChatRules.about(Topic.BUFFS, text)
                 || c.hideCoop && ChatRules.about(Topic.COOP, text)
+                || c.hideTrophies && trophy(text)
                 || c.hideCreatures && common(creatures.fromChat(text))
                 || c.chatHide && ChatRules.find(c.chatHidden, text) != null;
     }
@@ -101,6 +103,12 @@ public final class ChatHelp {
     }
 
     /** As raras continuam aparecendo. */
+    /** Bronze e prata saem o tempo todo; o ouro e o diamante continuam no chat. */
+    private static boolean trophy(String text) {
+        FishingText.Trophy t = FishingText.trophy(text);
+        return t != null && FishingText.TIERS.indexOf(t.tier()) < 2;
+    }
+
     private static boolean common(SeaCreatures.Creature creature) { return creature != null && !creature.rare(); }
 
     private static void heard(String text) {

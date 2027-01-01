@@ -40,9 +40,8 @@ public final class PeopleScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Quem jogou com você", "Who played with you"), margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Quem jogou com você", "Who played with you"), margin, base, Colors.WHITE);
         float gap = (wide ? 110 : 48) * s;
         float side = (wide ? 420 : 300) * s;
         float width = w - 2 * margin - side - gap;
@@ -57,7 +56,7 @@ public final class PeopleScreen extends InkScreen {
             String two = t("Com quem vai melhor", "Best with");
             float right = margin + width;
             word("sort:best", two, right - tab.width(two), from - 14 * s, best, () -> sort(true));
-            word("sort:recent", one, right - tab.width(two) - 26 * s - tab.width(one), from - 14 * s, !best, () -> sort(false));
+            word("sort:recent", one, right - tab.width(two) - 32 * s - tab.width(one), from - 14 * s, !best, () -> sort(false));
             from += 14 * s;
         }
         if (chosen == null && !all.isEmpty()) chosen = all.getFirst().name;
@@ -124,7 +123,7 @@ public final class PeopleScreen extends InkScreen {
         Person p = chosen == null ? null : Teammates.people().get(chosen);
         if (chosen == null) return;
         float y = from + 84 * s;
-        ink.text(Style.HERO.at(s), Style.HERO.at(s).fit(chosen, width), x, y, 0xFFFFFFFF);
+        ink.text(Style.FIGURE.at(s), Style.FIGURE.at(s).fit(chosen, width), x, y, 0xFFFFFFFF);
         y += 36 * s;
         if (p != null && p.runs > 0) {
             y = fact(t("Dungeons com você", "Dungeons with you"), "" + p.runs, Colors.WHITE, x, y, width);

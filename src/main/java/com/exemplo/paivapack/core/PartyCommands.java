@@ -29,7 +29,7 @@ public final class PartyCommands {
             + "|The party was disbanded because .+|You are not (?:currently )?in a party.*");
     private static final String[] FLOORS = {"ONE", "TWO", "THREE", "FOUR", "FIVE", "SIX", "SEVEN"};
     private static final String[] TIERS = {"NORMAL", "HOT", "BURNING", "FIERY", "INFERNAL"};
-    public static final String ALL = "!warp !pt !allinv !inv !promote !demote !kick !f0-7 !m1-7 !t1-5 !coords !ping !tps !fps !area !item !time !cf !dice !8ball !dt";
+    public static final String ALL = "!warp !pt !allinv !inv !promote !demote !kick !f0-7 !m1-7 !t1-5 !coords !ping !tps !fps !area !item !time !pesca !raras !cf !dice !8ball !dt";
 
     private static final Pattern INSIDE = Pattern.compile("Party > .+|Party Members \\(\\d+\\)|" + NAME + " joined the party\\.|You'll be partying with: .+|Party Finder > " + NAME + " joined the .+");
 
@@ -167,6 +167,8 @@ public final class PartyCommands {
             case "8ball" -> "8ball";
             case "safari", "tickets", "weight", "dry", "dyes", "profit", "pb" -> ask.what;
             case "ticket" -> "tickets";
+            case "raras", "rares", "rare" -> "rares";
+            case "pesca", "fishing" -> "fishing";
             case "since", "seca" -> "dry";
             case "dye" -> "dyes";
             case "lucro" -> "profit";
@@ -176,7 +178,7 @@ public final class PartyCommands {
         if (fact != null) {
             // "!coords Ana" é só para a Ana
             if (!target.isEmpty() && !target.equalsIgnoreCase(me) && fact.equals("coords")) return null;
-            String text = facts.apply(fact);
+            String text = facts.apply(fact.equals("rares") && !ask.arg.isEmpty() ? "rares " + ask.arg : fact);
             return text == null || text.isBlank() ? null : new Answer(t("[Responder]", "[Answer]"), Brand.party(text));
         }
         return switch (ask.what) {

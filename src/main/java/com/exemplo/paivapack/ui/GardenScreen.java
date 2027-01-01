@@ -122,7 +122,6 @@ public final class GardenScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
         float at = w - margin;
         for (Page p : List.of(Page.CONTEST, Page.COMPOSTER, Page.VISITORS)) {
             String name = name(p);
@@ -130,9 +129,9 @@ public final class GardenScreen extends InkScreen {
             pill("page:" + p.name().toLowerCase(Locale.ROOT), name, at, top - 20 * s, pillWidth(name), 28 * s, page == p, () -> go(p));
             at -= 10 * s;
         }
-        float base = top + (tall ? 88 : 46) * s;
+        float base = top;
         float bottom = h - (tall ? 56 : 22) * s;
-        Style big = tall ? Style.TITLE : Style.TITLE_SMALL;
+        Style big = tall ? Style.HEADLINE : Style.HEADLINE_SMALL;
         if (!Garden.BOOK.ready()) {
             title(big, t("Lendo o seu Garden", "Reading your Garden"), margin, base, Colors.WHITE);
             return;
@@ -322,13 +321,13 @@ public final class GardenScreen extends InkScreen {
         for (int d : DAYS) at = word("days:" + d, d == 0 ? t("Tudo", "All") : d + t(" dias", " days"), at, y + 23 * s, days == d, () -> {
             days = d;
             redo();
-        }) + 20 * s;
+        }) + 24 * s;
         y += 62 * s;
         Set<String> kinds = new LinkedHashSet<>();
         for (Visit v : book().visits) if (!v.rarity.isEmpty()) kinds.add(v.rarity);
         if (kinds.size() > 1) {
-            at = word("rarity:all", t("Todas as raridades", "Every rarity"), x, y, rarity.isEmpty(), () -> rarity("")) + 20 * s;
-            for (String k : kinds) at = word("rarity:" + k, k.charAt(0) + k.substring(1).toLowerCase(Locale.ROOT), at, y, rarity.equals(k), () -> rarity(k)) + 20 * s;
+            at = word("rarity:all", t("Todas as raridades", "Every rarity"), x, y, rarity.isEmpty(), () -> rarity("")) + 24 * s;
+            for (String k : kinds) at = word("rarity:" + k, k.charAt(0) + k.substring(1).toLowerCase(Locale.ROOT), at, y, rarity.equals(k), () -> rarity(k)) + 24 * s;
             y += 26 * s;
         }
         if (found.isEmpty()) {
@@ -514,7 +513,7 @@ public final class GardenScreen extends InkScreen {
     private void contest(float x, float y, float width, float bottom) {
         GardenBook b = book();
         float at = x;
-        for (String o : Contests.BRACKETS) at = word("bracket:" + o.toLowerCase(Locale.ROOT), Garden.bracket(o), at, y + 18 * s, b.goal.equals(o), () -> Garden.BOOK.change(book -> book.goal = o)) + 22 * s;
+        for (String o : Contests.BRACKETS) at = word("bracket:" + o.toLowerCase(Locale.ROOT), Garden.bracket(o), at, y + 18 * s, b.goal.equals(o), () -> Garden.BOOK.change(book -> book.goal = o)) + 24 * s;
         y += 52 * s;
         float from = y - 12 * s;
         window(from, bottom);
@@ -555,7 +554,7 @@ public final class GardenScreen extends InkScreen {
         String line = n.live().score() < 0 ? n.live().crop() + t(": ainda sem pontos", ": no points yet") : !measured ? n.live().crop() + t(": medindo o seu ritmo", ": measuring your pace")
                 : n.goal() == 0 ? t("Termina em ", "Ends at ") + coins(n.forecast().projected()) : name + t(": termina em ", ": ends at ") + coins(n.forecast().projected())
                 + (n.forecast().missing() > 0 ? t(", faltam ", ", short by ") + coins(n.forecast().missing()) : t(", você alcança", ", you make it"));
-        ink.text(Style.HERO.at(s), Style.HERO.at(s).fit(line, width - (text - x)), text, y + 18 * s, Colors.argb(1, measured && n.goal() > 0 ? n.forecast().missing() > 0 ? Colors.DANGER : Colors.READY : Colors.WHITE));
+        ink.text(Style.FIGURE.at(s), Style.FIGURE.at(s).fit(line, width - (text - x)), text, y + 18 * s, Colors.argb(1, measured && n.goal() > 0 ? n.forecast().missing() > 0 ? Colors.DANGER : Colors.READY : Colors.WHITE));
         y += 52 * s;
         List<String[]> all = new ArrayList<>();
         all.add(of(t("Pontos", "Points"), n.live().score() < 0 ? "?" : Words.whole(n.live().score())));

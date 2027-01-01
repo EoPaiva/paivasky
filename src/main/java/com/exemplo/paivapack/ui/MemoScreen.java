@@ -23,11 +23,10 @@ public final class MemoScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Recados", "Notes to self"), margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Recados", "Notes to self"), margin, base, Colors.WHITE);
         float fieldW = Math.min(420 * s, w * 0.46F);
-        field("add", "", t("hub: vender pele", "hub: sell pelts"), w - margin - fieldW, base - 30 * s, fieldW, 40, text -> { if (!text.isBlank()) MemoWatch.write(text); });
+        field("add", "", t("hub: vender pele", "hub: sell pelts"), w - margin - fieldW, base - 23 * s, fieldW, 40, text -> { if (!text.isBlank()) MemoWatch.write(text); });
         float from = base + (tall ? 52 : 34) * s;
         float bottom = h - (tall ? 56 : 24) * s;
         float width = w - 2 * margin;

@@ -38,13 +38,12 @@ public final class ChestScreen extends InkScreen {
         boolean wide = w / s >= 1500;
         float margin = (wide ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        float base = top + (tall ? 88 : 46) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
+        float base = top;
         Type body = Style.BODY.at(s);
         Notebook book = Notes.book();
         List<String> floors = floors(book);
         if (floors.isEmpty()) {
-            title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Nenhum baú ainda", "No chests yet"), margin, base, Colors.WHITE);
+            title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Nenhum baú ainda", "No chests yet"), margin, base, Colors.WHITE);
             float y = base + (tall ? 40 : 26) * s;
             for (String l : body.wrap(t("Abra os baús no fim de uma dungeon ou no Croesus. Aqui aparece quanto cada tipo rende para você em cada andar.",
                     "Open the chests at the end of a dungeon or at Croesus. This shows how much each kind gives you on each floor."), Math.min(w - 2 * margin, 600 * s))) {
@@ -54,7 +53,7 @@ public final class ChestScreen extends InkScreen {
             return;
         }
         if (!floors.contains(floor)) floor = floors.getFirst();
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Baús da dungeon", "Dungeon chests"), margin, base, Colors.WHITE);
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Baús da dungeon", "Dungeon chests"), margin, base, Colors.WHITE);
         float y = base + (tall ? 46 : 32) * s;
         float x = margin;
         for (String f : floors) x = word("floor:" + f, f, x, y, f.equals(floor), () -> {
@@ -72,7 +71,7 @@ public final class ChestScreen extends InkScreen {
         double each = FloorMoney.each(book, floor);
         ink.fade(arrive(1));
         ink.text(Style.LABEL.at(s), t("Lucro por corrida", "Profit per run"), x, y, Colors.argb(1, Colors.DIM));
-        ink.text(Style.HERO.at(s), runs == 0 ? "-" : Prices.format(each), x, y + 42 * s, Colors.argb(1, runs == 0 ? Colors.DIM : each < 0 ? Colors.DANGER : Colors.READY));
+        ink.text(Style.FIGURE.at(s), runs == 0 ? "-" : Prices.format(each), x, y + 42 * s, Colors.argb(1, runs == 0 ? Colors.DIM : each < 0 ? Colors.DANGER : Colors.READY));
         y += 80 * s;
         if (runs == 0) {
             for (String l : Style.BODY.at(s).wrap(t("Conta quando você abre um baú deste andar.", "It counts when you open a chest from this floor."), width)) {
@@ -150,6 +149,6 @@ public final class ChestScreen extends InkScreen {
         noWindow();
         float content = row * all.size();
         furthest = Math.max(0, content - (bottom - top));
-        rail(right + 22 * s, top, bottom, content);
+        rail(right + 18 * s, top, bottom, content);
     }
 }

@@ -43,14 +43,13 @@ public final class StorageScreen extends InkScreen {
         boolean tall = h / s >= 860;
         float margin = (w / s >= 1500 ? 112 : 44) * s;
         float top = (tall ? 69 : 40) * s;
-        ink.text(Style.MARK.at(s), "PaivaSky", margin, top, 0xFFFFFFFF);
-        float base = top + (tall ? 88 : 46) * s;
-        title(tall ? Style.TITLE : Style.TITLE_SMALL, t("Guardado", "Storage"), margin, base, Colors.WHITE);
+        float base = top;
+        title(tall ? Style.HEADLINE : Style.HEADLINE_SMALL, t("Guardado", "Storage"), margin, base, Colors.WHITE);
         float fieldW = Math.min(360 * s, w * 0.34F);
-        field("find", query, t("Buscar item", "Search items"), w - margin - fieldW, base - 30 * s, fieldW, 40, text -> query = text);
+        field("find", query, t("Buscar item", "Search items"), w - margin - fieldW, base - 23 * s, fieldW, 40, text -> query = text);
         if (PaivaPack.config().idleItems) {
             String idle = t("Parados", "Idle");
-            pill("idle", idle, w - margin - pillWidth(idle), top - 21 * s, pillWidth(idle), 28 * s, false, () -> minecraft.gui.setScreen(new IdleScreen()));
+            pill("idle", idle, w - margin - fieldW - 14 * s - pillWidth(idle), top - 20 * s, pillWidth(idle), 28 * s, false, () -> minecraft.gui.setScreen(new IdleScreen()));
         }
         float from = base + 34 * s;
         float bottom = h - (tall ? 60 : 24) * s;
@@ -116,7 +115,7 @@ public final class StorageScreen extends InkScreen {
         noWindow();
         furthest = Math.max(0, content - (bottom - from));
         if (order == 0) ink.text(Style.ROW.at(s), t("Nada guardado com esse nome.", "Nothing stored with that name."), margin, from + 24 * s, Colors.argb(1, Colors.DIM));
-        rail(w - margin + 22 * s, from, bottom, content);
+        rail(w - margin + 18 * s, from, bottom, content);
     }
 
     private void chest(Storage.Hit hit, float x, float y, float width) {
