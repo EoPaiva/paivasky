@@ -16,7 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 /** A lista inteira de painéis, lida do código: um painel novo entra aqui sozinho. */
 class PanelListTest {
     private static List<String> ids() throws IOException {
-        Pattern made = Pattern.compile("new (?:Panel|Finds)\\(\\s*\"([^\"]+)\"");
+        Pattern made = Pattern.compile("new (?:Panel|Finds|Live)\\(\\s*\"([^\"]+)\"");
         Pattern own = Pattern.compile("class \\w+ extends (?:Map)?Panel \\{.*?super\\(\"([^\"]+)\"", Pattern.DOTALL);
         List<String> all = new ArrayList<>();
         try (var files = Files.walk(Path.of("src/main/java"))) {

@@ -11,7 +11,6 @@ import com.exemplo.paivapack.core.Edition;
 import com.exemplo.paivapack.core.EntryHold;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Miria;
-import com.exemplo.paivapack.core.Rarity;
 import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.core.SafariList;
 import com.exemplo.paivapack.core.SafariList.Biome;
@@ -19,7 +18,6 @@ import com.exemplo.paivapack.core.SafariList.Critter;
 import com.exemplo.paivapack.core.SafariStyle.Notice;
 import com.exemplo.paivapack.core.SafariText;
 import com.exemplo.paivapack.core.ScrappyFoods;
-import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.Hud;
 import com.exemplo.paivapack.hud.Panel;
@@ -63,7 +61,6 @@ public final class SafariExtra {
     private static final long SAY = 3_000;
     private static final long START = 4_000;
     private static final long READY = 20_000;
-    private static final int TOP = 5;
     private static final int SCRAPPY = 3;
     private static final Pattern JOINED = Pattern.compile("(?:Party Finder > (\\w{1,16}) joined the .+|(?:\\[[^]]+] )?(\\w{1,16}) joined the party\\.)");
 
@@ -71,6 +68,10 @@ public final class SafariExtra {
     private static final ScrappyFoods foods = new ScrappyFoods();
     /** Onde cada Scrappy foi visto pela última vez. */
     private static final Map<UUID, Vec3> scrappies = new LinkedHashMap<>();
+    /** Os que o grupo já capturou: o lugar fica no painel, marcado. */
+    private static final Set<UUID> taken = new java.util.HashSet<>();
+    private static final long FRESH = 15_000;
+    private static long scrappyAt;
     private static final Set<Biome> done = EnumSet.noneOf(Biome.class);
     private static boolean allDone, full, started, late;
     private static int fed = -1;
@@ -85,10 +86,6 @@ public final class SafariExtra {
     static void register() {
         Config c = PaivaPack.config();
         Hud.add(new Panel("safariespera", "Entrada do Safari", "Safari entry", Stack.Side.RIGHT, () -> c.safariWait, SafariExtra::cooling, () -> List.of(Row.big(t("tente em", "try in"), "24s", Colors.WHITE))));
-        Hud.add(new Panel("safariscrappy", "Scrappys", "Scrappys", Stack.Side.RIGHT, () -> c.safariScrappy, SafariExtra::scrappy, () -> List.of(
-                Row.of(t("Carrinho 1", "Cart 1"), t("trigo", "wheat"), 0xFEE15C), Row.of(t("Baixo 2", "Low 2"), t("peixe", "fish"), 0xFF8A8A), Row.of(t("Fundo 1", "Back 1"), t("vitória-régia", "lily pad"), 0x9BE8BF))));
-        Hud.add(new Panel("safaripaga", "O que rende mais", "Most profitable", Stack.Side.RIGHT, () -> c.safariPaid, SafariExtra::paid, () -> List.of(
-                Row.of("Gemzie", "1.2M", Colors.soft(Biome.CAVERN.color)), Row.of("Snoozle", "480k", Colors.soft(Biome.CAVERN.color)))));
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> { if (!overlay && SkyBlock.active()) for (String line : Texts.plain(message).split("\n")) heard(c, line.strip()); });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> { if (mc.player != null && ++ticks % 20 == 0 && SkyBlock.active()) second(c); });
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> held(player, manager(entity)));
@@ -102,6 +99,8 @@ public final class SafariExtra {
         done.clear();
         foods.clear();
         scrappies.clear();
+        taken.clear();
+        scrappyAt = 0;
         hold.clear();
         allDone = full = started = false;
         late = !counts;
@@ -140,10 +139,10 @@ public final class SafariExtra {
 
     /** O ticket do jogador ficou garantido. */
     static void ticket(Config c, boolean first) {
-        String which = first ? t("de primeira classe", "First Class") : t("do Safari", "Safari");
+        String which = first ? "First-Class" : "Basic";
         Alerts.safari(Notice.TICKET, "", Colors.READY, Map.of("ticket", which));
         if (!c.safariTicketTell || others().isEmpty()) return;
-        String own = c.safariTicketText;
+        String own = first ? c.safariTicketBest : c.safariTicketText;
         PartyChat.tell(own.isEmpty() ? first ? "First-Class Ticket earned!" : "Ticket earned!" : own);
     }
 
@@ -153,7 +152,7 @@ public final class SafariExtra {
         List<String> others = others();
         if (others.isEmpty() || !here().containsAll(others.stream().map(n -> n.toLowerCase(Locale.ROOT)).toList())) return;
         full = true;
-        if (c.safariNotices && !late) Alerts.safari(Notice.FULL_PARTY, others.size() + 1 + t(" pessoas", " people"), Colors.READY, Map.of());
+        if (c.safariNotices && !late) Alerts.safari(Notice.FULL_PARTY, "", Colors.READY, Map.of());
     }
 
     // ---- a partida
@@ -164,12 +163,12 @@ public final class SafariExtra {
         for (Biome b : Biome.values()) {
             if (left.get(b) == null || !left.get(b).isEmpty() || !done.add(b)) continue;
             if (time < READY) continue; // já estava pronto quando a contagem começou
-            if (c.safariNotices) Alerts.safari(Notice.BIOME, c.safariStyle.clock(split.apply(b) == null ? time : split.apply(b)), Colors.soft(c.safariStyle.tint(b, b.color)), Map.of("biome", b.label));
+            if (c.safariNotices) Alerts.safari(Notice.BIOME, "", Colors.soft(c.safariStyle.tint(b, b.color)), Map.of("biome", b.label));
             if (c.safariDoneTell && b == where && !others().isEmpty()) PartyChat.tell(b.label.toLowerCase(Locale.ROOT).charAt(0) + "d");
         }
         if (!allDone && done.size() == Biome.values().length) {
             allDone = true;
-            if (c.safariNotices && time > READY) Alerts.safari(Notice.RUN, c.safariStyle.clock(time), Colors.READY, Map.of());
+            if (c.safariNotices && time > READY) Alerts.safari(Notice.RUN, "", Colors.READY, Map.of());
         }
         if (where == Biome.FOREST) {
             if (fed > 0 && food == 0 && c.safariNotices && left.containsKey(Biome.FOREST) && left.get(Biome.FOREST).stream().anyMatch(x -> SafariList.BIRDS.contains(x.name()))) Alerts.safari(Notice.FEEDER, "", Colors.DANGER, Map.of());
@@ -193,21 +192,25 @@ public final class SafariExtra {
 
     /** Guarda onde a criatura estava: se ela escapar, volta para lá. */
     static void thrown(AABB at, String name) {
-        box = at;
+        box = AABB.ofSize(new Vec3(at.getCenter().x, at.minY + 0.35, at.getCenter().z), 0.55, 0.55, 0.55);
         boxed = name;
         boxUntil = System.currentTimeMillis() + HELD;
     }
 
     static void escaped() { if (box != null) boxUntil = System.currentTimeMillis() + BACK; }
 
-    static void caught(String name) { if (name.equals(boxed)) box = null; }
+    static void caught(String name, long now) {
+        if (name.equals(boxed)) box = null;
+        if (name.equals("Scrappy")) scrappyAt = now;
+    }
 
     static void draw(Config c) {
-        if (c.safariRecatch && box != null && System.currentTimeMillis() < boxUntil && Entities.sees(box.getCenter())) {
+        if (c.safariRecatch && box != null && System.currentTimeMillis() < boxUntil && (Critters.esp(c) || Entities.sees(box.getCenter()))) {
             Critter critter = SafariList.named(boxed);
             int color = critter == null ? Colors.MOON : Critters.color(c, critter);
-            Draw.visible(Kind.CRITTER, box, color);
-            Draw.name(Kind.CRITTER, new Vec3(box.getCenter().x, box.maxY + 0.4, box.getCenter().z), t("Volta aqui: ", "Back here: ") + Critters.called(c, boxed), color, false);
+            if (Critters.esp(c)) Draw.through(Kind.CRITTER, box, color);
+            else Draw.visible(Kind.CRITTER, box, color);
+            Draw.tag(Kind.CRITTER, box.getCenter().add(0, 0.5, 0), t("Recapturar · ", "Recatch · ") + Critters.called(c, boxed), color, false, 1);
         }
     }
 
@@ -216,10 +219,6 @@ public final class SafariExtra {
     /** @param bodies os que o jogo mostra @param around os números do resto que está carregado */
     static void scrappies(Config c, List<Entity> bodies, java.util.Collection<Integer> around, boolean over) {
         if (!c.safariScrappy) return;
-        if (over) {
-            scrappies.clear();
-            return;
-        }
         Map<UUID, Integer> ids = new HashMap<>();
         boolean esp = Edition.FULL && c.safariEsp;
         for (Entity e : bodies) {
@@ -230,23 +229,23 @@ public final class SafariExtra {
         foods.see(ids, around);
         var player = Minecraft.getInstance().player;
         // Perto do lugar e sem ele lá: foi capturado ou andou
-        scrappies.entrySet().removeIf(e -> !ids.containsKey(e.getKey()) && player.position().distanceTo(e.getValue()) < 24);
-    }
-
-    /** O que ele come, para escrever junto do nome; vazio enquanto não se sabe. */
-    static String food(Config c, Entity body) {
-        ScrappyFoods.Food f = c.safariScrappy ? foods.food(body.getUUID()) : null;
-        return f == null ? "" : " (" + f.label() + ")";
-    }
-
-    private static List<Row> scrappy() {
-        if (!Critters.playing() || !Forest.safari() || Critters.here() != Biome.CAVERN) return List.of();
-        List<Row> rows = new ArrayList<>();
-        for (var e : scrappies.entrySet()) {
-            ScrappyFoods.Food f = foods.food(e.getKey());
-            rows.add(Row.of(ScrappyFoods.place(e.getValue().x, e.getValue().y, e.getValue().z), f == null ? "?" : f.label(), f == null ? Colors.DIM : f.color));
+        taken.removeIf(ids::containsKey);
+        for (UUID id : List.copyOf(scrappies.keySet())) {
+            if (ids.containsKey(id) || taken.contains(id) || player.position().distanceTo(scrappies.get(id)) >= 24) continue;
+            if (over || System.currentTimeMillis() - scrappyAt < FRESH) taken.add(id);
+            else scrappies.remove(id);
         }
-        return rows.subList(0, Math.min(SCRAPPY, rows.size()));
+    }
+
+    /** O que ele come, para escrever no lugar do nome; nulo enquanto não se sabe. */
+    static ScrappyFoods.Food food(Config c, Entity body) { return c.safariScrappy ? foods.food(body.getUUID()) : null; }
+
+    /** Os lugares em que um armadillo foi visto, em ordem. */
+    record Spot(Vec3 at, ScrappyFoods.Food food, boolean taken) { }
+
+    static List<Spot> spots() {
+        return scrappies.entrySet().stream().map(e -> new Spot(e.getValue(), foods.food(e.getKey()), taken.contains(e.getKey())))
+                .sorted(Comparator.comparingDouble((Spot p) -> p.at.x).thenComparingDouble(p -> p.at.y).thenComparingDouble(p -> p.at.z)).toList();
     }
 
     // ---- painéis
@@ -256,33 +255,40 @@ public final class SafariExtra {
         return left <= 0 ? List.of() : List.of(Row.big(t("tente em", "try in"), (left + 999) / 1000 + "s", Colors.WHITE));
     }
 
-    private static List<Row> paid() {
-        Biome here = Critters.here();
-        if (!Critters.playing() || here == null) return List.of();
-        Config c = PaivaPack.config();
-        return Critters.left(here).stream().map(x -> Map.entry(x, SafariKeeper.worth(x.name()))).filter(e -> e.getValue() > 0).sorted(Comparator.comparingDouble(e -> -e.getValue())).limit(TOP)
-                .map(e -> Row.of(Critters.called(c, e.getKey().name()), SkyTime.number(e.getValue()), Rarity.soft(e.getKey().tier()))).toList();
-    }
-
     // ---- a entrada
 
     private static boolean ticket(net.minecraft.world.item.ItemStack held) { return !held.isEmpty() && Texts.plain(held.getHoverName()).contains("Critter Safari Ticket"); }
 
     /** O dono do balcão pode ser um boneco com o nome flutuando por perto. */
     private static boolean manager(Entity e) {
-        if (!PaivaPack.config().safariGuard || !SkyBlock.active() || !near()) return false;
+        if (!guards(PaivaPack.config()) || !SkyBlock.active() || !near()) return false;
         if (named(e)) return true;
         return e.level().getEntities(e, e.getBoundingBox().inflate(0.5, 2, 0.5), SafariExtra::named).size() > 0;
     }
 
     private static boolean named(Entity e) { return e.hasCustomName() && Texts.plain(e.getCustomName()).strip().equalsIgnoreCase("Safari Manager"); }
 
+    private static boolean guards(Config c) { return c.safariGuard || c.safariPause || c.safariContestHold; }
+
+    /** O concurso começou ou acabou. O líder avisa o grupo e passa a esperar o ticket de cada um. */
+    static void contest(Config c, boolean open) {
+        hold.forgive();
+        List<String> others = others();
+        if (!open || !c.safariContestHold || !c.miria || others.isEmpty() || !PartyChat.mayLead()) return;
+        hold.owe(others);
+        PartyChat.tell("New Contest Started!");
+    }
+
     private static InteractionResult held(Player player, boolean entry) {
         Config c = PaivaPack.config();
-        if (!entry || !c.safariGuard || player != Minecraft.getInstance().player || !SkyBlock.active() || !near() || Minecraft.getInstance().hasShiftDown()) return InteractionResult.PASS;
+        if (!entry || !guards(c) || player != Minecraft.getInstance().player || !SkyBlock.active() || !near()) return InteractionResult.PASS;
+        if (Minecraft.getInstance().hasShiftDown()) {
+            hold.forgive();
+            return InteractionResult.PASS;
+        }
         // Na ilha, os outros podem estar em outro servidor: lá só conta quem pediu pausa
         List<String> others = others();
-        List<String> wait = hold.waiting(others, Forest.safari() ? here() : others.stream().map(n -> n.toLowerCase(Locale.ROOT)).collect(Collectors.toSet()));
+        List<String> wait = hold.waiting(others, c.safariGuard && Forest.safari() ? here() : null, c.safariPause);
         if (wait.isEmpty()) return InteractionResult.PASS;
         long now = System.currentTimeMillis();
         if (now - said > SAY) {

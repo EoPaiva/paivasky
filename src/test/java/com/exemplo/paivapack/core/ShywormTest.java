@@ -76,4 +76,18 @@ class ShywormTest {
         worm.clear();
         assertEquals(List.of(), worm.sides(200));
     }
+
+    @Test
+    void aBuriedOneKeepsTheHeadAndTheCount() {
+        worm.seen(id, 0, 58.65, 0, 0);
+        assertEquals(null, worm.lifted(id, 58.65));
+        assertEquals(null, worm.timer(id, 0));
+        worm.seen(id, 0, 1, 0, 500);
+        assertEquals(58.65, worm.lifted(id, 1));
+        worm.heard(HID, 0, 0, 1_000);
+        assertEquals("7.0s", worm.timer(id, 2_000).getKey());
+        assertEquals("moving soon...", worm.timer(id, 1_000 + Shyworm.REST).getKey());
+        assertEquals(0, worm.away(java.util.Set.of(id)).size());
+        assertEquals(1, worm.away(java.util.Set.of()).size());
+    }
 }

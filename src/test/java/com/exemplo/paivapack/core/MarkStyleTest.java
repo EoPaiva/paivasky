@@ -152,6 +152,8 @@ class MarkStyleTest {
         StringBuilder all = new StringBuilder();
         for (Kind k : Kind.values()) if (!k.normal.strong && (k.normal.line != 1 || k.normal.fill != 0.14)) all.append(k).append(' ').append(k.normal.line).append(' ').append(k.normal.fill).append('\n');
         assertEquals("""
+                CRITTER 1.0 0.0
+                SAFARI_PLACE 1.0 0.0
                 BLOCK 0.95 0.16
                 GYRO 0.95 0.1
                 LOOT_RANGE 0.8 0.0
@@ -171,7 +173,7 @@ class MarkStyleTest {
             assertEquals(0.24, k.normal.fill, k.name());
             assertTrue(k.normal.width >= 1.3 && k.normal.behind == 0.85, k.name());
         }
-        assertEquals("STAR MINIBOSS FEL SKELETON_MASTER WITHER BAT BAT_LINE KEY LIVID BLOOD_MOB LAST_SEEN MATE THORN SPIRIT_BEAR SPIRIT_BOW DRAGON DRAGON_LINE OTHER_SECRET NOW SOON WRONG PUZZLE_LINE BLOCK GYRO LOOT_RANGE TRAPPER",
+        assertEquals("STAR MINIBOSS FEL SKELETON_MASTER WITHER BAT BAT_LINE KEY LIVID BLOOD_MOB LAST_SEEN MATE THORN SPIRIT_BEAR SPIRIT_BOW DRAGON DRAGON_LINE OTHER_SECRET NOW SOON WRONG PUZZLE_LINE CRITTER SAFARI_PLACE BLOCK GYRO LOOT_RANGE TRAPPER",
                 kinds(k -> !k.screen() && !k.normal.strong), "mobs e solvers não mudaram de cor");
     }
 

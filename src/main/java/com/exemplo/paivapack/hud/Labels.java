@@ -22,7 +22,9 @@ import net.minecraft.world.phys.Vec3;
 
 /** Nomes de lugares do mundo, escritos na tela por cima do lugar, sempre do mesmo tamanho. */
 public final class Labels {
-    private record Label(Vec3 at, String name, int color, boolean edge, boolean plain, float size, boolean far, float alpha) {
+    private record Label(Vec3 at, String name, int color, boolean edge, boolean plain, float size, boolean far, float alpha, int plate) {
+        Label(Vec3 at, String name, int color, boolean edge, boolean plain, float size, boolean far, float alpha) { this(at, name, color, edge, plain, size, far, alpha, 0); }
+
         /** De lado: os nomes empilhados no mesmo lugar ficam na ordem em que vieram. */
         double away(Vec3 eye) { return (at.x - eye.x) * (at.x - eye.x) + (at.z - eye.z) * (at.z - eye.z); }
     }
@@ -59,6 +61,9 @@ public final class Labels {
         MarkStyle m = PaivaPack.config().mark(kind);
         if (m.on) labels.add(new Label(at, name, m.color(color), edge, false, (float) m.letters, m.distance, (float) m.line));
     }
+
+    /** O nome de uma criatura: as letras na cor dela, sobre um fundo leve. @param rainbow cada letra de uma cor, andando */
+    public static void tag(Vec3 at, String text, int color, boolean rainbow, float size, boolean far, float alpha) { labels.add(new Label(at, text, color, false, true, size, far, alpha, rainbow ? 2 : 1)); }
 
     /** Só o texto, na própria cor, sem ponto nem distância: um tempo ou uma porcentagem em cima de algo. */
     public static void note(Vec3 at, String text, int color) {
@@ -109,7 +114,7 @@ public final class Labels {
             Vec3 p = mc.gameRenderer.projectPointToScreen(l.at);
             boolean seen = ahead && Math.abs(p.x) < 1 && Math.abs(p.y) < 1;
             if (!seen && !l.edge) continue;
-            String distance = l.plain || !l.far || to.length() < NEAR ? "" : Math.round(to.length()) + " m";
+            String distance = l.plain && l.plate == 0 || !l.far || to.length() < NEAR ? "" : Math.round(to.length()) + " m";
             float gap = distance.isEmpty() ? 0 : 8 * s;
             float dot = l.plain ? 0 : 10 * s;
             float space = l.plain ? 0 : 8 * s;
@@ -124,6 +129,13 @@ public final class Labels {
             if (!l.plain) {
                 ink.round(x - 2, y - 10.5F * s - 2, dot + 4, dot + 4, dot, Colors.argb(0.6 * l.alpha, Colors.BLACK));
                 ink.round(x, y - 10.5F * s, dot, dot, dot, Colors.argb(l.alpha, l.color));
+            }
+            if (l.plate > 0) ink.round(x - 4 * s, y - 13.5F * s, width + 8 * s, 18 * s, 2 * s, Colors.argb(0.25 * l.alpha, Colors.BLACK));
+            if (l.plate == 2) {
+                float at = x, turn = System.currentTimeMillis() % 4_000 / 4_000F;
+                for (int i = 0; i < l.name.length(); i++) at = ink.shaded(name, l.name.substring(i, i + 1), at, y, Colors.argb(l.alpha, java.awt.Color.HSBtoRGB((turn + i * 0.035F) % 1, 0.55F, 1) & 0xFFFFFF));
+                ink.shaded(far, distance, at + gap, y, Colors.argb(0.75 * l.alpha, Colors.WHITE));
+                continue;
             }
             float end = ink.shaded(name, l.name, x + dot + space, y, Colors.argb(l.alpha, l.plain ? l.color : Colors.WHITE));
             ink.shaded(far, distance, end + gap, y, Colors.argb(0.75 * l.alpha, Colors.WHITE));

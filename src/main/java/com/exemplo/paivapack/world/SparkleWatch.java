@@ -15,6 +15,7 @@ import com.exemplo.paivapack.core.Sparkles.Thing;
 import com.exemplo.paivapack.core.SafariStyle.Notice;
 import com.exemplo.paivapack.hud.Alerts;
 import com.exemplo.paivapack.hud.DoomReel;
+import com.exemplo.paivapack.hud.Hud;
 import com.exemplo.paivapack.hud.Row;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -34,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** As brilhantes à vista no Safari: aviso, painel, marca e, se o jogador quiser, uma linha para o grupo. As regras estão em {@link Sparkles}. */
 final class SparkleWatch {
-    static final int GOLD = 0xFFD75E;
+    static final int GOLD = 0xFFD700;
     private static final int MOST = 6;
 
     private record Near(Entity body, Sight sight, boolean fair) { }
@@ -44,6 +45,8 @@ final class SparkleWatch {
     /** Uma vez por espécie em cada partida. */
     private static final Set<String> told = new HashSet<>();
     private static List<Near> near = List.of();
+    /** As que ganharam o contorno no último quadro. */
+    private static final Set<Entity> lit = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
     private SparkleWatch() { }
 
@@ -85,7 +88,7 @@ final class SparkleWatch {
     private static void tell(Config c, Near n) {
         String name = n.sight.name(), biome = SafariList.named(name).biome().label;
         int away = Math.round(n.body.distanceTo(Minecraft.getInstance().player));
-        if (c.safariSpark) Alerts.safari(Notice.SPARKLING, biome + ", " + t("a ", "") + away + t(" blocos", " blocks away"), GOLD, Map.of("critter", Critters.called(c, name)));
+        if (c.safariSpark) Alerts.safari(Notice.SPARKLING, Critters.called(c, name) + ", " + biome + ", " + away + " m", GOLD, Map.of("critter", Critters.called(c, name)));
         if (n.fair) SafariParty.sparkle(name, Critters.time());
         if (c.safariSparkTell && n.fair)
             PartyChat.tell(Coords.format((int) Math.floor(n.body.getX()), (int) Math.floor(n.body.getY()), (int) Math.floor(n.body.getZ())) + " | Sparkling " + name);
@@ -107,21 +110,29 @@ final class SparkleWatch {
     }
 
     static void draw(Config c) {
-        if (!c.safariSpark || !Forest.safari()) return;
+        lit.clear();
+        if (!c.safariSpark || !Forest.safari() || !Hud.visible()) return;
         boolean esp = Edition.FULL && c.safariEsp;
         for (Near n : near) {
             if (n.body.isRemoved()) continue;
             AABB box = box(n.body);
             boolean seen = Entities.sees(box.getCenter());
             if (!seen && !esp) continue;
-            if (esp) Draw.through(Kind.CRITTER, box, GOLD);
-            else Draw.visible(Kind.CRITTER, box, GOLD);
-            Draw.name(Kind.CRITTER, new Vec3(box.getCenter().x, box.maxY + 0.7, box.getCenter().z), "Sparkling " + Critters.called(c, n.sight.name()), GOLD, false);
+            lit.add(n.body);
+            boolean framed = !Edition.FULL || c.safariStyle.boxed.contains(n.sight.name());
+            if (framed && esp) Draw.through(Kind.CRITTER, box, GOLD);
+            else if (framed) Draw.visible(Kind.CRITTER, box, GOLD);
+            if (c.safariStyle.marker()) Draw.tag(Kind.CRITTER, new Vec3(box.getCenter().x, box.maxY + 0.4, box.getCenter().z), "SPARKLING " + Critters.called(c, n.sight.name()), GOLD, true, 1);
+            Critters.cover(c, n.sight.name(), n.body);
         }
     }
 
     /** Uma brilhante dessa espécie está à vista. */
     static boolean near(String name) { return near.stream().anyMatch(n -> n.sight.name().equals(name) && shown(PaivaPack.config(), n)); }
+
+    static boolean any() { return !lit.isEmpty(); }
+
+    static Integer glow(Entity e) { return lit.contains(e) ? (Integer) GOLD : null; }
 
     /** Verdadeiro se esta já tem a marca dourada: a comum não vai por cima. */
     static boolean owns(Entity e) { return near.stream().anyMatch(n -> n.body == e); }

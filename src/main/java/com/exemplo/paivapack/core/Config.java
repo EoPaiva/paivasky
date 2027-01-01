@@ -370,11 +370,13 @@ public final class Config {
     public boolean paidPrice = true;
     public boolean auctionDeals = true;
     public boolean protectorSummary = true;
+    /** Até que versão do Safari os valores deste arquivo já foram acertados; ausente em um arquivo antigo. */
+    public int safariSince;
     public boolean safari = true;
     public boolean safariMissing = true;
     public boolean safariGoals = true;
     public boolean safariCaptures;
-    public boolean safariSplits;
+    public boolean safariSplits = true;
     public boolean safariMarks = true;
     /** Só na Completa. */
     public boolean safariEsp;
@@ -383,9 +385,9 @@ public final class Config {
     public boolean safariPlaces = true;
     public boolean safariReady = true;
     /** Quais criaturas marcar, em {@link CritterMarks}. */
-    public int critterWhich;
-    /** 0 pela raridade, 1 pelo bioma. */
-    public int critterPaint;
+    public int critterWhich = CritterMarks.NEEDED_AND_PAID;
+    /** 0 pela raridade, 1 pelo bioma, 2 uma cor para cada criatura. */
+    public int critterPaint = 2;
     /** Só o que foge do filtro: sempre ou nunca. */
     public Map<String, Integer> critterShow = new LinkedHashMap<>();
     public Map<String, Integer> critterColors = new LinkedHashMap<>();
@@ -397,22 +399,29 @@ public final class Config {
     public Set<SafariChat> safariQuiet = SafariChat.usual();
     /** O que o mod escreve na party com o ticket garantido; vazio usa o de fábrica. */
     public String safariTicketText = "";
+    public String safariTicketBest = "";
     public boolean safariNotices = true;
-    public boolean safariChat;
+    public boolean safariChat = true;
     public boolean safariNames = true;
     public boolean safariBests = true;
     public boolean safariRecatch = true;
     public boolean safariWait = true;
     public boolean safariScrappy = true;
-    public boolean safariPaid;
+    public boolean safariPaid = true;
     public boolean safariFeast = true;
-    public boolean safariDoneTell;
+    public boolean safariDoneTell = true;
     public boolean safariStartTell;
     public boolean safariAwardTell;
     public boolean safariHotspotAll;
-    public boolean safariTicketTell;
+    public boolean safariTicketTell = true;
     public boolean safariJoin = true;
-    public boolean safariGuard;
+    public boolean safariGuard = true;
+    /** Um "!dt" de alguém do grupo segura a entrada. */
+    public boolean safariPause = true;
+    /** O líder avisa que o concurso começou e espera o ticket de cada um. */
+    public boolean safariContestHold = true;
+    /** Escreve na party quantas vezes aquela sparkling já veio. */
+    public boolean safariCountTell = true;
     public boolean safariInstant;
     public boolean skillOver = true;
     public boolean skillOverChat = true;
@@ -428,8 +437,8 @@ public final class Config {
     public int waterHaunted = SafariWater.USUAL;
     public boolean safariFrost = true;
     public boolean safariDark = true;
-    public boolean safariPaintings;
-    public boolean safariGround;
+    public boolean safariPaintings = true;
+    public boolean safariGround = true;
     public boolean safariFlying = true;
     public double capsuleNear = 2;
     public boolean safariCandle = true;
@@ -439,13 +448,13 @@ public final class Config {
     public int doomLead = DoomClock.LEAD;
     public boolean safariSpark = true;
     public boolean safariSparkPanel = true;
-    public boolean safariSparkTell;
+    public boolean safariSparkTell = true;
     public boolean hives = true;
     /** As marcas delas descansam depois que o ticket do concurso está garantido. */
     public boolean hivesTicket = true;
     public boolean safariBook = true;
     public boolean safariAwards = true;
-    public boolean safariAsk;
+    public boolean safariAsk = true;
     /** Quem fica com qual hotspot. */
     public boolean safariHotspot = true;
     public boolean safariHotspotTell;
@@ -553,7 +562,7 @@ public final class Config {
     public boolean huntMobs = true;
     public boolean floorDrops = true;
     public boolean capsulePath = true;
-    public double capsuleWidth = 2;
+    public double capsuleWidth = 3;
     public boolean huntPanel = true;
     public boolean shardMenus = true;
     public boolean shardBudget = true;
@@ -942,8 +951,6 @@ public final class Config {
     public boolean blockOverlay = true;
     public int skyTime = 6000;
     public boolean noHypixelTextures;
-    /** Aceita o pacote obrigatório do Hypixel sem a pergunta do jogo. */
-    public boolean packAccept = true;
     public boolean noMobFire = true;
     public boolean noFrontCamera = true;
     /** O próprio nome em cima da cabeça na terceira pessoa. */
@@ -1268,6 +1275,48 @@ public final class Config {
         else panelBackground = value;
     }
 
+    private static final Set<String> SAFARI = Set.of("critterWhich", "critterPaint", "critterShow", "critterColors", "critterNames", "hotspotOrder", "shywormPath", "gazerBed", "waterForest", "waterCavern", "waterIcy", "waterHaunted", "capsuleNear",
+            "capsulePath", "capsuleWidth", "doomThrow", "doomReel", "doomDelay", "doomLead", "hideyhoSpot", "hives", "hivesTicket", "miria", "miriaAlerts", "miriaBest");
+    /** Uma preferência, e não uma função: desligar tudo não mexe nela. */
+    private static final Set<String> TASTE = Set.of("miriaBest", "hivesTicket", "safariInstant");
+
+    private static List<java.lang.reflect.Field> safariFields() {
+        return java.util.Arrays.stream(Config.class.getFields()).filter(f -> !java.lang.reflect.Modifier.isStatic(f.getModifiers()) && !f.getName().equals("safariSince") && (f.getName().startsWith("safari") || SAFARI.contains(f.getName()))).toList();
+    }
+
+    /** As opções do Safari voltam ao que vem de fábrica; o histórico e o lugar dos painéis ficam. */
+    public void restoreSafari() {
+        Config usual = new Config();
+        try {
+            for (var f : safariFields()) f.set(this, f.get(usual));
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Desliga cada função do Safari. */
+    public void quietSafari() {
+        try {
+            for (var f : safariFields()) if (f.getType() == boolean.class && !TASTE.contains(f.getName())) f.setBoolean(this, false);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Uma vez só: quem já usava o Safari recebe o que o original traz ligado. Quem desligou o painel principal fica como está. */
+    private void likeOriginal() {
+        if (safariSince >= 1) return;
+        safariSince = 1;
+        if (!safari) return;
+        if (safariStyle != null && safariStyle.notices != null) safariStyle.quietFive();
+        safariSplits = safariPaid = safariChat = safariPaintings = safariGround = true;
+        safariDoneTell = safariTicketTell = safariSparkTell = true;
+        safariGuard = safariAsk = true;
+        if (critterPaint == 0) critterPaint = 2;
+        if (critterWhich == CritterMarks.NEEDED) critterWhich = CritterMarks.NEEDED_AND_PAID;
+        if (capsuleWidth == 2) capsuleWidth = 3;
+    }
+
     void fill() {
         if (!rngAsked && !rngNoted) rngPost = true; // antes ela nascia desligada
         if (shortcuts == null) shortcuts = new ArrayList<>();
@@ -1362,12 +1411,14 @@ public final class Config {
         tints.replaceAll((k, v) -> v & 0xFFFFFF);
         backgroundFps = Math.clamp(backgroundFps, 4, 60);
         grindRange = Math.clamp(grindRange, 8, 64);
+        likeOriginal();
         CritterMarks.fix(this);
         if (safariStyle == null) safariStyle = new SafariStyle();
         safariStyle.fill();
         critterNames = CritterNames.fixed(critterNames);
         safariQuiet = safariQuiet == null ? SafariChat.usual() : SafariStyle.kept(SafariChat.class, safariQuiet);
         safariTicketText = SafariStyle.clean(safariTicketText, SafariStyle.TEXT);
+        safariTicketBest = SafariStyle.clean(safariTicketBest, SafariStyle.TEXT);
         hotspotOrder = HotspotPlan.order(hotspotOrder);
         if (ai == null) ai = new Ai();
         ai.fill();
@@ -1379,7 +1430,7 @@ public final class Config {
         waterIcy = Math.clamp(waterIcy, 0, 100);
         waterHaunted = Math.clamp(waterHaunted, 0, 100);
         capsuleNear = HandLook.within(capsuleNear, 0.5, 6, 2);
-        capsuleWidth = HandLook.within(capsuleWidth, 1, 5, 2);
+        capsuleWidth = HandLook.within(capsuleWidth, 1, 5, 3);
         doomDelay = Math.clamp(doomDelay, 40, 200);
         fishingGoal = Math.clamp(fishingGoal, 0, 100);
         puddleWait = Math.clamp(puddleWait, 30, 55);

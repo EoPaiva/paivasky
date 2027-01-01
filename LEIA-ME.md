@@ -7,7 +7,7 @@ em um arquivo só. Não é afiliado ao Hypixel nem aprovado por ele.
 
 1. Tenha o **Fabric Loader** para o 26.2 (é ele que faz o jogo aceitar mods).
 2. Apague as versões antigas do `paivapack` e o `compactchat-1.0.0.jar`, se estiverem na pasta `mods`. As suas escolhas continuam.
-3. Coloque o `paivapack-0.3.18-alpha.jar` na pasta `mods` e abra o jogo.
+3. Coloque o `paivapack-0.3.19-alpha.jar` na pasta `mods` e abra o jogo.
 
 O resto já vem dentro do arquivo: Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast e BadOptimizations. Nada é baixado.
 Se a pasta já tiver algum deles, o Fabric usa o mais novo.
@@ -108,7 +108,7 @@ dungeon; de fábrica elas vêm sem tecla.
 | `/escuro 1 a 80` ou `/darkmode` | Escurece o mundo atrás dos painéis. |
 | `/lembrar 10m pegar minions` | Um aviso daqui a dez minutos. |
 | `/mochila 3 Nome` | Dá nome a uma mochila. |
-| `/safari` | Troca o modo do Critter Safari. `/safari historico`, `/safari marcas`, `/safari grupo` e `/safari importar` abrem o resto. |
+| `/safari` | Troca o modo do Critter Safari. `/safari ajustes`, `/safari historico`, `/safari marcas`, `/safari grupo` e `/safari importar` abrem o resto. |
 | `/orcamento` ou `/budget` | Que shard melhorar primeiro nos atributos com as coins que você tem. |
 | `/atualizar` | A sua versão, o que saiu de novo e o que o mod faz quando sai uma versão. |
 | `/diagnostico` | Copia um resumo do jogo para você colar quando pedir ajuda. Não tem nomes, conversas nem chaves. |
@@ -342,9 +342,6 @@ o visual do mod, com as ilhas do PaivaSky ao fundo e a mesma letra em tudo. As i
 servidor, e o canto mostra o que já dá para pegar na forja e os próximos eventos. Se o FancyMenu, o Drippy Loading Screen, o RRLS ou o Dark Loading
 Screen estiver instalado, ou se outro mod trocar essas telas, o PaivaSky deixa a dele de lado. Cada parte se desliga em Tela.
 
-**Entrar sem a tela do pacote:** o SkyBlock exige um pacote de texturas, e o jogo pergunta se você aceita. O mod responde por você, só no Hypixel e só
-quando o pacote é obrigatório. Se você desativou os pacotes do servidor na lista, a pergunta continua.
-
 **O que ainda está em inglês:** o mod traduz as frases que conhece. As que faltam ficam anotadas em um arquivo no seu computador, e `/semtraducao` abre
 a pasta dele. Nada é enviado: mande o arquivo para quem faz o mod se quiser ajudar.
 
@@ -413,6 +410,10 @@ mostra as próximas na tentativa seguinte, mesmo que você caia no meio.
 sparklings que o grupo ainda não tem. Os painéis dizem o que falta no bioma, os objetivos, os tempos e a hora de jogar a cápsula. Em
 `/safari historico` ficam as partidas, os recordes, o lucro e 85 conquistas. O mod nunca joga cápsula, aceita missão nem convida ninguém sozinho.
 
+Na edição Completa cada criatura ganha um contorno na cor dela e o nome em cima; na Básica, uma caixa. Em `/safari marcas` você escolhe
+quais aparecem, as cores, o contorno, a caixa e se o nome é o do PaivaSky, o do Hypixel, os dois ou nenhum. O Litterbug e o Shyworm escondidos
+mostram quanto falta para sair. Ver através das paredes (ESP) vem desligado e só existe na Completa: é contra as regras do Hypixel e pode dar ban.
+
 **O que melhorar (`/orcamento`):** diga quanto quer gastar e o objetivo. O mod compara comprar pronto com fundir, desconta os shards que você já tem e
 mostra a lista de compras e as fusões na ordem. Abra a Hunting Box e o menu de atributos uma vez para ele conhecer os seus. Ele não compra nem
 funde nada.
@@ -428,7 +429,7 @@ Espere uns 15 segundos antes de fechar o jogo e mande esse arquivo. Ele não gua
 
 ## Funções
 
-São 771, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
+São 773, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 
 ### Atalhos
 
@@ -835,14 +836,14 @@ São 771, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Safari: o que falta | As criaturas que faltam no bioma em que você está. |
 | Safari: objetivos | Ninhos, comida, gemas, paredes, montes e moedas. |
 | Safari: capturas * | Quantas de cada criatura vieram neste bioma. |
-| Safari: tempos * | Em quanto tempo cada bioma ficou pronto, e o recorde. |
+| Safari: tempos | Em quanto tempo cada bioma ficou pronto, e o recorde. |
 | Safari: marcar criaturas | Contorno e nome nas que você vê e ainda precisa. |
 | Safari: avisar sparkling | Aviso e contorno dourado quando uma brilhante está à vista. |
 | Safari: sparklings por perto | Um painel com o nome e a distância de cada uma. |
-| Safari: sparkling na party * | Manda o lugar no chat da party, uma vez por criatura. |
+| Safari: sparkling na party | Manda o lugar no chat da party, uma vez por criatura. |
 | Safari: histórico | Guarda partidas, lucro e recordes. /safari historico abre. |
 | Safari: conquistas | Avisa quando você abre uma das 85 conquistas. |
-| Safari: responder ao grupo * | !safari, !dry, !profit, !pb, !falta, !sparkling e !mutuals. |
+| Safari: responder ao grupo | !safari, !dry, !profit, !pb, !falta, !sparkling e !mutuals. |
 | Safari: dividir os hotspots | Quem fica com qual bioma quando dois têm o mesmo. |
 | Safari: hotspot na party * | Escreve o seu hotspot no chat da party ao entrar. |
 | Safari: quem convidar | Um botão por amigo que ainda quer a sparkling que apareceu. |
@@ -857,29 +858,32 @@ São 771, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Safari: recurso completo | Avisa com as gemas, a comida, as moedas, o incenso ou o lago. |
 | Safari: cápsulas por captura | Diz quantas cápsulas a captura levou, quando foi mais de uma. |
 | Safari: bioma e partida completos | Grupo cheio, comedouro vazio e concurso. Edite em /safari avisos |
-| Safari: chat limpo * | Esconde só os tipos de mensagem que você escolher. |
+| Safari: chat limpo | Esconde só os tipos de mensagem que você escolher. |
 | Safari: nomes do seu jeito | Nome próprio, distância, cápsulas e cor em cima de cada uma. |
 | Safari: tempos no chat | Wumpa, Doomspiral e cada bioma, com o recorde. Só você vê. |
 | Safari: onde ela volta | Marca o lugar da captura por 8 s quando a criatura escapa. |
 | Safari: espera da entrada | Conta os 30 s depois de um "cannot join this instance". |
 | Safari: comida dos Scrappys | Onde está cada um que você viu e o que ele come. |
-| Safari: o que rende mais * | As cinco do bioma que valem mais e ainda faltam. |
+| Safari: o que rende mais | Das dez mais caras, as do bioma e quantas ainda dá para pegar. |
 | Safari: festa da sparkling | 41 estilos com música. /safari festa monta o seu. |
-| Safari: bioma pronto na party * | Escreve fd, cd, id ou hd no chat da party. |
+| Safari: bioma pronto na party | Escreve fd, cd, id ou hd no chat da party. |
 | Safari: itens por usar na party * | Avisa o grupo do que você trouxe e ainda precisa usar. |
 | Safari: conquistas na party * | Escreve no chat da party a conquista que você abriu. |
 | Safari: biomas de todos na party * | Se você é o líder, escreve quem fica com qual bioma. |
-| Miria: ticket na party * | Escreve que o seu ticket está garantido. |
+| Miria: ticket na party | Escreve que o seu ticket está garantido. |
 | Safari: ver quem entrou | Um botão com o perfil de quem entra no grupo. |
-| Safari: esperar o grupo * | Segura o seu clique na entrada se falta alguém. Shift passa. |
+| Safari: esperar o grupo | Segura o seu clique na entrada se falta alguém. Shift passa. |
+| Safari: respeitar o !dt | Segura a sua entrada se alguém do grupo pediu uma pausa. |
+| Miria: esperar os tickets | O líder avisa o começo e espera o ticket de cada um. |
+| Safari: conta da sparkling | Escreve na party quantas vezes aquela sparkling já veio. |
 | Safari: lucro pela venda na hora * | Desligado, usa o preço de quem anuncia e espera. |
 | Shyworm: por onde ele vai | O próximo lado do quadrado e os 8 segundos de descanso. |
 | Gazer: sair da cama | Um clique esquerdo sai da cama do Haunted. |
 | Safari: companheiros * | Contra as regras do Hypixel: pode dar ban. Você assume o risco. |
 | Safari: sem gelo na tela | Tira o gelo das bordas da tela no bioma Icy. |
 | Safari: sem escuridão | Tira a escuridão que alguns encontros do Haunted dão. |
-| Safari: esconder quadros * | Os quadros da mansão do Haunted somem. |
-| Safari: cápsulas no chão * | Esconde as cápsulas caídas. |
+| Safari: esconder quadros | Os quadros da mansão do Haunted somem. |
+| Safari: cápsulas no chão | Esconde as cápsulas caídas. |
 | Safari: cápsulas na cara | Esconde a cápsula voando bem perto da câmera. |
 | Safari: vela do ritual | Destaca a vela certa com o Soothing Incense na mão. |
 | Safari: água clara | Deixa ver o fundo. Escolha o quanto em cada bioma. |
@@ -1146,7 +1150,6 @@ São 771, sem contar o "Ligar tudo". As marcadas com * vêm desligadas.
 | Bloco na mira | Contorno e cor no bloco que você está olhando. |
 | Hora do céu * | Escolha com /ceu dia, /ceu noite ou /ceu normal. |
 | Sem texturas do Hypixel * | Itens, cabeças, dicas e cores do texto como antes do pacote. |
-| Entrar sem a tela do pacote | Aceita sozinho o pacote que o SkyBlock exige. |
 | Sem fogo nos mobs | Quem está queimando não fica coberto de fogo. |
 | F5 sem a frente | O F5 vai das costas direto para o normal. |
 | Meu nick no F5 * | No F5, o seu nick aparece em cima da sua cabeça. |
@@ -1376,7 +1379,7 @@ FerriteCore (MIT), ImmediatelyFast (LGPL-3.0) e BadOptimizations. Todos estão n
 ## Licença e créditos
 
 PaivaSky Pack, Copyright (C) 2026 uPaiva e os autores dos projetos abaixo. A licença é a GPL-3.0 (arquivo `LICENSE`), sem nenhuma garantia. Quem
-repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.18-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
+repassar o `.jar` precisa repassar também o código, que vai em `paivapack-0.3.19-alpha-sources.jar`. O arquivo `AVISOS.md` diz o que foi modificado
 e desde quando.
 
 - **Rotas de secrets, salas e lugares dos secrets:** projeto [SecretRoutes](https://github.com/yourboykyle/SecretRoutes) (GPL-3.0), de yourboykyle,
@@ -1415,7 +1418,7 @@ e desde quando.
   dele, que dá para trazer. Nenhum código foi copiado.
 - **BtrBz (LGPL-3.0), Bazaar Utils e CaribouStonks:** ideias do flipper e dos avisos de ordem. Nenhum código foi copiado.
 - **[Athen](https://github.com/skies-starred/Athen) (BSD-3-Clause):** os tempos do casulo e da Vengeance. Nenhum código foi copiado.
-- **Sparkling Mutuals (LGPL-2.1), de JohnCEO:** as regras do Critter Safari: os três modos, as quantidades, os lugares de cada criatura, as frases do servidor, o que os painéis mostram e a regra de vender ou virar essência, reescritas em Java. Pelo caminho dele vieram também o **SafariUtils (MIT)**, com os lugares dos montes e a ordem dos itens no chão, e o **Nebulune (BSD-3)**, com o jeito de reconhecer cada criatura, e o **Shiny Hunter (MIT)**, com os esconderijos do Hideyho.
+- **Sparkling Mutuals (LGPL-2.1), de JohnCEO:** as regras do Critter Safari: os três modos, as quantidades, os lugares de cada criatura, as frases do servidor, o que os painéis mostram e a regra de vender ou virar essência, reescritas em Java. Pelo caminho dele vieram também o **SafariUtils (MIT)**, com os lugares dos montes e a ordem dos itens no chão, e o **Nebulune (BSD-3)**, com o jeito de reconhecer cada criatura, e o **Shiny Hunter (MIT)**, com os esconderijos do Hideyho. As melodias dos avisos, os textos, a ordem dos painéis e as categorias dos ajustes também vêm dele, com o visual do PaivaSky.
 - **CritterMod (MIT):** lista de criaturas do Safari. **Divine-Golem (MIT) e GanKura (LGPL-3.0):** textos do End.
 - **[SkyCofl](https://sky.coflnet.com):** histórico de preços e anúncios parecidos. **Hypixel:** bazar e lista de itens, com as essências e a força da magia de cada arma. **[MyMemory](https://mymemory.translated.net):** traduções.
 - **Fonte Inter** (SIL Open Font License 1.1), de The Inter Project Authors. O texto da licença vai dentro do `.jar`.

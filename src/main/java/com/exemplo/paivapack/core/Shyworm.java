@@ -26,7 +26,7 @@ public final class Shyworm {
     private static final double[] GROUNDS = {40, 43, 60};
 
     private static final class Worm {
-        double startX, startZ, x, z, cornerX, cornerZ, ground;
+        double startX, startZ, x, z, cornerX, cornerZ, ground, head;
         int dx, dz, firstX, firstZ;
         long moved = Long.MIN_VALUE / 2, seen, rest = -1;
     }
@@ -45,6 +45,7 @@ public final class Shyworm {
             for (double g : GROUNDS) if (Math.abs(g - y - 1.35) < Math.abs(w.ground - y - 1.35)) w.ground = g;
         }
         w.seen = now;
+        w.head = y;
         double mx = x - w.x, mz = z - w.z, far = Math.max(Math.abs(mx), Math.abs(mz));
         if (far <= 0.02) return;
         boolean home = Math.abs(x - w.startX) <= 0.15 && Math.abs(z - w.startZ) <= 0.15;
@@ -104,6 +105,27 @@ public final class Shyworm {
                 if (w.firstX != 0 || w.firstZ != 0) all.add(side(w.startX, w.startZ, w.firstX, w.firstZ, w.ground, Math.max(0, REST - (now - w.rest))));
             } else if ((w.dx != 0 || w.dz != 0) && now - w.moved <= MOVING) all.add(side(w.cornerX + w.dx * SIDE, w.cornerZ + w.dz * SIDE, -w.dz, w.dx, w.ground, -1));
         }
+        return all;
+    }
+
+    /** Onde estava a cabeça de um que entrou na terra; nulo se ele está para fora ou nunca foi visto. */
+    public Double lifted(UUID id, double y) {
+        Worm w = worms.get(id);
+        return w == null || y > BURIED ? null : (Double) w.head;
+    }
+
+    /** Quanto falta para um que o servidor disse que entrou na terra sair, com a cor; nulo sem conta. */
+    public Map.Entry<String, Integer> timer(UUID id, long now) {
+        Worm w = worms.get(id);
+        if (w == null || w.rest < 0) return null;
+        long left = Math.max(0, REST - (now - w.rest));
+        return Map.entry(left == 0 ? "moving soon..." : Litterbugs.time(left), Litterbugs.color(left));
+    }
+
+    /** Os que já não estão carregados: {x, chão, z} de onde foram vistos. @param here os que o jogo mostra */
+    public List<double[]> away(Set<UUID> here) {
+        List<double[]> all = new ArrayList<>();
+        worms.forEach((id, w) -> { if (!here.contains(id)) all.add(new double[] {w.x, w.ground, w.z}); });
         return all;
     }
 

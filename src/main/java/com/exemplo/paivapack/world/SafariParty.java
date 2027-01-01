@@ -15,18 +15,11 @@ import com.exemplo.paivapack.core.SafariList.Biome;
 import com.exemplo.paivapack.core.SafariList.Critter;
 import com.exemplo.paivapack.core.SafariText;
 import com.exemplo.paivapack.core.Tree;
-import com.exemplo.paivapack.hud.Alerts;
-import com.exemplo.paivapack.hud.Hud;
-import com.exemplo.paivapack.hud.Panel;
-import com.exemplo.paivapack.hud.Row;
-import com.exemplo.paivapack.core.Stack;
-import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.player.PlayerSource;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -68,8 +61,6 @@ public final class SafariParty {
             turn.clear();
             questions.clear();
         });
-        Hud.add(new Panel("safarihotspot", "Hotspots do grupo", "Party hotspots", Stack.Side.RIGHT, () -> c.safariHotspot, SafariParty::rows, () -> List.of(
-                Row.of(t("Você", "You"), "Icy", Colors.READY), Row.of("Ana", "Forest (Icy)", Colors.soft(Biome.FOREST.color)), Row.of("Beto", "Haunted", Colors.soft(Biome.HAUNTED.color)))));
     }
 
     private static String me() { return Minecraft.getInstance().getUser().getName(); }
@@ -116,25 +107,20 @@ public final class SafariParty {
         told = true;
         if (PaivaPack.config().safariHotspotAll && PartyChat.mayLead() && party().size() > 1)
             PartyChat.tell(shares.entrySet().stream().map(e -> e.getKey() + ": " + e.getValue().label).collect(Collectors.joining(", ")));
-        HotspotPlan.Claim own = plan.claim(me());
-        Alerts.show(t("Seu bioma: ", "Your biome: ") + mine.label, own == null || own.real() == mine ? "" : t("seu hotspot é ", "your hotspot is ") + own.real().label, Colors.soft(mine.color), 1.5F);
     }
 
     private static Biome share(String who) { return shares.entrySet().stream().filter(e -> e.getKey().equalsIgnoreCase(who)).map(Map.Entry::getValue).findFirst().orElse(null); }
 
-    private static List<Row> rows() {
-        if (!Critters.playing() || party().size() < 2) return List.of();
-        List<Row> rows = new ArrayList<>();
-        for (String who : party()) {
-            boolean own = who.equalsIgnoreCase(me());
+    /** Uma pessoa do grupo. @param real o hotspot que o servidor deu a ela @param assigned o bioma que ficou com ela; nulos enquanto não se sabe */
+    record Share(String name, boolean own, Biome real, Biome assigned, int wins) { }
+
+    static int runs() { return plan.runs(); }
+
+    static List<Share> shared() {
+        return party().stream().map(who -> {
             HotspotPlan.Claim c = plan.claim(who);
-            Biome got = share(who);
-            String name = own ? t("Você", "You") : who;
-            if (c == null && got == null) rows.add(Row.of(name, t("não disse", "not said"), Colors.DIM));
-            else if (got == null) rows.add(Row.of(name, c.real().label, Colors.DIM));
-            else rows.add(Row.of(name, got.label + (c == null || c.real() == got ? "" : " (" + c.real().label + ")"), own ? Colors.READY : Colors.soft(got.color)));
-        }
-        return rows;
+            return new Share(who, who.equalsIgnoreCase(me()), c == null ? null : c.real(), share(who), c == null || c.wins() < 0 ? plan.wins(who) : Math.max(c.wins(), plan.wins(who)));
+        }).toList();
     }
 
     // ---- perguntas com a mesma resposta para todos

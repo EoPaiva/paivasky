@@ -235,6 +235,22 @@ final class Draw {
         if (m.name) Labels.add(at, text, m.color(color), edge, (float) m.letters, m.distance);
     }
 
+    /** O nome de uma criatura ou de um recurso do Safari, na cor dele. */
+    static void tag(Kind kind, Vec3 at, String text, int color, boolean rainbow, double size) {
+        MarkStyle m = style(kind);
+        if (m.on && m.name) Labels.tag(at, text, rainbow ? color : m.color(color), rainbow, (float) (m.letters * size), m.distance, (float) m.line);
+    }
+
+    /** Um pedaço do chão: a borda forte e o meio com um quarto da cor. */
+    static void flat(Kind kind, double x, double z, double toX, double toZ, double y, int color, boolean through) {
+        MarkStyle m = style(kind);
+        if (!m.on) return;
+        int c = m.color(color);
+        GizmoStyle look = GizmoStyle.strokeAndFill(argb(m.line, c), THICK * (float) m.width, argb(0.25, c));
+        double high = y + 0.01;
+        top(Gizmos.rect(new Vec3(x, high, z), new Vec3(toX, high, z), new Vec3(toX, high, toZ), new Vec3(x, high, toZ), look), through);
+    }
+
     // ---- a caixa
 
     private static void box(MarkStyle m, AABB b, int color, float strength, boolean through) {

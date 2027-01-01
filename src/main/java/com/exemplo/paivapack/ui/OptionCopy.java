@@ -25,7 +25,7 @@ public final class OptionCopy {
     private static final Pattern RISK = Pattern.compile("\\bregras?\\b|risco|\\bban\\b", Pattern.CASE_INSENSITIVE);
 
     /** Agem ou falam pelo jogador, ou mandam texto para fora: nunca mudam por um código. */
-    private static final Set<String> OWN = Set.of("safariAsk", "safariDoneTell", "safariStartTell", "safariAwardTell", "safariHotspotAll", "safariTicketTell", "safariHotspotTell", "safariSparkTell", "partyCommands", "partyAuto", "partyAutoStrangers", "partyBack", "translate", "translateAll", "translateNpc", "autoGg", "autoTip", "scoreTell", "mimicTell", "melodyTell", "simonTell", "leapTell", "bossBornShare", "bossKillShare", "miniBornShare", "miniKillShare", "maddoxAuto",
+    private static final Set<String> OWN = Set.of("safariAsk", "safariDoneTell", "safariStartTell", "safariAwardTell", "safariHotspotAll", "safariTicketTell", "safariHotspotTell", "safariSparkTell", "safariContestHold", "safariCountTell", "partyCommands", "partyAuto", "partyAutoStrangers", "partyBack", "translate", "translateAll", "translateNpc", "autoGg", "autoTip", "scoreTell", "mimicTell", "melodyTell", "simonTell", "leapTell", "bossBornShare", "bossKillShare", "miniBornShare", "miniKillShare", "maddoxAuto",
             "npcTalk", "shiftSweep", "shaftTell", "shaftWarp", "shaftShare", "hollowsTell", "dropShareAuto", "rngPost", "discordCard", "discordPlace", "discordButtons", "freeCamera", "cameraLook", "lightVideo", "minVideo", "clipVideo", "clipClean",
             "luckLog", "momentLog", "shareNoNick", "shareNoMoney", "shareNoDate");
     /** Protegem o jogador: um código pode ligar, mas não desligar. */

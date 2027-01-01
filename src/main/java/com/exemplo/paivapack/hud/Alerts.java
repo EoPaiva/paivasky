@@ -3,6 +3,7 @@ package com.exemplo.paivapack.hud;
 import com.exemplo.paivapack.PaivaPack;
 import com.exemplo.paivapack.world.OwnSounds;
 import com.exemplo.paivapack.core.OwnSound;
+import com.exemplo.paivapack.core.AlertSong;
 import com.exemplo.paivapack.core.Ease;
 import com.exemplo.paivapack.core.MarkStyle;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
@@ -19,6 +20,7 @@ import com.exemplo.paivapack.performance.Outside;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -101,7 +103,7 @@ public final class Alerts {
         Outside.call();
         alerts.removeIf(a -> !a.detail.isEmpty());
         add(text, detail, color, LIFE);
-        Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, pitch)));
+        if (pitch > 0) Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_CHIME, pitch)));
     }
 
     /** Um aviso do Safari, do jeito que o jogador escolheu para ele. @param tint a cor de fábrica quando ela depende do bioma */
@@ -110,19 +112,49 @@ public final class Alerts {
         SafariStyle.Look look = style.look(what);
         if (look.off) return;
         Outside.call();
-        if (look.mode != SafariStyle.SOUND) {
+        if (style.mode(what) != SafariStyle.SOUND) {
             String text = style.text(what, words);
             last = text;
             alerts.removeIf(a -> a.text.equals(text));
             if (alerts.size() >= MAX) alerts.removeFirst();
             alerts.add(new Alert(text, detail, look.color >= 0 ? look.color : what.color >= 0 ? what.color : tint, System.currentTimeMillis(), Math.round(look.seconds * 1000 * PaivaPack.config().alertTime), style.bars));
         }
-        if (look.mode == SafariStyle.SILENT || look.volume == 0) return;
+        float volume = style.volume(what) / 100F;
+        if (style.mode(what) == SafariStyle.SILENT || volume == 0) return;
         // Quem escolheu um som só para este aviso fica com ele
         if ((what == Notice.MEDAL || what == Notice.TICKET) && look.sound.isEmpty() && OwnSounds.medal()) return;
-        Identifier id = Identifier.tryParse(style.sound(what));
-        if (id == null) return;
-        Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(id), (float) style.pitch(what), look.volume / 100F)));
+        play(style.sound(what), (float) style.pitch(what), volume);
+    }
+
+    /** As notas de uma melodia que ainda vão tocar. */
+    private record Coming(long at, String sound, float pitch, float volume) { }
+
+    private static final List<Coming> coming = new ArrayList<>();
+    private static final long TICK = 50;
+
+    /** Um som do jogo, ou uma das melodias. */
+    public static void play(String sound, float pitch, float volume) {
+        List<AlertSong.Note> notes = AlertSong.notes(sound);
+        if (notes.isEmpty()) {
+            one(sound, pitch, volume);
+            return;
+        }
+        long now = System.currentTimeMillis();
+        for (AlertSong.Note n : notes) coming.add(new Coming(now + n.tick() * TICK, "block.note_block." + n.sound(), n.pitch() * pitch, volume));
+    }
+
+    private static void one(String sound, float pitch, float volume) {
+        Identifier id = Identifier.tryParse(sound);
+        if (id != null) Minecraft.getInstance().getSoundManager().play(Background.loud(SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(id), pitch, volume)));
+    }
+
+    private static void sing() {
+        if (coming.isEmpty()) return;
+        long now = System.currentTimeMillis();
+        for (Coming n : List.copyOf(coming)) if (now >= n.at) {
+            coming.remove(n);
+            one(n.sound, n.pitch, n.volume);
+        }
     }
 
     /** O que está escrito embaixo do último aviso. */
@@ -148,6 +180,7 @@ public final class Alerts {
     static void register() {
         SignHelp.register();
         FeastShow.register();
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> sing());
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("paivapack", "alerts"),
                 (g, delta) -> { if (!alerts.isEmpty() && !inMenu()) draw(g); });
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {

@@ -3,13 +3,13 @@
   "package": "com.exemplo.paivapack.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
-    "AvatarRenderMixin", "BlockDebrisMixin", "BlockEntityRenderMixin", "BossBarAccessor", "BossBarMixin", "SectionRegionMixin", "SodiumSliceMixin", "CameraMixin", "CameraTypeMixin", "OwnNameMixin", "DollNameMixin", "ChatComponentMixin", "ChatScreenMixin", "ClientLevelMixin", "ClockMixin", "CrashReportMixin", "ContainerScreenAccessor", "ContainerScreenMixin", "SlotAccessor", "ContainerLookMixin", "ContainerLabelMixin", "EditBoxAccessor", "DebugOverlayMixin",
+    "AvatarRenderMixin", "BoxGlowMixin", "StandGlowMixin", "TextDisplayMixin", "BlockDebrisMixin", "BlockEntityRenderMixin", "BossBarAccessor", "BossBarMixin", "SectionRegionMixin", "SodiumSliceMixin", "CameraMixin", "CameraTypeMixin", "OwnNameMixin", "DollNameMixin", "ChatComponentMixin", "ChatScreenMixin", "ClientLevelMixin", "ClockMixin", "CrashReportMixin", "ContainerScreenAccessor", "ContainerScreenMixin", "SlotAccessor", "ContainerLookMixin", "ContainerLabelMixin", "EditBoxAccessor", "DebugOverlayMixin",
     "EffectFogMixin", "EffectsMixin", "EntityRenderMixin", "EntityRendererMixin", "LevelExtractorMixin",
     "FireMixin", "FluidMixin", "WaterColorMixin", "SodiumWaterMixin", "WaterFogMixin", "FrostMixin", "FramerateMixin", "FrameMixin", "GlintMixin", "GlowingMixin", "GuiGraphicsMixin", "HandMixin", "HeadProfileMixin", "EquipmentLayerMixin", "CapeMixin", "EquipmentAssetsAccessor", "TrimIconMixin", "DyedColorMixin", "CheckboxAccessor", "InventoryScreenInvoker", "ModelManagerAccessor", "SwingSpeedMixin", "BowPullMixin", "HotbarMixin", "ItemEntityMixin", "KeyMappingMixin", "LivingRenderMixin", "ItemModelMixin", "LightmapMixin", "LocalPlayerMixin", "NauseaMixin", "LoadingOverlayMixin", "MouseHandlerMixin", "NameTagMixin",
     "PackFilesMixin", "PacketMixin", "PingMixin", "PlayerTabAccessor",
     "SidebarMixin", "BigTextMixin", "PlayerTabMixin", "SignEditMixin", "SkyMixin", "SkyTargetMixin", "SlotMixin", "ChannelMixin", "SoundEngineMixin",
     "SoundManagerMixin", "SuggestionListAccessor", "SuggestionsAccessor", "ScreenBackMixin", "ScreenLetterMixin",
-    "TextClickMixin", "FontAccessor", "FontMixin", "GuiTextMixin", "GamePiecesMixin", "ListPickMixin", "PauseMixin", "PackPromptMixin", "ButtonMixin", "SliderMixin", "EditBoxMixin", "TitleTextMixin", "TitleScreenMixin", "WidgetAccessor", "TextureAtlasMixin", "TooltipMixin", "VulkanCheckMixin", "WeatherMixin", "WorldScaleMixin"
+    "TextClickMixin", "FontAccessor", "FontMixin", "GuiTextMixin", "GamePiecesMixin", "ListPickMixin", "PauseMixin", "ButtonMixin", "SliderMixin", "EditBoxMixin", "TitleTextMixin", "TitleScreenMixin", "WidgetAccessor", "TextureAtlasMixin", "TooltipMixin", "VulkanCheckMixin", "WeatherMixin", "WorldScaleMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

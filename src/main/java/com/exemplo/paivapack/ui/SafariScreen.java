@@ -44,7 +44,7 @@ import org.lwjgl.glfw.GLFW;
 
 /** O seu Safari: partidas, recordes, brilhantes, números, lucro e conquistas. */
 public final class SafariScreen extends KitScreen {
-    public enum Page { RUNS, RECORDS, SPARKLES, NUMBERS, PROFIT, GOALS, MARKS, GROUP, NAMES, NOTICES, CHAT, FEAST }
+    public enum Page { RUNS, RECORDS, SPARKLES, NUMBERS, PROFIT, GOALS, MARKS, GROUP, NAMES, NOTICES, CHAT, FEAST, GENERAL, MODES, PARTY, MIRIA, HISTORY, HELPERS, HUDS, LOOKS, SKYBLOCK, CRITTERS, PAID, ALWAYS, DROPS, RESET }
 
     /** As que aparecem no alto; as outras ficam dentro de Ajustes. */
     private static final int TABS = 8;
@@ -57,7 +57,11 @@ public final class SafariScreen extends KitScreen {
 
     final Scroller list = new Scroller();
     final Scroller side = new Scroller();
-    private final SafariSettings settings = new SafariSettings(this);
+    final SafariSettings settings = new SafariSettings(this);
+    private final SafariOptions options = new SafariOptions(this);
+    private final Scroller rail = new Scroller();
+    /** A categoria de ajustes em que o jogador estava. */
+    private Page inner = Page.GENERAL;
     private Page page;
     /** 0 esta sessão, 1 hoje, 2 sete dias, 3 tudo. */
     private int span = 3;
@@ -128,9 +132,7 @@ public final class SafariScreen extends KitScreen {
         for (int i = 0; i < TABS; i++) ids[i] = "page:" + Page.values()[i].name().toLowerCase(Locale.ROOT);
         float tabs = Math.min(530, wide - (wide < 460 ? 84 : 110));
         chooser(ids, names, inside() ? Page.MARKS.ordinal() : page.ordinal(), -1, x + wide - 36 - tabs, y + 12, tabs, Zone.TOP, n -> {
-            page = Page.values()[n];
-            list.jump(0);
-            side.jump(0);
+            go(n == Page.MARKS.ordinal() ? inner : Page.values()[n]);
         });
         float top = y + 42, room = tall - 49;
         if (!SafariKeeper.BOOK.ready()) {
@@ -139,17 +141,17 @@ public final class SafariScreen extends KitScreen {
         }
         refresh();
         if (inside()) {
-            Page[] parts = {Page.MARKS, Page.NAMES, Page.NOTICES, Page.CHAT, Page.FEAST};
-            chooser(new String[] {"set:marks", "set:names", "set:notices", "set:chat", "set:feast"}, new String[] {t("Marcas", "Marks"), t("Nomes", "Names"), t("Avisos", "Alerts"), t("Chat e grupo", "Chat and party"), t("Festa", "Celebration")},
-                    List.of(parts).indexOf(page), -1, x + 10, top, wide - 20, Zone.TOP, n -> {
-                        page = parts[n];
-                        edit = null;
-                        list.jump(0);
-                        side.jump(0);
-                    });
-            top += 24;
-            room -= 24;
+            inner = page;
+            float listed = wide < 480 ? 96 : 124;
+            rail(x, top, listed, room);
+            x += listed;
+            wide -= listed;
         }
+        content(x, top, wide, room);
+        toastBar(x, y + tall, wide);
+    }
+
+    private void content(float x, float top, float wide, float room) {
         switch (page) {
             case NAMES -> settings.names(x, top, wide, room);
             case NOTICES -> settings.notices(x, top, wide, room);
@@ -163,8 +165,35 @@ public final class SafariScreen extends KitScreen {
             case GOALS -> goals(x, top, wide, room);
             case GROUP -> group(x, top, wide, room);
             case MARKS -> marks(x, top, wide, room);
+            default -> options.paint(page, x, top, wide, room);
         }
-        toastBar(x, y + tall, wide);
+    }
+
+    void go(Page to) {
+        page = to;
+        edit = null;
+        list.jump(0);
+        side.jump(0);
+    }
+
+    void notice(com.exemplo.paivapack.core.SafariStyle.Notice n) {
+        settings.choose(n);
+        go(Page.NOTICES);
+    }
+
+    private void rail(float x, float top, float w, float room) {
+        scrolling("rail", rail, x + 8, top, w - 8, room, Kit.GLASS, start -> {
+            float y = start + 2;
+            for (Page p : SafariOptions.RAIL) {
+                String id = "set:" + p.name().toLowerCase(Locale.ROOT);
+                boolean over = hit(id, x + 10, y, w - 16, 17, Zone.LIST, () -> go(p));
+                if (p == page) k.plate(x + 10, y, w - 16, 17, Kit.SELECTED);
+                k.label(SafariOptions.name(p), x + 16, y + 4, w - 28, p == page || over ? Kit.TEXT : Kit.SOFT, 8.5F, p == page);
+                ring(id, x + 10, y, w - 16, 17);
+                y += 18;
+            }
+            return y - start + 2;
+        });
     }
 
     private boolean inside() { return page == Page.MARKS || page.ordinal() >= TABS; }
@@ -519,9 +548,9 @@ public final class SafariScreen extends KitScreen {
     private void marks(float x, float top, float wide, float room) {
         Config c = PaivaPack.config();
         float left = x + PAD, w = wide - 2 * PAD;
-        chooser(new String[] {"which:needed", "which:both", "which:paid", "which:all"}, new String[] {t("As que faltam", "Needed"), t("Faltam e rendem", "Needed and best paid"), t("Só as que rendem", "Best paid only"), t("Todas", "All")},
-                Math.clamp(c.critterWhich, 0, 3), -1, x + 10, top, wide - 180, Zone.LIST, n -> save(() -> c.critterWhich = n));
-        chooser(new String[] {"paint:rarity", "paint:biome"}, new String[] {t("Raridade", "Rarity"), t("Bioma", "Biome")}, Math.clamp(c.critterPaint, 0, 1), -1, x + wide - 160, top, 150, Zone.LIST, n -> save(() -> c.critterPaint = n));
+        chooser(new String[] {"which:needed", "which:both", "which:paid", "which:all"}, new String[] {t("Faltam", "Needed"), t("Faltam e rendem", "Needed and best paid"), t("Só rendem", "Best paid only"), t("Todas", "All")},
+                Math.clamp(c.critterWhich, 0, 3), -1, x + 10, top, wide - 210, Zone.LIST, n -> save(() -> c.critterWhich = n));
+        chooser(new String[] {"paint:rarity", "paint:biome", "paint:own"}, new String[] {t("Raridade", "Rarity"), t("Bioma", "Biome"), t("Cada uma", "Each")}, Math.clamp(c.critterPaint, 0, 2), -1, x + wide - 190, top, 180, Zone.LIST, n -> save(() -> c.critterPaint = n));
         scrolling("list", list, x + 8, top + 24, wide - 16, room - 24, Kit.GLASS, start -> {
             float at = start + 6;
             k.text(t("Marcar criaturas", "Mark critters"), left, at, Kit.TEXT, 9.5F, false);
@@ -536,20 +565,20 @@ public final class SafariScreen extends KitScreen {
                 k.text(b.label, left, at, tint(b), 9.5F, true);
                 at += 15;
                 int i = 0;
-                for (Critter one : b.critters()) at = mark(c, one.name(), one.name(), c.critterPaint == 1 ? tint(b) : tint(one), left, at, w, i++);
+                for (Critter one : b.critters()) at = mark(c, one.name(), one.name(), 0xFF000000 | (c.critterPaint == 2 ? CritterMarks.own(one.name()) : c.critterPaint == 1 ? tint(b) : tint(one)), left, at, w, i++);
                 at += i % 2 == 0 ? 7 : 22;
             }
             k.text(t("Recursos", "Resources"), left, at, Kit.TEXT, 9.5F, true);
             at += 15;
             String[] names = {t("Ninhos de abelha", "Bee nests"), t("Paredes do Snoozle", "Snoozle walls"), t("Montes", "Mounds"), t("Itens no chão", "Floor items")};
             int i = 0;
-            for (String place : CritterMarks.PLACES) at = mark(c, place, names[i], 0xFF000000 | MarkStyle.Kind.SAFARI_PLACE.sample, left, at, w, i++);
+            for (String place : CritterMarks.PLACES) at = mark(c, place, names[i], 0xFF000000 | CritterMarks.placeColor(place), left, at, w, i++);
             at += 7;
             k.text(t("Cada item do chão", "Each floor item"), left, at, Kit.TEXT, 9.5F, true);
             at += 15;
             i = 0;
             for (String item : CritterMarks.DROPS.keySet()) at = mark(c, item, item, 0xFF000000 | CritterMarks.dropColor(item), left, at, w, i++);
-            at = mark(c, CritterMarks.REWARD, t("Prêmio qualquer", "Any reward"), 0xFF000000 | CritterMarks.dropColor(CritterMarks.REWARD), left, at, w, i++);
+            at = mark(c, CritterMarks.REWARD, "XP / Essence / Shard", 0xFF000000 | CritterMarks.dropColor(CritterMarks.REWARD), left, at, w, i++);
             at += i % 2 == 0 ? 7 : 22;
             return at - start + 4;
         });
@@ -704,13 +733,11 @@ public final class SafariScreen extends KitScreen {
     /** Duas por linha. @return o alto da próxima */
     private float mark(Config c, String key, String name, int normal, float left, float y, float w, int i) {
         float half = w / 2, x = left + i % 2 * half;
-        int own = c.critterShow.getOrDefault(key, key.equals(CritterMarks.REWARD) ? CritterMarks.NEVER : CritterMarks.FILTER);
+        int own = CritterMarks.pick(c, key);
         Integer color = c.critterColors.get(key);
         String id = "mark:" + key, swatch = "color:" + key;
         boolean over = hit(id, x + 18, y - 2, half - 32, 14, Zone.LIST, () -> save(() -> {
-            if (key.equals(CritterMarks.REWARD)) c.critterShow.put(key, own == CritterMarks.ALWAYS ? CritterMarks.NEVER : CritterMarks.ALWAYS);
-            else if (own == CritterMarks.NEVER) c.critterShow.remove(key);
-            else c.critterShow.put(key, own + 1);
+            CritterMarks.choose(c, key, key.equals(CritterMarks.REWARD) ? own == CritterMarks.ALWAYS ? CritterMarks.NEVER : CritterMarks.ALWAYS : (own + 1) % 3);
         }));
         boolean dye = hit(swatch, x - 2, y - 2, 16, 14, Zone.LIST, () -> save(() -> {
             Integer next = CritterMarks.next(color);

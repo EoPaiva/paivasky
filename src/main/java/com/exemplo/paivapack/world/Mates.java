@@ -21,6 +21,8 @@ import net.minecraft.world.phys.AABB;
 final class Mates {
     /** Mais perto que isto o nome só atrapalha. */
     private static final double CLOSE = 8;
+    /** No Safari não há classe: todos do grupo na mesma cor. */
+    private static final int FRIEND = 0x55FF55;
     /** Quem é do time e a cor da classe dele. */
     private static final Map<String, Integer> team = new HashMap<>();
     private static final Map<Entity, Integer> seen = new LinkedHashMap<>();
@@ -39,7 +41,7 @@ final class Mates {
         SkyBlock.onRead(() -> {
             if (!on()) return;
             team.clear();
-            if (safari()) for (String name : PartyChat.names()) team.put(name, Colors.MOON);
+            if (safari()) for (String name : PartyChat.names()) team.put(name, FRIEND);
             else Party.classes(SkyBlock.tab().lines()).forEach((name, role) -> team.put(name, MenuHelp.color(role)));
         });
         Entities.watch(Mates::on, seen::clear, e -> {

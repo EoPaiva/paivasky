@@ -94,10 +94,12 @@ class HotspotPlanTest {
         }
         assertEquals("ana eu ana eu ", got);
         assertEquals("2 2", p.wins("Eu") + " " + p.wins("Ana"));
+        assertEquals(4, p.runs());
         // Mudou o grupo: a conta recomeça, e a divisão é refeita
         p.heard("Beto", "forest", 4_000_005);
         var three = p.plan(List.of("Eu", "Ana", "Beto"), 4_000_010);
         assertEquals(3, three.size());
         assertEquals("0 0", p.wins("Eu") + " " + p.wins("Ana"));
+        assertTrue(p.runs() <= 1, "outro grupo conta do zero");
     }
 }

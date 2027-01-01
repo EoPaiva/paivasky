@@ -52,6 +52,7 @@ public final class SafariRun {
     private final Set<String> absent = new HashSet<>();
     private final Set<String> checked = new HashSet<>();
     private final Set<Biome> reports = EnumSet.noneOf(Biome.class);
+    private final Set<Biome> visited = EnumSet.noneOf(Biome.class);
     private final Map<String, Integer> birds = new HashMap<>();
     /** Cápsulas jogadas em cada espécie desde a última captura dela. */
     private final Map<String, Integer> tries = new HashMap<>();
@@ -71,6 +72,11 @@ public final class SafariRun {
     private int foodUsed;
     private int foodExtra;
     private int foodLost;
+    /** A comida de ave por tipo: a que está com você e a que já saiu do chão. */
+    private Map<String, Integer> foodBag = Map.of();
+    private final Map<String, Integer> foodPicked = new HashMap<>();
+    private String feeder = "";
+    private int feederHas;
     private int coinsLost;
     private int thrown;
     private int escaped;
@@ -123,6 +129,7 @@ public final class SafariRun {
     /** @param doubt espécies de que se vê algo longe demais para dizer se é uma criatura solta ou o que sobrou de uma */
     public void scan(double x, double z, Map<String, ? extends Collection<UUID>> live, Set<String> doubt, long now) {
         if (here == null || end >= 0) return;
+        visited.add(here);
         for (Critter c : here.critters()) {
             String name = c.name();
             Collection<UUID> ids = live.get(name);
@@ -161,6 +168,27 @@ public final class SafariRun {
 
     /** @param held quanta comida de ave está com o jogador */
     public void food(int held) { foodHeld = held; }
+
+    /** @param bag quanta de cada comida está com o jogador */
+    public void food(Map<String, Integer> bag) { foodBag = Map.copyOf(bag); }
+
+    public void foodPicked(String type, int many) { foodPicked.merge(type, many, Integer::sum); }
+
+    /** O que se vê no comedouro aberto. */
+    public void feeder(String food, int many) {
+        feeder = many > 0 ? food : "";
+        feederHas = Math.max(0, many);
+    }
+
+    /** Uma ave comeu com o comedouro fechado. */
+    public void eaten() { if (feederHas > 0) feeder(feeder, feederHas - 1); }
+
+    public String feederFood() { return feeder; }
+
+    public int feederCount() { return feederHas; }
+
+    /** Quanto deste tipo ainda vira ave: três de cada nascem no chão, mais o que está com você. */
+    public int foodLeft(String type) { return (foodLeft() == 0 ? 0 : Math.max(0, FOOD / 3 - foodPicked.getOrDefault(type, 0))) + foodBag.getOrDefault(type, 0); }
 
     /** Começou a partida com comida: são aves além das nove. */
     public void startFood(int extra) { foodExtra = Math.max(foodExtra, extra); }
@@ -212,6 +240,9 @@ public final class SafariRun {
         Critter c = SafariList.named(name);
         return real == 0 && wumpaAwake && c != null && c.biome() == Biome.ICY && !name.equals("Wumpa") ? 1 : real;
     }
+
+    /** Ninguém viu a captura, mas a Wumpa só acorda depois dela. */
+    public boolean inferred(String name) { return all.getOrDefault(name, 0) == 0 && count(name) > 0; }
 
     public int own(String name) { return own.getOrDefault(name, 0); }
 
@@ -291,6 +322,24 @@ public final class SafariRun {
             default -> c.most() > 0 ? c.most() : Math.max(c.least(), population.getOrDefault(name, 0));
         };
         return Math.max(0, want - count(name));
+    }
+
+    /** Se ainda há de onde vir mais: paredes por bater, ou comida de ave por usar. */
+    public boolean sources(Critter c) {
+        if (c.name().equals("Snoozle")) return wallsLeft != 0 && !done(c, Mode.FULL);
+        return SafariList.BIRDS.contains(c.name()) && (foodLeft() > 0 || feederHas > 0);
+    }
+
+    /** Quantas desta ainda dá para capturar na partida, em qualquer modo. @return nulo quando não se sabe */
+    public Integer profitLeft(Critter c) {
+        String name = c.name();
+        if (SafariList.BIRDS.contains(name)) {
+            int n = Math.max(0, Math.max(birds.getOrDefault(name, 0), population.getOrDefault(name, 0)) - count(name));
+            return n == 0 && sources(c) ? null : (Integer) n;
+        }
+        if (done(c, Mode.FULL)) return 0;
+        int n = left(c);
+        return n == 0 ? null : (Integer) n;
     }
 
     // ---- o que está feito
@@ -393,6 +442,14 @@ public final class SafariRun {
     // ---- tempo
 
     public Biome here() { return here; }
+
+    /** Se este bioma já foi visitado e olhado: antes disso, não se afirma que falta algo nele. */
+    public boolean looked(Biome biome) { return visited.contains(biome); }
+
+    /** O bioma está pronto pelo que você conferiu, ou porque alguém avisou de lá. */
+    public boolean ready(Biome biome, Mode mode, Set<String> wanted) {
+        return wanted(biome, mode, wanted).stream().allMatch(c -> mode == Mode.UNIQUE ? done(c, mode) : !pending(c, mode));
+    }
 
     public boolean over() { return end >= 0; }
 

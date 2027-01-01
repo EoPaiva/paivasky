@@ -71,7 +71,7 @@ public final class Forest {
 
     static boolean torrhus() { return SkyBlock.active() && SkyBlock.area().equals("Torrhus Canyon"); }
 
-    static boolean safari() { return SkyBlock.active() && SkyBlock.area().endsWith("Safari"); }
+    public static boolean safari() { return SkyBlock.active() && SkyBlock.area().endsWith("Safari"); }
 
     static boolean here() { return galatea() || torrhus() || SkyBlock.active() && SkyBlock.area().equals("The Park"); }
 

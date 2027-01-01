@@ -34,6 +34,26 @@ class SafariRunTest {
         assertEquals(List.of(9, 9, 9, 10), java.util.Arrays.stream(Biome.values()).map(b -> b.critters().size()).toList());
     }
 
+    /** O painel do que rende: quantas ainda dá para capturar, e quando ainda não se sabe. */
+    @Test
+    void whatIsStillWorthCatching() {
+        var snoozle = SafariList.named("Snoozle");
+        assertTrue(run.sources(snoozle), "paredes por bater ainda podem ter Snoozle");
+        run.walls(0);
+        assertFalse(run.sources(snoozle));
+        var bird = SafariList.named("Bluebird");
+        assertTrue(run.sources(bird), "ainda há comida de ave");
+        assertNull(run.profitLeft(bird), "sem ave à vista e com comida, não se sabe");
+        run.bird("Bluebird");
+        run.bird("Bluebird");
+        catches("Bluebird", 1, 1000);
+        assertEquals(1, run.profitLeft(bird));
+        var foxtrot = SafariList.named("Foxtrot");
+        int before = run.profitLeft(foxtrot);
+        catches("Foxtrot", 1, 2000);
+        assertEquals(before - 1, run.profitLeft(foxtrot));
+    }
+
     @Test
     void readsOwnSharedAndSparklingCatches() {
         var own = SafariText.caught("CAPTURE! You caught a Mantis Shrimp and gained 2x Mantis Shrimp Shard!");
@@ -395,5 +415,54 @@ class SafariRunTest {
         int least = run.left(SafariList.named("Rockmite"));
         for (int i = 0; i < least + 2; i++) run.mound(true);
         assertEquals(least + 2, run.left(SafariList.named("Rockmite")));
+    }
+
+    @Test
+    void eachFoodIsCountedOnItsOwn() {
+        assertEquals(3, run.foodLeft("Yogi Berry"), "três de cada nascem no chão");
+        run.foodPicked("Yogi Berry", 1);
+        assertEquals(2, run.foodLeft("Yogi Berry"), "saiu do chão e ainda não está na mochila");
+        run.food(Map.of("Yogi Berry", 1));
+        assertEquals(3, run.foodLeft("Yogi Berry"));
+        run.foodPicked("Yogi Berry", 2);
+        run.food(Map.of());
+        assertEquals(0, run.foodLeft("Yogi Berry"));
+        assertEquals(3, run.foodLeft("Wriggleworm"));
+        for (int i = 0; i < 9; i++) run.bird("Bluebird");
+        assertEquals(0, run.foodLeft("Wriggleworm"), "nove aves: não sobrou comida no chão");
+    }
+
+    @Test
+    void theFeederEmptiesOneBirdAtATime() {
+        run.feeder("Wriggleworm", 2);
+        run.eaten();
+        assertEquals("Wriggleworm", run.feederFood());
+        assertEquals(1, run.feederCount());
+        run.eaten();
+        run.eaten();
+        assertEquals(0, run.feederCount());
+        assertEquals("", run.feederFood());
+    }
+
+    @Test
+    void aCatchNobodySawIsInferredFromTheWumpa() {
+        assertFalse(run.inferred("Tepid"));
+        run.wumpaAwake();
+        assertTrue(run.inferred("Tepid"));
+        assertFalse(run.inferred("Wumpa"));
+        catches("Tepid", 1, 10);
+        assertFalse(run.inferred("Tepid"));
+    }
+
+    @Test
+    void aBiomeIsReadyAndLookedAtOnlyAfterTheVisit() {
+        assertFalse(run.looked(Biome.ICY));
+        run.enter(Biome.ICY);
+        run.scan(0, 0, Map.of(), 10);
+        assertTrue(run.looked(Biome.ICY));
+        assertFalse(run.ready(Biome.ICY, Mode.UNIQUE, null));
+        for (var c : Biome.ICY.critters()) catches(c.name(), 1, 20);
+        assertTrue(run.ready(Biome.ICY, Mode.UNIQUE, null));
+        assertFalse(run.ready(Biome.ICY, Mode.FULL, null));
     }
 }

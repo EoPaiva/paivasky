@@ -20,13 +20,9 @@ import com.exemplo.paivapack.core.SafariRun.Mode;
 import com.exemplo.paivapack.core.SafariStats;
 import com.exemplo.paivapack.core.SafariText;
 import com.exemplo.paivapack.core.SkyTime;
-import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.core.Words;
 import com.exemplo.paivapack.core.SafariStyle.Notice;
 import com.exemplo.paivapack.hud.Alerts;
-import com.exemplo.paivapack.hud.Hud;
-import com.exemplo.paivapack.hud.Panel;
-import com.exemplo.paivapack.hud.Row;
 import com.exemplo.paivapack.inventory.Market;
 import com.exemplo.paivapack.inventory.MenuNotes;
 import com.exemplo.paivapack.inventory.SkyBlockItem;
@@ -84,9 +80,6 @@ public final class SafariKeeper {
 
     static void register() {
         Config c = PaivaPack.config();
-        Hud.add(new Panel("miria", "Concurso da Miria", "Miria's contest", Stack.Side.RIGHT, () -> c.miria, SafariKeeper::rows, () -> List.of(
-                Row.big(t("acaba em", "ends in"), "12:40", Colors.WHITE), Row.of("Rare", "1.240", Colors.soft(Rarity.soft("RARE"))), Row.of("Ticket", t("garantido", "secured"), Colors.READY),
-                Row.of(t("Recompensas", "Rewards"), "14/28"))));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (++ticks % EVERY != 0) return;
             long now = System.currentTimeMillis();
@@ -271,7 +264,11 @@ public final class SafariKeeper {
             r.sparklings.add(bright.player() + ":" + bright.critter());
             if (mine) r.mine++;
             Boolean known = stats == null ? null : stats.found().contains(bright.critter());
-            BOOK.change(b -> SafariBook.sparkle(b, bright, mine, known, now));
+            BOOK.change(b -> {
+                SafariBook.Sparkle kept = SafariBook.sparkle(b, bright, mine, known, now);
+                if (mine && PaivaPack.config().safariCountTell && PartyChat.names().size() > 1)
+                    PartyChat.tell("Sparkling " + kept.critter + " caught! #" + b.totals.sparklings.get(kept.critter) + (kept.fresh ? " (NEW!)" : ""));
+            });
         }
         if (caught != null) {
             String name = caught.critter().name();
@@ -297,7 +294,7 @@ public final class SafariKeeper {
             if (quiet || fresh.isEmpty() || !PaivaPack.config().safariAwards) return;
             if (PaivaPack.config().safariAwardTell && PartyChat.names().size() > 1) PartyChat.tell(t("Conquista do Safari: ", "Safari achievement: ") + fresh.stream().limit(AT_ONCE).map(g -> t(g.pt(), g.en())).collect(java.util.stream.Collectors.joining(", ")));
             if (fresh.size() > AT_ONCE) Alerts.show(fresh.size() + t(" conquistas do Safari", " Safari achievements"), GOLD);
-            else for (Goal g : fresh) Alerts.show(t("Conquista: ", "Achievement: ") + t(g.pt(), g.en()), t(g.aboutPt(), g.aboutEn()), Rarity.soft(g.tier()), 1.4F);
+            else for (Goal g : fresh) Alerts.show(t("Conquista: ", "Achievement: ") + t(g.pt(), g.en()), t(g.aboutPt(), g.aboutEn()), Rarity.soft(g.tier()), PaivaPack.config().safariStyle.awardSound ? 1.4F : 0);
         });
     }
 
@@ -346,6 +343,7 @@ public final class SafariKeeper {
         long at = Miria.window(now);
         boolean open = Miria.left(now) > 0;
         if (opened != null && opened != open && SkyBlock.active() && c.miriaAlerts && c.safariNotices && (open || System.currentTimeMillis() - urged > 6000)) Alerts.safari(open ? Notice.CONTEST : Notice.CONTEST_END, "", Colors.WHITE, java.util.Map.of());
+        if (opened != null && opened != open && SkyBlock.active()) SafariExtra.contest(c, open);
         opened = open;
         if (at != window) {
             if (window >= 0 && score != null) finished(window, score.points());
@@ -375,7 +373,7 @@ public final class SafariKeeper {
         int left = Miria.left(now);
         for (int minutes : new int[] {1, 3, 5}) {
             if (left > minutes * 60) continue;
-            if (c.miriaAlerts && (warned == 0 || minutes < warned)) Alerts.safari(minutes == 1 ? Notice.ONE : minutes == 3 ? Notice.THREE : Notice.FIVE, t("Acaba em ", "Ends in ") + SkyTime.clock(left * 1000L), Colors.DANGER, java.util.Map.of());
+            if (c.miriaAlerts && (warned == 0 || minutes < warned)) Alerts.safari(minutes == 1 ? Notice.ONE : minutes == 3 ? Notice.THREE : Notice.FIVE, "", Colors.DANGER, java.util.Map.of());
             if (warned == 0 || minutes < warned) warned = minutes;
             break;
         }
@@ -418,22 +416,8 @@ public final class SafariKeeper {
         }
     }
 
-    private static List<Row> rows() {
-        if (!SkyBlock.active() || score == null && !Forest.safari()) return List.of();
-        LocalDateTime now = clock.get();
-        List<Row> rows = new ArrayList<>();
-        int left = Miria.left(now);
-        rows.add(Row.big(left > 0 ? t("acaba em", "ends in") : t("o próximo em", "next in"), SkyTime.clock((left > 0 ? left : Miria.next(now)) * 1000L), Colors.WHITE));
-        if (score != null) {
-            String tier = score.tier().charAt(0) + score.tier().substring(1).toLowerCase(Locale.ROOT);
-            rows.add(Row.of(tier, Words.whole(score.points()), Rarity.soft(score.tier())));
-        }
-        boolean got = score != null && score.ticket(PaivaPack.config().miriaBest);
-        rows.add(Row.of("Ticket", got ? t("garantido", "secured") : t("ainda não", "not yet"), got ? Colors.READY : Colors.DIM));
-        int rewards = BOOK.get().rewards;
-        if (rewards >= 0) rows.add(Row.of(t("Recompensas", "Rewards"), rewards + "/" + Miria.FULL, Miria.warns(-1, rewards) ? Colors.DANGER : Colors.WHITE));
-        return rows;
-    }
+    /** O que o quadro do concurso diz agora, ou nulo antes do primeiro ponto. */
+    static Miria.Score score() { return score; }
 
     // ---- o que o grupo pergunta
 

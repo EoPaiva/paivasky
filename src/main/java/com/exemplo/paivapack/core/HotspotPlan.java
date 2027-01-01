@@ -44,6 +44,8 @@ public final class HotspotPlan {
     private Set<String> crew = Set.of();
     private long start;
     private boolean counted;
+    /** Quantas partidas este mesmo grupo já dividiu. */
+    private int runs;
 
     // ---- o que se escreve e se lê no chat
 
@@ -95,6 +97,7 @@ public final class HotspotPlan {
     public void clear() {
         told.clear();
         wins.clear();
+        runs = 0;
         crew = Set.of();
         start = 0;
     }
@@ -125,6 +128,7 @@ public final class HotspotPlan {
         party.forEach(n -> now4.add(key(n)));
         if (!now4.equals(crew)) { // outro grupo: as vitórias de antes não valem com ele
             if (!crew.isEmpty()) wins.clear();
+            runs = 0;
             crew = now4;
         }
         List<Told> here = told.entrySet().stream().filter(e -> now4.contains(e.getKey())).map(Map.Entry::getValue).toList();
@@ -134,10 +138,13 @@ public final class HotspotPlan {
         Map<String, Biome> all = share(claims);
         if (!counted && here.size() == now4.size()) {
             counted = true;
+            runs++;
             for (Claim c : claims) if (all.get(c.who) == c.real && claims.stream().anyMatch(o -> o != c && o.real == c.real)) wins.merge(key(c.who), 1, Integer::sum);
         }
         return all;
     }
+
+    public int runs() { return runs; }
 
     public Claim claim(String who) {
         Told t = told.get(key(who));

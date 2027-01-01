@@ -6,6 +6,7 @@ import com.exemplo.paivapack.core.Place;
 import com.exemplo.paivapack.core.Size;
 import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.core.Words;
+import com.exemplo.paivapack.inventory.Icons;
 import com.exemplo.paivapack.paint.Atlas;
 import com.exemplo.paivapack.paint.Colors;
 import com.exemplo.paivapack.paint.Ink;
@@ -37,6 +38,9 @@ public class Panel {
     /** O item antes de uma linha, e quanto ela anda para dar lugar a ele. */
     private static final float ICON = 16;
     private static final float ICON_ROOM = 21;
+    /** Uma pedra colorida, e o espaço entre as contas de uma linha. */
+    private static final float GEM = 12;
+    private static final float APART = 10;
     /** Toda pilha tem pelo menos uma largura mínima, e ela cresce aos saltos: um número que muda não faz o painel tremer. */
     private static final float STEP = 24;
     /** Um texto maior que isto não alarga os vizinhos. */
@@ -62,6 +66,7 @@ public class Panel {
     /** As que o jogador não escondeu. */
     private List<Row> kept = List.of();
     private String title = "";
+    private int tinted = -1;
     private int natural;
     private int width;
     private int height;
@@ -103,6 +108,12 @@ public class Panel {
 
     /** O que vai na moldura. */
     protected String heading() { return Words.t(portuguese, english); }
+
+    /** A cor do título agora, ou -1 para a do assunto. */
+    protected int accent() { return -1; }
+
+    /** A moldura também segue {@link #accent}. */
+    protected boolean rimmed() { return false; }
 
     /** Se as linhas podem levar o item delas. */
     protected boolean pictured() { return true; }
@@ -176,14 +187,18 @@ public class Panel {
 
     private boolean set(List<Row> next) {
         String name = heading();
-        if (next.equals(rows) && name.equals(title)) return false;
+        int tint = accent();
+        if (next.equals(rows) && name.equals(title) && tint == tinted) return false;
         rows = next;
         title = name;
+        tinted = tint;
         measuredWith = -1;
         return true;
     }
 
     public List<Row> rows() { return rows; }
+
+    String title() { return title; }
 
     /** Nulo enquanto o jogador não o move. */
     private Place place() { return PaivaPack.config().panels.get(id); }
@@ -238,7 +253,7 @@ public class Panel {
 
     /** Uma frase ou um número grande só leva item quando fala dele; o resto sempre leva, para os nomes ficarem alinhados. */
     private RowIcons.Look iconOf(Row r) {
-        if (r.label().isBlank()) return null;
+        if (r.label().isBlank() || r.mark() != Row.NONE) return null;
         RowIcons.Look look = RowIcons.of(id, r);
         return look.own() && (look.color() >= 0 || look.icon().is(Items.PLAYER_HEAD)) || !r.big() && !r.value().isEmpty() ? look : null;
     }
@@ -277,9 +292,9 @@ public class Panel {
         for (int i = 0; i < looks.length; i++) {
             Row r = kept.get(i);
             looks[i] = pictures ? iconOf(r) : null;
-            float room = (looks[i] == null ? 0 : ICON_ROOM * l) + (r.bar() >= 0 && Kit.themed() ? 12 * l : 0);
+            float room = (looks[i] == null && r.mark() == Row.NONE ? 0 : ICON_ROOM * l) + (r.bar() >= 0 && Kit.themed() ? 12 * l : 0);
             w = Math.max(w, room + (r.big() ? sum(l).width(r.value()) + 9 * u + label.width(r.label())
-                    : label.width(r.label()) + (r.value().isEmpty() ? 0 : GAP * u + value.width(r.value()))));
+                    : label.width(r.label()) + (!r.bits().isEmpty() ? (r.label().isEmpty() ? 0 : GAP * u) + bits(r, value, l) : r.value().isEmpty() ? 0 : GAP * u + value.width(r.value()))));
             h += r.big() ? form.big * line * grow : form.line * part(r) * line * grow + (r.bar() < 0 ? 0 : form.bar);
         }
         float needs = w / u + indent() + form.padX * 2;
@@ -291,7 +306,18 @@ public class Panel {
     }
 
     /** Uma linha vazia é só um respiro. */
-    private static float part(Row r) { return r.label().isEmpty() && r.value().isEmpty() ? 0.45F : 1; }
+    private static float part(Row r) { return r.label().isEmpty() && r.value().isEmpty() && r.bits().isEmpty() ? 0.45F : 1; }
+
+    private static float bit(Row.Bit b, Type value, float l) { return (!b.icon().isEmpty() ? ICON + 4 : b.text().isEmpty() ? GEM : 0) * l + (b.text().isEmpty() ? 0 : value.width(b.text())); }
+
+    /** Textos lado a lado, sem item no meio, pedem mais ar. */
+    private static float apart(Row r) { return r.bits().stream().anyMatch(b -> b.icon().isEmpty() && !b.text().isEmpty()) ? 2 * APART : APART; }
+
+    private static float bits(Row r, Type value, float l) {
+        float w = (r.bits().size() - 1) * apart(r) * l;
+        for (Row.Bit b : r.bits()) w += bit(b, value, l);
+        return w;
+    }
 
     /** A largura que ele pede à pilha; zero se está fora dela, vazio se é largo demais para os outros o seguirem, ou se foi o jogador que o alargou. */
     int asks() {
@@ -399,7 +425,7 @@ public class Panel {
         float right = left + width - form.padX * u;
         // No meio do alto da tela, o texto também fica no meio
         int align = look.align != PanelLook.AUTO ? look.align : side == Stack.Side.TOP && place() == null ? PanelLook.MIDDLE : PanelLook.LEFT;
-        int theme = PanelGroup.color(id);
+        int subject = PanelGroup.color(id), theme = tinted >= 0 ? tinted : subject;
         boolean framed = Kit.themed();
         float big = u * (float) look.head;
         float name = look.title ? head(big).width(title) : 0;
@@ -408,7 +434,7 @@ public class Panel {
         if (background > 0) ink.round(left, top, width, height, radius, Colors.argb(background, look.backColor >= 0 ? look.backColor : Kit.back()));
         if (framed || look.rim > 0) {
             float down = framed && look.title ? FRAME * big : 0;
-            int rim = look.rimColor >= 0 ? look.rimColor : framed ? theme : Colors.WHITE;
+            int rim = look.rimColor >= 0 ? look.rimColor : !framed ? Colors.WHITE : rimmed() ? theme : subject;
             ink.ring(left, top + down, width, height - down, radius, Math.max(1, Math.round(u * (float) look.thick)), Colors.argb(look.rim > 0 ? look.rim : 0.6, rim), down > 0 ? from - 5 * u : 0, down > 0 ? from + name + 5 * u : 0);
         }
         float y = top + form.padTop * u;
@@ -422,20 +448,21 @@ public class Panel {
         }
         Type label = Style.BODY.at(l);
         Type value = Style.VALUE.at(l);
-        marks = looks.length == 0 ? List.of() : new ArrayList<>(looks.length);
+        marks = new ArrayList<>(looks.length);
         for (int i = 0; i < looks.length; i++) {
             Row r = kept.get(i);
             RowIcons.Look icon = looks[i];
-            float room = icon == null ? 0 : ICON_ROOM * l;
+            float room = icon == null && r.mark() == Row.NONE ? 0 : ICON_ROOM * l;
             // As cores que avisam algo, como o verde e o vermelho, continuam
             boolean plain = r.color() == Colors.WHITE;
             int color = Colors.argb(1, !plain ? r.color() : look.valueColor >= 0 ? look.valueColor : framed && pictured() && RowIcons.money(id, r) ? MONEY : Colors.WHITE);
-            int called = icon != null && icon.color() >= 0 && look.nameColor < 0 ? Colors.argb(1, icon.color()) : names;
+            int called = r.name() >= 0 && look.nameColor < 0 ? Colors.argb(1, r.name()) : icon != null && icon.color() >= 0 && look.nameColor < 0 ? Colors.argb(1, icon.color()) : names;
             float tall = (r.big() ? form.big : form.line * part(r)) * line * l;
-            boolean alone = r.value().isEmpty();
+            boolean alone = r.value().isEmpty() && r.bits().isEmpty();
             float start = r.big() ? begin(align, x, right, room + sum(l).width(r.value()) + 9 * u + label.width(r.label()))
                     : alone ? begin(align, x, right, room + label.width(r.label())) : x;
             if (icon != null) marks.add(new Mark(icon.icon(), start, y + (tall - ICON * l) / 2, ICON * l));
+            if (r.mark() != Row.NONE) sign(ink, r.mark(), start, y + tall / 2, l);
             start += room;
             if (r.big()) {
                 float base = y + (framed ? tall / 2 + 8 * l : 32 * l);
@@ -462,7 +489,15 @@ public class Panel {
                 }
             }
             ink.shaded(label, r.label(), start, base, alone && called == names ? color : r.bar() >= 0 && framed && called == names ? 0xFFFFFFFF : called);
-            if (!alone) ink.shaded(value, r.value(), edge - value.width(r.value()), base, r.bar() >= 0 && framed && !plain ? 0xFFFFFFFF : color);
+            if (!r.bits().isEmpty()) {
+                float at = r.label().isEmpty() ? start : edge - bits(r, value, l);
+                for (Row.Bit b : r.bits()) {
+                    if (b.icon().isEmpty() && b.text().isEmpty()) ink.round(at, y + (tall - GEM * l) / 2, GEM * l, GEM * l, GEM * l / 2, Colors.argb(1, b.color()));
+                    else if (!b.icon().isEmpty()) marks.add(new Mark(Icons.get(b.icon()), at, y + (tall - ICON * l) / 2, ICON * l));
+                    if (!b.text().isEmpty()) ink.shaded(value, b.text(), at + (b.icon().isEmpty() ? 0 : ICON + 4) * l, base, Colors.argb(1, b.color()));
+                    at += bit(b, value, l) + apart(r) * l;
+                }
+            } else if (!alone) ink.shaded(value, r.value(), edge - value.width(r.value()), base, r.bar() >= 0 && framed && !plain ? 0xFFFFFFFF : color);
             y += tall;
         }
         if (extra() > 0) {
@@ -471,6 +506,26 @@ public class Panel {
         }
         ink.shade(-1);
         ink.fade(1);
+    }
+
+    /** O certo, o xis ou a interrogação que tomam o lugar do item. */
+    private static void sign(Ink ink, int mark, float x, float middle, float l) {
+        int thick = Math.max(2, Math.round(2 * l));
+        float c = x + ICON * l / 2, r = 4.5F * l;
+        switch (mark) {
+            case Row.DONE -> {
+                ink.line(c - r, middle, c - r * 0.25F, middle + r * 0.75F, thick, Colors.argb(1, Colors.READY));
+                ink.line(c - r * 0.25F, middle + r * 0.75F, c + r, middle - r * 0.8F, thick, Colors.argb(1, Colors.READY));
+            }
+            case Row.LEFT -> {
+                ink.line(c - r * 0.8F, middle - r * 0.8F, c + r * 0.8F, middle + r * 0.8F, thick, Colors.argb(1, Colors.DANGER));
+                ink.line(c - r * 0.8F, middle + r * 0.8F, c + r * 0.8F, middle - r * 0.8F, thick, Colors.argb(1, Colors.DANGER));
+            }
+            default -> {
+                Type type = Style.VALUE.at(l);
+                ink.shaded(type, "?", c - type.width("?") / 2, middle + 5.5F * l, Colors.argb(1, Colors.DIM));
+            }
+        }
     }
 
     private float begin(int align, float x, float right, float wide) {

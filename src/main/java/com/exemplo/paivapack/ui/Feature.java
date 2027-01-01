@@ -498,7 +498,7 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "safariRecatch", "Safari: onde ela volta", "Safari: where it comes back", "Marca o lugar da captura por 8 s quando a criatura escapa.", "Marks the catch spot for 8 s when the critter escapes.");
         add(c, "safariWait", "Safari: espera da entrada", "Safari: entry wait", "Conta os 30 s depois de um \"cannot join this instance\".", "Counts the 30 s after a \"cannot join this instance\".");
         add(c, "safariScrappy", "Safari: comida dos Scrappys", "Safari: Scrappy food", "Onde está cada um que você viu e o que ele come.", "Where each one you saw is and what it eats.");
-        add(c, "safariPaid", "Safari: o que rende mais", "Safari: most profitable", "As cinco do bioma que valem mais e ainda faltam.", "The five in this biome worth the most and still left.");
+        add(c, "safariPaid", "Safari: o que rende mais", "Safari: most profitable", "Das dez mais caras, as do bioma e quantas ainda dá para pegar.", "Of the ten priciest, this biome's and how many are left.");
         add(c, "safariFeast", "Safari: festa da sparkling", "Safari: sparkling celebration", "41 estilos com música. /safari festa monta o seu.", "41 styles with music. /safari celebration builds yours.");
         add(c, "safariDoneTell", "Safari: bioma pronto na party", "Safari: biome done to party", "Escreve fd, cd, id ou hd no chat da party.", "Writes fd, cd, id or hd in party chat.");
         add(c, "safariStartTell", "Safari: itens por usar na party", "Safari: items to use to party", "Avisa o grupo do que você trouxe e ainda precisa usar.", "Tells the party what you brought and still have to use.");
@@ -507,6 +507,9 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "safariTicketTell", "Miria: ticket na party", "Miria: ticket to party", "Escreve que o seu ticket está garantido.", "Writes that your ticket is secured.");
         add(c, "safariJoin", "Safari: ver quem entrou", "Safari: see who joined", "Um botão com o perfil de quem entra no grupo.", "A button with the profile of whoever joins the party.");
         add(c, "safariGuard", "Safari: esperar o grupo", "Safari: wait for the party", "Segura o seu clique na entrada se falta alguém. Shift passa.", "Holds your entry click if someone is missing. Shift passes.");
+        add(c, "safariPause", "Safari: respeitar o !dt", "Safari: respect !dt", "Segura a sua entrada se alguém do grupo pediu uma pausa.", "Holds your entry if someone in the party asked for a break.");
+        add(c, "safariContestHold", "Miria: esperar os tickets", "Miria: wait for the tickets", "O líder avisa o começo e espera o ticket de cada um.", "The leader tells the start and waits for everyone's ticket.");
+        add(c, "safariCountTell", "Safari: conta da sparkling", "Safari: sparkling count", "Escreve na party quantas vezes aquela sparkling já veio.", "Writes to the party how many times that one was caught.");
         add(c, "safariInstant", "Safari: lucro pela venda na hora", "Safari: instant sell profit", "Desligado, usa o preço de quem anuncia e espera.", "Off, it uses the price of a sell offer.");
         add(c, "shywormPath", "Shyworm: por onde ele vai", "Shyworm: where it goes", "O próximo lado do quadrado e os 8 segundos de descanso.", "The next side of its square and the 8 second rest.");
         add(c, "gazerBed", "Gazer: sair da cama", "Gazer: leave the bed", "Um clique esquerdo sai da cama do Haunted.", "One left click leaves the Haunted bed.");
@@ -756,7 +759,6 @@ record Feature(Category category, String option, String portuguese, String engli
         add(c, "blockOverlay", "Bloco na mira", "Block overlay", "Contorno e cor no bloco que você está olhando.", "Outline and color on the block you look at.");
         add(c, "skyClock", "Hora do céu", "Sky time", "Escolha com /ceu dia, /ceu noite ou /ceu normal.", "Pick with /skytime day, /skytime night or /skytime normal.");
         add(c, "noHypixelTextures", "Sem texturas do Hypixel", "No Hypixel textures", "Itens, cabeças, dicas e cores do texto como antes do pacote.", "Items, heads, tooltips, and text colors as before the pack.");
-        add(c, "packAccept", "Entrar sem a tela do pacote", "Join without the pack screen", "Aceita sozinho o pacote que o SkyBlock exige.", "Accepts the pack SkyBlock requires by itself.");
         add(c, "noMobFire", "Sem fogo nos mobs", "No fire on mobs", "Quem está queimando não fica coberto de fogo.", "Burning mobs and players are not covered in fire.");
         add(c, "noFrontCamera", "F5 sem a frente", "F5 without front view", "O F5 vai das costas direto para o normal.", "F5 goes from the back view straight to normal.");
         add(c, "ownName", "Meu nick no F5", "My name in F5", "No F5, o seu nick aparece em cima da sua cabeça.", "In F5, your name shows above your own head.");

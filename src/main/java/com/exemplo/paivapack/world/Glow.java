@@ -12,6 +12,7 @@ public final class Glow {
         if (mob == null) mob = StarredMobs.glow(e);
         if (mob == null) mob = Livid.glow(e);
         if (mob == null) mob = SpiritBoss.glow(e);
+        if (mob == null) mob = Critters.glow(e);
         return mob != null ? mob : Mates.glow(e);
     }
 }

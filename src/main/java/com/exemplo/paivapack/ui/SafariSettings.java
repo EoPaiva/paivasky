@@ -7,6 +7,7 @@ import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.CritterNames;
 import com.exemplo.paivapack.core.CritterMarks;
 import com.exemplo.paivapack.core.Feast;
+import com.exemplo.paivapack.core.Edition;
 import com.exemplo.paivapack.core.MarkStyle;
 import com.exemplo.paivapack.core.Rarity;
 import com.exemplo.paivapack.core.SafariChat;
@@ -78,6 +79,11 @@ final class SafariSettings {
             y = option("names:pity", t("Cápsulas até a certa", "Capsules until guaranteed"), st.pity, left, y, half, Zone.LIST, () -> save(() -> st.pity = !st.pity));
             b = option("names:eagle", t("Uso um Eagle: incomum não escapa", "I use an Eagle: uncommons can't escape"), st.eagle, right, b, half, Zone.LIST, () -> save(() -> st.eagle = !st.eagle));
             y = Math.max(y, b) + 2;
+            s.k.text(t("Nome em cima das criaturas", "Nameplate display"), left, y, Kit.FAINT, 8, false);
+            y += 13;
+            s.chooser(new String[] {"tags:none", "tags:server", "tags:own", "tags:both"}, new String[] {t("Nenhum", "None"), t("Do Hypixel", "Vanilla"), t("Do PaivaSky", "Marker"), t("Os dois", "Both")},
+                    st.tag, -1, left, y, w, Zone.LIST, n -> save(() -> st.tag = n));
+            y += 26;
             s.chooser(new String[] {"names:mark", "names:first", "names:tier", "names:fixed"}, new String[] {t("Cor da marca", "Mark color"), t("Já peguei ou não", "Caught or not"), t("Raridade", "Rarity"), t("Branco", "White")},
                     st.nameColor, -1, left, y, w, Zone.LIST, n -> save(() -> st.nameColor = n));
             y += 26;
@@ -106,6 +112,12 @@ final class SafariSettings {
     float marks(float left, float y, float w) {
         SafariStyle st = style();
         float half = (w - 20) / 2, right = left + half + 20;
+        if (Edition.FULL) {
+            Config c = PaivaPack.config();
+            y = option("marks:esp", t("Ver através das paredes (ESP)", "See through walls (ESP)"), c.safariEsp, left, y, w, Zone.LIST, () -> save(() -> c.safariEsp = !c.safariEsp));
+            y += s.k.paragraph(t("Contra as regras do Hypixel: pode dar ban. Você assume o risco. Desligado, só marca o que está à vista.",
+                    "Against Hypixel rules: it can get you banned. At your own risk. When off, only what is in sight is marked."), left, y, w, Kit.FAINT, 8, false) + 8;
+        }
         y = head(t("Onde marcar", "Where to mark"), left, y);
         float a = option("only:here", t("Só no bioma em que estou", "Only in the biome I am in"), st.onlyHere, left, y, half, Zone.LIST, () -> save(() -> st.onlyHere = !st.onlyHere));
         float b = y;
@@ -122,7 +134,26 @@ final class SafariSettings {
         a = modes("critters", st.noCritters, left, a + 14, half);
         s.k.text(t("Itens do chão em cada modo", "Floor items in each mode"), left, a + 2, Kit.FAINT, 8, false);
         a = modes("drops", st.noDrops, left, a + 14, half);
-        return Math.max(a, b) + 10;
+        y = Math.max(a, b) + 8;
+        if (Edition.FULL) {
+            y = head(t("Contorno brilhante", "Glow outline"), left, y);
+            y = picks("glow", one -> !st.noGlow.contains(one), one -> flip(st.noGlow, one), left, y, w);
+        }
+        y = head(Edition.FULL ? t("Caixa em volta também", "Box as well") : t("Caixa em volta", "Box"), left, y);
+        y = picks("box", one -> Edition.FULL ? st.boxed.contains(one) : !st.noGlow.contains(one), one -> flip(Edition.FULL ? st.boxed : st.noGlow, one), left, y, w);
+        if (Edition.FULL) y = option("glow:mound", t("Contorno no monte do Rockmite", "Rockmite mound glow"), st.moundGlow, left, y, w, Zone.LIST, () -> save(() -> st.moundGlow = !st.moundGlow)) + 6;
+        return y + 4;
+    }
+
+    /** Todas as criaturas, cada uma em um botão. @return o alto do que vem depois */
+    private float picks(String key, java.util.function.Predicate<String> lit, Consumer<String> act, float x, float y, float w) {
+        int per = w > 380 ? 6 : 4, i = 0;
+        float each = (w - (per - 1) * 4) / per;
+        for (Critter one : SafariList.all()) {
+            chip(key + ":" + id(one.name()), one.name(), lit.test(one.name()), x + i % per * (each + 4), y + i / per * 18, each, Zone.LIST, () -> act.accept(one.name()));
+            i++;
+        }
+        return y + (i + per - 1) / per * 18 + 8;
     }
 
     private float modes(String what, Set<Mode> off, float x, float y, float w) {
@@ -132,7 +163,7 @@ final class SafariSettings {
         return y + 20;
     }
 
-    private void chip(String id, String name, boolean on, float x, float y, float w, Zone zone, Runnable act) {
+    void chip(String id, String name, boolean on, float x, float y, float w, Zone zone, Runnable act) {
         boolean over = s.hit(id, x, y, w, 15, zone, act);
         s.k.plate(x, y, w, 15, on ? Kit.SELECTED : over ? Kit.CONTROL_HOVER : Kit.CONTROL);
         String shown = s.k.fit(name, w - 6, 8, on);
@@ -148,6 +179,9 @@ final class SafariSettings {
     }
 
     // ---- avisos
+
+    /** O aviso que a tela mostra aberto. */
+    void choose(Notice n) { notice = n; }
 
     void notices(float x, float top, float wide, float room) {
         float listed = Math.min(210, (wide - 40) * 0.42F);
@@ -191,7 +225,7 @@ final class SafariSettings {
                 default -> t("vira o tipo do ticket", "becomes the ticket type"); }, x, y, Kit.FAINT, 8, false);
             y += 14;
         }
-        s.chooser(new String[] {"mode:both", "mode:text", "mode:sound"}, new String[] {t("Texto e som", "Text and sound"), t("Só o texto", "Text only"), t("Só o som", "Sound only")}, l.mode, -1, x, y, w, Zone.DETAIL, i -> set(z -> z.mode = i));
+        s.chooser(new String[] {"mode:both", "mode:text", "mode:sound"}, new String[] {t("Texto e som", "Text and sound"), t("Só o texto", "Text only"), t("Só o som", "Sound only")}, style().mode(n), -1, x, y, w, Zone.DETAIL, i -> set(z -> z.mode = i));
         y += 25;
         float wide = s.button("notice:try", t("Ver como fica", "Preview"), x, y, w, Zone.DETAIL, Tone.PRIMARY, this::hear);
         s.button("notice:usual", t("Voltar ao de fábrica", "Back to default"), x + wide + 6, y, w - wide - 6, Zone.DETAIL, Tone.QUIET, () -> save(() -> style().notices.remove(n)));
@@ -209,11 +243,11 @@ final class SafariSettings {
         }
         y += 19;
         y += s.slider("notice:seconds", t("Tempo na tela", "Time on screen"), 1, 15, 0.5, l.seconds, v -> Sheet.number(v) + " s", x, y, w, v -> set(z -> z.seconds = v)) + 4;
-        y += s.slider("notice:volume", "Volume", 0, 100, 5, l.volume, v -> Math.round(v) + "", x, y, w, v -> set(z -> z.volume = (int) Math.round(v))) + 4;
-        y += s.slider("notice:pitch", t("Tom", "Pitch"), 0.5, 2, 0.05, l.pitch > 0 ? l.pitch : n.pitch, v -> String.format(Locale.ROOT, "%.2f", v).replace(".", t(",", ".")), x, y, w, v -> set(z -> z.pitch = v)) + 6;
+        y += s.slider("notice:volume", "Volume", 0, 100, 5, style().volume(n), v -> Math.round(v) + "", x, y, w, v -> set(z -> z.volume = (int) Math.round(v))) + 4;
+        y += s.slider("notice:pitch", t("Tom", "Pitch"), 0.5, 2, 0.05, style().pitch(n), v -> String.format(Locale.ROOT, "%.2f", v).replace(".", t(",", ".")), x, y, w, v -> set(z -> z.pitch = v)) + 6;
         s.k.text(t("Som", "Sound"), x, y, Kit.SOFT, 8.5F, false);
         y += 14;
-        int per = w > 280 ? 5 : w > 200 ? 4 : 3, i = 0;
+        int per = w > 260 ? 3 : 2, i = 0;
         float each = (w - (per - 1) * 4) / per;
         String now = l.sound.isEmpty() ? n.sound : l.sound;
         for (String sound : SafariStyle.SOUNDS.keySet()) {
@@ -230,7 +264,7 @@ final class SafariSettings {
     }
 
     private void hear() {
-        Alerts.safari(notice, "", Colors.soft(Biome.ICY.color), Map.of("biome", "Icy", "critter", "Macaw", "place", t("Dentro, no sótão", "Inside, attic"), "ticket", "Safari"));
+        Alerts.safari(notice, "", Colors.soft(Biome.ICY.color), Map.of("biome", "Icy", "critter", "Macaw", "place", t("Dentro, no sótão", "Inside, attic"), "ticket", "First-Class"));
         if (style().look(notice).off) s.toast(t("Este aviso está desligado", "This alert is off"));
     }
 
@@ -239,8 +273,7 @@ final class SafariSettings {
     void chat(float x, float top, float wide, float room) {
         s.scrolling("list", s.list, x + 8, top, wide - 16, room, Kit.GLASS, start -> {
             Config c = c();
-            SafariStyle st = style();
-            float left = x + 16, w = wide - 32, half = (w - 20) / 2, right = left + half + 20;
+            float left = x + 16, w = wide - 32, half = (w - 20) / 2;
             float y = option("chat:on", t("Limpar o chat do Safari", "Clean the Safari chat"), c.safariChat, left, start + 6, half, Zone.LIST, () -> save(() -> c.safariChat = !c.safariChat));
             y += s.k.paragraph(t("Aceso é o que some do chat. O mod continua lendo tudo, e o que um jogador escreve nunca some.", "Lit is what leaves the chat. The mod still reads everything, and what a player writes never disappears."), left, y, w, Kit.FAINT, 8, false) + 6;
             int per = w > 480 ? 5 : w > 360 ? 4 : 3, i = 0;
@@ -250,30 +283,7 @@ final class SafariSettings {
                 i++;
             }
             y += (i + per - 1) / per * 18 + 8;
-            float a = head(t("Tempos no chat", "Times in chat"), left, y);
-            a = option("best:on", t("Escrever cada tempo e o recorde", "Write each time and the best"), c.safariBests, left, a, half, Zone.LIST, () -> save(() -> c.safariBests = !c.safariBests));
-            for (SafariStyle.Best b : SafariStyle.Best.values()) a = option("best:" + id(b.name()), b.label(), !st.noBests.contains(b), left + 10, a, half - 10, Zone.LIST, () -> flip(st.noBests, b));
-            s.k.text(t("Casas depois do segundo", "Decimals after the second"), left, a + 4, Kit.SOFT, 8.5F, false);
-            s.chooser(new String[] {"clock:0", "clock:1", "clock:2", "clock:3"}, new String[] {"2:31", "2:31.9", "2:31.98", "2:31.987"}, st.decimals, -1, left, a + 17, half, Zone.LIST, n -> save(() -> st.decimals = n));
-            a += 42;
-            a = option("clock:session", t("Partidas de agora no painel de tempos", "Runs of this session in the splits panel"), st.session, left, a, half, Zone.LIST, () -> save(() -> st.session = !st.session));
-            float b = head(t("Falar com o grupo", "Tell the party"), right, y);
-            b = option("tell:done", t("Bioma completo (fd, cd, id, hd)", "Biome complete (fd, cd, id, hd)"), c.safariDoneTell, right, b, half, Zone.LIST, () -> save(() -> c.safariDoneTell = !c.safariDoneTell));
-            b = option("tell:start", t("Itens que ainda preciso usar", "Items I still have to use"), c.safariStartTell, right, b, half, Zone.LIST, () -> save(() -> c.safariStartTell = !c.safariStartTell));
-            b = option("tell:award", t("Conquistas", "Achievements"), c.safariAwardTell, right, b, half, Zone.LIST, () -> save(() -> c.safariAwardTell = !c.safariAwardTell));
-            b = option("tell:hotspots", t("O bioma de cada um, se eu for o líder", "Everyone's biome, if I lead"), c.safariHotspotAll, right, b, half, Zone.LIST, () -> save(() -> c.safariHotspotAll = !c.safariHotspotAll));
-            b = option("tell:ticket", t("Ticket garantido", "Ticket secured"), c.safariTicketTell, right, b, half, Zone.LIST, () -> save(() -> c.safariTicketTell = !c.safariTicketTell));
-            s.field("tell:ticket:text", c.safariTicketText, "Ticket earned!", right, b, half, Zone.LIST, false, 80, v -> save(() -> c.safariTicketText = v));
-            b = head(t("Conferir no Unique", "Check in Unique"), right, b + 26);
-            b += s.k.paragraph(t("Depois da primeira captura, estas continuam pedindo uma olhada se alguém do grupo ainda não tem a sparkling.", "After the first catch, these still ask for a look if someone in the party has no sparkling one."), right, b, half, Kit.FAINT, 8, false) + 5;
-            int j = 0;
-            float cell = (half - 8) / 3;
-            for (String name : SafariStyle.open()) {
-                chip("check:" + id(name), name, st.checks.contains(name), right + j % 3 * (cell + 4), b + j / 3 * 18, cell, Zone.LIST, () -> flip(st.checks, name));
-                j++;
-            }
-            b += (j + 2) / 3 * 18;
-            return Math.max(a, b) - start + 8;
+            return y - start + 4;
         });
     }
 

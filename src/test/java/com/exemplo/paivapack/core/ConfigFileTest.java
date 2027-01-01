@@ -160,6 +160,25 @@ class ConfigFileTest {
         assertEquals("me dá moedas", mine.safariTicketText);
     }
 
+    /** Quem já usava o Safari recebe uma vez o que o original traz ligado; depois, o que a pessoa desligar fica desligado. */
+    @Test
+    void theSafariTurnsOnOnceForWhoAlreadyHadIt() {
+        Config c = config();
+        c.safariSince = 0;
+        c.safariSplits = c.safariChat = c.safariPaid = false;
+        c.critterPaint = 0;
+        c.fill();
+        assertTrue(c.safariSplits && c.safariChat && c.safariPaid && c.safariSince == 1 && c.critterPaint == 2);
+        c.safariSplits = false;
+        c.fill();
+        assertFalse(c.safariSplits);
+        Config off = config();
+        off.safariSince = 0;
+        off.safari = off.safariSplits = false;
+        off.fill();
+        assertFalse(off.safariSplits, "com o Safari desligado nada liga sozinho");
+    }
+
     @Test
     void namesAndHiddenMessagesFromABrokenFileComeBackWhole() {
         Config c = config();

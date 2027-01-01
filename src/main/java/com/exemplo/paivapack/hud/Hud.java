@@ -49,6 +49,9 @@ public final class Hud {
 
     public static void add(Panel panel) { panels.add(panel); }
 
+    /** O nome de um painel na lista, ou vazio se ele não existe nesta edição. */
+    public static String named(String id) { return panels.stream().filter(p -> p.id.equals(id)).map(Panel::name).findFirst().orElse(""); }
+
     /** Daqui para a direita, em pontos da tela, há outra coisa: os painéis que encostam nela esperam. */
     public static void cover(int from) {
         changed |= from != covered;
@@ -182,6 +185,9 @@ public final class Hud {
         Panel p = panels.stream().filter(k -> k.id.equals(id)).findFirst().orElseThrow();
         return new int[] {p.left(), p.top(), p.width(), p.height()};
     }
+
+    /** Para os testes: o título que está à vista. */
+    public static String title(String id) { return panels.stream().filter(k -> k.id.equals(id)).findFirst().orElseThrow().title(); }
 
     /** Para os testes: os itens que um painel desenhou, com o lugar de cada um. */
     public static List<PanelOwners.Mark> marks(String id) { return panels.stream().filter(k -> k.id.equals(id)).findFirst().orElseThrow().marks(); }

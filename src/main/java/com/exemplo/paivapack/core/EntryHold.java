@@ -16,6 +16,8 @@ public final class EntryHold {
 
     private final Set<String> paused = new LinkedHashSet<>();
     private final Set<String> tickets = new LinkedHashSet<>();
+    /** Quem ainda não disse que tem o ticket deste concurso. */
+    private final Set<String> owed = new LinkedHashSet<>();
     private long window = -1;
     private boolean told;
 
@@ -26,6 +28,7 @@ public final class EntryHold {
         else if (BACK.contains(said.toLowerCase(Locale.ROOT))) paused.remove(name);
         if (!TICKET.matcher(said).matches()) return;
         paused.remove(name);
+        owed.remove(name);
         turn(contest);
         tickets.add(name);
     }
@@ -44,9 +47,22 @@ public final class EntryHold {
         return told = true;
     }
 
-    /** @param present quem está neste servidor, em minúsculas @return os nomes de quem falta esperar */
-    public List<String> waiting(Collection<String> others, Set<String> present) {
-        return others.stream().filter(o -> paused.contains(o.toLowerCase(Locale.ROOT)) || !present.contains(o.toLowerCase(Locale.ROOT))).toList();
+    /** O concurso começou, e o jogador lidera o grupo. */
+    public void owe(Collection<String> others) { others.forEach(o -> owed.add(o.toLowerCase(Locale.ROOT))); }
+
+    /** O concurso acabou, ou o jogador decidiu não esperar por ele. */
+    public void forgive() { owed.clear(); }
+
+    /**
+     * @param present quem está neste servidor, em minúsculas; nulo quando não se espera por quem está fora
+     * @param pauses  se quem pediu pausa segura a entrada
+     * @return os nomes de quem falta esperar
+     */
+    public List<String> waiting(Collection<String> others, Set<String> present, boolean pauses) {
+        return others.stream().filter(o -> {
+            String name = o.toLowerCase(Locale.ROOT);
+            return owed.contains(name) || pauses && paused.contains(name) || present != null && !present.contains(name);
+        }).toList();
     }
 
     /** Outra partida começou: quem pediu pausa já voltou. */

@@ -160,6 +160,7 @@ public final class ConfigScreen extends InkScreen {
 
         List<String> guards = detail.get(Part.GUARDS);
         if (plan.read().has().has("safariTicketText") && !file.safariTicketText.equals(now.safariTicketText)) guards.add(t("Escreve na party, com o ticket: ", "Writes to the party, with the ticket: ") + "\"" + (file.safariTicketText.isEmpty() ? "Ticket earned!" : bare(file.safariTicketText)) + "\"");
+        if (plan.read().has().has("safariTicketBest") && !file.safariTicketBest.equals(now.safariTicketBest)) guards.add(t("Escreve na party, com o First-Class: ", "Writes to the party, with First-Class: ") + "\"" + (file.safariTicketBest.isEmpty() ? "First-Class Ticket earned!" : bare(file.safariTicketBest)) + "\"");
         for (Feature f : plan.careful()) guards.add(f.name() + ": " + (plan.read().on(f.option()) ? t("liga", "on") : t("desliga", "off")));
         if (plan.read().has().has("protectedItems")) differ(guards, t("Itens protegidos", "Protected items"), now.protectedItems.size(), file.protectedItems.size(), !now.protectedItems.equals(file.protectedItems));
         if (plan.read().has().has("lockedSlots")) differ(guards, t("Espaços trancados", "Locked slots"), now.lockedSlots.size(), file.lockedSlots.size(), !now.lockedSlots.equals(file.lockedSlots));

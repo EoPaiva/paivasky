@@ -54,6 +54,25 @@ class CritterMarksTest {
     }
 
     @Test
+    void factoryChoicesAreTheOriginalOnes() {
+        Config c = new Config();
+        assertEquals(ALWAYS, CritterMarks.pick(c, "Hideyho"));
+        assertEquals(ALWAYS, CritterMarks.pick(c, CritterMarks.REWARD));
+        assertEquals(CritterMarks.FILTER, CritterMarks.pick(c, "Foxtrot"));
+        // Quem tira o Hideyho do "sempre" continua com ele fora depois de reabrir o jogo
+        CritterMarks.choose(c, "Hideyho", CritterMarks.FILTER);
+        c.fill();
+        assertEquals(CritterMarks.FILTER, CritterMarks.pick(c, "Hideyho"));
+        CritterMarks.choose(c, "Hideyho", ALWAYS);
+        assertTrue(c.critterShow.isEmpty());
+        assertEquals(2, c.safariStyle.tag);
+        assertTrue(c.safariStyle.moundGlow && c.safariStyle.noGlow.isEmpty() && c.safariStyle.boxed.isEmpty());
+        assertEquals(java.util.Set.of("Litterbug"), c.safariStyle.nameless);
+        assertEquals(0x55FF55, CritterMarks.placeColor("nest"));
+        assertEquals(0xFF2F00, CritterMarks.dropColor("Wriggleworm"));
+    }
+
+    @Test
     void aStrangeFileIsCleaned() {
         Config c = new Config();
         c.critterShow = new java.util.LinkedHashMap<>();
@@ -76,5 +95,10 @@ class CritterMarksTest {
         c.critterColors = null;
         c.fill();
         assertTrue(c.critterShow.isEmpty() && c.critterColors.isEmpty());
+    }
+
+    /** A cor vem da comida, e não do texto dela, que muda com a língua. */
+    @Test void eachFoodHasItsColor() {
+        assertEquals(List.of(0xFFFF00, 0xFF0000, 0x00FF00), java.util.Arrays.stream(ScrappyFoods.Food.values()).map(CritterMarks::foodColor).toList());
     }
 }

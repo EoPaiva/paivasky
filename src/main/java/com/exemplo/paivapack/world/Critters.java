@@ -9,6 +9,8 @@ import com.exemplo.paivapack.chat.PartyChat;
 import com.exemplo.paivapack.core.Config;
 import com.exemplo.paivapack.core.Edition;
 import com.exemplo.paivapack.core.FloorDrops;
+import com.exemplo.paivapack.core.HideyhoName;
+import com.exemplo.paivapack.core.Litterbugs;
 import com.exemplo.paivapack.core.MarkStyle.Kind;
 import com.exemplo.paivapack.core.Rarity;
 import com.exemplo.paivapack.core.SafariBook;
@@ -19,7 +21,6 @@ import com.exemplo.paivapack.core.SafariRun;
 import com.exemplo.paivapack.core.SafariRun.Mode;
 import com.exemplo.paivapack.core.SafariSites;
 import com.exemplo.paivapack.core.SafariText;
-import com.exemplo.paivapack.core.SkyTime;
 import com.exemplo.paivapack.core.Stack;
 import com.exemplo.paivapack.core.Tree;
 import com.exemplo.paivapack.core.SafariStyle.Best;
@@ -56,6 +57,7 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -94,6 +96,8 @@ public final class Critters {
             "9924c105aa431dabd47952dc1dddd6f751f883423f4db1487d9bacc2cfe99c7a", "Mantis Shrimp", "53de4135a3b19a2187029c86a0020e58c907c7bdd4e37b7643f120e16a0aa9ab", "Troodon");
     private static final String HIDEYHO = "3504f1f2327a5110e643bb8667082512815fa434a29ed37f4ca83bb16d2db533";
     private static final String MOUND = "5dbaab74d1acd0abe9d04abe9928725de5d4495fcb63b647228caf6944c20800";
+    /** A casa do comedouro em que fica a comida. */
+    private static final int FEEDER = 22;
     private static final List<String> FOOD = List.of("Bag of Seeds", "Wriggleworm", "Yogi Berry");
     private static final String COIN = "Shining Coin";
     /** A cabeça fica depois da captura; o nome some com a criatura. Daqui para longe, o nome pode só não ter chegado. */
@@ -150,6 +154,9 @@ public final class Critters {
     private static long summoned;
     private static long rumble;
     private static int startFood;
+    /** O que já estava com o jogador quando a partida abriu, e o que está agora. */
+    private static final Map<String, Integer> starting = new HashMap<>();
+    private static Map<String, Integer> bagged = Map.of();
     /** O máximo de Soothing Incense que esteve com você ao mesmo tempo nesta partida. */
     private static int incense;
     private static Biome hotspot;
@@ -159,6 +166,14 @@ public final class Critters {
     private static final SafariReady ready = new SafariReady();
     /** Os golpes que cada monte já levou. */
     private static final Map<BlockPos, Integer> cracks = new HashMap<>();
+    /** Quem ganhou o contorno no último quadro, e os nomes do servidor que o nosso substitui. */
+    private static final Map<Entity, Integer> glowing = new java.util.IdentityHashMap<>();
+    private static final Set<UUID> covered = new HashSet<>();
+    private static final List<Entity> piles = new ArrayList<>();
+    private static final Litterbugs bugs = new Litterbugs();
+    private static final HideyhoName hideyho = new HideyhoName();
+    /** Quem já foi capturado some das lembranças de quem se escondeu. */
+    private static final double CLOSE = 1.5;
     private static Set<String> paid = Set.of();
 
     private Critters() { }
@@ -168,17 +183,7 @@ public final class Critters {
 
     static void register() {
         Config c = PaivaPack.config();
-        Hud.add(new Panel("safari", "Critter Safari", "Critter Safari", Stack.Side.RIGHT, () -> c.safari, Critters::progress, () -> List.of(
-                Row.big("Full Clear", "4:12", Colors.WHITE), Row.bar("Forest", "7/9", Colors.soft(Biome.FOREST.color), 0.78), Row.bar("Cavern", "3/9", Colors.soft(Biome.CAVERN.color), 0.33),
-                Row.bar("Icy", "9/9", Colors.READY, 1), Row.bar("Haunted", "0/10", Colors.soft(Biome.HAUNTED.color), 0), Row.of("Shards", "46"))));
-        Hud.add(new Panel("safarifalta", "Falta neste bioma", "Left in this biome", Stack.Side.RIGHT, () -> c.safariMissing, Critters::missing, () -> List.of(
-                Row.of("Scrappy", "2/3"), Row.of("Gemzie", "0/3"), Row.of("Driftling", "1/3"), Row.of("Snoozle", "?"))));
-        Hud.add(new Panel("safariobj", "Objetivos do bioma", "Biome objectives", Stack.Side.RIGHT, () -> c.safariGoals, Critters::goals, () -> List.of(
-                Row.of(t("Paredes do Snoozle", "Snoozle walls"), "2"), Row.of(t("Montes", "Mounds"), "7"), Row.of(t("Gemas no pódio", "Podium gems"), "1/3"))));
-        Hud.add(new Panel("safaricapturas", "Capturas do bioma", "Biome captures", Stack.Side.RIGHT, () -> c.safariCaptures, Critters::captures, () -> List.of(
-                Row.of("Strongarm", "4", Colors.READY), Row.of("Tepid", "5"), Row.of("Polaris", "2", Colors.READY), Row.of("Total", "11"))));
-        Hud.add(new Panel("safaritempos", "Tempos do Safari", "Safari splits", Stack.Side.RIGHT, () -> c.safariSplits, Critters::splits, () -> List.of(
-                Row.of("Forest", "1:13"), Row.of("Cavern", "2:41"), Row.of("Icy", "—", Colors.DIM), Row.of("Haunted", "—", Colors.DIM))));
+        SafariPanels.register(c);
         Hud.add(new Panel("safaribrilho", "Sparklings por perto", "Sparklings nearby", Stack.Side.RIGHT, () -> c.safariSparkPanel, SparkleWatch::rows, () -> List.of(
                 Row.of("Foxtrot", "18 m", SparkleWatch.GOLD), Row.of("Macaw", "41 m", SparkleWatch.GOLD))));
         SafariKeeper.register();
@@ -210,7 +215,7 @@ public final class Critters {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> dispatcher.register(ClientCommands.literal("safari")
                 .executes(x -> choose(Mode.values()[(mode().ordinal() + 1) % Mode.values().length]))
                 .then(ClientCommands.argument("modo", StringArgumentType.word()).suggests((x, b) -> {
-                    for (String s : new String[] {"unique", "full", "sparkling", t("historico", "history"), t("marcas", "marks"), t("avisos", "alerts"), t("festa", "celebration"), t("importar", "import"), t("grupo", "party")}) if (s.startsWith(b.getRemainingLowerCase())) b.suggest(s);
+                    for (String s : new String[] {"unique", "full", "sparkling", t("historico", "history"), t("ajustes", "settings"), t("marcas", "marks"), t("avisos", "alerts"), t("festa", "celebration"), t("importar", "import"), t("grupo", "party")}) if (s.startsWith(b.getRemainingLowerCase())) b.suggest(s);
                     return b.buildFuture();
                 }).executes(x -> {
                     if (List.of("historico", "histórico", "history", "h").contains(StringArgumentType.getString(x, "modo").toLowerCase(Locale.ROOT))) {
@@ -233,6 +238,10 @@ public final class Critters {
                     }
                     if (List.of("marcas", "marks").contains(StringArgumentType.getString(x, "modo").toLowerCase(Locale.ROOT))) {
                         open.accept("MARKS");
+                        return 1;
+                    }
+                    if (List.of("ajustes", "settings").contains(StringArgumentType.getString(x, "modo").toLowerCase(Locale.ROOT))) {
+                        open.accept("GENERAL");
                         return 1;
                     }
                     Mode m = read(StringArgumentType.getString(x, "modo"));
@@ -261,7 +270,7 @@ public final class Critters {
 
     // ---- modo
 
-    private static Mode mode() { return Mode.values()[Math.clamp(PaivaPack.config().safariMode, 0, Mode.values().length - 1)]; }
+    static Mode mode() { return Mode.values()[Math.clamp(PaivaPack.config().safariMode, 0, Mode.values().length - 1)]; }
 
     private static Mode read(String word) {
         return switch (word.toLowerCase(Locale.ROOT)) {
@@ -302,6 +311,8 @@ public final class Critters {
         fair = counts;
         ended = rumble = 0;
         startFood = 0;
+        starting.clear();
+        bagged = Map.of();
         hotspot = null;
         marked = models = List.of();
         drops = List.of();
@@ -353,10 +364,8 @@ public final class Critters {
         if (caught != null) {
             if (!live() && now - ended > AGAIN) begin(false);
             if (live()) run.caught(caught, now);
-            SafariExtra.caught(caught.critter().name());
+            SafariExtra.caught(caught.critter().name(), now);
             if (caught.sparkling() && feast(c, caught)) FeastShow.start(c.safariStyle.feast, "Sparkling " + called(c, caught.critter().name()), Rarity.soft(caught.critter().tier()), false);
-            else if (c.safari && caught.sparkling()) Alerts.show(t("Brilhante: ", "Sparkling: ") + called(c, caught.critter().name()), Rarity.soft("LEGENDARY"));
-            else if (c.safari && caught.own() && (caught.critter().tier().equals("LEGENDARY") || caught.critter().tier().equals("EPIC"))) Alerts.show(caught.critter().name(), Rarity.soft(caught.critter().tier()));
             if (caught.sparkling()) justFound.add(caught.critter().key());
             if (live() && !caught.own()) seenBy(c, caught, now);
             if (live() && caught.own()) {
@@ -364,12 +373,16 @@ public final class Critters {
                 int tries = run.tries(caught.critter().name());
                 if (c.safariTries && tries > 1) Offer.say(caught.critter().name() + t(" na " + tries + "ª cápsula.", ": capsule number " + tries + "."), Colors.DIM);
                 if (caught.critter().name().equals("Shyworm")) SafariHints.heard(text, true);
+                var me = Minecraft.getInstance().player;
+                if (caught.critter().name().equals("Litterbug") && me != null) bugs.caught(me.getX(), me.getZ());
             }
         }
         SafariKeeper.heard(text, live() ? caught : null);
         if (caught != null) records();
         if (!live()) return;
         Haunted.heard(c, text, body("Hideyho"));
+        Entity seeker = body("Hideyho");
+        hideyho.heard(text, seeker == null ? null : (Long) seeker.blockPosition().asLong());
         Biome spot = SafariText.hotspot(text);
         if (spot != null) {
             hotspot = spot;
@@ -390,10 +403,14 @@ public final class Critters {
         }
         var drop = SafariText.drop(text);
         if (drop != null && drop.getKey().equals(COIN)) run.coinPicked(drop.getValue());
+        if (drop != null && FOOD.contains(drop.getKey())) run.foodPicked(drop.getKey(), drop.getValue());
         Boolean mound = SafariText.mound(text);
         if (mound != null) run.mound(mound);
         String bird = SafariText.bird(text);
-        if (bird != null) run.bird(bird);
+        if (bird != null) {
+            run.bird(bird);
+            if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?>)) run.eaten();
+        }
         int hits = SafariText.cracks(text);
         if (hits > 0) mounds.stream().min(Comparator.comparingDouble(m -> m.distToCenterSqr(Minecraft.getInstance().player.position()))).ifPresent(m -> cracks.put(m, hits));
         if (text.equals("The Wumpa has awoken.")) run.wumpaAwake();
@@ -433,7 +450,7 @@ public final class Critters {
         long old = Notes.book().get(key);
         if (time < (name.equals("Doomspiral") ? SafariBook.LEAST_DOOM : SafariBook.LEAST)) return;
         if (old == 0 || time < old) Notes.book().set(key, time);
-        say(c, alone ? Best.SEEN_SOLO : Best.SEEN_DUO, caught.by() + t(" pegou ", " caught ") + called(c, name), time, alone ? t("sozinho", "solo") : "duo", old);
+        say(c, Best.of(name, alone, true), caught.by() + t(" pegou ", " caught ") + called(c, name), time, alone ? t("sozinho", "solo") : "duo", old);
     }
 
     private static void record(String kind, String where, Long time, long least, String words) {
@@ -442,12 +459,11 @@ public final class Critters {
         long old = Notes.book().get(key);
         Config c = PaivaPack.config();
         boolean critter = SafariList.named(where) != null;
-        Best type = critter ? kind.equals("solo") ? Best.SOLO : Best.DUO : kind.equals("solo") ? Best.UNIQUE : kind.equals("full") ? Best.FULL : Best.PARTY;
+        Best type = critter ? Best.of(where, kind.equals("solo"), false) : kind.equals("solo") ? Best.UNIQUE : kind.equals("full") ? Best.FULL : Best.PARTY;
         // Sozinho, o tempo do grupo é o mesmo que o seu
         if (type != Best.PARTY || PartyChat.names().size() > 1 || kind.equals(where)) say(c, type, kind.equals(where) ? "Safari" : called(c, where), time, words, old);
         if (old > 0 && old <= time) return;
         Notes.book().set(key, time);
-        if (old > 0 && c.safari) Alerts.show(t("Recorde: ", "Best: ") + (kind.equals(where) ? "" : called(c, where) + " ") + words + ": " + c.safariStyle.clock(time), Colors.READY);
     }
 
     private static void say(Config c, Best type, String what, long time, String words, long old) {
@@ -472,6 +488,7 @@ public final class Critters {
         found.clear();
         tags.clear();
         boxes.clear();
+        piles.clear();
         pieces.clear();
         SparkleWatch.clear();
     }
@@ -491,7 +508,10 @@ public final class Critters {
             var stack = d.itemRenderState().itemStack();
             if (stack.is(Items.STRING)) pieces.add(new FloorDrops.Piece(e.getId(), e.getX(), e.getY(), e.getZ()));
             String skin = Skins.of(stack);
-            if (skin.equals(MOUND)) boxes.add(e.position());
+            if (skin.equals(MOUND)) {
+                boxes.add(e.position());
+                piles.add(e);
+            }
             name = skin.isEmpty() ? shell(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()) : HEADS.get(skin);
             model = true;
         } else if (e instanceof Display.BlockDisplay d) {
@@ -555,6 +575,7 @@ public final class Critters {
         if (++ticks % 5 == 0) {
             bag(player, now);
             wanted = mode() != Mode.SPARKLING && !(mode() == Mode.UNIQUE && PaivaPack.config().safariExtra) ? null : pretended != null ? pretended : lookUp(now);
+            if (mode() == Mode.SPARKLING && PaivaPack.config().safariStyle.scanAll) wanted = CritterMarks.scanned(wanted);
         }
         sites(player);
         drops = floor.scan(pieces);
@@ -563,13 +584,23 @@ public final class Critters {
         Haunted.read(PaivaPack.config(), body("Hideyho"), run.count("Hideyho") > 0, run.count("Doomspiral") > 0);
         if (tags.stream().anyMatch(g -> g.name.equals("Doomspiral"))) Haunted.named(SparkleWatch.near("Doomspiral"));
         for (Found f : real) if (f.name.equals("Shyworm")) SafariHints.read(f.body);
+        bugs.pass();
+        if (esp(PaivaPack.config())) for (Found f : found) if (f.name.equals("Litterbug")) bugs.seen(f.body.getUUID(), f.body.getX(), f.body.getY(), f.body.getZ(), now);
         models = real.stream().filter(f -> f.model).toList();
         Config c = PaivaPack.config();
         if (ticks % 40 == 0) paid = c.critterWhich == CritterMarks.PAID || c.critterWhich == CritterMarks.NEEDED_AND_PAID ? Set.copyOf(CritterMarks.best(SafariKeeper::worth, SafariKeeper.worth("essence"))) : Set.of();
-        marked = real.stream().filter(f -> CritterMarks.shown(c.critterShow.getOrDefault(f.name, CritterMarks.FILTER), c.critterWhich, needed(SafariList.named(f.name)), paid.contains(f.name)) && !SparkleWatch.owns(f.body) && placed(c, SafariList.named(f.name))).toList();
+        marked = real.stream().filter(f -> !SparkleWatch.owns(f.body) && wants(c, f.name)).toList();
         useful = c.safariPlaces ? useful() : Set.of();
         if (c.safariScrappy) SafariExtra.scrappies(c, found.stream().filter(f -> f.name.equals("Scrappy")).map(Found::body).toList(), run.here() == Biome.CAVERN ? around() : List.of(), run.count("Scrappy") >= SCRAPPY);
     }
+
+    /** O filtro, a escolha para esta criatura, o bioma e o modo. */
+    private static boolean wants(Config c, String name) {
+        Critter critter = SafariList.named(name);
+        return CritterMarks.shown(CritterMarks.pick(c, name), c.critterWhich, needed(critter), paid.contains(name) && !c.safariStyle.notPaid.contains(name) && !c.safariStyle.noPaid.contains(mode())) && placed(c, critter);
+    }
+
+    static boolean esp(Config c) { return Edition.FULL && c.safariEsp; }
 
     private static List<Integer> around() {
         List<Integer> ids = new ArrayList<>();
@@ -591,7 +622,11 @@ public final class Critters {
     static String called(Config c, String name) { return c.safariNames ? CritterNames.called(c.critterNames, name) : name; }
 
     static int color(Config c, Critter critter) {
-        return c.critterColors.getOrDefault(critter.name(), c.critterPaint == 1 ? Colors.soft(c.safariStyle.tint(critter.biome(), critter.biome().color)) : Rarity.soft(critter.tier()));
+        return c.critterColors.getOrDefault(critter.name(), switch (c.critterPaint) {
+            case 1 -> Colors.soft(c.safariStyle.tint(critter.biome(), critter.biome().color));
+            case 2 -> CritterMarks.own(critter.name());
+            default -> Rarity.soft(critter.tier());
+        });
     }
 
     private static Entity body(String name) { return found.stream().filter(f -> f.name.equals(name) && !f.body.isRemoved()).map(Found::body).findFirst().orElse(null); }
@@ -621,8 +656,12 @@ public final class Critters {
         Map<String, Integer> lost = death.read(player.isAlive(), has, now);
         if (!lost.isEmpty()) run.lost(FOOD.stream().mapToInt(f -> lost.getOrDefault(f, 0)).sum(), lost.getOrDefault(COIN, 0));
         if (now - arrived < OPENING && food > startFood) run.startFood(startFood = food);
+        if (now - arrived < OPENING) for (String item : CritterMarks.DROPS.keySet()) if (has.containsKey(item)) starting.merge(item, has.get(item), Math::max);
+        bagged = has;
         incense = Math.max(incense, calm);
         run.food(food);
+        run.food(FOOD.stream().filter(has::containsKey).collect(Collectors.toMap(f -> f, has::get)));
+        feeder();
         long lying = drops.stream().filter(d -> SafariList.at(d.x(), d.y(), d.z()) == Biome.HAUNTED && !d.name().equals("Soothing Incense")).count();
         run.coins(coins, (int) lying);
         Set<SafariReady.Thing> full = EnumSet.noneOf(SafariReady.Thing.class);
@@ -642,6 +681,14 @@ public final class Critters {
         Map<Biome, List<Critter>> left = new java.util.EnumMap<>(Biome.class);
         if (m != Mode.SPARKLING || wanted != null) for (Biome b : Biome.values()) left.put(b, run.missing(b, m, wanted));
         SafariExtra.read(PaivaPack.config(), run.here(), left, has, food, wanted, b -> run.split(b, m));
+    }
+
+    /** O comedouro aberto: o que está nele fica na casa do meio. */
+    private static void feeder() {
+        if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> s) || !s.getTitle().getString().equals("Birdfeeder") || s.getMenu().slots.size() <= FEEDER) return;
+        ItemStack in = s.getMenu().getSlot(FEEDER).getItem();
+        String name = in.isEmpty() ? "" : Texts.plain(in.getHoverName()).strip();
+        run.feeder(FOOD.contains(name) ? name : "", FOOD.contains(name) ? in.getCount() : 0);
     }
 
     private static void put(Map<String, Integer> has, ItemStack stack) { if (!stack.isEmpty()) has.merge(Texts.plain(stack.getHoverName()).strip(), stack.getCount(), Integer::sum); }
@@ -709,118 +756,25 @@ public final class Critters {
 
     // ---- painéis
 
-    private static List<Row> progress() {
-        if (!shown()) return List.of();
-        Mode m = mode();
-        List<Row> rows = new ArrayList<>();
-        rows.add(Row.big(run.over() ? t("última partida", "last run") : name(m), SkyTime.clock(run.time(System.currentTimeMillis())), Colors.WHITE));
-        for (Biome b : Biome.values()) {
-            if (m == Mode.SPARKLING && wanted == null) {
-                rows.add(Row.of(b.label, "?", Colors.DIM));
-                continue;
-            }
-            int of = SafariRun.wanted(b, m, wanted).size();
-            int done = run.done(b, m, wanted);
-            rows.add(Row.bar(b.label + (b == hotspot ? " (hotspot)" : ""), done + "/" + of, done >= of ? Colors.READY : Colors.soft(PaivaPack.config().safariStyle.tint(b, b.color)), of == 0 ? 1 : (double) done / of));
-        }
-        if (run.shards() > 0) rows.add(Row.of("Shards", "" + run.shards()));
-        double coins = SafariKeeper.coins();
-        if (coins > 0) rows.add(Row.of(t("Lucro", "Profit"), SkyTime.number(coins), 0xFFC95C));
-        if (run.throwsMade() > 0) rows.add(Row.of(t("Escaparam", "Escaped"), run.escapes() + "/" + run.throwsMade()));
-        return rows;
-    }
+    static SafariRun run() { return run; }
 
-    private static List<Row> missing() {
-        if (!live() || run.here() == null) return List.of();
-        Mode m = mode();
-        if (m == Mode.SPARKLING && wanted == null) return List.of(Row.text(t("Buscando o que o grupo já tem", "Looking up what the party has"), Colors.DIM));
-        List<Critter> left = run.missing(run.here(), m, wanted);
-        if (left.isEmpty()) return List.of(Row.text(m == Mode.UNIQUE ? t("Todas capturadas", "All caught") : m == Mode.FULL ? t("Tudo capturado e conferido", "All caught and checked") : t("Tudo conferido", "All checked"), Colors.READY));
-        List<Row> rows = new ArrayList<>();
-        for (Critter c : left) rows.add(count(c, m));
-        return rows;
-    }
+    static Set<String> wanted() { return wanted; }
 
-    private static Row count(Critter c, Mode m) {
-        String name = called(PaivaPack.config(), c.name());
-        if (m == Mode.UNIQUE) return Row.text(name);
-        if (m == Mode.SPARKLING) return c.most() > 1 ? Row.of(name, Math.min(c.most(), run.checks(c.name())) + "/" + c.most()) : Row.text(name);
-        int have = run.count(c.name());
-        int more = run.left(c);
-        // Já tem o que se conhecia: falta olhar o lugar para saber se sobrou alguma
-        return more > 0 ? Row.of(name, have + "/" + (have + more)) : Row.of(name, t("conferir", "check"), Colors.DIM);
-    }
+    static Biome hotspot() { return hotspot; }
 
-    private static List<Row> goals() {
-        if (!live() || run.here() == null) return List.of();
-        Mode m = mode();
-        if (m == Mode.SPARKLING && wanted == null) return List.of();
-        Set<String> left = run.missing(run.here(), m, wanted).stream().map(Critter::name).collect(Collectors.toSet());
-        if (m == Mode.UNIQUE) for (Critter c : run.here().critters()) if (run.extra(c, wanted)) left.add(c.name());
-        if (left.isEmpty()) return List.of(Row.text(t("Bioma completo", "Biome complete"), Colors.READY));
-        List<Row> rows = new ArrayList<>();
-        switch (run.here()) {
-            case FOREST -> {
-                if (left.contains("Honeybug")) number(rows, t("Ninhos de abelha", "Bee nests"), run.nestsLeft());
-                if (left.stream().anyMatch(SafariList.BIRDS::contains)) {
-                    number(rows, t("Comida de ave", "Bird food"), run.foodLeft());
-                    for (String b : SafariList.BIRDS) {
-                        int here = (int) found.stream().filter(f -> f.name.equals(b)).count();
-                        if (here > 0) rows.add(Row.of(b + t(" solta", " loose"), "" + here));
-                    }
-                }
-            }
-            case CAVERN -> {
-                if (left.contains("Gemzie") && rumble == 0) rows.add(Row.of(t("Gemas no pódio", "Podium gems"), gems.size() + "/3"));
-                if (left.contains("Snoozle")) number(rows, t("Paredes do Snoozle", "Snoozle walls"), run.wallsLeft());
-                if (left.contains("Rockmite")) number(rows, t("Montes", "Mounds"), run.moundsLeft());
-            }
-            case ICY -> { if (left.contains("Wumpa")) rows.add(Row.text(t("Capturar a Wumpa", "Catch the Wumpa"))); }
-            case HAUNTED -> {
-                if (left.contains("Gimmiegold")) number(rows, t("Moedas para usar", "Coins to use"), run.coinsLeft());
-                if (left.contains("Gazer")) rows.add(Row.of(t("Gazers que faltam", "Gazers left"), "" + Math.max(0, 4 - (m == Mode.FULL ? run.count("Gazer") : run.checks("Gazer")))));
-            }
-        }
-        if (rows.isEmpty()) rows.add(Row.text(m == Mode.SPARKLING ? t("Olhar as que faltam", "Check the ones left") : t("Capturar as que faltam", "Catch the ones left")));
-        return rows;
-    }
+    /** As gemas já postas: o nome delas. */
+    static Set<String> placed() { return gems.stream().map(g -> g.substring("You placed the ".length(), g.length() - " on its podium!".length())).collect(Collectors.toSet()); }
 
-    private static void number(List<Row> rows, String label, int left) {
-        if (left != 0) rows.add(Row.of(label, left < 0 ? "?" : "" + left, left < 0 ? Colors.DIM : Colors.WHITE));
-    }
+    /** A câmara das Gemzies já abriu. */
+    static boolean chamber() { return rumble != 0; }
 
-    private static List<Row> captures() {
-        if (!live() || run.here() == null) return List.of();
-        List<Row> rows = new ArrayList<>();
-        int total = 0;
-        for (Critter c : run.here().critters()) {
-            int n = run.count(c.name());
-            total += n;
-            rows.add(Row.of(called(PaivaPack.config(), c.name()), "" + n, run.done(c, mode(), wanted) ? Colors.READY : n == 0 ? Colors.DIM : Colors.WHITE));
-        }
-        rows.add(Row.of("Total", "" + total));
-        if (run.here() == Biome.CAVERN && run.moundsBroken() > 0) rows.add(Row.of(t("Montes com Rockmite", "Mounds with Rockmite"), run.rockmites() + "/" + run.moundsBroken()));
-        return rows;
-    }
+    static int loose(String bird) { return (int) found.stream().filter(f -> f.name.equals(bird) && !f.body.isRemoved()).count(); }
 
-    private static List<Row> splits() {
-        if (!shown()) return List.of();
-        Mode m = mode() == Mode.FULL ? Mode.FULL : Mode.UNIQUE;
-        var style = PaivaPack.config().safariStyle;
-        List<Row> rows = new ArrayList<>();
-        for (Biome b : Biome.values()) {
-            Long time = run.split(b, m);
-            long best = Notes.book().get("safari.melhor." + (m == Mode.FULL ? "full." : "unique.") + b.name().toLowerCase(Locale.ROOT));
-            String record = best > 0 ? t("melhor ", "best ") + style.clock(best) : "—";
-            rows.add(time == null ? Row.of(b.label, record, Colors.DIM) : Row.of(b.label, style.clock(time), best > 0 && time <= best ? Colors.READY : Colors.WHITE));
-        }
-        var today = style.session ? SafariKeeper.today() : null;
-        if (today != null && today.runs() > 0) {
-            rows.add(Row.of(t("Partidas agora", "Runs now"), "" + today.runs()));
-            rows.add(Row.of(t("Média", "Average"), style.clock(today.average())));
-            if (today.mine() > 0) rows.add(Row.of("Sparklings", "" + today.mine(), SparkleWatch.GOLD));
-        }
-        return rows;
+    /** Trouxe de fora algo que se usa neste bioma e ainda não usou. @param left o que ainda falta nele */
+    static boolean unused(Biome b, Set<String> left) {
+        for (var e : starting.entrySet()) if (Math.min(e.getValue(), bagged.getOrDefault(e.getKey(), 0)) > 0)
+            for (String use : CritterMarks.DROPS.getOrDefault(e.getKey(), List.of())) if (left.contains(use) && SafariList.named(use).biome() == b) return true;
+        return false;
     }
 
     /** O que falta agora, para o grupo; nulo fora de uma partida. */
@@ -832,24 +786,86 @@ public final class Critters {
 
     // ---- marcas
 
+    /** O contorno em volta do corpo desta, ou nulo. */
+    static Integer glow(Entity e) { return !Edition.FULL || glowing.isEmpty() && !SparkleWatch.any() || !live() || !Forest.safari() ? null : SparkleWatch.owns(e) ? SparkleWatch.glow(e) : glowing.get(e); }
+
+    /** Verdadeiro se o nome que o servidor escreveu sai, por já haver um nosso. */
+    public static boolean covers(Entity e) { return !covered.isEmpty() && covered.contains(e.getUUID()); }
+
+    /** O nosso nome entra no lugar do que o servidor escreveu para esta criatura. */
+    static void cover(Config c, String name, Entity body) {
+        if (c.safariStyle.server()) return;
+        covered.add(body.getUUID());
+        for (Tag g : tags) if (g.name.equals(name) && g.at.distanceTo(body.position()) <= TAG) covered.add(g.id);
+    }
+
     private static void draw(Config c) {
-        if (!live() || !Forest.safari()) return;
-        boolean esp = Edition.FULL && c.safariEsp;
+        glowing.clear();
+        covered.clear();
+        if (!live() || !Forest.safari() || !Hud.visible()) return;
+        boolean esp = esp(c);
         if (c.safariPlaces) places(c, esp);
-        if (c.safariMarks || esp) for (Found f : marked) {
+        if (!c.safariMarks && !esp) return;
+        var style = c.safariStyle;
+        for (Found f : marked) {
             if (f.body.isRemoved()) continue;
+            boolean glows = !style.noGlow.contains(f.name), framed = style.boxed.contains(f.name) || glows && !Edition.FULL;
+            if (!glows && !framed) continue;
             AABB box = f.model ? box(f) : Entities.box(f.body);
+            Double lifted = !esp ? null : f.name.equals("Litterbug") ? bugs.lifted(f.body.getUUID()) : f.name.equals("Shyworm") ? SafariHints.lifted(f.body) : null;
+            if (lifted != null) box = box.move(0, lifted - f.body.getY(), 0);
+            if (!esp && !Entities.sees(box.getCenter())) continue;
             Critter critter = SafariList.named(f.name);
-            int color = color(c, critter);
-            boolean seen = Entities.sees(box.getCenter());
-            if (!seen && !esp) continue;
-            if (esp) Draw.through(Kind.CRITTER, box, color);
-            else Draw.visible(Kind.CRITTER, box, color);
-            var style = c.safariStyle;
-            if (style.nameless.contains(f.name)) continue;
-            String name = c.safariNames ? style.label(critter, called(c, f.name), run.triesNow(f.name)) : f.name;
-            Draw.name(Kind.CRITTER, new Vec3(box.getCenter().x, box.maxY + 0.4, box.getCenter().z), name + (f.name.equals("Scrappy") ? SafariExtra.food(c, f.body) : ""),
-                    c.safariNames ? style.nameColor(critter, color, run.count(f.name) > 0) : color, false);
+            var food = f.name.equals("Scrappy") ? SafariExtra.food(c, f.body) : null;
+            Integer meal = food == null || c.critterColors.containsKey(f.name) ? null : CritterMarks.foodColor(food);
+            int color = meal != null ? meal : color(c, critter);
+            if (glows && Edition.FULL) {
+                glowing.put(f.body, color);
+                // Os outros desenhos da mesma criatura
+                if (f.model) for (Found g : found) if (g.model && g.name.equals(f.name) && g.body.distanceTo(f.body) <= CLOSE) glowing.put(g.body, color);
+            }
+            if (framed || lifted != null && f.name.equals("Shyworm")) frame(box, color, esp);
+            String end = f.name.equals("Hideyho") ? hideyho.suffix(f.body.blockPosition().asLong()) : "";
+            if (style.nameless.contains(f.name) || end == null) continue;
+            if (style.marker()) {
+                String name = food != null ? food.label() : c.safariNames ? style.label(critter, called(c, f.name), run.triesNow(f.name)) + end : f.name + end;
+                Draw.tag(Kind.CRITTER, above(box, 0.4), name, c.safariNames && meal == null ? style.nameColor(critter, color, run.count(f.name) > 0) : color, false, 1);
+            }
+            cover(c, f.name, f.body);
+        }
+        if (esp) hidden(c);
+    }
+
+    private static void frame(AABB box, int color, boolean esp) {
+        if (esp) Draw.through(Kind.CRITTER, box, color);
+        else Draw.visible(Kind.CRITTER, box, color);
+    }
+
+    private static Vec3 above(AABB box, double up) { return new Vec3(box.getCenter().x, box.maxY + up, box.getCenter().z); }
+
+    /** Quem se escondeu: quanto falta para sair e, fora do alcance, onde foi visto. */
+    private static void hidden(Config c) {
+        var style = c.safariStyle;
+        long now = System.currentTimeMillis();
+        boolean left = (!style.noGlow.contains("Litterbug") || style.boxed.contains("Litterbug")) && wants(c, "Litterbug");
+        if (left) for (Litterbugs.Spot s : bugs.spots(now)) {
+            AABB box = new AABB(s.x() - 0.4, s.y(), s.z() - 0.4, s.x() + 0.4, s.y() + 0.8, s.z() + 0.4);
+            if (s.away() && style.boxed.contains("Litterbug")) frame(box, color(c, SafariList.named("Litterbug")), true);
+            Draw.tag(Kind.CRITTER, above(box, 0.2), s.text(), s.color(), false, 1);
+        }
+        if (mode() == Mode.SPARKLING || style.noGlow.contains("Shyworm") && !style.boxed.contains("Shyworm") || !wants(c, "Shyworm")) return;
+        int color = color(c, SafariList.named("Shyworm"));
+        Set<UUID> here = new HashSet<>();
+        for (Found f : found) if (f.name.equals("Shyworm")) {
+            here.add(f.body.getUUID());
+            var timer = SafariHints.timer(f.body, now);
+            Double lifted = SafariHints.lifted(f.body);
+            if (timer != null) Draw.tag(Kind.CRITTER, above(Entities.box(f.body).move(0, lifted == null ? 0 : lifted - f.body.getY(), 0), 0.2), timer.getKey(), timer.getValue(), false, 1);
+        }
+        for (double[] at : SafariHints.away(here)) {
+            AABB box = new AABB(at[0] - 0.3, at[1] + 1.35, at[2] - 0.3, at[0] + 0.3, at[1] + 1.95, at[2] + 0.3);
+            if (style.boxed.contains("Shyworm")) frame(box, color, true);
+            Draw.tag(Kind.CRITTER, above(box, 0.2), called(c, "Shyworm") + t(" (visto aqui)", " (last seen)"), color, false, 1);
         }
     }
 
@@ -868,7 +884,7 @@ public final class Critters {
                 default -> Set.of("Rockmite");
             };
             boolean needed = uses.stream().anyMatch(left::contains), pays = uses.stream().anyMatch(paid::contains);
-            if (CritterMarks.shown(c.critterShow.getOrDefault(place, CritterMarks.FILTER), c.critterWhich, needed, pays)) all.add(place);
+            if (CritterMarks.shown(CritterMarks.pick(c, place), c.critterWhich, needed, pays)) all.add(place);
         }
         if (c.safariStyle.noDrops.contains(mode())) return all;
         CritterMarks.DROPS.forEach((item, uses) -> {
@@ -876,33 +892,55 @@ public final class Critters {
             if (CritterMarks.shown(own, c.critterWhich, uses.stream().anyMatch(left::contains), uses.stream().anyMatch(paid::contains))) all.add(item);
         });
         if (all.stream().anyMatch(CritterMarks.DROPS::containsKey)) all.add("floor");
-        if (c.critterShow.getOrDefault(CritterMarks.REWARD, CritterMarks.NEVER) == CritterMarks.ALWAYS) all.add(CritterMarks.REWARD);
+        if (CritterMarks.pick(c, CritterMarks.REWARD) == CritterMarks.ALWAYS) all.add(CritterMarks.REWARD);
         return all;
     }
 
     private static void places(Config c, boolean esp) {
-        if (useful.contains("nest")) for (BlockPos at : nests) if (!hit.contains(at)) place(c, esp, "nest", new AABB(at), at, t("Ninho", "Nest"));
-        if (useful.contains("wall")) walls.forEach((at, there) -> { if (there) place(c, esp, "wall", new AABB(at), at, t("Parede do Snoozle", "Snoozle wall")); });
-        if (useful.contains("mound")) for (BlockPos at : mounds) {
-            int hits = cracks.getOrDefault(at, 0);
-            place(c, esp, "mound", new AABB(at), at, t("Monte", "Mound") + (hits > 0 ? " " + hits + "/5" : ""));
+        Level level = Minecraft.getInstance().level;
+        if (useful.contains("nest")) for (int[] s : SafariSites.NESTS) {
+            BlockPos at = new BlockPos(s[0], s[1], s[2]);
+            if (hit.contains(at) || hives.contains(at)) continue;
+            boolean loaded = level.isLoaded(at);
+            if (loaded && nests.contains(at)) place(c, esp, "nest", at, t("Ninho", "Nest"), true);
+            else if (!loaded && esp) place(at, 0xAAAAAA, t("Ninho (carregar a área)", "Nest (load area)"), true);
+        }
+        if (useful.contains("wall")) walls.forEach((at, there) -> { if (there) place(c, esp, "wall", at, t("Parede do Snoozle", "Snoozle wall"), true); });
+        if (useful.contains("mound")) {
+            boolean glow = Edition.FULL && c.safariStyle.moundGlow;
+            if (glow) for (Entity e : piles) if (!e.isRemoved() && (esp || Entities.sees(e.position().add(0, 0.5, 0)))) glowing.put(e, c.critterColors.getOrDefault("mound", CritterMarks.placeColor("mound")));
+            for (BlockPos at : mounds) {
+                int hits = cracks.getOrDefault(at, 0);
+                place(c, esp, "mound", at, c.safariStyle.pity ? hits + "/5" : "", !glow);
+            }
         }
         if (c.floorDrops) for (FloorDrops.Drop d : drops) {
             String kind = d.name().isEmpty() ? CritterMarks.REWARD : d.name();
-            Vec3 at = new Vec3(d.x(), d.y() + 0.5, d.z());
-            if (useful.contains(kind) && Entities.sees(at)) Draw.name(Kind.SAFARI_PLACE, at, d.name().isEmpty() ? t("Prêmio", "Reward") : d.name() + "?",
-                    c.critterColors.getOrDefault(kind, c.critterColors.getOrDefault("floor", CritterMarks.dropColor(kind))), false);
+            if (!useful.contains(kind) || CritterMarks.local(kind) && SafariList.at(d.x(), d.y(), d.z()) != run.here()) continue;
+            double high = Math.floor(d.y()) + 1;
+            if (!esp && !Entities.sees(new Vec3(d.x(), high + 0.2, d.z()))) continue;
+            int color = c.critterColors.getOrDefault(kind, c.critterColors.getOrDefault("floor", CritterMarks.dropColor(kind)));
+            Draw.flat(Kind.SAFARI_PLACE, Math.floor(d.x()), Math.floor(d.z()), Math.floor(d.x()) + 1, Math.floor(d.z()) + 1, high, color, esp);
+            Draw.tag(Kind.SAFARI_PLACE, new Vec3(d.x(), d.y() + 1.2, d.z()), d.name().isEmpty() ? "XP / Essence / Shard" : d.name(), color, false, d.name().isEmpty() ? 0.75 : 1);
         }
     }
 
-    private static void place(Config c, boolean esp, String place, AABB box, BlockPos at, String name) {
-        boolean seen = Entities.sees(at);
-        if (!seen && !esp) return;
-        int color = c.critterColors.getOrDefault(place, Kind.SAFARI_PLACE.sample);
-        if (esp) Draw.through(Kind.SAFARI_PLACE, box.inflate(0.02), color);
-        else Draw.visible(Kind.SAFARI_PLACE, box.inflate(0.02), color);
-        Draw.name(Kind.SAFARI_PLACE, new Vec3(box.getCenter().x, box.maxY + 0.4, box.getCenter().z), name, color, false);
+    private static void place(Config c, boolean esp, String place, BlockPos at, String name, boolean box) {
+        if (!esp && !Entities.sees(at)) return;
+        int color = c.critterColors.getOrDefault(place, CritterMarks.placeColor(place));
+        AABB block = new AABB(at).inflate(0.005);
+        if (box && esp) Draw.through(Kind.SAFARI_PLACE, block, color);
+        else if (box) Draw.visible(Kind.SAFARI_PLACE, block, color);
+        if (!name.isEmpty()) Draw.tag(Kind.SAFARI_PLACE, above(block, 0.4), name, color, false, 1);
     }
+
+    private static void place(BlockPos at, int color, String name, boolean box) {
+        if (box) Draw.through(Kind.SAFARI_PLACE, new AABB(at).inflate(0.005), color);
+        Draw.tag(Kind.SAFARI_PLACE, above(new AABB(at), 0.4), name, color, false, 1);
+    }
+
+    /** Para os testes: a cor do contorno de cada um que brilha agora, em ordem. */
+    public static List<String> glows() { return glowing.entrySet().stream().filter(e -> !e.getKey().isRemoved()).map(e -> EntityType.getKey(e.getKey().getType()).getPath() + "=" + String.format(Locale.ROOT, "%06X", e.getValue())).sorted().toList(); }
 
     /** Para os testes: os recursos que estão marcados. */
     public static Set<String> usefulNow() { return useful; }

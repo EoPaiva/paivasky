@@ -115,6 +115,16 @@ public final class MarkStyle {
                 m.width = Math.max(m.width, 1.3);
                 m.behind = 0.85;
             }
+            // O Safari segue o Sparkling Mutuals: só as doze linhas, na cor pura, iguais na frente e atrás dos blocos
+            for (Kind k : new Kind[] {CRITTER, SAFARI_PLACE}) {
+                MarkStyle m = k.normal;
+                m.shape = Shape.EDGES;
+                m.strong = false;
+                m.fill = 0;
+                m.behind = 1;
+                m.width = k == CRITTER ? 0.67 : 1;
+                m.distance = false;
+            }
             WAYPOINT.normal.behind = 0.85;
             WAYPOINT.normal.letters = 1.2;
         }

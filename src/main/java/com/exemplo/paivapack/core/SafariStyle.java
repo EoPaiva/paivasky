@@ -21,89 +21,138 @@ import java.util.regex.Pattern;
 public final class SafariStyle {
     /** Cada aviso do Safari, com a cor e o som que vêm de fábrica. */
     public enum Notice {
-        FULL_PARTY(0x9BE8BF, "chime", 1.2), BIOME(-1, "chime", 1.2), RUN(0x9BE8BF, "level", 1), FOOD(0x9BE8BF, "chime", 1.2), GEMS(0xFFC08A, "chime", 1.2), LAKE(0x9BE8BF, "chime", 1.2),
-        COINS(0x9BE8BF, "chime", 1.2), INCENSE(0xD0A6FF, "chime", 1.2), FEEDER(0xFF8A8A, "chime", 0.8), HIDEYHO(0xB48CFF, "chime", 1.2), SPARKLING(0xFFD75E, "amethyst", 1.5),
-        CONTEST(0x9BE8BF, "bell", 1.2), FIVE(0xFEE15C, "bell", 1), THREE(0xFFD58A, "bell", 1), ONE(0xFFC08A, "bell", 1.2), CONTEST_END(0xFF8A8A, "bell", 0.8), MEDAL(0xFFFFFF, "level", 1), TICKET(0x9BE8BF, "level", 1.2), PARTY_READY(0x9BE8BF, "level", 1.4);
+        FULL_PARTY(0x9BE8BF, CHIME, SafariStyle.SOUND), BIOME(-1, CHIME, 0), RUN(0x9BE8BF, "Challenge Complete", 0), FOOD(0x9BE8BF, CHIME, 0), GEMS(0xFFC08A, CHIME, 0), LAKE(0x9BE8BF, CHIME, 0),
+        COINS(0xFEE15C, CHIME, 0), INCENSE(0xD0A6FF, CHIME, 0), FEEDER(0xFF8A8A, CHIME, SafariStyle.SILENT), HIDEYHO(0xB48CFF, "Enchanting Table", 0), SPARKLING(0xFFD75E, "Amethyst Chime", 0),
+        CONTEST(0x9BE8BF, MYSTERY, 0), FIVE(0xFEE15C, MYSTERY, 0), THREE(0xFFD58A, MYSTERY, 0), ONE(0xFFC08A, MYSTERY, 0), CONTEST_END(0xFF8A8A, MYSTERY, 0), MEDAL(0xFFFFFF, "Player Level Up", 0),
+        TICKET(0x9BE8BF, "Melody: Victory March", 0), PARTY_READY(0x9BE8BF, "Melody: Celebration", 0);
 
         /** Negativa quando é a do bioma. */
         public final int color;
         public final String sound;
-        public final double pitch;
+        /** Se ele vem de fábrica com texto e som, só o texto ou só o som. */
+        public final int mode;
 
-        Notice(int color, String sound, double pitch) {
+        Notice(int color, String sound, int mode) {
             this.color = color;
             this.sound = sound;
-            this.pitch = pitch;
+            this.mode = mode;
         }
+
+        /** O brilho de uma sparkling não muda de tom no original; os outros avisos tocam um pouco mais agudos. */
+        public double pitch() { return this == SPARKLING || this == MEDAL ? 1 : 1.2; }
+
+        public int volume() { return this == SPARKLING || this == MEDAL ? 100 : 85; }
 
         public String label() {
             return switch (this) {
-                case FULL_PARTY -> t("Grupo completo", "Full party");
+                case FULL_PARTY -> t("Grupo completo", "Full party joined");
                 case BIOME -> t("Bioma completo", "Biome complete");
                 case RUN -> t("Partida completa", "Run complete");
-                case FOOD -> t("Toda a comida de ave", "All bird food");
-                case GEMS -> t("As três gemas", "All three gems");
-                case LAKE -> t("Lago completo", "Lake complete");
-                case COINS -> t("Todas as moedas", "All coins");
-                case INCENSE -> t("Os quatro incensos", "All four incense");
-                case FEEDER -> t("Comedouro vazio", "Birdfeeder empty");
-                case HIDEYHO -> t("Lugar do Hideyho", "Hideyho's place");
-                case SPARKLING -> t("Sparkling à vista", "Sparkling in sight");
+                case FOOD -> t("Toda a comida de ave coletada", "All bird food collected");
+                case GEMS -> t("Todas as gemas prontas", "All gems ready");
+                case LAKE -> t("Lago completo", "Lake cleared alert");
+                case COINS -> t("Todas as moedas coletadas", "All coins collected");
+                case INCENSE -> t("Todos os incensos prontos", "All incense ready");
+                case FEEDER -> t("Comedouro vazio", "Bird feeder empty");
+                case HIDEYHO -> t("Lugar do Hideyho", "Hideyho location");
+                case SPARKLING -> t("Sparkling por perto", "Sparkling detection alert");
                 case CONTEST -> t("Concurso começou", "Contest started");
-                case FIVE -> t("Faltam 5 minutos", "5 minutes left");
-                case THREE -> t("Faltam 3 minutos", "3 minutes left");
-                case ONE -> t("Falta 1 minuto", "1 minute left");
+                case FIVE -> t("Faltam 5 minutos", "5 minutes remaining");
+                case THREE -> t("Faltam 3 minutos", "3 minutes remaining");
+                case ONE -> t("Falta 1 minuto", "1 minute remaining");
                 case CONTEST_END -> t("Concurso acabou", "Contest ended");
                 case MEDAL -> t("Medalha Common garantida", "Common medal secured");
-                case TICKET -> t("Ticket garantido", "Ticket secured");
-                case PARTY_READY -> t("Grupo com ticket", "Party has tickets");
+                case TICKET -> t("Ticket garantido", "Ticket earned");
+                case PARTY_READY -> t("Grupo pronto", "Party Ready");
             };
         }
 
-        /** O que sai escrito quando o jogador não escreveu nada. */
+        /** O que sai escrito quando o jogador não escreveu nada: em inglês, as palavras do original. */
         public String usual() {
             return switch (this) {
-                case BIOME -> t("{biome} completo", "{biome} complete");
-                case HIDEYHO -> "Hideyho";
-                case SPARKLING -> "Sparkling {critter}";
-                case FIVE, THREE, ONE -> t("Miria: falta o ticket", "Miria: no ticket yet");
-                case CONTEST -> t("Concurso da Miria começou", "Miria's contest started");
-                case CONTEST_END -> t("Concurso da Miria acabou", "Miria's contest ended");
-                case TICKET -> t("Ticket {ticket} garantido", "{ticket} ticket secured");
-                case PARTY_READY -> t("Todos do grupo têm ticket", "Everyone in the party has a ticket");
-                default -> label();
+                case FULL_PARTY -> t("Grupo completo!", "Full Party Joined!");
+                case BIOME -> t("{biome} completo", "{biome} Complete");
+                case RUN -> t("Partida completa", "Run Complete");
+                case FOOD -> t("Toda a comida de ave coletada", "All Bird Food Collected");
+                case GEMS -> t("Todas as gemas prontas", "All Gems Ready");
+                case LAKE -> t("Lago completo", "Lake Cleared");
+                case COINS -> t("Todas as moedas coletadas", "All Coins Collected");
+                case INCENSE -> t("Todos os incensos prontos", "All Incense Ready");
+                case FEEDER -> t("Comedouro vazio", "Birdfeeder Empty");
+                case HIDEYHO -> "Hideyho: {place}";
+                case SPARKLING -> "SPARKLING!";
+                case CONTEST -> t("Concurso começou", "Contest Started");
+                case FIVE -> t("Faltam 5 minutos", "5 Minutes Left");
+                case THREE -> t("Faltam 3 minutos", "3 Minutes Left");
+                case ONE -> t("Falta 1 minuto", "1 Minute Left");
+                case CONTEST_END -> t("Concurso acabou", "Contest Ended");
+                case MEDAL -> label();
+                case TICKET -> t("Ticket {ticket} garantido!", "{ticket} Ticket Earned!");
+                case PARTY_READY -> t("Grupo pronto", "Party Ready");
             };
         }
     }
+
+    private static final String CHIME = "Note Block Chime", MYSTERY = "Melody: Mystery";
 
     /** Escrito e com som, só escrito ou só o som. */
     public static final int BOTH = 0, SILENT = 1, SOUND = 2;
 
-    /** Os sons de um aviso, pelo nome curto e pelo do jogo. */
+    /** Os sons de um aviso, na ordem do original: o nome que aparece e o nome no jogo, ou a melodia. */
     public static final Map<String, String> SOUNDS = sounds();
 
     private static Map<String, String> sounds() {
         Map<String, String> all = new LinkedHashMap<>();
-        all.put("chime", "block.note_block.chime");
-        all.put("pling", "block.note_block.pling");
-        all.put("bell", "block.note_block.bell");
-        all.put("harp", "block.note_block.harp");
-        all.put("flute", "block.note_block.flute");
-        all.put("bit", "block.note_block.bit");
-        all.put("xylophone", "block.note_block.xylophone");
-        all.put("cow bell", "block.note_block.cow_bell");
-        all.put("amethyst", "block.amethyst_block.chime");
-        all.put("level", "entity.player.levelup");
-        all.put("orb", "entity.experience_orb.pickup");
-        all.put("church bell", "block.bell.use");
-        all.put("beacon", "block.beacon.activate");
-        all.put("anvil", "block.anvil.land");
-        all.put("dragon", "entity.ender_dragon.growl");
-        all.put("challenge", "ui.toast.challenge_complete");
+        all.put("Challenge Complete", "ui.toast.challenge_complete");
+        all.put("Player Level Up", "entity.player.levelup");
+        all.put("Experience Orb", "entity.experience_orb.pickup");
+        all.put("Amethyst Chime", "block.amethyst_block.chime");
+        all.put("Note Block Pling", "block.note_block.pling");
+        all.put("Note Block Bell", "block.note_block.bell");
+        all.put("Beacon Activate", "block.beacon.activate");
+        all.put("Button Click", "ui.button.click");
+        all.put("Totem Used", "item.totem.use");
+        for (String one : List.of("Chime", "Xylophone", "Iron Xylophone", "Cow Bell", "Flute", "Harp", "Banjo", "Didgeridoo")) note(all, one);
+        all.put("Enchanting Table", "block.enchantment_table.use");
+        all.put("Ender Chest Open", "block.ender_chest.open");
+        all.put("Firework Twinkle", "entity.firework_rocket.twinkle");
+        for (String one : List.of("Bass", "Bass Drum", "Bit", "Guitar", "Hi-Hat", "Snare")) note(all, one);
+        for (String one : AlertSong.names().subList(0, 8)) all.put("Melody: " + one, AlertSong.MARK + AlertSong.id(one));
+        all.put("Anvil Land", "block.anvil.land");
+        all.put("Arrow Hit", "entity.arrow.hit_player");
+        all.put("Bell Ring", "block.bell.use");
+        all.put("Brewing Complete", "block.brewing_stand.brew");
+        all.put("Dragon Growl", "entity.ender_dragon.growl");
+        all.put("Evoker Summon", "entity.evoker.prepare_summon");
+        all.put("Firework Blast", "entity.firework_rocket.blast");
+        all.put("Item Pickup", "entity.item.pickup");
+        all.put("Lightning Thunder", "entity.lightning_bolt.thunder");
+        all.put("Portal Travel", "block.portal.travel");
+        for (String one : AlertSong.names().subList(8, 20)) all.put("Melody: " + one, AlertSong.MARK + AlertSong.id(one));
         return java.util.Collections.unmodifiableMap(all);
     }
 
+    private static void note(Map<String, String> all, String name) {
+        all.put("Note Block " + name, "block.note_block." + switch (name) { case "Bass Drum" -> "basedrum"; case "Hi-Hat" -> "hat"; default -> name.toLowerCase(java.util.Locale.ROOT).replace(' ', '_'); });
+    }
+
+    /** Os nomes curtos que uma versão anterior guardava. */
+    private static final Map<String, String> OLD_SOUNDS = Map.ofEntries(Map.entry("chime", CHIME), Map.entry("pling", "Note Block Pling"), Map.entry("bell", "Note Block Bell"), Map.entry("harp", "Note Block Harp"),
+            Map.entry("flute", "Note Block Flute"), Map.entry("bit", "Note Block Bit"), Map.entry("xylophone", "Note Block Xylophone"), Map.entry("cow bell", "Note Block Cow Bell"), Map.entry("amethyst", "Amethyst Chime"),
+            Map.entry("level", "Player Level Up"), Map.entry("orb", "Experience Orb"), Map.entry("church bell", "Bell Ring"), Map.entry("beacon", "Beacon Activate"), Map.entry("anvil", "Anvil Land"), Map.entry("dragon", "Dragon Growl"),
+            Map.entry("challenge", "Challenge Complete"));
+
+    /** O nome da lista, não importa como foi escrito; o de um som do jogo fica em minúsculas. */
+    private static String soundName(String typed) {
+        String s = typed == null ? "" : typed.strip();
+        for (String one : SOUNDS.keySet()) if (one.equalsIgnoreCase(s)) return one;
+        s = s.toLowerCase(java.util.Locale.ROOT);
+        return OLD_SOUNDS.containsKey(s) ? OLD_SOUNDS.get(s) : SOUND_ID.matcher(s).matches() ? s : "";
+    }
+
     private static final Pattern SOUND_ID = Pattern.compile("(?:[a-z0-9_.-]+:)?[a-z0-9_./-]+");
+    /** Quanto um aviso fica na tela, de fábrica. */
+    public static final double SECONDS = 2.5;
     static final int TEXT = 80;
     static final int NAME = 24;
 
@@ -112,28 +161,48 @@ public final class SafariStyle {
         public boolean off;
         public String text = "";
         public int color = -1;
-        public double seconds = 3.5;
+        public double seconds = SECONDS;
         public String sound = "";
-        public int volume = 100;
+        /** Negativo, ou zero no tom, é o do aviso. */
+        public int volume = -1;
         public double pitch;
-        public int mode = BOTH;
+        public int mode = -1;
 
-        private boolean plain() { return !off && text.isEmpty() && color < 0 && seconds == 3.5 && sound.isEmpty() && volume == 100 && pitch == 0 && mode == BOTH; }
+        private boolean plain() { return !off && text.isEmpty() && color < 0 && seconds == SECONDS && sound.isEmpty() && volume < 0 && pitch == 0 && mode < 0; }
 
         private void fix() {
             text = clean(text, TEXT);
-            sound = sound == null ? "" : sound.strip().toLowerCase(java.util.Locale.ROOT);
-            if (!SOUNDS.containsKey(sound) && !SOUND_ID.matcher(sound).matches()) sound = "";
+            sound = soundName(sound);
             color = color < 0 ? -1 : color & 0xFFFFFF;
-            seconds = HandLook.within(seconds, 1, 15, 3.5);
+            seconds = HandLook.within(seconds, 1, 15, SECONDS);
             pitch = !Double.isFinite(pitch) || pitch <= 0 ? 0 : Math.clamp(pitch, 0.5, 2);
-            volume = Math.clamp(volume, 0, 100);
-            mode = Math.clamp(mode, BOTH, SOUND);
+            volume = Math.clamp(volume, -1, 100);
+            mode = Math.clamp(mode, -1, SOUND);
         }
     }
 
     /** Só os que fogem do que vem de fábrica. */
     public Map<Notice, Look> notices = new EnumMap<>(Notice.class);
+
+    { quietFive(); }
+
+    /** O original avisa a 3 e a 1 minuto do fim; o de 5 minutos existe, mas vem desligado. */
+    void quietFive() { change(Notice.FIVE, l -> l.off = true); }
+
+    /** As que não ganham o contorno brilhante, e as que ganham também uma caixa. Sem um nem outro, a criatura não tem marca nem nome. */
+    public Set<String> noGlow = new LinkedHashSet<>();
+    public Set<String> boxed = new LinkedHashSet<>();
+    /** O monte do Rockmite com o contorno nele mesmo, em vez de uma caixa. */
+    public boolean moundGlow = true;
+    /** De quem é o nome em cima das criaturas: {@link #NO_TAG}, {@link #SERVER_TAG}, {@link #OWN_TAG} ou {@link #BOTH_TAGS}. */
+    public int tag = OWN_TAG;
+    public static final int NO_TAG = 0, SERVER_TAG = 1, OWN_TAG = 2, BOTH_TAGS = 3;
+
+    public boolean marker() { return tag >= OWN_TAG; }
+
+    /** O nome que o servidor escreve fica. */
+    public boolean server() { return tag == SERVER_TAG || tag == BOTH_TAGS; }
+
     /** As que ficam só com o contorno. */
     public Set<String> nameless = new LinkedHashSet<>(Set.of("Litterbug"));
     public boolean pity;
@@ -153,8 +222,38 @@ public final class SafariStyle {
     /** As que ainda pedem conferência no Unique depois da primeira captura. */
     public Set<String> checks = new LinkedHashSet<>(SafariRun.EXTRA);
     /** Casas depois do segundo, nos tempos: 0 a 3. */
-    public int decimals;
+    public int decimals = 3;
     public boolean session = true;
+    /** Onde os painéis aparecem: 0 só dentro do Safari, 1 também na entrada, 2 sempre. */
+    public int where = 1;
+    /** O que o painel de progresso mostra além dos biomas. */
+    public boolean showProfit = true;
+    public boolean showHotspot;
+    public boolean tracks = true;
+    /** Cada linha do progresso: 0 barra e número, 1 só o número, 2 escondida. A linha de tudo é "ALL". */
+    public Map<String, Integer> progress = new LinkedHashMap<>();
+    /** As linhas dos objetivos que o jogador tirou. */
+    public Set<Goal> noGoals = EnumSet.noneOf(Goal.class);
+    public boolean remindCatch = true;
+    public boolean remindSparkling = true;
+    public boolean moundStats;
+    /** O concurso da Miria mostra a faixa e os pontos. */
+    public boolean bracket = true;
+    public boolean score = true;
+    /** Onde está cada armadillo, fora do Full Clear. */
+    public boolean armadilloUnique;
+    /** O painel de hotspots mostra o grupo todo, e não só o jogador. */
+    public boolean allHotspots = true;
+    public boolean biomeRims;
+    /** Os modos em que as que rendem não ganham marca por isso, e as que não contam como "rende". */
+    public Set<Mode> noPaid = EnumSet.noneOf(Mode.class);
+    public Set<String> notPaid = new LinkedHashSet<>();
+    /** No modo Sparkling, as fáceis de conferir continuam marcadas mesmo que o grupo já tenha a sparkling delas. */
+    public boolean scanAll;
+    public boolean awardSound = true;
+
+    /** As linhas do painel de objetivos, na ordem dele. */
+    public enum Goal { STARTING, WUMPA, NESTS, FOOD, FOODS, FEEDER, BIRDS, PODIUMS, WALLS, MOUNDS, COINS, GAZERS, CONFIRM, COMPLETE }
     public boolean bars = true;
     /** Os recordes que não vão para o chat. */
     public Set<Best> noBests = EnumSet.noneOf(Best.class);
@@ -167,16 +266,23 @@ public final class SafariStyle {
     public static final int FEASTS = 12;
 
     /** Cada tipo de recorde que pode ir para o chat. */
-    public enum Best { SOLO, DUO, SEEN_SOLO, SEEN_DUO, UNIQUE, FULL, PARTY;
+    public enum Best { SOLO, DUO, SEEN_SOLO, SEEN_DUO, WUMPA_SOLO, WUMPA_DUO, WUMPA_SEEN_SOLO, WUMPA_SEEN_DUO, FULL, UNIQUE, PARTY;
+        /** @param seen foi outra pessoa do grupo */
+        public static Best of(String critter, boolean alone, boolean seen) { return values()[(critter.equals("Wumpa") ? 4 : 0) + (seen ? 2 : 0) + (alone ? 0 : 1)]; }
+
         public String label() {
             return switch (this) {
-                case SOLO -> t("Wumpa e Doomspiral, sozinho", "Wumpa and Doomspiral, solo");
-                case DUO -> t("Wumpa e Doomspiral, em dupla", "Wumpa and Doomspiral, duo");
-                case SEEN_SOLO -> t("Os do grupo, sozinhos", "Party members', solo");
-                case SEEN_DUO -> t("Os do grupo, em dupla", "Party members', duo");
-                case UNIQUE -> t("Bioma no Unique, só seu", "Unique biome, on your own");
-                case FULL -> t("Bioma no Full Clear", "Full Clear biome");
-                case PARTY -> t("Bioma no Unique, do grupo", "Unique biome, as a party");
+                case SOLO -> t("Doomspiral: as suas sozinho", "Doomspiral: your solo catches");
+                case DUO -> t("Doomspiral: as suas em dupla", "Doomspiral: your duo catches");
+                case SEEN_SOLO -> t("Doomspiral: as de outro, sozinho", "Doomspiral: observed solo catches");
+                case SEEN_DUO -> t("Doomspiral: as de outros, em dupla", "Doomspiral: observed duo catches");
+                case WUMPA_SOLO -> t("Wumpa: as suas sozinho", "Wumpa: your solo catches");
+                case WUMPA_DUO -> t("Wumpa: as suas em dupla", "Wumpa: your duo catches");
+                case WUMPA_SEEN_SOLO -> t("Wumpa: as de outro, sozinho", "Wumpa: observed solo catches");
+                case WUMPA_SEEN_DUO -> t("Wumpa: as de outros, em dupla", "Wumpa: observed duo catches");
+                case FULL -> t("Biomas no Full Clear", "Full Clear biome PBs");
+                case UNIQUE -> t("Biomas no Unique", "Unique Run biome PBs");
+                case PARTY -> t("Biomas no Unique, do grupo", "Party Unique Run biome PBs");
             };
         }
     }
@@ -214,8 +320,12 @@ public final class SafariStyle {
 
     public double pitch(Notice n) {
         double p = look(n).pitch;
-        return p > 0 ? p : n.pitch;
+        return p > 0 ? p : n.pitch();
     }
+
+    public int volume(Notice n) { return look(n).volume < 0 ? n.volume() : look(n).volume; }
+
+    public int mode(Notice n) { return look(n).mode < 0 ? n.mode : look(n).mode; }
 
     // ---- nomes
 
@@ -245,7 +355,7 @@ public final class SafariStyle {
     /** @param mark a cor do contorno @param caught se alguém do grupo já pegou uma */
     public int nameColor(Critter c, int mark, boolean caught) {
         return switch (nameColor) {
-            case FIRST -> caught ? 0x9BE8BF : 0xFF8A8A;
+            case FIRST -> caught ? 0x55FF55 : 0xFF7777;
             case TIER -> Rarity.soft(c.tier());
             case FIXED -> nameFixed;
             default -> mark;
@@ -267,6 +377,9 @@ public final class SafariStyle {
         notices.values().forEach(Look::fix);
         notices.values().removeIf(Look::plain);
         nameless = critters(nameless);
+        noGlow = critters(noGlow);
+        boxed = critters(boxed);
+        tag = Math.clamp(tag, NO_TAG, BOTH_TAGS);
         checks = checks == null ? new LinkedHashSet<>(SafariRun.EXTRA) : critters(checks);
         checks.retainAll(SafariRun.OPEN_CHECKS);
         nameColor = Math.clamp(nameColor, MARK, FIXED);
@@ -276,9 +389,16 @@ public final class SafariStyle {
         biomeColors.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null);
         biomeColors.replaceAll((k, v) -> v & 0xFFFFFF);
         noCritters = kept(Mode.class, noCritters);
+        noPaid = kept(Mode.class, noPaid);
+        if (notPaid == null) notPaid = new LinkedHashSet<>();
+        notPaid.removeIf(n -> n == null || SafariList.named(n) == null);
         noDrops = kept(Mode.class, noDrops);
         noBests = kept(Best.class, noBests);
         decimals = Math.clamp(decimals, 0, 3);
+        where = Math.clamp(where, 0, 2);
+        progress = progress == null ? new LinkedHashMap<>() : new LinkedHashMap<>(progress);
+        progress.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || e.getValue() < 0 || e.getValue() > 2);
+        noGoals = kept(Goal.class, noGoals);
         feast = feast == null ? Feast.preset(0) : feast.fixed();
         Map<String, Feast> made = new LinkedHashMap<>();
         if (feasts != null) feasts.forEach((k, v) -> {

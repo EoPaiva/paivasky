@@ -26,7 +26,7 @@ public final class ScrappyFoods {
             this.color = color;
         }
 
-        public String label() { return switch (this) { case WHEAT -> t("trigo", "wheat"); case FISH -> t("peixe", "fish"); case LILY -> t("vitória-régia", "lily pad"); }; }
+        public String label() { return switch (this) { case WHEAT -> t("Trigo", "Wheat"); case FISH -> t("Peixe", "Fish"); case LILY -> t("Vitória-régia", "Lily Pad"); }; }
     }
 
     private static final int EACH = 3;
